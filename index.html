@@ -435,10 +435,10 @@ var EXERCISES = [
   cues:["Chin tucked, ribs down — move only from the hips.","Lock out with your shins vertical and squeeze hard.","Lower under control without letting the bar crash down."]},
  {day:"legs", name:"Split Squat / Lunge", sets:"3 × 8–12", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quads",
   cues:["Long stance, torso tall, most of your weight on the front leg.","Drop straight down until the back knee nearly touches.","Push through the front heel to stand."]},
- {day:"legs", name:"Abductor Machine", sets:"4 × 10–20", muscle:"Hip Abductors", equip:"Machine", pattern:"abductor", hl:"abductors",
-  cues:["Sit tall (or lean slightly forward) and push your knees apart.","Pause at the widest point and squeeze the outer glutes.","Resist the pads on the way back in."]},
- {day:"legs", name:"Adductor Machine", sets:"4 × 10–20", muscle:"Hip Adductors", equip:"Machine", pattern:"adductor", hl:"adductors",
-  cues:["Start at a comfortable stretch — don't force the range.","Squeeze your knees together with the inner thighs.","Slow return; never let the stack pull you open."]},
+ {day:"legs", name:"Hip Abductor Machine (Outer)", option:"Outer thigh · pads outside your knees, press outward", sets:"4 × 10–20", muscle:"Outer Thigh / Glutes", equip:"Machine", pattern:"abductor", hl:"abductors",
+  cues:["Pads sit on the outside of your knees — this is the outer-thigh machine.","Sit tall (or lean slightly forward) and press your knees apart, outward against the pads.","Pause at the widest point and squeeze the outer glutes, then resist the pads on the way back in."]},
+ {day:"legs", name:"Hip Adductor Machine (Inner)", option:"Inner thigh · pads inside your knees, squeeze inward", sets:"4 × 10–20", muscle:"Inner Thigh", equip:"Machine", pattern:"adductor", hl:"adductors",
+  cues:["Pads sit on the inside of your knees — this is the inner-thigh machine.","Start at a comfortable stretch, then squeeze your knees together, inward against the pads.","Slow return; never let the stack pull you open."]},
  {day:"legs", name:"Leg Extension", sets:"3 × 10–12", muscle:"Quads", equip:"Machine", pattern:"legext", hl:"quads",
   cues:["Pad just above your ankles, back pressed into the seat.","Extend fully and squeeze your quads at the top.","Lower slowly — the negative is where it counts."]},
  {day:"legs", name:"Leg Press", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quads",
@@ -532,9 +532,9 @@ var PATTERNS={
                  b:P({head:[58,82],neck:[73,88],sh:[78,90],el:[98,96],wr:[116,96],hip:[117,99],knee:[152,104],ank:[154,154]})},
  split:{props:["dumbbellOne"],a:P({head:[112,34],neck:[112,49],sh:[112,54],el:[121,78],wr:[124,102],hip:[111,91],knee:[137,117],ank:[139,154],knee2:[87,119],ank2:[62,149]}),
                  b:P({head:[108,54],neck:[108,69],sh:[108,74],el:[117,98],wr:[120,122],hip:[107,111],knee:[143,123],ank:[139,154],knee2:[91,139],ank2:[62,151]})},
- abductor:{props:["seatFront","kneePads"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[105,122],ank:[103,152],knee2:[135,122],ank2:[137,152]}),
+ abductor:{props:["seatFront","kneePadsOut","arrowsOut"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[105,122],ank:[103,152],knee2:[135,122],ank2:[137,152]}),
                  b:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[70,120],ank:[68,150],knee2:[170,120],ank2:[172,150]})},
- adductor:{props:["seatFront","kneePads"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[70,120],ank:[68,150],knee2:[170,120],ank2:[172,150]}),
+ adductor:{props:["seatFront","kneePadsIn","arrowsIn"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[70,120],ank:[68,150],knee2:[170,120],ank2:[172,150]}),
                  b:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[105,122],ank:[103,152],knee2:[135,122],ank2:[137,152]})},
  legext:{props:["seat","anklePad"],a:P({head:[92,48],neck:[91,64],sh:[92,69],el:[104,90],wr:[112,108],hip:[90,106],knee:[127,108],ank:[129,146]}),
                  b:P({head:[92,48],neck:[91,64],sh:[92,69],el:[104,90],wr:[112,108],hip:[90,106],knee:[127,108],ank:[163,102]})},
@@ -685,10 +685,27 @@ function drawProps(ctx,j,props,layer,accent){
       } break;
       case "kneePadTop": if(layer==="front"){ ball(ctx,[j.knee[0],j.knee[1]-9],8,"#39415c"); ball(ctx,[j.knee[0],j.knee[1]-9],3.5,accent); } break;
       case "mat": if(layer==="back"){ benchBlock(ctx,28,142,186,8); } break;
-      case "kneePads": if(layer==="front"){
-        var dir=j.knee[0]<120?-1:1;
-        ball(ctx,[j.knee[0]+dir*9,j.knee[1]],8,"#39415c");
-        ball(ctx,[j.knee2[0]-dir*9,j.knee2[1]],8,"#39415c");
+      case "kneePadsOut": if(layer==="front"){
+        /* abductor: pads on the OUTER side of each knee */
+        ball(ctx,[j.knee[0]-10,j.knee[1]],8,"#39415c");
+        ball(ctx,[j.knee2[0]+10,j.knee2[1]],8,"#39415c");
+      } break;
+      case "kneePadsIn": if(layer==="front"){
+        /* adductor: pads on the INNER side of each knee */
+        ball(ctx,[j.knee[0]+10,j.knee[1]],8,"#39415c");
+        ball(ctx,[j.knee2[0]-10,j.knee2[1]],8,"#39415c");
+      } break;
+      case "arrowsOut": case "arrowsIn": if(layer==="front"){
+        /* direction arrows: knees press outward (abductor) or squeeze inward (adductor) */
+        var out=prop==="arrowsOut", ay=j.knee[1]-22;
+        ctx.strokeStyle=accent; ctx.fillStyle=accent; ctx.lineWidth=2.6; ctx.lineCap="round"; ctx.lineJoin="round";
+        [[j.knee[0],out?-1:1],[j.knee2[0],out?1:-1]].forEach(function(s){
+          var x0=s[0]-s[1]*13, x1=s[0]+s[1]*13;
+          ctx.beginPath(); ctx.moveTo(x0,ay); ctx.lineTo(x1,ay); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x1+s[1]*6,ay); ctx.lineTo(x1-s[1]*2,ay-5); ctx.lineTo(x1-s[1]*2,ay+5);
+          ctx.closePath(); ctx.fill();
+        });
       } break;
     }
   });
@@ -703,8 +720,14 @@ function highlightSegs(j,hl){
     case "triceps": case "biceps": return [[j.sh,j.el],[j.sh2,j.el2]];
     case "back": case "lats": return [[mid(j.neck,j.hip,.05),mid(j.neck,j.hip,.75)]];
     case "lowerback": return [[mid(j.neck,j.hip,.55),j.hip]];
-    case "quads": case "hamstrings": case "abductors": case "adductors":
+    case "quads": case "hamstrings":
       return [[j.hip,j.knee],[j.hip,j.knee2]];
+    case "abductors": /* outer thigh: highlight runs down the outside of each leg */
+      return [[[j.hip[0]-7,j.hip[1]],[j.knee[0]-6,j.knee[1]]],
+              [[j.hip[0]+7,j.hip[1]],[j.knee2[0]+6,j.knee2[1]]]];
+    case "adductors": /* inner thigh: highlight runs down the inside of each leg */
+      return [[[j.hip[0]-2,j.hip[1]+4],[j.knee[0]+6,j.knee[1]]],
+              [[j.hip[0]+2,j.hip[1]+4],[j.knee2[0]-6,j.knee2[1]]]];
     case "glutes": return [[j.hip,j.hip]];
     case "core": case "obliques": return [[mid(j.neck,j.hip,.18),mid(j.neck,j.hip,.85)]];
     case "calves": return [[j.knee,j.ank],[j.knee2,j.ank2]];
