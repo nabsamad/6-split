@@ -14,7 +14,7 @@
   :root{
     --bg:#07080d; --panel:#10131d; --panel2:#151926; --line:#232839;
     --text:#f2f4fa; --muted:#9aa3b8; --faint:#6b7389;
-    --push:#ff2e63; --pull:#12dfc6; --legs:#ff8a1e; --core:#a78bfa;
+    --push:#ff2e63; --pull:#12dfc6; --legs:#ff8a1e; --core:#a78bfa; --extras:#f5c542;
     --accent:var(--push);
     --radius:18px;
   }
@@ -89,7 +89,7 @@
     border-bottom:1px solid var(--line);
   }
   .toolbar-inner{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .tabs{ display:flex; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:5px; }
+  .tabs{ display:flex; flex-wrap:wrap; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:5px; }
   .tab{
     border:0; background:transparent; color:var(--muted); font-weight:700; font-size:14.5px;
     padding:8px 18px; border-radius:999px; min-height:38px; transition:background .2s,color .2s;
@@ -99,6 +99,7 @@
   .tab[data-day="pull"][aria-selected="true"]{ background:var(--pull); color:#04241f; }
   .tab[data-day="legs"][aria-selected="true"]{ background:var(--legs); color:#2a1500; }
   .tab[data-day="core"][aria-selected="true"]{ background:var(--core); color:#1e1038; }
+  .tab[data-day="extras"][aria-selected="true"]{ background:var(--extras); color:#2a1e00; }
   .searchbox{ flex:1 1 200px; position:relative; }
   .searchbox svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--faint); pointer-events:none; }
   .searchbox input{
@@ -127,6 +128,9 @@
   .day[data-day="pull"] h2{ color:var(--pull); }
   .day[data-day="legs"] h2{ color:var(--legs); }
   .day[data-day="core"] h2{ color:var(--core); }
+  .day[data-day="extras"] h2{ color:var(--extras); }
+  .extras-note{ color:var(--muted); font-size:15px; line-height:1.6; max-width:760px; margin:-6px 0 18px; }
+  .extras-note b{ color:var(--extras); }
   .day-head .day-sub{ color:var(--muted); font-size:15px; padding-bottom:4px; }
   .day-head .spacer{ flex:1; }
   .day-count{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); padding-bottom:6px; }
@@ -157,6 +161,7 @@
   .card[data-day="pull"] .sets-badge{ color:var(--pull); border-color:rgba(18,223,198,.4); }
   .card[data-day="legs"] .sets-badge{ color:var(--legs); border-color:rgba(255,138,30,.45); }
   .card[data-day="core"] .sets-badge{ color:var(--core); border-color:rgba(167,139,250,.5); }
+  .card[data-day="extras"] .sets-badge{ color:var(--extras); border-color:rgba(245,197,66,.5); }
   .check-btn{
     position:absolute; top:10px; right:10px; z-index:3; width:42px; height:42px; min-height:42px;
     border-radius:50%; border:1.5px solid #3a4258; background:rgba(7,8,13,.72);
@@ -179,7 +184,9 @@
   .card[data-day="pull"] .tag.muscle{ border-color:rgba(18,223,198,.45); color:#5eead4; }
   .card[data-day="legs"] .tag.muscle{ border-color:rgba(255,138,30,.5); color:#ffb066; }
   .card[data-day="core"] .tag.muscle{ border-color:rgba(167,139,250,.55); color:#c4b5fd; }
+  .card[data-day="extras"] .tag.muscle{ border-color:rgba(245,197,66,.55); color:#fcd34d; }
   .tag.added{ border-color:rgba(255,255,255,.45); color:#fff; background:rgba(255,255,255,.08); }
+  .tag.extra{ border-color:rgba(245,197,66,.7); color:#f5c542; background:rgba(245,197,66,.1); }
   .card .cue{ color:var(--muted); font-size:14px; line-height:1.5; margin:12px 0 0; }
   .card .view-hint{ margin-top:14px; font-size:13px; font-weight:700; color:var(--faint); display:flex; align-items:center; gap:6px; }
 
@@ -262,7 +269,8 @@
     .toolbar{ position:static; }
     .muscle-select{ flex:1 1 150px; }
     .copy-all{ flex:1 1 150px; justify-content:center; }
-    .tab{ padding:8px 14px; }
+    .tab{ padding:8px 13px; }
+    .tabs{ border-radius:24px; }
   }
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
@@ -275,7 +283,7 @@
   <header class="hero">
     <p class="kicker">Push · Pull · Legs · Core</p>
     <h1>Nabhila's<br><span class="w-push">6-Day</span> <span class="w-pull">Split</span></h1>
-    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Every exercise has its own animated demo — the highlighted muscle brightens at peak contraction — plus the sets and reps to aim for — tap any card for a bigger view and form cues.</p>
+    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Optional extras at the end fill the muscle groups the split touches lightly — they are add-ons, not part of the plan. Every exercise has its own animated demo — the highlighted muscle brightens at peak contraction — plus the sets and reps to aim for — tap any card for a bigger view and form cues.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
@@ -283,6 +291,7 @@
       <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 12 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · 5 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · 13 optional add-ons</span>
     </div>
     <div class="progress-row" aria-live="polite">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -302,7 +311,7 @@
       <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Day 6</span><span class="focus">Pull / Legs</span><span class="note">Pull, or a third legs day</span></button>
       <div class="week-day rest"><span class="wd">Day 7</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep</span></div>
     </div>
-    <p class="week-legend">Tap a day to jump to its exercises. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day.</p>
+    <p class="week-legend">Tap a day to jump to its exercises. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
   </section>
 
   <div class="toolbar">
@@ -313,6 +322,7 @@
         <button class="tab" role="tab" data-day="pull" aria-selected="false">Pull</button>
         <button class="tab" role="tab" data-day="legs" aria-selected="false">Legs</button>
         <button class="tab" role="tab" data-day="core" aria-selected="false">Core</button>
+        <button class="tab" role="tab" data-day="extras" aria-selected="false">Extras</button>
       </div>
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -378,7 +388,8 @@ var DAYS = {
   push:{ label:"Push", sub:"Chest / Triceps / Shoulders", color:"#ff2e63" },
   pull:{ label:"Pull", sub:"Back / Biceps", color:"#12dfc6" },
   legs:{ label:"Legs", sub:"Lower Body", color:"#ff8a1e" },
-  core:{ label:"Core", sub:"Finisher · 2–3× a week after training", color:"#a78bfa" }
+  core:{ label:"Core", sub:"Finisher · 2–3× a week after training", color:"#a78bfa" },
+  extras:{ label:"Extras", sub:"Optional add-ons · not part of the 6-day split", color:"#f5c542" }
 };
 /* pattern = animation, hl = highlighted muscle segment */
 var EXERCISES = [
@@ -466,6 +477,39 @@ var EXERCISES = [
   cues:["Lower back pressed into the floor for the whole set.","Reach one arm back as the opposite leg extends.","Move slowly — if your back arches, shorten the reach."]}
 ];
 EXERCISES.forEach(function(e,i){ e.id=i; });
+/* Optional extras: fill muscle groups the split touches lightly.
+   They live outside the plan days and are never counted in day totals,
+   the progress bar, check-offs, or the copied split. */
+var EXTRAS = [
+ {day:"extras", name:"Low-to-High Cable Fly", option:"Low pulleys, sweep up and together", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"crossover", hl:"chest", extra:true,
+  cues:["Set both pulleys low and step forward into a staggered stance.","Sweep your hands up and together until they meet in front of your upper chest.","Squeeze for a beat, then lower slowly into the stretch."]},
+ {day:"extras", name:"Dumbbell Front Raise", option:"One arm at a time or both together", sets:"3 × 10–12", muscle:"Front Delts", equip:"Dumbbell", pattern:"frontraise", hl:"shoulders", extra:true,
+  cues:["Slight bend in the elbows, palms facing down.","Raise to shoulder height only — no swinging from the hips.","Lower slowly; front delts already work hard on every press."]},
+ {day:"extras", name:"Single-Arm Cable Lateral Raise", option:"Cable behind your back for a longer stretch", sets:"3 × 12–15 / side", muscle:"Side Delts", equip:"Cable", pattern:"lateral", hl:"shoulders", extra:true,
+  cues:["Stand side-on to a low pulley, handle in the far hand.","Lead with your elbow and raise to shoulder height.","The cable keeps tension at the bottom where dumbbells go slack."]},
+ {day:"extras", name:"Bent-Over Rear Delt Fly", option:"Dumbbells, chest nearly parallel to the floor", sets:"3 × 12–15", muscle:"Rear Delts", equip:"Dumbbell", pattern:"revfly", hl:"shoulders", extra:true,
+  cues:["Hinge over with a flat back and a slight bend in the elbows.","Open your arms wide, squeezing your rear delts — not your shoulder blades together.","Light weight, strict form, slow return."]},
+ {day:"extras", name:"Straight-Arm Pulldown", option:"Rope or straight bar, arms locked", sets:"3 × 12–15", muscle:"Lats", equip:"Cable", pattern:"straightarm", hl:"lats", extra:true,
+  cues:["Hinge slightly, arms straight with just a soft bend in the elbows.","Sweep the bar down to your thighs by driving your elbows back.","Feel the lats stretch at the top of every rep."]},
+ {day:"extras", name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps", equip:"Dumbbell", pattern:"shrug", hl:"traps", extra:true,
+  cues:["Pick the weights up with a flat back and stand tall, shoulders down.","Walk slowly without leaning or shrugging up to your ears.","Grip gives out first for most people — that is forearm work too."]},
+ {day:"extras", name:"Reverse Curl", option:"Overhand grip, EZ bar or dumbbells", sets:"3 × 10–12", muscle:"Forearms / Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"bicepsforearms", extra:true,
+  cues:["Overhand grip, elbows pinned to your sides.","Curl without letting your wrists bend back.","Lower slowly — the top of the forearm does the work."]},
+ {day:"extras", name:"Wrist Curl", option:"Forearms supported on a bench or your thighs", sets:"3 × 15–20", muscle:"Forearms", equip:"Dumbbell / Barbell", pattern:"wristcurl", hl:"forearms", extra:true,
+  cues:["Only your wrists move — forearms stay glued down.","Let the weight roll to your fingertips, then curl it back up.","High reps and a full stretch beat heavy, partial reps here."]},
+ {day:"extras", name:"Cable Glute Kickback", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Glutes", equip:"Cable", pattern:"kickback", hl:"glutes", extra:true,
+  cues:["Hinge slightly and brace — your lower back stays still.","Kick straight back from the hip and squeeze the glute at the top.","Don't swing or arch to get the leg higher."]},
+ {day:"extras", name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back", equip:"Barbell", pattern:"rdl", hl:"lowerbackglutes", extra:true,
+  cues:["Soft knees, brace hard, and hinge your hips back with a flat back.","Stop when your torso is roughly parallel or your hamstrings say no.","Drive your hips through to stand — never round under the bar."]},
+ {day:"extras", name:"Cable Hip Abduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Outer Thigh", equip:"Cable", pattern:"hipabd", hl:"abductors", extra:true,
+  cues:["Stand tall holding the frame, working leg furthest from the pulley.","Sweep the leg out to the side, toes pointing forward.","Control it back across without letting your torso lean away."]},
+ {day:"extras", name:"Cable Hip Adduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Inner Thigh", equip:"Cable", pattern:"hipadd", hl:"adductors", extra:true,
+  cues:["Stand side-on with the working leg nearest the pulley.","Pull the leg across your body, squeezing the inner thigh.","Slow return — the stretch is part of the exercise."]},
+ {day:"extras", name:"Russian Twist", option:"Plate or dumbbell · feet down to start", sets:"3 × 12 / side", muscle:"Obliques", equip:"Plate / Dumbbell", pattern:"twist", hl:"obliques", extra:true,
+  cues:["Sit tall, lean back slightly, and rotate your whole ribcage — not just your arms.","Tap the weight beside each hip under control.","Lift your feet only once you can twist without rounding your back."]}
+];
+var ALL_EXERCISES = EXERCISES.concat(EXTRAS);
+EXTRAS.forEach(function(e,i){ e.id=EXERCISES.length+i; });
 
 /* ================= Animated figure engine =================
    Original mannequin, drawn and animated on canvas.
@@ -488,6 +532,20 @@ var FR={head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],hip:[120,93],knee:[
 function mix(base,over){ var o={},k; for(k in base)o[k]=base[k]; for(k in over)o[k]=over[k]; return P(o); }
 
 var PATTERNS={
+ frontraise:{props:["dumbbellOne"],a:mix(ST,{el:[124,80],wr:[127,104]}),
+                 b:mix(ST,{el:[143,60],wr:[168,58]})},
+ wristcurl:{props:["seat","dumbbellOne"],a:P({head:[92,48],neck:[91,64],sh:[92,69],el:[110,96],wr:[134,104],hip:[90,106],knee:[127,108],ank:[129,146]}),
+                 b:P({head:[92,48],neck:[91,64],sh:[92,69],el:[110,96],wr:[130,82],hip:[90,106],knee:[127,108],ank:[129,146]})},
+ straightarm:{props:["cableHighFront","barGrip"],a:P({head:[104,40],neck:[105,55],sh:[105,60],el:[138,44],wr:[170,28],hip:[102,94],knee:[108,124],ank:[106,154]}),
+                 b:P({head:[104,40],neck:[105,55],sh:[105,60],el:[122,86],wr:[136,110],hip:[102,94],knee:[108,124],ank:[106,154]})},
+ kickback:{props:["cableAnkle"],a:P({head:[148,52],neck:[133,61],sh:[128,65],el:[124,88],wr:[126,110],hip:[108,92],knee:[112,123],ank:[110,154],knee2:[106,122],ank2:[112,140]}),
+                 b:P({head:[148,52],neck:[133,61],sh:[128,65],el:[124,88],wr:[126,110],hip:[108,92],knee:[112,123],ank:[110,154],knee2:[80,104],ank2:[52,96]})},
+ hipabd:{props:["cableAnkle"],a:mix(FR,{el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104]}),
+                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[160,112],ank2:[188,128]})},
+ hipadd:{props:["cableAnkle"],a:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[160,112],ank2:[188,128]}),
+                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[116,124],ank2:[94,150]})},
+ twist:{props:["seatFront","dumbbellCenter"],a:P({head:[120,44],neck:[120,59],sh:[104,64],sh2:[136,64],el:[92,84],wr:[76,96],el2:[120,88],wr2:[88,100],hip:[120,104],knee:[98,118],ank:[96,150],knee2:[142,118],ank2:[144,150]}),
+                 b:P({head:[120,44],neck:[120,59],sh:[104,64],sh2:[136,64],el:[148,84],wr:[164,96],el2:[120,88],wr2:[152,100],hip:[120,104],knee:[98,118],ank:[96,150],knee2:[142,118],ank2:[144,150]})},
  pushup:{props:[],a:P({head:[180,104],neck:[163,111],sh:[158,115],el:[159,136],wr:[160,155],hip:[104,122],knee:[72,133],ank:[42,144],knee2:[70,138],ank2:[40,149]}),
                  b:P({head:[180,124],neck:[163,130],sh:[158,134],el:[139,145],wr:[160,155],hip:[104,137],knee:[72,144],ank:[42,150],knee2:[70,148],ank2:[40,154]})},
  bench:{props:["benchFlat","plateHands"],a:P({head:[56,102],neck:[74,107],sh:[82,107],el:[82,86],wr:[82,64],hip:[128,111],knee:[160,120],ank:[166,154]}),
@@ -678,6 +736,8 @@ function drawProps(ctx,j,props,layer,accent){
       case "cableFace": if(layer==="back"){ cableLine(ctx,[222,46],j.wr); ball(ctx,[222,46],5,"#39415c"); } break;
       case "cableKneel": if(layer==="back"){ cableLine(ctx,[176,10],j.wr); ball(ctx,[176,10],5,"#39415c"); } break;
       case "cableChop": if(layer==="back"){ cableLine(ctx,[226,18],j.wr); ball(ctx,[226,18],5,"#39415c"); } break;
+      case "cableHighFront": if(layer==="back"){ cableLine(ctx,[214,14],j.wr); ball(ctx,[214,14],5,"#39415c"); } break;
+      case "cableAnkle": if(layer==="back"){ cableLine(ctx,[218,150],j.ank2); ball(ctx,[218,150],5,"#39415c"); } break;
       case "reclineBench": if(layer==="back"){
         ctx.save(); ctx.translate(112,104); ctx.rotate(-0.55);
         ctx.fillStyle="#1c2233"; ctx.beginPath(); ctx.roundRect(-52,-5,96,10,5); ctx.fill();
@@ -714,7 +774,7 @@ function drawProps(ctx,j,props,layer,accent){
 
 function highlightSegs(j,hl,ex){
   var chest=[mid(j.neck,j.hip,.08),mid(j.neck,j.hip,.48)];
-  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise"].indexOf(ex.pattern)>-1;
+  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist"].indexOf(ex.pattern)>-1;
   function thigh(dx){ return [[[j.hip[0]+dx,j.hip[1]+2],[j.knee[0]+dx,j.knee[1]]],
                                [[j.hip[0]+dx,j.hip[1]+2],[j.knee2[0]+dx,j.knee2[1]]]]; }
   function upperArm(dx){ return [[[j.sh[0]+dx,j.sh[1]],[j.el[0]+dx,j.el[1]]],
@@ -734,6 +794,7 @@ function highlightSegs(j,hl,ex){
     case "triceps": return upperArm(front?0:-4);   /* back of the upper arm */
     case "biceps": return upperArm(front?0:4);     /* front of the upper arm */
     case "bicepsforearms": return upperArm(0).concat([[j.el,j.wr],[j.el2,j.wr2]]);
+    case "forearms": return [[j.el,j.wr],[j.el2,j.wr2]];
     case "back": case "lats": return [[mid(j.neck,j.hip,.05),mid(j.neck,j.hip,.75)]];
     case "lowerback": return [[mid(j.neck,j.hip,.55),j.hip]];
     case "lowerbackglutes":
@@ -834,6 +895,31 @@ function drawFigure(ctx,ex,phase){
   drawProps(ctx,j,pat.props,"front",accent);
 }
 
+
+/* Canonical muscle groups for the filter. An exercise can belong to
+   several groups (a dip is Chest and Triceps), so no group is a dead end. */
+var GROUP_MAP={
+  "Chest":["Chest"], "Upper Chest":["Chest","Upper Chest"],
+  "Shoulders":["Shoulders","Front Delts"], "Side Delts":["Shoulders","Side Delts"],
+  "Rear Delts":["Shoulders","Rear Delts"], "Rear Delts / Upper Back":["Shoulders","Rear Delts","Back","Traps"],
+  "Traps":["Traps"], "Triceps":["Triceps"], "Chest / Triceps":["Chest","Triceps"],
+  "Lower Back / Glutes":["Lower Back","Glutes"], "Lower Back":["Lower Back","Hamstrings"],
+  "Mid Back":["Back","Mid Back"], "Back":["Back","Mid Back"], "Lats":["Lats","Back"],
+  "Posterior Chain":["Hamstrings","Glutes","Lower Back"],
+  "Biceps":["Biceps"], "Biceps / Forearms":["Biceps","Forearms"],
+  "Forearms":["Forearms"], "Forearms / Biceps":["Forearms","Biceps"],
+  "Front Delts":["Shoulders","Front Delts"],
+  "Quads / Glutes":["Quads","Glutes"], "Quads":["Quads"], "Glutes":["Glutes"],
+  "Outer Thigh / Glutes":["Outer Thigh","Glutes"], "Outer Thigh":["Outer Thigh","Glutes"],
+  "Inner Thigh":["Inner Thigh"], "Hamstrings":["Hamstrings"], "Calves":["Calves"],
+  "Abs":["Abs","Core"], "Core":["Core","Abs"], "Obliques":["Obliques","Core"],
+  "Deep Core":["Core","Abs"]
+};
+var GROUP_ORDER=["Chest","Upper Chest","Shoulders","Front Delts","Side Delts","Rear Delts",
+  "Traps","Lats","Back","Mid Back","Lower Back","Biceps","Triceps","Forearms",
+  "Quads","Hamstrings","Glutes","Outer Thigh","Inner Thigh","Calves","Abs","Obliques","Core"];
+function groupsOf(ex){ return GROUP_MAP[ex.muscle]||[ex.muscle]; }
+
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), current:null,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
@@ -844,7 +930,7 @@ function checkSvg(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fil
 function copySvg(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'; }
 
 var daysRoot=document.getElementById("days");
-["push","pull","legs","core"].forEach(function(dayKey){
+["push","pull","legs","core","extras"].forEach(function(dayKey){
   var day=DAYS[dayKey];
   var section=el("section","day"); section.dataset.day=dayKey; section.id="day-"+dayKey;
   var head=el("div","day-head");
@@ -852,14 +938,23 @@ var daysRoot=document.getElementById("days");
   head.appendChild(el("span","day-sub",day.sub));
   head.appendChild(el("span","spacer"));
   var count=el("span","day-count"); count.id="count-"+dayKey; head.appendChild(count);
-  var copyBtn=el("button","copy-day"); copyBtn.type="button";
-  copyBtn.innerHTML=copySvg()+" Copy "+day.label+(dayKey==="core"?" finisher":" day");
-  copyBtn.addEventListener("click",function(){ copyText(dayText(dayKey), day.label+(dayKey==="core"?" finisher":" day")+" copied"); });
-  head.appendChild(copyBtn);
+  if(dayKey!=="extras"){
+    var copyBtn=el("button","copy-day"); copyBtn.type="button";
+    copyBtn.innerHTML=copySvg()+" Copy "+day.label+(dayKey==="core"?" finisher":" day");
+    copyBtn.addEventListener("click",function(){ copyText(dayText(dayKey), day.label+(dayKey==="core"?" finisher":" day")+" copied"); });
+    head.appendChild(copyBtn);
+  } else {
+    count.textContent=EXTRAS.length+" optional · not counted";
+  }
   section.appendChild(head);
+  if(dayKey==="extras"){
+    var note=el("p","extras-note");
+    note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques. <b>They are not part of Nabhila's 6-day split:</b> add one or two after a session if you like, or skip them entirely. They don't count toward the progress bar or the copied workout.";
+    section.appendChild(note);
+  }
 
   var grid=el("div","grid");
-  EXERCISES.filter(function(e){return e.day===dayKey;}).forEach(function(ex){
+  ALL_EXERCISES.filter(function(e){return e.day===dayKey;}).forEach(function(ex){
     var card=el("article","card"); card.dataset.day=dayKey; card.dataset.id=ex.id;
     var demo=el("div","demo");
     var canvas=document.createElement("canvas"); canvas.width=480; canvas.height=360;
@@ -867,12 +962,14 @@ var daysRoot=document.getElementById("days");
     canvas.setAttribute("aria-label","Animated demo of "+ex.name+", highlighting the "+ex.muscle.toLowerCase());
     demo.appendChild(canvas);
     demo.appendChild(el("span","sets-badge",ex.sets));
-    var check=el("button","check-btn"); check.type="button";
-    check.innerHTML=checkSvg();
-    check.setAttribute("aria-label","Mark "+ex.name+" as done");
-    check.setAttribute("aria-pressed","false");
-    check.addEventListener("click",function(ev){ ev.stopPropagation(); toggleDone(ex.id); });
-    demo.appendChild(check);
+    if(!ex.extra){
+      var check=el("button","check-btn"); check.type="button";
+      check.innerHTML=checkSvg();
+      check.setAttribute("aria-label","Mark "+ex.name+" as done");
+      check.setAttribute("aria-pressed","false");
+      check.addEventListener("click",function(ev){ ev.stopPropagation(); toggleDone(ex.id); });
+      demo.appendChild(check);
+    }
     card.appendChild(demo);
 
     var body=el("div","body");
@@ -882,6 +979,7 @@ var daysRoot=document.getElementById("days");
     tags.appendChild(el("span","tag muscle",ex.muscle));
     tags.appendChild(el("span","tag",ex.equip));
     if(ex.added) tags.appendChild(el("span","tag added","Added"));
+    if(ex.extra) tags.appendChild(el("span","tag extra","Extra · Optional"));
     body.appendChild(tags);
     body.appendChild(el("p","cue",ex.cues[0]));
     var hint=el("div","view-hint");
@@ -905,23 +1003,25 @@ var daysRoot=document.getElementById("days");
 
 /* muscle filter options */
 var muscleSel=document.getElementById("muscleFilter");
-Array.from(new Set(EXERCISES.map(function(e){return e.muscle;}))).sort().forEach(function(m){
-  var o=document.createElement("option"); o.value=m; o.textContent=m; muscleSel.appendChild(o);
+GROUP_ORDER.forEach(function(m){
+  var n=ALL_EXERCISES.filter(function(e){return groupsOf(e).indexOf(m)>-1;}).length;
+  if(!n) return;
+  var o=document.createElement("option"); o.value=m; o.textContent=m+" ("+n+")"; muscleSel.appendChild(o);
 });
 
 /* ---------- filtering ---------- */
 function matches(ex){
   if(state.day!=="all" && ex.day!==state.day) return false;
-  if(state.muscle && ex.muscle!==state.muscle) return false;
+  if(state.muscle && groupsOf(ex).indexOf(state.muscle)===-1) return false;
   if(state.query){
-    var hay=(ex.name+" "+(ex.option||"")+" "+ex.muscle+" "+ex.equip+" "+DAYS[ex.day].label).toLowerCase();
+    var hay=(ex.name+" "+(ex.option||"")+" "+ex.muscle+" "+groupsOf(ex).join(" ")+" "+ex.equip+" "+DAYS[ex.day].label+(ex.extra?" extra optional add-on":"")).toLowerCase();
     if(hay.indexOf(state.query)===-1) return false;
   }
   return true;
 }
 function applyFilters(){
   var anyVisible=false;
-  ["push","pull","legs","core"].forEach(function(dayKey){
+  ["push","pull","legs","core","extras"].forEach(function(dayKey){
     var section=document.getElementById("day-"+dayKey), shown=0;
     canvases.forEach(function(c){
       if(c.ex.day!==dayKey) return;
@@ -934,27 +1034,36 @@ function applyFilters(){
   });
   document.getElementById("empty").hidden=anyVisible;
 }
+function setDay(day){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.setAttribute("aria-selected", t.dataset.day===day?"true":"false");
+  });
+  state.day=day;
+}
 document.querySelectorAll(".tab").forEach(function(tab){
   tab.addEventListener("click",function(){
-    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected","false"); });
-    tab.setAttribute("aria-selected","true");
-    state.day=tab.dataset.day; applyFilters();
+    setDay(tab.dataset.day);
+    if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+    applyFilters();
   });
 });
 document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
   card.addEventListener("click",function(){
     var day=card.dataset.goto;
-    document.querySelectorAll(".tab").forEach(function(t){
-      t.setAttribute("aria-selected", t.dataset.day===day?"true":"false");
-    });
-    state.day=day; applyFilters();
+    setDay(day);
+    if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+    applyFilters();
     document.getElementById("day-"+day).scrollIntoView({behavior:"smooth",block:"start"});
   });
 });
 document.getElementById("search").addEventListener("input",function(ev){
   state.query=ev.target.value.trim().toLowerCase(); applyFilters();
 });
-muscleSel.addEventListener("change",function(){ state.muscle=muscleSel.value; applyFilters(); });
+muscleSel.addEventListener("change",function(){
+  state.muscle=muscleSel.value;
+  if(state.muscle) setDay("all"); /* muscle groups search plan + extras, never an empty day */
+  applyFilters();
+});
 document.getElementById("clearFilters").addEventListener("click",function(){
   state.query=""; state.muscle=""; state.day="all";
   document.getElementById("search").value=""; muscleSel.value="";
@@ -974,8 +1083,10 @@ function refreshProgress(){
     var done=state.done.has(c.ex.id);
     c.card.classList.toggle("done",done);
     var btn=c.card.querySelector(".check-btn");
-    btn.setAttribute("aria-pressed",done?"true":"false");
-    btn.setAttribute("aria-label",(done?"Mark not done: ":"Mark as done: ")+c.ex.name);
+    if(btn){
+      btn.setAttribute("aria-pressed",done?"true":"false");
+      btn.setAttribute("aria-label",(done?"Mark not done: ":"Mark as done: ")+c.ex.name);
+    }
   });
   ["push","pull","legs","core"].forEach(function(dayKey){
     var list=EXERCISES.filter(function(e){return e.day===dayKey;});
@@ -1030,10 +1141,10 @@ var sheetCanvas=document.getElementById("sheetCanvas");
 var sheetCtx=sheetCanvas.getContext("2d");
 function openSheet(id){
   state.current=id;
-  var ex=EXERCISES[id], day=DAYS[ex.day];
+  var ex=ALL_EXERCISES[id], day=DAYS[ex.day];
   document.documentElement.style.setProperty("--accent",day.color);
   var label=document.getElementById("sheetDay");
-  label.textContent=(ex.day==="core"?"Core Finisher · ":day.label+" Day · ")+day.sub; label.style.color=day.color;
+  label.textContent=ex.extra?("Extra · Optional add-on — not in the 6-day split"):(ex.day==="core"?"Core Finisher · ":day.label+" Day · ")+day.sub; label.style.color=day.color;
   document.getElementById("sheetTitle").textContent=ex.name;
   document.getElementById("sheetOption").textContent=ex.option||"";
   document.getElementById("sheetOption").style.display=ex.option?"":"none";
@@ -1043,6 +1154,7 @@ function openSheet(id){
   var m=el("span","tag muscle",ex.muscle); m.style.borderColor=day.color; m.style.color=day.color;
   tags.appendChild(m); tags.appendChild(el("span","tag",ex.equip));
   if(ex.added) tags.appendChild(el("span","tag added","Added staple"));
+  if(ex.extra) tags.appendChild(el("span","tag extra","Extra · Optional"));
   var cues=document.getElementById("sheetCues"); cues.innerHTML="";
   ex.cues.forEach(function(c){ cues.appendChild(el("li",null,c)); });
   syncSheetDone(); syncPlayBtn(); syncSpeedBtn();
@@ -1057,6 +1169,9 @@ function closeSheet(){
 }
 function syncSheetDone(){
   var btn=document.getElementById("sheetDone");
+  var cur=ALL_EXERCISES[state.current];
+  btn.style.display=(cur && cur.extra)?"none":"";
+  if(cur && cur.extra) return;
   var done=state.done.has(state.current);
   btn.textContent=done?"✓ Done — tap to undo":"Mark as done";
   btn.classList.toggle("is-done",done);
@@ -1076,8 +1191,10 @@ document.addEventListener("keydown",function(ev){
   if(ev.key==="ArrowLeft") stepSheet(-1);
 });
 function stepSheet(dir){
-  var next=(state.current+dir+EXERCISES.length)%EXERCISES.length;
-  openSheet(next);
+  var cur=ALL_EXERCISES[state.current];
+  var list=ALL_EXERCISES.filter(function(e){return e.day===cur.day;});
+  var i=list.indexOf(cur);
+  openSheet(list[(i+dir+list.length)%list.length].id);
 }
 document.getElementById("prevEx").addEventListener("click",function(){ stepSheet(-1); });
 document.getElementById("nextEx").addEventListener("click",function(){ stepSheet(1); });
@@ -1112,7 +1229,7 @@ function render(ts){
   });
   if(overlay.classList.contains("open") && state.current!=null){
     sheetCtx.setTransform(3,0,0,3,0,0);
-    drawFigure(sheetCtx,EXERCISES[state.current],phaseFor(EXERCISES[state.current],animTime));
+    drawFigure(sheetCtx,ALL_EXERCISES[state.current],phaseFor(ALL_EXERCISES[state.current],animTime));
   }
   requestAnimationFrame(render);
 }
