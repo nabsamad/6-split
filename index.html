@@ -414,7 +414,7 @@ var EXERCISES = [
   cues:["Start by pulling your shoulder blades down, then bend the elbows.","Bring the bar or V-bar handle to your upper chest, elbows driving down and back.","Control the bar all the way up to a full stretch."]},
  {day:"pull", name:"Pull-Up", option:"Overhand grip", sets:"5 × 10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
   cues:["Full hang at the bottom, chin clearly over the bar at the top.","Think elbows down to your ribs, not just pulling with your arms.","No swinging — strict reps build the back."]},
- {day:"pull", name:"Deadlift or Romanian Deadlift", option:"Choose one · barbell or dumbbell", sets:"3 × 8–10", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"hamstrings",
+ {day:"pull", name:"Deadlift or Romanian Deadlift", option:"Choose one · barbell or dumbbell", sets:"3 × 8–10", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"hamstringsglutes",
   cues:["Deadlift: set up with the weight on the floor each rep, chest up, push the floor away.","Romanian deadlift: start standing and hinge your hips back, weight skimming your legs.","Either way, keep your back flat and finish standing tall, glutes squeezed."]},
  {day:"pull", name:"Barbell or Dumbbell Row", sets:"3 × 10", muscle:"Back", equip:"Barbell / Dumbbell", pattern:"row", hl:"back",
   cues:["Hinge to about 45°, brace hard, and stay there.","Row the weight to your lower ribs, elbows skimming your sides.","Lower to straight arms without your torso bobbing."]},
@@ -429,11 +429,11 @@ var EXERCISES = [
  {day:"pull", name:"Incline Dumbbell Curl", option:"Bench at 45–60°", sets:"3 × 10–12", muscle:"Biceps", equip:"Dumbbell", pattern:"inclinecurl", hl:"biceps", added:true,
   cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down — the stretch is the point."]},
  /* ---- LEGS ---- */
- {day:"legs", name:"Barbell Squat", sets:"4 × 8–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quads",
+ {day:"legs", name:"Barbell Squat", sets:"4 × 8–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
   cues:["Big breath, brace, then sit down between your heels to about parallel or deeper if comfortable.","Knees track over toes; chest stays proud.","Drive the floor away and stand tall, glutes squeezed."]},
  {day:"legs", name:"Hip Thrust", sets:"4 × 8–15", muscle:"Glutes", equip:"Barbell / Bench", pattern:"hipthrust", hl:"glutes",
   cues:["Upper back on the bench, chin tucked, ribs down — move only from the hips.","Lock out with your shins vertical and squeeze hard.","Lower under control without letting the bar crash down."]},
- {day:"legs", name:"Split Squat / Lunge", option:"Per leg · dumbbell or bodyweight", sets:"3 × 8–12 / leg", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quads",
+ {day:"legs", name:"Split Squat / Lunge", option:"Per leg · dumbbell or bodyweight", sets:"3 × 8–12 / leg", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quadsglutes",
   cues:["Long stance, torso tall, most of your weight on the front leg.","Drop straight down until the back knee nearly touches.","Push through the front heel to stand."]},
  {day:"legs", name:"Hip Abductor Machine (Outer)", option:"Outer thigh · pads outside your knees, press outward", sets:"4 × 10–20", muscle:"Outer Thigh / Glutes", equip:"Machine", pattern:"abductor", hl:"abductors",
   cues:["Pads sit on the outside of your knees — this is the outer-thigh machine.","Sit tall (or lean slightly forward) and press your knees apart, outward against the pads.","Pause at the widest point and squeeze the outer glutes, then resist the pads on the way back in."]},
@@ -445,7 +445,7 @@ var EXERCISES = [
   cues:["Feet shoulder-width, whole foot pressed into the plate.","Lower as deep as you can while your hips and lower back stay pressed into the pad.","Press without slamming your knees into lockout."]},
  {day:"legs", name:"Hack Squat / Sumo Squat", option:"Hack machine, or sumo dumbbell as shown", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quads",
   cues:["Hack squat: back on the pad, feet shoulder-width on the platform, knees tracking over toes.","Sumo squat: wide stance, toes turned out, sit down between your hips with your chest up.","Either way, drive through your whole foot to stand."]},
- {day:"legs", name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"hamstrings",
+ {day:"legs", name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"hamstringsglutes",
   cues:["Soft knees, hips pushed way back, weight skimming your legs.","Stop when your hips can't travel back any further.","Snap the hips through and squeeze your glutes."]},
  {day:"legs", name:"Hamstring Curl", option:"Lying machine, as shown", sets:"3 × 10–12", muscle:"Hamstrings", equip:"Machine", pattern:"hamcurl", hl:"hamstrings",
   cues:["Hips pressed into the pad — don't let them lift.","Curl all the way up and squeeze your hamstrings.","Lower slowly to a full stretch."]},
@@ -655,7 +655,8 @@ function drawProps(ctx,j,props,layer,accent){
       case "cableCenter": if(layer==="back"){ cableLine(ctx,[120,8],mid(j.wr,j.wr2,.5)); ball(ctx,[120,8],5,"#39415c"); } break;
       case "plateHands": if(layer==="front") plate(ctx,j.wr,17); break;
       case "plateNeck": if(layer==="front") plate(ctx,[j.neck[0]-3,j.neck[1]+3],16); break;
-      case "plateHip": if(layer==="front") plate(ctx,[j.hip[0]+2,j.hip[1]-4],15); break;
+      /* bar sits across the FRONT of the hips, clear of the glute highlight behind/below */
+      case "plateHip": if(layer==="front") plate(ctx,[j.hip[0]+9,j.hip[1]-9],12); break;
       case "dumbbells": if(layer==="front"){ dumbbell(ctx,j.wr); dumbbell(ctx,j.wr2);} break;
       case "dumbbellOne": if(layer==="front") dumbbell(ctx,j.wr); break;
       case "dumbbellCenter": if(layer==="front") dumbbell(ctx,mid(j.wr,j.wr2,.5)); break;
@@ -718,6 +719,13 @@ function highlightSegs(j,hl,ex){
                                [[j.hip[0]+dx,j.hip[1]+2],[j.knee2[0]+dx,j.knee2[1]]]]; }
   function upperArm(dx){ return [[[j.sh[0]+dx,j.sh[1]],[j.el[0]+dx,j.el[1]]],
                                   [[j.sh2[0]+dx,j.sh2[1]],[j.el2[0]+dx,j.el2[1]]]]; }
+  /* glute cheek: behind the hip in side view; on the hip thrust the figure
+     is reclined, so the glute sits on the underside of the hip, clear of
+     the barbell plate across the front of the hips */
+  function gluteSeg(){
+    if(ex.pattern==="hipthrust") return [[j.hip[0]-10,j.hip[1]+4],[j.hip[0]+2,j.hip[1]+9]];
+    return [[j.hip[0]-9,j.hip[1]-2],[j.hip[0]-6,j.hip[1]+8]];
+  }
   switch(hl){
     case "chest": return [chest];
     case "chesttriceps": return [chest].concat(upperArm(-4));
@@ -728,17 +736,19 @@ function highlightSegs(j,hl,ex){
     case "bicepsforearms": return upperArm(0).concat([[j.el,j.wr],[j.el2,j.wr2]]);
     case "back": case "lats": return [[mid(j.neck,j.hip,.05),mid(j.neck,j.hip,.75)]];
     case "lowerback": return [[mid(j.neck,j.hip,.55),j.hip]];
-    case "lowerbackglutes": var g=[j.hip[0]-3,j.hip[1]];
-      return [[mid(j.neck,j.hip,.55),j.hip],[g,g]];
+    case "lowerbackglutes":
+      return [[mid(j.neck,j.hip,.55),j.hip],gluteSeg()];
     case "quads": return thigh(front?0:5);         /* front of the thigh */
+    case "quadsglutes": return thigh(5).concat([gluteSeg()]);
     case "hamstrings": return thigh(-5);           /* back of the thigh */
-    case "abductors": /* outer thigh: highlight runs down the outside of each leg */
-      return [[[j.hip[0]-7,j.hip[1]],[j.knee[0]-6,j.knee[1]]],
-              [[j.hip[0]+7,j.hip[1]],[j.knee2[0]+6,j.knee2[1]]]];
+    case "hamstringsglutes": return thigh(-5).concat([gluteSeg()]);
+    case "abductors": /* outer glute + outer thigh: from the outside of each hip down the leg */
+      return [[[j.hip[0]-12,j.hip[1]-5],[j.knee[0]-6,j.knee[1]]],
+              [[j.hip[0]+12,j.hip[1]-5],[j.knee2[0]+6,j.knee2[1]]]];
     case "adductors": /* inner thigh: highlight runs down the inside of each leg */
       return [[[j.hip[0]-2,j.hip[1]+4],[j.knee[0]+6,j.knee[1]]],
               [[j.hip[0]+2,j.hip[1]+4],[j.knee2[0]-6,j.knee2[1]]]];
-    case "glutes": var gl=[j.hip[0]-4,j.hip[1]]; return [[gl,gl]];
+    case "glutes": return [gluteSeg()];
     case "core": case "obliques": return [[mid(j.neck,j.hip,.18),mid(j.neck,j.hip,.85)]];
     case "calves": return [[[j.knee[0]-3,j.knee[1]],[j.ank[0]-3,j.ank[1]]],
                             [[j.knee2[0]-3,j.knee2[1]],[j.ank2[0]-3,j.ank2[1]]]];
@@ -749,7 +759,8 @@ function highlightSegs(j,hl,ex){
 /* Which end of the loop is peak contraction? 0 = pose A, 1 = pose B.
    Presses/squats peak at lockout (A); pulls/curls peak pulled in (B). */
 var PEAK={pushup:0,bench:0,incline:0,dip:0,squat:0,split:0,sumo:0,
-          hinge:0,rdl:0,legpress:1,plank:0.5,deadbug:1};
+          hinge:0,rdl:0,legpress:1,plank:0.5,deadbug:1,
+          hipthrust:1,backext:1,abductor:1}; /* glutes peak at lockout / top / widest */
 var REDUCED_MOTION=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function drawFigure(ctx,ex,phase){
