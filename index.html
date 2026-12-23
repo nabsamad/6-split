@@ -104,7 +104,7 @@
   button{ cursor:pointer; min-height:2.25rem; }
   :focus-visible{ outline:2px solid var(--sage-dark); outline-offset:2px; }
 
-  .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 72px; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 176px; }
 
   /* ---------- Hero ---------- */
   .hero{ padding:44px 0 8px; position:relative; }
@@ -206,6 +206,109 @@
   .finish-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00; border-color:transparent;
     box-shadow:0 10px 30px rgba(154,116,20,.30); animation:finishPulse 1.6s ease-in-out infinite; }
   .finish-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); animation:none; box-shadow:none; }
+  .finish-btn:disabled{ cursor:default; }
+  .finish-btn.ready:disabled{ opacity:.55; animation:none; }
+  .today-completed-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .today-completed-actions[hidden]{ display:none; }
+  .today-completed-actions .btn{ min-height:50px; padding:11px 22px; font-size:15px; }
+  .today-completed-actions .btn.edit-today{ background:var(--sage-btn); border-color:transparent;
+    color:var(--on-sage-btn); font-weight:900; }
+  .today-completed-actions .btn.undo-today{ background:transparent; border-color:var(--push); color:var(--push); }
+  .today-completed-actions .btn.undo-today.armed{ background:var(--push); color:var(--on-accent); font-weight:900; }
+  .today-completed-actions .btn[hidden]{ display:none; }
+  .chip:disabled{ opacity:.5; cursor:default; }
+  /* sticky complete bar: appears once Today's Workout scrolls away,
+     so finishing is always one tap while training */
+  .complete-bar{ position:fixed; z-index:60; left:12px; right:12px;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:720px; margin:0 auto; background:var(--panel);
+    border:1px solid var(--line); border-radius:22px; padding:10px;
+    box-shadow:0 18px 44px rgba(var(--shadow-rgb),.28);
+    transform:translateY(140%); opacity:0; pointer-events:none;
+    transition:transform .3s ease, opacity .3s ease; }
+  .complete-bar.show{ transform:translateY(0); opacity:1; pointer-events:auto; }
+  .complete-bar-hint{ display:block; text-align:center; color:var(--muted);
+    font-size:13.5px; font-weight:700; line-height:1.45; padding:2px 8px 8px; }
+  .complete-bar-hint[hidden]{ display:none; }
+  .complete-bar-btn{ width:100%; border:0; border-radius:16px; min-height:58px;
+    font-size:17px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
+    background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; gap:10px; padding:13px 18px; }
+  .complete-bar-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
+    border-color:transparent; box-shadow:0 10px 30px rgba(154,116,20,.30); }
+  .complete-bar-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); }
+  .complete-bar-btn:disabled{ cursor:default; opacity:.75; }
+  .complete-card{ text-align:left; }
+  .complete-card h2{ font-size:clamp(26px,6vw,36px); }
+  .complete-card .cel-sub{ margin-left:0; }
+  .skipped-list{ margin:16px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+  .skipped-list li{ display:flex; gap:10px; align-items:flex-start; color:var(--body-soft);
+    font-size:15px; line-height:1.5; border:1px solid var(--line); background:var(--panel2);
+    border-radius:12px; padding:10px 14px; }
+  .skipped-list li .skip-x{ color:var(--push); font-weight:900; flex:0 0 auto; }
+  .complete-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .complete-actions .btn{ min-height:54px; padding:12px 24px; font-size:15.5px; }
+  .complete-actions .btn.gold{ background:linear-gradient(90deg,#dcbc55,#c08a2d);
+    border-color:transparent; color:#2a1e00; font-weight:900; flex:1 1 auto; justify-content:center; }
+  .start-btn{ width:100%; margin-top:18px; border:0; border-radius:16px; min-height:62px;
+    font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
+    background:var(--sage-btn); color:var(--on-sage-btn);
+    display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px;
+    box-shadow:0 12px 28px rgba(var(--shadow-rgb),.18); }
+  .start-btn.resume{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
+    box-shadow:0 10px 30px rgba(154,116,20,.30); }
+  .start-btn[hidden]{ display:none; }
+  .start-btn + .finish-btn{ margin-top:10px; }
+  /* ---------- dedicated workout session page ---------- */
+  .session-view{ position:fixed; inset:0; z-index:70; overflow-y:auto;
+    background:linear-gradient(180deg,var(--bg-top) 0,var(--bg) 320px); background-color:var(--bg);
+    color:var(--text); }
+  .session-view[hidden]{ display:none; }
+  .session-inner{ max-width:760px; margin:0 auto; padding:0 18px 0; min-height:100%; display:flex; flex-direction:column; }
+  .session-head{ position:sticky; top:0; z-index:5; padding:16px 0 14px;
+    background:var(--toolbar-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line); margin:0 -18px; padding-left:18px; padding-right:18px; }
+  .session-head-row{ display:flex; align-items:center; gap:10px; }
+  .session-min{ border:1px solid var(--line); background:var(--panel); color:var(--text);
+    border-radius:999px; min-height:46px; padding:9px 16px; font-weight:800; font-size:14.5px;
+    display:inline-flex; align-items:center; gap:7px; }
+  .session-head-row .spacer{ flex:1; }
+  .session-title{ margin:16px 0 0; font-size:clamp(34px,8vw,52px); font-weight:900;
+    text-transform:uppercase; letter-spacing:-.01em; line-height:1; }
+  .session-sub{ color:var(--muted); font-size:15px; line-height:1.55; margin:10px 0 0; }
+  .session-progress{ display:flex; align-items:center; gap:14px; margin-top:16px; }
+  .session-progress .progress-track{ height:12px; }
+  .session-fill{ height:100%; width:0%; border-radius:99px; transition:width .45s ease; }
+  .session-count{ font-family:"IBM Plex Mono",monospace; font-size:14px; color:var(--muted); white-space:nowrap; }
+  .session-body{ flex:1; padding:8px 0 24px; }
+  .session-body .logger-ex-section h3{ font-size:15px; }
+  .session-row-wrap{ display:flex; gap:8px; align-items:stretch; }
+  .session-row-wrap .logger-ex{ flex:1 1 auto; min-height:64px; }
+  .session-row-wrap .logger-ex .ex-name{ font-size:16.5px; }
+  .session-demo-btn{ flex:0 0 auto; width:58px; min-height:64px; border-radius:14px;
+    border:1.5px solid var(--line); background:var(--panel); color:var(--sage-strong);
+    display:grid; place-items:center; padding:0; }
+  .session-demo-btn:hover{ border-color:var(--hover-line); }
+  .session-core-toggle{ margin-top:18px; }
+  .session-foot{ position:sticky; bottom:0; z-index:5; margin:0 -18px;
+    padding:12px 18px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--panel); border-top:1px solid var(--line);
+    box-shadow:0 -14px 34px rgba(var(--shadow-rgb),.14); }
+  .session-foot-hint{ display:block; text-align:center; color:var(--muted);
+    font-size:13.5px; font-weight:700; padding:0 8px 9px; }
+  .session-foot-hint[hidden]{ display:none; }
+  .session-complete-btn{ width:100%; border:0; border-radius:16px; min-height:62px;
+    font-size:18px; font-weight:900; text-transform:uppercase; letter-spacing:.01em;
+    background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; }
+  .session-complete-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
+    border-color:transparent; box-shadow:0 10px 30px rgba(154,116,20,.30); }
+  .session-complete-btn:disabled{ cursor:default; opacity:.75; }
+  .session-discard{ display:block; margin:10px auto 0; background:none; border:0;
+    color:var(--push); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
+    text-decoration:underline; text-underline-offset:3px; }
+  .session-discard.armed{ background:var(--push); color:var(--on-accent);
+    border-radius:999px; text-decoration:none; }
   @keyframes finishPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.015); } }
   .today-note{ color:var(--muted); font-size:14px; line-height:1.55; margin:14px 0 0; }
   .today-note button{ background:none; border:0; padding:2px 0; color:var(--sage-strong); font-weight:800; font-size:14px; text-decoration:underline; min-height:0; }
@@ -231,7 +334,7 @@
     border-radius:999px; padding:10px 18px; min-height:44px; font-size:14.5px; }
   .history-strip{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:14px; }
   @media (min-width:760px){ .history-strip{ grid-template-columns:repeat(14,1fr); } }
-  .hist-day{ height:68px; border:1px solid var(--line); background:var(--panel); border-radius:14px;
+  .hist-day{ height:76px; border:1px solid var(--line); background:var(--panel); border-radius:14px;
     padding:8px 3px; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:2px; text-align:center; min-width:0; }
   button.hist-day:hover{ border-color:var(--hover-line); }
@@ -286,6 +389,54 @@
   .logger-actions .btn.remove-log{ background:transparent; border-color:var(--push); color:var(--push); }
   .logger-actions .btn.remove-log.armed{ background:var(--push); color:var(--on-accent); font-weight:900; }
   .logger-actions .btn[hidden]{ display:none; }
+  /* exercise picker inside the logger: full workout pre-checked,
+     uncheck what was skipped; confirm stays pinned while it scrolls */
+  .logger-ex-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; }
+  .logger-ex-head .logger-label{ margin-bottom:0; }
+  .logger-ex-count{ margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:13.5px;
+    font-weight:600; color:var(--sage-strong); white-space:nowrap; }
+  .logger-ex-hint{ color:var(--faint); font-size:13.5px; line-height:1.55; margin:8px 0 0; }
+  .logger-ex-quick{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .logger-ex-quick button{ border:1px solid var(--line); background:transparent; color:var(--muted);
+    border-radius:999px; padding:8px 16px; font-weight:700; font-size:13.5px; min-height:40px; }
+  .logger-ex-quick button:hover{ color:var(--text); border-color:var(--hover-line); }
+  .logger-ex-section{ margin-top:16px; }
+  .logger-ex-section h3{ margin:0 0 8px; font-size:13px; font-weight:900; letter-spacing:.08em;
+    text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .logger-ex-section h3 .dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+  .logger-ex-section h3 .sec-count{ margin-left:auto; font-family:"IBM Plex Mono",monospace;
+    font-size:12.5px; letter-spacing:0; color:var(--faint); text-transform:none; }
+  .logger-ex-list{ display:grid; gap:8px; }
+  .logger-ex{ display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    min-height:54px; padding:10px 14px; border-radius:14px;
+    border:1.5px solid var(--line); background:var(--panel); transition:border-color .15s, background-color .15s; }
+  .logger-ex:hover{ border-color:var(--hover-line); }
+  .logger-ex .ex-check{ flex:0 0 auto; width:28px; height:28px; border-radius:50%;
+    border:1.5px solid var(--check-border); display:grid; place-items:center; color:transparent; }
+  .logger-ex .ex-text{ flex:1 1 auto; min-width:0; }
+  .logger-ex .ex-name{ display:block; font-weight:700; font-size:15px; line-height:1.3; color:var(--muted); }
+  .logger-ex .ex-meta{ display:block; font-family:"IBM Plex Mono",monospace; font-size:12.5px;
+    color:var(--faint); margin-top:2px; }
+  .logger-ex[aria-pressed="true"]{ border-color:var(--sage); background:var(--added-bg); }
+  .logger-ex[aria-pressed="true"] .ex-check{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
+  .logger-ex[aria-pressed="true"] .ex-name{ color:var(--text); }
+  .logger-extras-toggle{ width:100%; margin-top:16px; border:1.5px dashed var(--line); background:transparent;
+    color:var(--muted); font-weight:800; font-size:14.5px; border-radius:14px; min-height:52px;
+    padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .logger-extras-toggle:hover{ color:var(--text); border-color:var(--hover-line); }
+  .logger-extras-toggle .chev{ transition:transform .2s; flex:0 0 auto; }
+  .logger-extras-toggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
+  .logger-zero-hint{ margin-top:14px; color:var(--push); font-size:14.5px; font-weight:700; line-height:1.5; }
+  .logger-zero-hint[hidden]{ display:none; }
+  .dup-notice .dup-list{ display:block; margin-top:8px; font-size:13.5px; color:var(--muted); line-height:1.6; }
+  .hist-day .hd-count{ font-family:"IBM Plex Mono",monospace; font-size:10px; color:var(--faint); line-height:1.1; }
+  /* pinned confirm bar: logging a full workout stays one tap,
+     no scrolling past the checklist to reach it */
+  .logger-card .logger-actions{ position:sticky; bottom:-28px; z-index:5;
+    margin:24px -28px -28px; padding:14px 20px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--panel); border-top:1px solid var(--line); }
+  .logger-card .logger-actions .btn{ padding:12px 18px; }
+  .logger-card .logger-actions .btn.primary-log{ flex:1 1 auto; justify-content:center; }
 
   /* ---------- Trophy case ---------- */
   .trophies{ margin-top:44px; }
@@ -566,7 +717,7 @@
 
   .toast{
     position:fixed; left:50%; transform:translate(-50%, 20px); z-index:100;
-    bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     background:var(--text); color:var(--toast-text); font-weight:700; font-size:14.5px;
     border-radius:999px; padding:12px 22px; opacity:0; pointer-events:none; transition:all .3s ease;
     box-shadow:0 12px 36px rgba(var(--shadow-rgb),.35); max-width:calc(100vw - 36px); text-align:center;
@@ -583,7 +734,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    .progress-fill, .toast, .today-fill, .next-award .na-fill{ transition:none; }
+    .progress-fill, .toast, .today-fill, .next-award .na-fill, .complete-bar{ transition:none; }
     .finish-btn.ready, .trophy-svg, .trophy-wrap::before, .confetti{ animation:none; }
     html.theme-ready body, html.theme-ready .card, html.theme-ready .today,
     html.theme-ready .badge, html.theme-ready .week-day, html.theme-ready .toolbar,
@@ -597,7 +748,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="homeView">
   <header class="hero">
     <div class="hero-top">
       <p class="kicker">By Nabhila · 6-Day Split</p>
@@ -612,7 +763,7 @@
     </div>
     <h1>6<span class="slash">/</span>SPLIT</h1>
     <p class="byline">Nabhila's <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
-    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Check exercises off as you train, finish the workout to claim your trophy, and build your streak — rest days don't break it. Every exercise has its own animated demo; tap any card for a bigger view and form cues.</p>
+    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Check exercises off as you train, tap Complete workout whenever you're done — even if you skipped a few — claim your trophy, and build your streak. Rest days don't break it. Every exercise has its own animated demo; tap any card for a bigger view and form cues.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
@@ -638,7 +789,7 @@
     <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
   </div>
 
-  <section class="today" aria-labelledby="todayTitle">
+  <section class="today" id="todaySection" aria-labelledby="todayTitle">
     <div class="today-head">
       <h2 id="todayTitle">Today's Workout</h2>
       <span class="today-date" id="todayDate"></span>
@@ -656,8 +807,14 @@
       <div class="progress-track"><div class="today-fill" id="todayFill"></div></div>
       <span class="today-count" id="todayCount"></span>
     </div>
+    <button class="start-btn" id="startBtn" type="button"></button>
     <button class="finish-btn" id="finishBtn" type="button"></button>
     <p class="today-note" id="todayNote"></p>
+    <div class="today-completed-actions" id="todayCompletedActions" hidden>
+      <button class="btn edit-today" id="editTodayBtn" type="button">Edit exercises</button>
+      <button class="btn undo-today" id="undoTodayBtn" type="button">Undo workout</button>
+      <button class="btn" id="cancelEditBtn" type="button" hidden>Cancel edit</button>
+    </div>
     <div class="today-stats">
       <div class="tstat"><div class="num" id="statStreak">0</div><div class="lbl">Current streak</div></div>
       <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
@@ -671,7 +828,7 @@
         <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
       </div>
       <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
-      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to replace or remove it. The ringed day is today.</p>
+      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to see its exercises, replace it, or remove it. The ringed day is today.</p>
     </div>
     <div class="today-actions">
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
@@ -804,8 +961,8 @@
 <div class="celebrate" id="loggerSheet" role="dialog" aria-modal="true" aria-labelledby="loggerTitle">
   <div class="celebrate-card logger-card">
     <p class="cel-kicker">Log a past workout</p>
-    <h2 id="loggerTitle">Forgot to track it?</h2>
-    <p class="cel-sub">Pick the day you actually trained, up to 30 days back. It banks on that date, and your streak, totals and awards recalculate around it.</p>
+    <h2 id="loggerTitle" tabindex="-1">Forgot to track it?</h2>
+    <p class="cel-sub">Pick the day you actually trained, up to 30 days back, then uncheck anything you skipped. It banks on that date, and your streak, totals and awards recalculate around it.</p>
     <div class="logger-field">
       <label for="loggerDate">Date trained</label>
       <input class="logger-date" id="loggerDate" type="date">
@@ -826,11 +983,81 @@
       </div>
     </div>
     <div class="dup-notice" id="loggerDup" hidden></div>
+    <div class="logger-field">
+      <div class="logger-ex-head">
+        <span class="logger-label" id="loggerExLabel">Exercises completed</span>
+        <span class="logger-ex-count" id="loggerExCount" aria-live="polite"></span>
+      </div>
+      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped; a partial workout still counts, it just logs honestly.</p>
+      <div class="logger-ex-quick">
+        <button type="button" id="loggerSelectAll">Select all</button>
+        <button type="button" id="loggerClearAll">Clear</button>
+      </div>
+      <div id="loggerExList" role="group" aria-labelledby="loggerExLabel"></div>
+      <button class="logger-extras-toggle" type="button" id="loggerExtrasToggle" aria-expanded="false" aria-controls="loggerExtrasList">
+        <span id="loggerExtrasLabel">Add extras (optional)</span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <div id="loggerExtrasList" hidden></div>
+      <p class="logger-zero-hint" id="loggerZeroHint" hidden></p>
+    </div>
     <p class="logger-error" id="loggerError" hidden></p>
     <div class="logger-actions">
       <button class="btn primary-log" id="loggerConfirm" type="button">Log workout</button>
-      <button class="btn remove-log" id="loggerRemove" type="button" hidden>Remove logged workout</button>
       <button class="btn" id="loggerCancel" type="button">Cancel</button>
+      <button class="btn remove-log" id="loggerRemove" type="button" hidden>Remove logged workout</button>
+    </div>
+  </div>
+</div>
+
+<section class="session-view" id="sessionView" hidden aria-labelledby="sessionTitle">
+  <div class="session-inner">
+    <div class="session-head">
+      <div class="session-head-row">
+        <button class="session-min" id="sessionMinimise" type="button" aria-label="Minimise workout and go back home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          Minimise
+        </button>
+        <span class="spacer"></span>
+      </div>
+      <h2 class="session-title" id="sessionTitle" tabindex="-1">Push day</h2>
+      <p class="session-sub" id="sessionSub"></p>
+      <div class="session-progress" aria-live="polite">
+        <div class="progress-track"><div class="session-fill" id="sessionFill"></div></div>
+        <span class="session-count" id="sessionCount"></span>
+      </div>
+    </div>
+    <div class="session-body">
+      <div id="sessionExList"></div>
+      <button class="chip core-toggle session-core-toggle" type="button" id="sessionCoreToggle" aria-pressed="false">+ Add core finisher</button>
+      <button class="logger-extras-toggle" type="button" id="sessionExtrasToggle" aria-expanded="false" aria-controls="sessionExtrasList">
+        <span id="sessionExtrasLabel">Add extras (optional)</span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <div id="sessionExtrasList" hidden></div>
+    </div>
+    <div class="session-foot">
+      <span class="session-foot-hint" id="sessionFootHint" hidden></span>
+      <button class="session-complete-btn" id="sessionCompleteBtn" type="button"></button>
+      <button class="session-discard" id="sessionDiscard" type="button">Discard workout</button>
+    </div>
+  </div>
+</section>
+
+<div class="complete-bar" id="completeBar" aria-live="polite">
+  <span class="complete-bar-hint" id="completeBarHint" hidden></span>
+  <button class="complete-bar-btn" id="completeBarBtn" type="button"></button>
+</div>
+
+<div class="celebrate" id="completeSheet" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+  <div class="celebrate-card complete-card">
+    <p class="cel-kicker">Complete workout</p>
+    <h2 id="completeTitle" tabindex="-1">Finish with 9 of 11?</h2>
+    <p class="cel-sub" id="completeSub"></p>
+    <ul class="skipped-list" id="completeSkipped"></ul>
+    <div class="complete-actions">
+      <button class="btn gold" id="completeConfirm" type="button">Complete workout</button>
+      <button class="btn" id="completeKeepGoing" type="button">Keep going</button>
     </div>
   </div>
 </div>
@@ -1419,7 +1646,9 @@ if(!Array.isArray(workoutHistory)) workoutHistory=[];
 workoutHistory=workoutHistory.filter(function(h){ return h && typeof h.date==="string" && DAYS[h.day]; });
 function saveSession(){
   storeSet("six.v1.session",{ date:todayKey(), done:Array.from(state.done),
-    session:state.session, includeCore:state.includeCore });
+    session:state.session, includeCore:state.includeCore,
+    extrasDone:Array.from(state.extrasDone||[]),
+    workout:state.workout||null });
 }
 function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
 
@@ -1515,16 +1744,29 @@ function syncSoundUI(){
 })();
 
 /* ================= UI ================= */
-var state={ day:"all", query:"", muscle:"", done:new Set(), current:null,
-            session:"push", includeCore:false,
+var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
+            current:null, session:"push", includeCore:false, editing:null,
+            undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
+            sessionExtrasOpen:false,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
 if(savedSession && savedSession.date===todayKey()){
   /* same day: restore check-offs; a new day starts fresh, streak history kept */
   (savedSession.done||[]).forEach(function(id){
     if(EXERCISES.some(function(e){return e.id===id;})) state.done.add(id);
   });
+  (savedSession.extrasDone||[]).forEach(function(id){
+    if(EXTRAS.some(function(e){return e.id===id;})) state.extrasDone.add(id);
+  });
   if(DAYS[savedSession.session] && savedSession.session!=="extras") state.session=savedSession.session;
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
+  /* an in-progress workout survives closing the app: checks and selections
+     intact, offered as Resume on the home screen. No time is tracked. */
+  var w=savedSession.workout;
+  if(w && DAYS[w.day] && w.day!=="extras"){
+    state.workout={ day:w.day, core:!!w.core && w.day!=="core" };
+    state.session=w.day;
+    state.includeCore=state.workout.core;
+  }
 }
 var canvases=[]; /* {canvas, ctx, ex, visible, scale} */
 
@@ -1682,15 +1924,11 @@ document.getElementById("clearFilters").addEventListener("click",function(){
 
 /* ---------- done / progress ---------- */
 function toggleDone(id){
-  var wasComplete=sessionProgress().complete;
   if(state.done.has(id)){ state.done.delete(id); playSound("uncheck"); }
   else { state.done.add(id); playSound("check"); }
   saveSession();
   refreshProgress();
-  /* checking the final required exercise finishes the workout */
-  if(!wasComplete && sessionProgress().complete && canCreditSession()){
-    setTimeout(function(){ finishWorkout(); },450);
-  }
+  /* completing is always an explicit tap on Complete workout */
 }
 function refreshProgress(){
   canvases.forEach(function(c){
@@ -1835,20 +2073,49 @@ function sessionProgress(){
   var done=list.filter(function(e){return state.done.has(e.id);}).length;
   return { list:list, done:done, total:list.length, complete:done===list.length };
 }
+function sessionCounts(){
+  var main=EXERCISES.filter(function(e){return e.day===state.session;});
+  var core=(state.includeCore && state.session!=="core")
+    ? EXERCISES.filter(function(e){return e.day==="core";}) : [];
+  var list=main.concat(core);
+  var doneList=list.filter(function(e){return state.done.has(e.id);});
+  var extrasList=EXTRAS.filter(function(e){return state.extrasDone.has(e.id);});
+  return { main:main, core:core, list:list, doneList:doneList,
+    skipped:list.filter(function(e){return !state.done.has(e.id);}),
+    mainDone:main.filter(function(e){return state.done.has(e.id);}).length,
+    coreDone:core.filter(function(e){return state.done.has(e.id);}).length,
+    extrasList:extrasList, extrasDone:extrasList.length,
+    done:doneList.length, total:list.length,
+    complete:doneList.length===list.length };
+}
 function creditedToday(day){
   return workoutHistory.some(function(h){ return h.date===todayKey() && h.day===day; });
 }
 function coreCreditedToday(){
   return workoutHistory.some(function(h){ return h.date===todayKey() && (h.day==="core"||h.core); });
 }
-function canCreditSession(){
-  if(!creditedToday(state.session)) return true;
-  /* main day already banked, but a core finisher can still be claimed */
-  return state.includeCore && state.session!=="core" && !coreCreditedToday();
+function todayEntryFor(day){
+  return workoutHistory.filter(function(h){
+    return h.date===todayKey() && h.day===day; })[0]||null;
 }
+function todayCompleted(){
+  /* the banked entry for the selected session, if any; a core finisher
+     banked inside a main-day entry counts for the Core session too */
+  var entry=todayEntryFor(state.session);
+  if(entry) return { entry:entry, viaCore:false };
+  if(state.session==="core"){
+    var combined=workoutHistory.filter(function(h){
+      return h.date===todayKey() && h.day!=="core" && h.core; })[0];
+    if(combined) return { entry:combined, viaCore:true };
+  }
+  return null;
+}
+function canCreditSession(){ return !state.editing && !todayCompleted(); }
 function setSession(day,syncFilter){
+  if(state.editing && day!==state.session) return; /* finish or cancel the edit first */
   state.session=day;
   if(day==="core") state.includeCore=false;
+  state.undoArmed=false;
   saveSession();
   if(syncFilter){
     setDay(day);
@@ -1860,11 +2127,139 @@ function setSession(day,syncFilter){
 function sessionLabel(){
   return state.session==="core" ? "Core finisher" : DAYS[state.session].label+" day";
 }
+function entryLabel(entry){
+  var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label+" day";
+  if(entry.core && entry.day!=="core") label+=" + core finisher";
+  return label;
+}
+function loadEntryIntoCheckoffs(entry){
+  /* restore the entry's selections, keeping check-offs from other days */
+  var planned=plannedExercises(entry.day,true);
+  planned.forEach(function(e){ state.done.delete(e.id); });
+  var detail=entryExerciseList(entry);
+  state.extrasDone.clear();
+  if(detail){
+    detail.forEach(function(item){
+      if(EXERCISES.some(function(e){return e.id===item.id;})) state.done.add(item.id);
+      if(EXTRAS.some(function(e){return e.id===item.id;})) state.extrasDone.add(item.id);
+    });
+  } else {
+    plannedExercises(entry.day,entry.core).forEach(function(e){ state.done.add(e.id); });
+  }
+}
+function startEditToday(){
+  var done=todayCompleted();
+  if(!done) return;
+  var entry=done.entry;
+  state.session=entry.day;
+  state.includeCore=entry.day!=="core" && !!entry.core;
+  state.editing={ date:entry.date, day:entry.day, ts:entry.ts||null };
+  state.undoArmed=false;
+  loadEntryIntoCheckoffs(entry);
+  saveSession();
+  setDay(entry.day);
+  if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+  applyFilters();
+  refreshProgress();
+  playSound("click");
+  sessionScrollTop=0;
+  openSessionView();
+}
+function cancelEditToday(){
+  if(!state.editing) return;
+  var entry=workoutHistory.filter(function(h){
+    return h.date===state.editing.date && h.day===state.editing.day; })[0];
+  state.editing=null;
+  if(entry){
+    state.includeCore=entry.day!=="core" && !!entry.core;
+    loadEntryIntoCheckoffs(entry);
+  }
+  saveSession();
+  closeSessionView();
+  refreshProgress();
+  playSound("click");
+  toast("Edit cancelled — today's workout is unchanged");
+}
+function undoToday(){
+  var done=todayCompleted();
+  if(!done) return;
+  if(!state.undoArmed){
+    state.undoArmed=true;
+    playSound("click");
+    renderToday();
+    return;
+  }
+  var entry=done.entry, label=entryLabel(entry);
+  workoutHistory=workoutHistory.filter(function(h){ return h!==entry; });
+  saveHistory();
+  state.undoArmed=false;
+  /* keep the check-offs so it can be re-completed right away */
+  state.session=entry.day;
+  state.includeCore=entry.day!=="core" && !!entry.core;
+  loadEntryIntoCheckoffs(entry);
+  saveSession();
+  var after=awardState(workoutHistory);
+  refreshProgress(); renderTrophies();
+  playSound("uncheck");
+  toast("Undone — "+label+" removed from today, streak now "+after.stats.current);
+}
+var completeBarVisible=false;
+function workoutMismatch(){
+  return !!(state.workout && !state.editing && state.workout.day!==state.session);
+}
+function workoutDayLabel(day,core){
+  return (day==="core"?"Core finisher":DAYS[day].label+" day")+
+    (core&&day!=="core"?" + core":"");
+}
+function renderCompleteBar(p,completed,s){
+  var bar=document.getElementById("completeBar");
+  var btn=document.getElementById("completeBarBtn");
+  var hint=document.getElementById("completeBarHint");
+  btn.classList.remove("ready","credited");
+  btn.disabled=false;
+  if(workoutMismatch()){
+    hint.hidden=false;
+    hint.textContent=workoutDayLabel(state.workout.day,state.workout.core)+
+      " workout in progress";
+    btn.innerHTML=icon("zap",20)+" Resume workout";
+    btn.classList.add("ready");
+  } else if(state.editing){
+    hint.hidden=false;
+    hint.textContent="Editing today's "+sessionLabel()+" — saving updates it, no double-counting";
+    btn.innerHTML=icon("check",20)+" Save changes · "+p.done+" of "+p.total;
+    btn.classList.toggle("ready",p.mainDone>0);
+    btn.disabled=p.mainDone===0;
+    if(p.mainDone===0) hint.textContent="Check off an exercise to save";
+  } else if(completed){
+    var c=entryCounts(completed.entry);
+    hint.hidden=false;
+    hint.textContent="✓ "+entryLabel(completed.entry)+" completed · "+
+      c.done+" of "+c.total+" exercises · "+s.current+"-day streak";
+    btn.innerHTML=icon("check",20)+" Edit completed workout";
+    btn.classList.add("credited");
+  } else if(p.mainDone===0){
+    hint.hidden=false;
+    hint.textContent="Check off an exercise to complete";
+    btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
+    btn.disabled=true;
+  } else {
+    hint.hidden=false;
+    hint.textContent=sessionLabel()+" · "+p.done+" of "+p.total+" checked"+
+      (p.skipped.length?" · "+p.skipped.length+" skipped":" · every exercise done");
+    btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
+    btn.classList.add("ready");
+  }
+  bar.classList.toggle("show",completeBarVisible);
+  bar.setAttribute("aria-hidden",completeBarVisible?"false":"true");
+  btn.tabIndex=completeBarVisible?0:-1;
+}
 function renderToday(){
-  var p=sessionProgress(), day=DAYS[state.session];
+  var p=sessionCounts();
   var st=awardState(workoutHistory), s=st.stats;
+  var completed=state.editing?null:todayCompleted();
   document.querySelectorAll(".chip[data-session]").forEach(function(c){
     c.setAttribute("aria-pressed", c.dataset.session===state.session?"true":"false");
+    c.disabled=!!state.editing;
   });
   var toggle=document.getElementById("coreToggle");
   toggle.hidden=state.session==="core";
@@ -1874,29 +2269,92 @@ function renderToday(){
   document.getElementById("todayFill").style.background=dayColor(state.session);
   document.getElementById("todayCount").textContent=p.done+" / "+p.total+" exercises";
   var btn=document.getElementById("finishBtn"), note=document.getElementById("todayNote");
+  var actions=document.getElementById("todayCompletedActions");
+  var editBtn=document.getElementById("editTodayBtn");
+  var undoBtn=document.getElementById("undoTodayBtn");
+  var cancelBtn=document.getElementById("cancelEditBtn");
   btn.classList.remove("ready","credited");
-  if(creditedToday(state.session) && !canCreditSession()){
-    btn.classList.add("credited");
-    btn.innerHTML=icon("check",20)+" "+sessionLabel()+" credited today";
-    note.innerHTML="Already banked for today — no double-counting. Pick another day above, or come back tomorrow to extend the streak.";
-  } else if(p.complete){
-    btn.classList.add("ready");
-    btn.innerHTML=icon("trophy",22)+" Finish workout — claim trophy";
-    note.innerHTML="Every required exercise is checked off. Finish it to bank the workout"+(state.includeCore?" and the core finisher":"")+".";
+  btn.disabled=false; btn.hidden=false;
+  actions.hidden=true; editBtn.hidden=true; undoBtn.hidden=true; cancelBtn.hidden=true;
+  var startBtn=document.getElementById("startBtn");
+  startBtn.classList.remove("resume");
+  if(state.workout && !state.editing){
+    var wp=workoutMismatch()?null:p;
+    startBtn.hidden=false;
+    startBtn.classList.add("resume");
+    startBtn.innerHTML=icon("zap",20)+" Resume "+
+      workoutDayLabel(state.workout.day,state.workout.core)+" workout"+
+      (wp?" · "+wp.done+" of "+wp.total:"");
+  } else if(state.editing){
+    startBtn.hidden=false;
+    startBtn.classList.add("resume");
+    startBtn.innerHTML=icon("zap",20)+" Resume editing · "+p.done+" of "+p.total;
+  } else if(completed){
+    startBtn.hidden=true;
   } else {
-    var left=p.total-p.done;
-    btn.innerHTML=icon("trophy",20)+" Finish workout · "+left+" exercise"+(left===1?"":"s")+" left";
-    note.innerHTML="Check off all "+p.total+" "+sessionLabel()+" exercises"+(state.includeCore?" (core finisher included)":"")+" to finish. Extras are always optional and never required.";
-    /* core done on its own but not part of this session: offer the claim */
-    var coreList=EXERCISES.filter(function(e){return e.day==="core";});
+    startBtn.hidden=false;
+    startBtn.innerHTML=icon("zap",20)+" Start "+
+      workoutDayLabel(state.session,state.includeCore)+" workout";
+  }
+  if(workoutMismatch()){
+    btn.hidden=true;
+    note.innerHTML="Your "+workoutDayLabel(state.workout.day,state.workout.core)+
+      " workout is in progress. Resume it to keep training, or discard it inside the workout to start something else.";
+    document.getElementById("resetChecks").hidden=true;
+    renderCompleteBar(p,completed,s);
+    document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
+    document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current;
+    document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
+    document.getElementById("statLongest").textContent=s.longest;
+    document.getElementById("statTotal").textContent=s.total;
+    document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
+    document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
+    return;
+  }
+  if(state.editing){
+    btn.innerHTML=icon("check",20)+" Save changes · "+p.done+" of "+p.total;
+    btn.classList.toggle("ready",p.mainDone>0);
+    btn.disabled=p.mainDone===0;
+    note.innerHTML=p.mainDone===0
+      ? "Check off an exercise to save. Nothing changes until you save."
+      : "Editing today's completed "+sessionLabel()+". Save to update the same entry — it never counts twice, and your streak and awards recalculate.";
+    actions.hidden=false; cancelBtn.hidden=false;
+  } else if(completed){
+    var c=entryCounts(completed.entry);
+    btn.classList.add("credited");
+    btn.disabled=true;
+    btn.innerHTML=icon("check",20)+" "+entryLabel(completed.entry)+
+      " completed · "+c.done+" of "+c.total;
+    note.innerHTML="Banked for today — "+c.done+" of "+c.total+" exercises, "+
+      s.current+"-day streak. Edit to change what you completed"+
+      (completed.entry.day!=="core"&&!completed.entry.core?" or add the core finisher":"")+
+      ", or undo to remove it. No double-counting.";
+    actions.hidden=false; editBtn.hidden=false; undoBtn.hidden=false;
+    undoBtn.textContent=state.undoArmed?"Tap again to undo":"Undo workout";
+    undoBtn.classList.toggle("armed",state.undoArmed);
+  } else if(p.mainDone===0){
+    btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
+    btn.disabled=true;
+    note.innerHTML="Check off an exercise to complete. You don't need every exercise — complete whenever you're done and the skipped ones just don't count.";
+    var coreList0=EXERCISES.filter(function(e){return e.day==="core";});
     if(state.session!=="core" && !state.includeCore && !coreCreditedToday() &&
-       coreList.every(function(e){return state.done.has(e.id);})){
-      note.innerHTML='Core finisher is fully checked off. <button type="button" id="claimCore">Claim it as its own workout</button> — or add it to this session above.';
+       coreList0.some(function(e){return state.done.has(e.id);})){
+      note.innerHTML='Core finisher check-offs are in. <button type="button" id="claimCore">Complete it as its own workout</button> — or add it to this session above.';
       document.getElementById("claimCore").addEventListener("click",function(){
-        setSession("core",false); finishWorkout();
+        setSession("core",false); requestCompleteWorkout();
       });
     }
+  } else {
+    btn.classList.add("ready");
+    btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
+    note.innerHTML=p.complete
+      ? "Every exercise is checked off — complete it to claim your trophy"+(state.includeCore?" and the core finisher":"")+"."
+      : p.done+" of "+p.total+" checked. Complete now and the "+p.skipped.length+
+        " skipped exercise"+(p.skipped.length===1?"":"s")+" won't count — a partial workout still banks your streak.";
   }
+  document.getElementById("resetChecks").hidden=!!completed;
+  renderCompleteBar(p,completed,s);
+  if(state.sessionOpen) syncSessionUI();
   document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
   document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current;
   document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
@@ -1911,18 +2369,350 @@ document.querySelectorAll(".chip[data-session]").forEach(function(chip){
 document.getElementById("coreToggle").addEventListener("click",function(){
   playSound("click");
   state.includeCore=!state.includeCore;
+  if(state.workout && state.workout.day===state.session)
+    state.workout.core=state.includeCore;
   saveSession(); renderToday();
 });
 document.getElementById("resetChecks").addEventListener("click",function(){
-  if(!state.done.size){ toast("No check-offs to reset"); return; }
-  state.done.clear(); saveSession(); refreshProgress();
+  if(!state.done.size && !state.extrasDone.size){ toast("No check-offs to reset"); return; }
+  state.done.clear(); state.extrasDone.clear(); saveSession(); refreshProgress();
   toast("Today's check-offs cleared — streak and awards kept");
 });
+document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
+document.getElementById("undoTodayBtn").addEventListener("click",undoToday);
+document.getElementById("cancelEditBtn").addEventListener("click",cancelEditToday);
 document.getElementById("statTrophiesBtn").addEventListener("click",function(){
   document.getElementById("trophyCase").scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("todayDate").textContent=
   new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+/* the sticky bar takes over once Today's Workout scrolls out of view,
+   so it never covers the install banner or the panel itself */
+(function(){
+  var section=document.getElementById("todaySection");
+  if(!section){ completeBarVisible=true; return; }
+  var ticking=false;
+  function update(){
+    ticking=false;
+    var visible=section.getBoundingClientRect().bottom<0;
+    if(visible!==completeBarVisible){
+      completeBarVisible=visible;
+      renderToday();
+    }
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ ticking=true; requestAnimationFrame(update); }
+  },{passive:true});
+  window.addEventListener("resize",update);
+  update();
+})();
+
+/* ---------- dedicated workout session page ---------- */
+var sessionView=document.getElementById("sessionView");
+var sessionScrollTop=0;
+function startWorkout(){
+  playSound("click");
+  if(state.editing){ openSessionView(); return; }
+  if(todayCompleted()){ startEditToday(); return; }
+  if(state.workout){
+    state.session=state.workout.day;
+    state.includeCore=state.workout.core;
+  } else {
+    state.workout={ day:state.session, core:state.includeCore };
+    sessionScrollTop=0;
+  }
+  state.discardArmed=false;
+  saveSession();
+  refreshProgress();
+  openSessionView();
+}
+function openSessionView(){
+  state.sessionOpen=true;
+  state.discardArmed=false;
+  document.getElementById("homeView").hidden=true;
+  sessionView.hidden=false;
+  document.body.style.overflow="hidden";
+  renderSessionList();
+  syncSessionUI();
+  sessionView.scrollTop=sessionScrollTop;
+  document.getElementById("sessionTitle").focus({preventScroll:true});
+}
+function closeSessionView(){
+  if(!state.sessionOpen && sessionView.hidden) return;
+  sessionScrollTop=sessionView.scrollTop;
+  state.sessionOpen=false;
+  sessionView.hidden=true;
+  document.getElementById("homeView").hidden=false;
+  document.body.style.overflow="";
+  renderToday();
+}
+function minimiseWorkout(){
+  playSound("click");
+  closeSessionView();
+  document.getElementById("todaySection")
+    .scrollIntoView({behavior:"smooth",block:"start"});
+  if(state.workout)
+    toast("Workout minimised — check-offs saved");
+}
+function sessionExerciseRow(ex){
+  var wrap=el("div","session-row-wrap");
+  var row=el("button","logger-ex"); row.type="button";
+  row.dataset.sessionExId=ex.id;
+  var isExtra=ex.day==="extras";
+  row.setAttribute("aria-pressed",
+    (isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id))?"true":"false");
+  var check=el("span","ex-check"); check.innerHTML=checkSvg();
+  check.setAttribute("aria-hidden","true");
+  var text=el("span","ex-text");
+  text.appendChild(el("span","ex-name",ex.name));
+  text.appendChild(el("span","ex-meta",ex.sets+" · "+ex.muscle));
+  row.appendChild(check); row.appendChild(text);
+  row.addEventListener("click",function(){
+    if(isExtra){
+      if(state.extrasDone.has(ex.id)){ state.extrasDone.delete(ex.id); playSound("uncheck"); }
+      else { state.extrasDone.add(ex.id); playSound("check"); }
+      saveSession(); refreshProgress();
+    } else {
+      toggleDone(ex.id);
+    }
+  });
+  var demo=el("button","session-demo-btn"); demo.type="button";
+  demo.setAttribute("aria-label","View animated demo and form cues for "+ex.name);
+  demo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  demo.addEventListener("click",function(){ playSound("click"); openSheet(ex.id); });
+  wrap.appendChild(row); wrap.appendChild(demo);
+  return wrap;
+}
+function sessionSection(dayKey,title,list){
+  var section=el("div","logger-ex-section");
+  var head=el("h3");
+  var dot=el("span","dot"); dot.style.background=dayColor(dayKey);
+  head.appendChild(dot);
+  head.appendChild(document.createTextNode(title));
+  var count=el("span","sec-count"); count.dataset.sessionSecCount=dayKey;
+  head.appendChild(count);
+  section.appendChild(head);
+  var rows=el("div","logger-ex-list");
+  list.forEach(function(ex){ rows.appendChild(sessionExerciseRow(ex)); });
+  section.appendChild(rows);
+  return section;
+}
+function renderSessionList(){
+  var p=sessionCounts();
+  var root=document.getElementById("sessionExList");
+  root.innerHTML="";
+  root.appendChild(sessionSection(state.session,
+    state.session==="core"?"Core finisher":DAYS[state.session].label,p.main));
+  if(state.includeCore && state.session!=="core")
+    root.appendChild(sessionSection("core","Core finisher",p.core));
+  var extrasRoot=document.getElementById("sessionExtrasList");
+  extrasRoot.innerHTML="";
+  extrasRoot.appendChild(sessionSection("extras","Extras · optional",EXTRAS));
+}
+function syncSessionUI(){
+  if(!state.sessionOpen) return;
+  var p=sessionCounts();
+  var title=document.getElementById("sessionTitle");
+  title.textContent=state.editing
+    ? "Edit "+sessionLabel()
+    : workoutDayLabel(state.session,state.includeCore);
+  title.style.color=dayColor(state.session);
+  document.getElementById("sessionSub").textContent=
+    new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+
+    " · "+p.total+" exercises"+(p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"")+
+    " · tap an exercise to check it off, tap the eye for its animated demo"+
+    (state.editing?". Saving updates today's entry — no double-counting.":".");
+  document.getElementById("sessionFill").style.width=
+    (p.total?p.done/p.total*100:0)+"%";
+  document.getElementById("sessionFill").style.background=dayColor(state.session);
+  document.getElementById("sessionCount").textContent=p.done+" / "+p.total;
+  var coreBtn=document.getElementById("sessionCoreToggle");
+  coreBtn.hidden=state.session==="core";
+  coreBtn.setAttribute("aria-pressed",state.includeCore?"true":"false");
+  coreBtn.textContent=state.includeCore?"✓ Core finisher added":"+ Add core finisher";
+  document.getElementById("sessionExtrasLabel").textContent=p.extrasDone
+    ? "Add extras (optional) · "+p.extrasDone+" selected"
+    : "Add extras (optional)";
+  document.getElementById("sessionExtrasList").hidden=!state.sessionExtrasOpen;
+  document.getElementById("sessionExtrasToggle")
+    .setAttribute("aria-expanded",state.sessionExtrasOpen?"true":"false");
+  document.querySelectorAll("[data-session-sec-count]").forEach(function(node){
+    var key=node.dataset.sessionSecCount;
+    if(key==="extras") node.textContent=p.extrasDone+" selected";
+    else if(key==="core" && state.session!=="core")
+      node.textContent=p.coreDone+" / "+p.core.length;
+    else node.textContent=p.mainDone+" / "+p.main.length;
+  });
+  document.querySelectorAll("[data-session-ex-id]").forEach(function(row){
+    var id=+row.dataset.sessionExId;
+    var ex=ALL_EXERCISES[id];
+    row.setAttribute("aria-pressed",
+      (ex&&ex.day==="extras"?state.extrasDone.has(id):state.done.has(id))?"true":"false");
+  });
+  var btn=document.getElementById("sessionCompleteBtn");
+  var hint=document.getElementById("sessionFootHint");
+  btn.classList.toggle("ready",p.mainDone>0);
+  btn.disabled=p.mainDone===0;
+  btn.innerHTML=icon(state.editing?"check":"trophy",20)+" "+
+    (state.editing?"Save changes":"Complete workout")+" · "+p.done+" of "+p.total;
+  hint.hidden=false;
+  hint.textContent=p.mainDone===0
+    ? "Check off an exercise to complete"
+    : sessionLabel()+" · "+p.done+" of "+p.total+" checked"+
+      (p.skipped.length?" · "+p.skipped.length+" skipped":" · every exercise done")+
+      (p.extrasDone?" · +"+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"");
+  var discard=document.getElementById("sessionDiscard");
+  discard.textContent=state.editing
+    ? "Discard changes"
+    : (state.discardArmed?"Tap again to discard this workout":"Discard workout");
+  discard.classList.toggle("armed",state.discardArmed && !state.editing);
+}
+function discardWorkout(){
+  if(state.editing){ cancelEditToday(); return; }
+  if(!state.discardArmed){
+    state.discardArmed=true;
+    playSound("click");
+    syncSessionUI();
+    return;
+  }
+  var label=state.workout
+    ? workoutDayLabel(state.workout.day,state.workout.core) : sessionLabel();
+  plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
+  state.extrasDone.clear();
+  state.workout=null;
+  state.discardArmed=false;
+  sessionScrollTop=0;
+  saveSession();
+  closeSessionView();
+  refreshProgress();
+  playSound("uncheck");
+  toast(label+" workout discarded");
+  document.getElementById("todaySection")
+    .scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("startBtn").addEventListener("click",startWorkout);
+document.getElementById("sessionMinimise").addEventListener("click",minimiseWorkout);
+document.getElementById("sessionCoreToggle").addEventListener("click",function(){
+  playSound("click");
+  state.includeCore=!state.includeCore;
+  if(state.workout && state.workout.day===state.session)
+    state.workout.core=state.includeCore;
+  saveSession();
+  renderSessionList();
+  refreshProgress();
+});
+document.getElementById("sessionExtrasToggle").addEventListener("click",function(){
+  playSound("click");
+  state.sessionExtrasOpen=!state.sessionExtrasOpen;
+  syncSessionUI();
+});
+document.getElementById("sessionCompleteBtn").addEventListener("click",requestCompleteWorkout);
+document.getElementById("sessionDiscard").addEventListener("click",discardWorkout);
+
+/* ---------- complete today's workout (partial allowed) ---------- */
+var completeSheet=document.getElementById("completeSheet");
+function requestCompleteWorkout(){
+  if(workoutMismatch()){ startWorkout(); return; }
+  if(!state.editing && todayCompleted()){ startEditToday(); return; }
+  var p=sessionCounts();
+  if(p.mainDone===0){
+    toast("Check off an exercise to complete");
+    return;
+  }
+  if(p.complete){ doCompleteWorkout(); return; }
+  document.getElementById("completeTitle").textContent=
+    (state.editing?"Save with ":"Finish with ")+p.done+" of "+p.total+"?";
+  document.getElementById("completeSub").textContent=
+    sessionLabel()+" banks as "+p.done+" of "+p.total+" exercises"+
+    (state.includeCore&&p.coreDone>0?" with the core finisher":"")+
+    ". It still counts for your streak and awards — these are the ones that won't count:";
+  var list=document.getElementById("completeSkipped");
+  list.innerHTML="";
+  p.skipped.forEach(function(ex){
+    var li=el("li");
+    li.appendChild(el("span","skip-x","✕"));
+    li.appendChild(el("span",null,ex.name+" · "+ex.sets+
+      (ex.day==="core"&&state.session!=="core"?" (core finisher)":"")));
+    list.appendChild(li);
+  });
+  document.getElementById("completeConfirm").textContent=
+    state.editing?"Save changes":"Complete workout";
+  completeSheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("completeTitle").focus({preventScroll:true});
+}
+function closeCompleteSheet(){
+  completeSheet.classList.remove("open");
+  document.body.style.overflow=state.sessionOpen?"hidden":"";
+}
+function doCompleteWorkout(){
+  var p=sessionCounts();
+  if(p.mainDone===0) return;
+  if(!state.editing && todayCompleted()){
+    toast(sessionLabel()+" is already completed today — edit it to change exercises");
+    renderToday(); return;
+  }
+  var before=awardState(workoutHistory).earned;
+  var wasEditing=!!state.editing;
+  var entry={ date:todayKey(), day:state.session,
+              core:state.session==="core" ? true
+                   : (state.includeCore && p.coreDone>0),
+              exercises:p.doneList.concat(p.extrasList).map(function(e){
+                return {id:e.id,name:e.name,day:e.day,sets:e.sets}; }),
+              exerciseTotal:p.total, exerciseDone:p.done,
+              completion:p.total?p.done/p.total:0, extrasDone:p.extrasDone,
+              ts:Date.now() };
+  if(wasEditing){
+    var idx=-1;
+    workoutHistory.forEach(function(h,i){
+      if(h.date===state.editing.date && h.day===state.editing.day) idx=i;
+    });
+    if(idx>-1){
+      entry.ts=workoutHistory[idx].ts||entry.ts;
+      if(workoutHistory[idx].backdated) entry.backdated=true;
+      workoutHistory[idx]=entry;
+    } else {
+      workoutHistory.push(entry);
+    }
+    state.editing=null;
+  } else {
+    workoutHistory.push(entry);
+  }
+  saveHistory();
+  state.undoArmed=false;
+  state.workout=null;
+  sessionScrollTop=0;
+  saveSession();
+  var after=awardState(workoutHistory);
+  var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
+  closeCompleteSheet();
+  closeSessionView();
+  refreshProgress(); renderTrophies();
+  document.getElementById("todaySection")
+    .scrollIntoView({behavior:"smooth",block:"start"});
+  if(wasEditing && !newAwards.length){
+    playSound("logged");
+    toast(entryLabel(entry)+" updated · "+entryCompletionText(entry)+
+      ", streak now "+after.stats.current);
+  } else {
+    celebrate(entry,after,newAwards);
+  }
+}
+document.getElementById("finishBtn").addEventListener("click",requestCompleteWorkout);
+document.getElementById("completeBarBtn").addEventListener("click",function(){
+  if(!state.editing && todayCompleted()) startEditToday();
+  else requestCompleteWorkout();
+});
+document.getElementById("completeConfirm").addEventListener("click",doCompleteWorkout);
+document.getElementById("completeKeepGoing").addEventListener("click",function(){
+  playSound("click"); closeCompleteSheet();
+});
+completeSheet.addEventListener("click",function(ev){
+  if(ev.target===completeSheet) closeCompleteSheet();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape" && completeSheet.classList.contains("open")) closeCompleteSheet();
+});
 
 /* ---------- trophy case ---------- */
 function renderTrophies(){
@@ -1964,38 +2754,16 @@ function renderTrophies(){
     line.innerHTML="No finished workouts yet — your first trophy is one session away. Streaks, awards and history are saved on this device.";
   } else {
     var recent=workoutHistory.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0);}).slice(0,5)
-      .map(function(h){ return "<b>"+DAYS[h.day].label+"</b> "+fmtDate(h.date)+(h.core&&h.day!=="core"?" + core":""); })
+      .map(function(h){ var c=entryCounts(h);
+        return "<b>"+DAYS[h.day].label+"</b> "+fmtDate(h.date)+
+          (h.core&&h.day!=="core"?" + core":"")+
+          (c.detail&&c.done<c.total?" ("+c.done+"/"+c.total+")":""); })
       .join(" · ");
     line.innerHTML="Recent finishes: "+recent;
   }
 }
 
-/* ---------- finish & celebrate ---------- */
-function finishWorkout(){
-  var p=sessionProgress();
-  if(!p.complete){
-    /* jump to the session's exercises so the remaining work is right there */
-    setDay(state.session); applyFilters();
-    document.getElementById("day-"+state.session).scrollIntoView({behavior:"smooth",block:"start"});
-    toast((p.total-p.done)+" exercise"+(p.total-p.done===1?"":"s")+" left on "+sessionLabel());
-    return;
-  }
-  if(!canCreditSession()){
-    toast(sessionLabel()+" is already credited today");
-    renderToday(); return;
-  }
-  var before=awardState(workoutHistory).earned;
-  var coreOnly=creditedToday(state.session); /* claiming just the finisher */
-  var entry={ date:todayKey(), day:coreOnly?"core":state.session,
-              core:coreOnly?true:state.includeCore, exercises:p.total, ts:Date.now() };
-  workoutHistory.push(entry); saveHistory();
-  var after=awardState(workoutHistory);
-  var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
-  renderToday(); renderTrophies();
-  celebrate(entry,after,newAwards);
-}
-document.getElementById("finishBtn").addEventListener("click",finishWorkout);
-
+/* ---------- celebrate ---------- */
 var celebrateEl=document.getElementById("celebrate");
 function celebrate(entry,st,newAwards,isPast){
   if(overlay.classList.contains("open")) closeSheet();
@@ -2003,10 +2771,12 @@ function celebrate(entry,st,newAwards,isPast){
   var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label+" day";
   document.getElementById("celKicker").textContent=isPast?"Past workout logged":"Workout complete";
   document.getElementById("celTitle").textContent=label+(isPast?" logged":" complete");
+  var ec=entryCounts(entry);
   document.getElementById("celSub").textContent=isPast
-    ? label+" for "+relativeDateLabel(entry.date)+" ("+fmtDate(entry.date)+") is banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+(s.current?" — streak rebuilt around it, now "+s.current+".":". Your streak and awards have been rebuilt around it.")
-    : "Congratulations — "+entry.exercises+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+". That's how the split gets built.";
+    ? label+" for "+relativeDateLabel(entry.date)+" ("+fmtDate(entry.date)+") is banked — "+entryCompletionText(entry).toLowerCase()+(entry.core&&entry.day!=="core"?" with the core finisher":"")+(s.current?". Streak rebuilt around it, now "+s.current+".":". Your streak and awards have been rebuilt around it.")
+    : "Congratulations — "+ec.done+" of "+ec.total+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+(ec.done<ec.total?". The skipped ones don't count against your streak.":". That's how the split gets built.");
   document.getElementById("celStats").innerHTML=
+    '<span class="cel-stat">'+icon("check",16)+' <b>'+ec.done+" / "+ec.total+'</b> exercises'+(ec.extras?" + "+ec.extras+" extra"+(ec.extras===1?"":"s"):"")+'</span>'+
     '<span class="cel-stat">'+icon("flame",16)+' <b>'+s.current+'</b> workout streak</span>'+
     '<span class="cel-stat">'+icon("trophy",16)+' <b>'+s.total+'</b> total workout'+(s.total===1?"":"s")+'</span>'+
     '<span class="cel-stat"><b>'+Object.keys(st.earned).length+" / "+AWARDS.length+'</b> awards</span>';
@@ -2077,9 +2847,51 @@ function relativeDateLabel(key){
 function entriesOn(key){
   return workoutHistory.filter(function(h){ return h.date===key; });
 }
+/* Completed-exercise detail on a history entry. New entries carry
+   exercises:[{id,name,day,sets}], exerciseTotal (planned main + core),
+   exerciseDone and completion (0–1). Older entries stored exercises as a
+   plain count or nothing at all — those read as a full workout with no
+   detail and must never break. */
+function entryExerciseList(h){
+  if(!h || !Array.isArray(h.exercises)) return null;
+  return h.exercises.map(function(item){
+    var ex=null;
+    if(item && typeof item==="object"){
+      ex=ALL_EXERCISES.filter(function(e){return e.id===item.id;})[0]||null;
+      return { id:item.id, name:item.name||(ex?ex.name:"Exercise"),
+               day:item.day||(ex?ex.day:h.day), sets:item.sets||(ex?ex.sets:"") };
+    }
+    ex=ALL_EXERCISES.filter(function(e){return e.id===item;})[0];
+    return ex?{id:ex.id,name:ex.name,day:ex.day,sets:ex.sets}:null;
+  }).filter(function(item){ return !!item; });
+}
+function plannedExercises(day,core){
+  var list=EXERCISES.filter(function(e){return e.day===day;});
+  if(core && day!=="core")
+    list=list.concat(EXERCISES.filter(function(e){return e.day==="core";}));
+  return list;
+}
+function entryCounts(h){
+  var list=entryExerciseList(h);
+  var total=(typeof h.exerciseTotal==="number" && h.exerciseTotal>0)
+    ? h.exerciseTotal : plannedExercises(h.day,h.core).length;
+  if(!list) return { detail:false, done:total, total:total, extras:0, completion:1 };
+  var done=list.filter(function(item){return item.day!=="extras";}).length;
+  var extras=list.filter(function(item){return item.day==="extras";}).length;
+  return { detail:true, done:done, total:total, extras:extras,
+           completion:total?done/total:0 };
+}
+function entryCompletionText(h){
+  var c=entryCounts(h);
+  if(!c.detail) return "Full workout";
+  return c.done+" of "+c.total+" exercises"+
+    (c.extras?" + "+c.extras+" extra"+(c.extras===1?"":"s"):"");
+}
 function describeEntry(h){
   var label=h.day==="core"?"Core finisher":DAYS[h.day].label;
   if(h.core && h.day!=="core") label+=" + core finisher";
+  var c=entryCounts(h);
+  if(c.detail && c.done<c.total) label+=" ("+c.done+" of "+c.total+" exercises)";
   return label;
 }
 function describeEntries(list){ return list.map(describeEntry).join(" and "); }
@@ -2102,6 +2914,11 @@ function renderHistoryStrip(){
       cell.appendChild(el("span","hd-type", main
         ? DAYS[main.day].label+(hasCore&&main.day!=="core"?"+":"")
         : (isToday?"Today":"+ Log")));
+      if(main){
+        var mc=entryCounts(main);
+        if(mc.detail && mc.done<mc.total)
+          cell.appendChild(el("span","hd-count",mc.done+"/"+mc.total));
+      }
       var when=d.toLocaleDateString(undefined,
         {weekday:"short",month:"short",day:"numeric"});
       cell.setAttribute("aria-label", main
@@ -2117,11 +2934,194 @@ function renderHistoryStrip(){
   }
 }
 
-var loggerState={ date:null, day:"legs", core:false, removeArmed:false };
+var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
+                  selected:new Set(), extrasOpen:false };
 var loggerSheet=document.getElementById("loggerSheet");
+function loggerMainList(){ return EXERCISES.filter(function(e){return e.day===loggerState.day;}); }
+function loggerCoreList(){
+  return (loggerState.core && loggerState.day!=="core")
+    ? EXERCISES.filter(function(e){return e.day==="core";}) : [];
+}
+function loggerCounts(){
+  var main=loggerMainList(), core=loggerCoreList();
+  var mainDone=main.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  var coreDone=core.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  var extrasDone=EXTRAS.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  return { mainDone:mainDone, mainTotal:main.length,
+           coreDone:coreDone, coreTotal:core.length,
+           done:mainDone+coreDone, total:main.length+core.length,
+           extrasDone:extrasDone };
+}
+function loggerEffectiveCore(){
+  /* the finisher only counts if at least one core exercise was done */
+  if(loggerState.day==="core") return true;
+  return loggerState.core && loggerCounts().coreDone>0;
+}
+function setLoggerFullSelection(){
+  loggerState.selected=new Set(plannedExercises(loggerState.day,loggerState.core)
+    .map(function(e){return e.id;}));
+}
+function loadLoggerFromExisting(existing){
+  var main=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
+  loggerState.day=main.day;
+  loggerState.core=main.day!=="core" &&
+    existing.some(function(h){return h.day==="core"||h.core;});
+  var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
+  if(detail.length){
+    loggerState.selected=new Set();
+    detail.forEach(function(list){
+      list.forEach(function(item){ loggerState.selected.add(item.id); });
+    });
+  } else {
+    /* logged before exercise detail existed: counts as a full workout */
+    setLoggerFullSelection();
+  }
+  loggerState.extrasOpen=EXTRAS.some(function(e){return loggerState.selected.has(e.id);});
+}
+function existingSelectedIds(list){
+  var detail=list.map(entryExerciseList).filter(function(l){return !!l;});
+  if(detail.length){
+    var ids=new Set();
+    detail.forEach(function(items){
+      items.forEach(function(item){ ids.add(item.id); });
+    });
+    return ids;
+  }
+  var main=list.filter(function(h){return h.day!=="core";})[0]||list[0];
+  var core=main.day!=="core" && list.some(function(h){return h.day==="core"||h.core;});
+  return new Set(plannedExercises(main.day,core).map(function(e){return e.id;}));
+}
 function loggerSameAsExisting(list){
-  return list.length===1 && list[0].day===loggerState.day &&
-    (loggerState.day==="core" || !!list[0].core===loggerState.core);
+  if(list.length!==1 || list[0].day!==loggerState.day) return false;
+  if(loggerState.day!=="core" && !!list[0].core!==loggerEffectiveCore()) return false;
+  var existingIds=existingSelectedIds(list);
+  if(existingIds.size!==loggerState.selected.size) return false;
+  var same=true;
+  existingIds.forEach(function(id){ if(!loggerState.selected.has(id)) same=false; });
+  return same;
+}
+function loggerExerciseRow(ex){
+  var row=el("button","logger-ex"); row.type="button";
+  row.dataset.exId=ex.id;
+  row.setAttribute("aria-pressed",loggerState.selected.has(ex.id)?"true":"false");
+  var check=el("span","ex-check"); check.innerHTML=checkSvg();
+  check.setAttribute("aria-hidden","true");
+  var text=el("span","ex-text");
+  text.appendChild(el("span","ex-name",ex.name));
+  text.appendChild(el("span","ex-meta",ex.sets+" · "+ex.muscle));
+  row.appendChild(check); row.appendChild(text);
+  row.addEventListener("click",function(){
+    if(loggerState.selected.has(ex.id)){
+      loggerState.selected.delete(ex.id); playSound("uncheck");
+    } else {
+      loggerState.selected.add(ex.id); playSound("check");
+    }
+    row.setAttribute("aria-pressed",loggerState.selected.has(ex.id)?"true":"false");
+    loggerState.removeArmed=false;
+    updateLoggerSummary();
+  });
+  return row;
+}
+function loggerExerciseSection(dayKey,title,list){
+  var section=el("div","logger-ex-section");
+  var head=el("h3");
+  var dot=el("span","dot"); dot.style.background=dayColor(dayKey);
+  head.appendChild(dot);
+  head.appendChild(document.createTextNode(title));
+  var count=el("span","sec-count"); count.dataset.secCount=dayKey;
+  head.appendChild(count);
+  section.appendChild(head);
+  var rows=el("div","logger-ex-list");
+  list.forEach(function(ex){ rows.appendChild(loggerExerciseRow(ex)); });
+  section.appendChild(rows);
+  return section;
+}
+function renderLoggerExercises(){
+  var root=document.getElementById("loggerExList");
+  root.innerHTML="";
+  root.appendChild(loggerExerciseSection(loggerState.day,
+    loggerState.day==="core"?"Core finisher":DAYS[loggerState.day].label,
+    loggerMainList()));
+  if(loggerState.core && loggerState.day!=="core")
+    root.appendChild(loggerExerciseSection("core","Core finisher",loggerCoreList()));
+  var extrasRoot=document.getElementById("loggerExtrasList");
+  extrasRoot.innerHTML="";
+  extrasRoot.appendChild(loggerExerciseSection("extras","Extras · optional",EXTRAS));
+  extrasRoot.hidden=!loggerState.extrasOpen;
+  document.getElementById("loggerExtrasToggle")
+    .setAttribute("aria-expanded",loggerState.extrasOpen?"true":"false");
+}
+function updateLoggerSummary(){
+  var c=loggerCounts();
+  var countEl=document.getElementById("loggerExCount");
+  countEl.textContent=c.done+" of "+c.total+" exercises"+
+    (c.extrasDone?" + "+c.extrasDone+" extra"+(c.extrasDone===1?"":"s"):"")+
+    (c.mainDone===0?" · pick at least 1":"");
+  countEl.style.color=c.mainDone===0?"var(--push)":"";
+  document.querySelectorAll("[data-sec-count]").forEach(function(node){
+    var key=node.dataset.secCount;
+    if(key==="extras") node.textContent=c.extrasDone+" selected";
+    else if(key==="core" && loggerState.day!=="core")
+      node.textContent=c.coreDone+" / "+c.coreTotal;
+    else node.textContent=c.mainDone+" / "+c.mainTotal;
+  });
+  document.getElementById("loggerExtrasLabel").textContent=c.extrasDone
+    ? "Add extras (optional) · "+c.extrasDone+" selected"
+    : "Add extras (optional)";
+  var zero=document.getElementById("loggerZeroHint");
+  if(c.mainDone===0){
+    zero.hidden=false;
+    zero.textContent="Pick at least one "+
+      (loggerState.day==="core"?"core":DAYS[loggerState.day].label)+
+      " exercise to log this workout."+
+      (loggerState.day!=="core" && c.coreDone>0
+        ? " Only did the finisher? Switch the workout above to Core finisher." : "");
+  } else zero.hidden=true;
+  var existing=entriesOn(loggerState.date);
+  var dup=document.getElementById("loggerDup");
+  var confirm=document.getElementById("loggerConfirm");
+  var remove=document.getElementById("loggerRemove");
+  if(existing.length){
+    var same=loggerSameAsExisting(existing);
+    dup.hidden=false;
+    var detailText="";
+    var detailLists=existing.map(entryExerciseList).filter(function(l){return !!l;});
+    if(detailLists.length){
+      var doneItems=[];
+      detailLists.forEach(function(l){ doneItems=doneItems.concat(l); });
+      var doneIds=new Set(doneItems.map(function(i){return i.id;}));
+      var main0=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
+      var core0=main0.day!=="core" &&
+        existing.some(function(h){return h.day==="core"||h.core;});
+      var skipped=plannedExercises(main0.day,core0)
+        .filter(function(e){return !doneIds.has(e.id);});
+      detailText='<span class="dup-list">Completed: '+
+        doneItems.map(function(i){return i.name;}).join(", ")+
+        (skipped.length?". Skipped: "+skipped.map(function(e){return e.name;}).join(", "):"")+
+        ".</span>";
+    } else {
+      detailText='<span class="dup-list">Logged before exercise detail was tracked, '+
+        'so it counts as a full workout — the checklist starts fully checked.</span>';
+    }
+    dup.innerHTML="<b>"+describeEntries(existing)+"</b> already logged for "+
+      relativeDateLabel(loggerState.date)+" ("+fmtDate(loggerState.date)+"). "+
+      (same
+        ? "That's already what's logged — uncheck anything you skipped, pick a different workout to replace it, or remove it below."
+        : "Replace it with the selection below, or cancel — a day never counts twice.")+
+      detailText;
+    confirm.textContent="Replace workout · "+c.done+"/"+c.total;
+    confirm.disabled=same || c.mainDone===0;
+    remove.hidden=false;
+  } else {
+    dup.hidden=true;
+    confirm.textContent="Log workout · "+c.done+"/"+c.total;
+    confirm.disabled=c.mainDone===0;
+    remove.hidden=true;
+  }
+  if(!loggerState.removeArmed){
+    remove.textContent="Remove logged workout";
+    remove.classList.remove("armed");
+  }
 }
 function syncLogger(){
   var input=document.getElementById("loggerDate");
@@ -2135,51 +3135,36 @@ function syncLogger(){
   coreBtn.hidden=loggerState.day==="core";
   coreBtn.setAttribute("aria-pressed",loggerState.core?"true":"false");
   coreBtn.textContent=loggerState.core?"✓ Core finisher added":"+ Add core finisher";
-  var existing=entriesOn(loggerState.date);
-  var dup=document.getElementById("loggerDup");
-  var confirm=document.getElementById("loggerConfirm");
-  var remove=document.getElementById("loggerRemove");
-  if(existing.length){
-    var same=loggerSameAsExisting(existing);
-    dup.hidden=false;
-    dup.innerHTML="<b>"+describeEntries(existing)+"</b> already logged for "+
-      relativeDateLabel(loggerState.date)+" ("+fmtDate(loggerState.date)+"). "+
-      (same
-        ? "That's already what's logged — pick a different workout to replace it, or remove it below."
-        : "Replace it with the workout above, or cancel — a day never counts twice.");
-    confirm.textContent="Replace workout";
-    confirm.disabled=same;
-    remove.hidden=false;
-  } else {
-    dup.hidden=true;
-    confirm.textContent="Log workout";
-    confirm.disabled=false;
-    remove.hidden=true;
-  }
-  if(!loggerState.removeArmed){
-    remove.textContent="Remove logged workout";
-    remove.classList.remove("armed");
-  }
+  renderLoggerExercises();
+  updateLoggerSummary();
   document.getElementById("loggerError").hidden=true;
 }
 function openLogger(key){
   loggerState.date=key||addDaysKey(todayKey(),-1);
   var existing=entriesOn(loggerState.date);
   if(existing.length){
-    var main=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
-    loggerState.day=main.day;
-    loggerState.core=main.day!=="core" &&
-      existing.some(function(h){return h.day==="core"||h.core;});
+    loadLoggerFromExisting(existing);
   } else {
     loggerState.day=state.session;
     loggerState.core=false;
+    loggerState.extrasOpen=false;
+    setLoggerFullSelection();
   }
   loggerState.removeArmed=false;
   syncLogger();
   loggerSheet.classList.add("open");
   document.body.style.overflow="hidden";
-  var confirm=document.getElementById("loggerConfirm");
-  (confirm.disabled?document.getElementById("loggerCancel"):confirm).focus();
+  var card=loggerSheet.querySelector(".logger-card");
+  if(card) card.scrollTop=0;
+  document.getElementById("loggerTitle").focus({preventScroll:true});
+}
+function loggerDateChanged(){
+  /* landing on a logged day loads its saved selections;
+     an empty day keeps whatever is currently picked */
+  var existing=entriesOn(loggerState.date);
+  if(existing.length) loadLoggerFromExisting(existing);
+  loggerState.removeArmed=false;
+  syncLogger();
 }
 function closeLogger(){
   loggerSheet.classList.remove("open");
@@ -2193,28 +3178,52 @@ document.querySelectorAll("[data-log-offset]").forEach(function(b){
   b.addEventListener("click",function(){
     playSound("click");
     loggerState.date=addDaysKey(todayKey(),-parseInt(b.dataset.logOffset,10));
-    loggerState.removeArmed=false;
-    syncLogger();
+    loggerDateChanged();
   });
 });
 document.getElementById("loggerDate").addEventListener("change",function(ev){
   if(ev.target.value) loggerState.date=ev.target.value;
-  loggerState.removeArmed=false;
-  syncLogger();
+  loggerDateChanged();
 });
 document.querySelectorAll("[data-log-session]").forEach(function(chip){
   chip.addEventListener("click",function(){
     playSound("click");
+    if(chip.dataset.logSession===loggerState.day) return;
     loggerState.day=chip.dataset.logSession;
     if(loggerState.day==="core") loggerState.core=false;
+    loggerState.extrasOpen=false;
+    setLoggerFullSelection();
     loggerState.removeArmed=false;
     syncLogger();
   });
 });
 document.getElementById("loggerCore").addEventListener("click",function(){
-  playSound("click");
   loggerState.core=!loggerState.core;
+  playSound(loggerState.core?"check":"uncheck");
+  EXERCISES.filter(function(e){return e.day==="core";}).forEach(function(e){
+    if(loggerState.core) loggerState.selected.add(e.id);
+    else loggerState.selected.delete(e.id);
+  });
   loggerState.removeArmed=false;
+  syncLogger();
+});
+document.getElementById("loggerSelectAll").addEventListener("click",function(){
+  playSound("check");
+  plannedExercises(loggerState.day,loggerState.core).forEach(function(e){
+    loggerState.selected.add(e.id);
+  });
+  loggerState.removeArmed=false;
+  syncLogger();
+});
+document.getElementById("loggerClearAll").addEventListener("click",function(){
+  playSound("uncheck");
+  loggerState.selected.clear();
+  loggerState.removeArmed=false;
+  syncLogger();
+});
+document.getElementById("loggerExtrasToggle").addEventListener("click",function(){
+  playSound("click");
+  loggerState.extrasOpen=!loggerState.extrasOpen;
   syncLogger();
 });
 document.getElementById("loggerCancel").addEventListener("click",closeLogger);
@@ -2226,22 +3235,31 @@ document.addEventListener("keydown",function(ev){
 });
 document.getElementById("loggerConfirm").addEventListener("click",function(){
   var ago=dayDiff(loggerState.date,todayKey());
-  if(!(ago>=1 && ago<=30)){
+  var counts=loggerCounts();
+  if(!(ago>=1 && ago<=30) || counts.mainDone===0){
     var err=document.getElementById("loggerError");
-    err.textContent="Pick a date in the past 30 days — today's workout goes through Today's Workout above.";
+    err.textContent=!(ago>=1 && ago<=30)
+      ? "Pick a date in the past 30 days — today's workout goes through Today's Workout above."
+      : "Pick at least one exercise you completed before logging.";
     err.hidden=false;
+    err.scrollIntoView({block:"center"});
     playSound("uncheck");
     return;
   }
   var existing=entriesOn(loggerState.date);
   if(existing.length && loggerSameAsExisting(existing)) return;
   var before=awardState(workoutHistory).earned;
-  var exercises=EXERCISES.filter(function(e){return e.day===loggerState.day;}).length;
-  if(loggerState.core && loggerState.day!=="core")
-    exercises+=EXERCISES.filter(function(e){return e.day==="core";}).length;
+  /* completed exercises in plan order: main day, core finisher, extras */
+  var completed=loggerMainList().concat(loggerCoreList(),EXTRAS)
+    .filter(function(e){return loggerState.selected.has(e.id);})
+    .map(function(e){return {id:e.id,name:e.name,day:e.day,sets:e.sets};});
   var entry={ date:loggerState.date, day:loggerState.day,
-              core:loggerState.day==="core"?true:loggerState.core,
-              exercises:exercises, ts:Date.now(), backdated:true };
+              core:loggerEffectiveCore(),
+              exercises:completed,
+              exerciseTotal:counts.total, exerciseDone:counts.done,
+              completion:counts.total?counts.done/counts.total:0,
+              extrasDone:counts.extrasDone,
+              ts:Date.now(), backdated:true };
   /* one workout per day: replacing clears whatever that date held */
   workoutHistory=workoutHistory.filter(function(h){ return h.date!==entry.date; });
   workoutHistory.push(entry);
@@ -2254,10 +3272,14 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
     celebrate(entry,after,newAwards,true);
   } else {
     playSound("logged");
-    var label=describeEntry(entry), rel=relativeDateLabel(entry.date);
+    var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label;
+    if(entry.core && entry.day!=="core") label+=" + core finisher";
+    var rel=relativeDateLabel(entry.date);
     toast(existing.length
-      ? rel.charAt(0).toUpperCase()+rel.slice(1)+" updated to "+label+" — streak now "+after.stats.current
-      : label+" logged for "+rel+" — streak now "+after.stats.current);
+      ? rel.charAt(0).toUpperCase()+rel.slice(1)+" updated to "+label+", "+
+        entryCompletionText(entry)+", streak now "+after.stats.current
+      : label+" logged for "+rel+", "+entryCompletionText(entry)+
+        ", streak now "+after.stats.current);
   }
 });
 document.getElementById("loggerRemove").addEventListener("click",function(){
