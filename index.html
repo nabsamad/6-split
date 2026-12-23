@@ -4,8 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SIX/SPLIT" />
+<meta name="application-name" content="SIX/SPLIT" />
+<meta name="description" content="SIX/SPLIT by Nabhila — a 6-day push, pull, legs and core split with animated demos, workout streaks and awards." />
+<link rel="manifest" href="manifest.json" />
 <link rel="icon" href="data:," />
-<title>Nabhila's 6-Day Split — Push, Pull, Legs &amp; Core</title>
+<title>SIX/SPLIT by Nabhila — 6-Day Push, Pull, Legs &amp; Core</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -41,6 +49,7 @@
     margin:0; font-size:clamp(44px, 9vw, 92px); line-height:.95; font-weight:900;
     letter-spacing:-.02em; text-transform:uppercase;
   }
+  .hero h1 .slash{ color:var(--extras); }
   .hero h1 .w-push{ color:var(--push); }
   .hero h1 .w-pull{ color:var(--pull); }
   .hero h1 .w-legs{ color:var(--legs); }
@@ -57,6 +66,152 @@
   .progress-track{ flex:1; height:8px; border-radius:99px; background:#1a1f2e; overflow:hidden; }
   .progress-fill{ height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--push),var(--pull),var(--legs),var(--core)); transition:width .45s ease; }
   .progress-label{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .hero .byline{ font-size:clamp(20px,3.4vw,30px); font-weight:800; margin:14px 0 0; letter-spacing:-.01em; }
+  .hero .byline .w-push{ color:var(--push); } .hero .byline .w-pull{ color:var(--pull); }
+  .hero .byline .w-legs{ color:var(--legs); } .hero .byline .w-core{ color:var(--core); }
+
+  /* ---------- Install hint ---------- */
+  .install-hint{
+    margin-top:26px; border:1px solid var(--line); background:var(--panel); border-radius:16px;
+    padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px;
+  }
+  .install-hint[hidden]{ display:none; }
+  .install-hint .ih-icon{ flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:var(--panel2);
+    border:1px solid var(--line); display:grid; place-items:center; color:var(--extras); }
+  .install-hint .ih-text{ flex:1 1 240px; min-width:0; }
+  .install-hint .ih-text b{ display:block; font-size:16px; }
+  .install-hint .ih-text span{ color:var(--muted); font-size:14px; line-height:1.5; }
+  .install-btn{ border:0; background:#f2f4fa; color:#0a0c12; font-weight:800; border-radius:999px;
+    padding:11px 22px; min-height:46px; font-size:15px; }
+  .install-btn[hidden]{ display:none; }
+  .ih-dismiss{ border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px;
+    padding:9px 16px; font-weight:700; font-size:13.5px; min-height:42px; }
+
+  /* ---------- Today's workout / finish ---------- */
+  .today{ margin-top:26px; border:1px solid var(--line); background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border-radius:22px; padding:22px; }
+  .today-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+  .today-head h2{ margin:0; font-size:clamp(24px,4vw,32px); font-weight:900; text-transform:uppercase; letter-spacing:-.01em; }
+  .today-date{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--faint); }
+  .today-head .spacer{ flex:1; }
+  .streak-pill{ display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:15px;
+    border:1px solid rgba(255,138,30,.55); color:#ffb066; background:rgba(255,138,30,.1);
+    border-radius:999px; padding:7px 15px; }
+  .streak-pill svg{ color:var(--legs); }
+  .session-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .chip{ border:1.5px solid var(--line); background:var(--panel); color:var(--muted); font-weight:800;
+    font-size:15.5px; border-radius:999px; padding:11px 22px; min-height:48px; transition:all .18s; }
+  .chip:hover{ border-color:#39415c; color:var(--text); }
+  .chip[aria-pressed="true"][data-session="push"]{ background:var(--push); border-color:var(--push); color:#fff; }
+  .chip[aria-pressed="true"][data-session="pull"]{ background:var(--pull); border-color:var(--pull); color:#04241f; }
+  .chip[aria-pressed="true"][data-session="legs"]{ background:var(--legs); border-color:var(--legs); color:#2a1500; }
+  .chip[aria-pressed="true"][data-session="core"]{ background:var(--core); border-color:var(--core); color:#1e1038; }
+  .chip.core-toggle{ border-style:dashed; font-weight:700; }
+  .chip.core-toggle[aria-pressed="true"]{ background:rgba(167,139,250,.16); border-color:var(--core); border-style:solid; color:#c4b5fd; }
+  .chip.core-toggle[hidden]{ display:none; }
+  .today-progress{ display:flex; align-items:center; gap:14px; margin-top:20px; }
+  .today-progress .progress-track{ height:12px; }
+  .today-fill{ height:100%; width:0%; border-radius:99px; background:var(--push); transition:width .45s ease; }
+  .today-count{ font-family:"IBM Plex Mono",monospace; font-size:14px; color:var(--muted); white-space:nowrap; }
+  .finish-btn{ width:100%; margin-top:18px; border:0; border-radius:16px; min-height:60px;
+    font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
+    background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; transition:all .2s; }
+  .finish-btn.ready{ background:linear-gradient(90deg,#f5c542,#ff8a1e); color:#2a1a00; border-color:transparent;
+    box-shadow:0 10px 34px rgba(245,197,66,.28); animation:finishPulse 1.6s ease-in-out infinite; }
+  .finish-btn.credited{ background:rgba(34,197,94,.14); border-color:rgba(34,197,94,.6); color:#4ade80; animation:none; box-shadow:none; }
+  @keyframes finishPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.015); } }
+  .today-note{ color:var(--muted); font-size:14px; line-height:1.55; margin:14px 0 0; }
+  .today-note button{ background:none; border:0; padding:2px 0; color:#c4b5fd; font-weight:800; font-size:14px; text-decoration:underline; min-height:0; }
+  .today-actions{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; align-items:center; }
+  .reset-checks{ background:none; border:0; padding:6px 0; color:var(--faint); font-weight:700; font-size:13.5px;
+    text-decoration:underline; text-underline-offset:3px; min-height:36px; }
+  .reset-checks:hover{ color:var(--text); }
+  .today-stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:20px; }
+  @media (min-width:680px){ .today-stats{ grid-template-columns:repeat(4,1fr); } }
+  .tstat{ border:1px solid var(--line); background:rgba(7,8,13,.45); border-radius:14px; padding:14px 16px; text-align:left; }
+  button.tstat{ width:100%; }
+  button.tstat:hover{ border-color:#39415c; }
+  .tstat .num{ font-size:28px; font-weight:900; line-height:1; display:flex; align-items:center; gap:8px; }
+  .tstat .num svg{ flex:0 0 auto; }
+  .tstat .lbl{ color:var(--faint); font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-top:7px; }
+
+  /* ---------- Trophy case ---------- */
+  .trophies{ margin-top:44px; }
+  .trophies h2{ margin:0 0 6px; font-size:clamp(26px,4vw,36px); font-weight:900; text-transform:uppercase; letter-spacing:-.01em; }
+  .trophies .trophies-sub{ color:var(--muted); font-size:15.5px; line-height:1.6; max-width:760px; margin:0 0 18px; }
+  .next-award{ border:1px solid rgba(245,197,66,.45); background:rgba(245,197,66,.07); border-radius:16px;
+    padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-bottom:16px; }
+  .next-award[hidden]{ display:none; }
+  .next-award .na-text{ flex:1 1 220px; min-width:0; }
+  .next-award .na-text b{ display:block; font-size:16px; }
+  .next-award .na-text span{ color:var(--muted); font-size:14px; line-height:1.5; }
+  .next-award .na-bar{ flex:1 1 180px; }
+  .next-award .progress-track{ height:10px; }
+  .next-award .na-fill{ height:100%; border-radius:99px; background:var(--extras); transition:width .45s ease; }
+  .badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr)); gap:12px; }
+  .badge{ border:1px solid var(--line); background:var(--panel); border-radius:18px; padding:18px 16px; text-align:left; }
+  .badge .medal{ width:56px; height:56px; border-radius:50%; display:grid; place-items:center; margin-bottom:12px;
+    border:1.5px solid var(--line); background:var(--panel2); color:var(--faint); }
+  .badge.earned .medal{ color:#0a0c12; border-color:transparent; }
+  .badge h3{ margin:0; font-size:16.5px; font-weight:800; line-height:1.25; }
+  .badge p{ margin:6px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .badge .badge-meta{ margin-top:12px; font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--faint); }
+  .badge.earned .badge-meta{ color:#4ade80; }
+  .badge .badge-bar{ height:6px; border-radius:99px; background:#1a1f2e; overflow:hidden; margin-top:10px; }
+  .badge .badge-bar i{ display:block; height:100%; border-radius:99px; background:var(--extras); }
+  .badge.locked{ opacity:.72; }
+  .history-line{ color:var(--faint); font-size:13.5px; line-height:1.6; margin-top:16px; }
+  .history-line b{ color:var(--muted); }
+
+  /* ---------- Celebration ---------- */
+  .celebrate{ position:fixed; inset:0; z-index:90; background:rgba(3,4,8,.82);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    display:none; align-items:center; justify-content:center; padding:18px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .celebrate.open{ display:flex; }
+  .celebrate-card{ position:relative; overflow:hidden; width:min(520px,100%); max-height:92dvh; overflow-y:auto;
+    background:linear-gradient(180deg,#171b29,var(--panel)); border:1px solid rgba(245,197,66,.5);
+    border-radius:26px; padding:36px 28px 28px; text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .trophy-wrap{ position:relative; width:132px; height:132px; margin:0 auto 8px; display:grid; place-items:center; }
+  .trophy-wrap::before{ content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle,rgba(245,197,66,.35),rgba(245,197,66,0) 68%); animation:trophyGlow 2s ease-in-out infinite; }
+  .trophy-svg{ position:relative; color:var(--extras); animation:trophyPop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes trophyPop{ 0%{ transform:scale(.4) rotate(-8deg); opacity:0; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes trophyGlow{ 0%,100%{ opacity:.65; transform:scale(1); } 50%{ opacity:1; transform:scale(1.12); } }
+  .celebrate-card .cel-kicker{ font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--extras); margin:0 0 10px; }
+  .celebrate-card h2{ margin:0; font-size:clamp(30px,7vw,42px); font-weight:900; text-transform:uppercase; line-height:1.02; }
+  .celebrate-card .cel-sub{ color:var(--muted); font-size:16px; line-height:1.55; margin:14px auto 0; max-width:400px; }
+  .cel-stats{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:22px; }
+  .cel-stat{ border:1px solid var(--line); background:rgba(7,8,13,.5); border-radius:999px; padding:8px 16px;
+    font-size:14px; color:var(--muted); display:inline-flex; align-items:center; gap:7px; }
+  .cel-stat b{ color:var(--text); }
+  .cel-awards{ margin-top:20px; display:grid; gap:8px; }
+  .cel-awards:empty{ display:none; }
+  .cel-award{ display:flex; align-items:center; gap:12px; text-align:left; border:1px solid rgba(245,197,66,.5);
+    background:rgba(245,197,66,.09); border-radius:14px; padding:12px 16px; }
+  .cel-award .medal{ flex:0 0 auto; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; color:#0a0c12; }
+  .cel-award b{ display:block; font-size:15.5px; }
+  .cel-award span{ color:var(--muted); font-size:13.5px; }
+  .cel-next{ color:var(--faint); font-size:14px; line-height:1.55; margin:20px 0 0; }
+  .cel-next b{ color:var(--muted); }
+  .cel-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; }
+  .cel-actions .btn{ min-height:52px; padding:12px 26px; font-size:15.5px; }
+  .cel-actions .btn.gold{ background:linear-gradient(90deg,#f5c542,#ff8a1e); border-color:transparent; color:#2a1a00; font-weight:900; }
+  .install-card{ text-align:left; }
+  .install-card h2{ font-size:clamp(26px,6vw,36px); }
+  .install-card .cel-sub{ margin-left:0; }
+  .install-steps{ margin:22px 0 0; padding:0; list-style:none; counter-reset:step; display:grid; gap:12px; }
+  .install-steps li{ counter-increment:step; display:flex; gap:14px; align-items:flex-start;
+    color:#d6dbe8; font-size:15.5px; line-height:1.55; }
+  .install-steps li::before{ content:counter(step); flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+    background:var(--extras); color:#2a1a00; font-weight:900; display:grid; place-items:center; font-size:15px; }
+  .install-steps b{ color:var(--text); }
+  .confetti{ position:absolute; top:-14px; width:9px; height:14px; border-radius:2px; pointer-events:none;
+    animation:confettiFall linear forwards; }
+  @keyframes confettiFall{ to{ transform:translateY(640px) rotate(680deg); opacity:.15; } }
 
   /* ---------- Week schedule ---------- */
   .week{ margin-top:40px; }
@@ -274,16 +429,20 @@
   }
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    .progress-fill, .toast{ transition:none; }
+    .progress-fill, .toast, .today-fill, .next-award .na-fill{ transition:none; }
+    .finish-btn.ready, .trophy-svg, .trophy-wrap::before, .confetti{ animation:none; }
   }
 </style>
+<link rel="apple-touch-icon" href="data:image/png;base64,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" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <p class="kicker">Push · Pull · Legs · Core</p>
-    <h1>Nabhila's<br><span class="w-push">6-Day</span> <span class="w-pull">Split</span></h1>
-    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Optional extras at the end fill the muscle groups the split touches lightly — they are add-ons, not part of the plan. Every exercise has its own animated demo — the highlighted muscle brightens at peak contraction — plus the sets and reps to aim for — tap any card for a bigger view and form cues.</p>
+    <p class="kicker">By Nabhila · 6-Day Split</p>
+    <h1>SIX<span class="slash">/</span>SPLIT</h1>
+    <p class="byline">Nabhila's <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
+    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Check exercises off as you train, finish the workout to claim your trophy, and build your streak — rest days don't break it. Every exercise has its own animated demo; tap any card for a bigger view and form cues.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
@@ -299,6 +458,47 @@
     </div>
   </header>
 
+  <div class="install-hint" id="installHint" hidden>
+    <span class="ih-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 18.5h.01"/></svg></span>
+    <div class="ih-text">
+      <b>Install the app</b>
+      <span id="installHintText">Put SIX/SPLIT on your home screen for full-screen, one-tap access at the gym. It takes a few seconds — a link can't install itself, so here's the button.</span>
+    </div>
+    <button class="install-btn" id="installBtn" type="button">Install the app</button>
+    <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
+  </div>
+
+  <section class="today" aria-labelledby="todayTitle">
+    <div class="today-head">
+      <h2 id="todayTitle">Today's Workout</h2>
+      <span class="today-date" id="todayDate"></span>
+      <span class="spacer"></span>
+      <span class="streak-pill" id="streakPill"></span>
+    </div>
+    <div class="session-chips" role="group" aria-label="Choose today's workout">
+      <button class="chip" type="button" data-session="push" aria-pressed="false">Push</button>
+      <button class="chip" type="button" data-session="pull" aria-pressed="false">Pull</button>
+      <button class="chip" type="button" data-session="legs" aria-pressed="false">Legs</button>
+      <button class="chip" type="button" data-session="core" aria-pressed="false">Core finisher</button>
+      <button class="chip core-toggle" type="button" id="coreToggle" aria-pressed="false">+ Add core finisher</button>
+    </div>
+    <div class="today-progress" aria-live="polite">
+      <div class="progress-track"><div class="today-fill" id="todayFill"></div></div>
+      <span class="today-count" id="todayCount"></span>
+    </div>
+    <button class="finish-btn" id="finishBtn" type="button"></button>
+    <p class="today-note" id="todayNote"></p>
+    <div class="today-stats">
+      <div class="tstat"><div class="num" id="statStreak">0</div><div class="lbl">Current streak</div></div>
+      <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
+      <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts finished</div></div>
+      <button class="tstat" type="button" id="statTrophiesBtn" aria-label="View your trophy case"><div class="num" id="statTrophies">0</div><div class="lbl">Awards earned</div></button>
+    </div>
+    <div class="today-actions">
+      <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
+    </div>
+  </section>
+
   <section class="week" aria-labelledby="weekTitle">
     <h2 id="weekTitle">The Week</h2>
     <p class="week-sub">Legs anchor the week, twice for certain and a third time when recovery allows. Push and pull alternate around the leg days, so the upper body is never asked to do the same job two days running. <b>Day 6 is the flex day:</b> pull if legs need the break, a third legs session if they don't. Add the core finisher after any session, two to three times a week.</p>
@@ -312,6 +512,19 @@
       <div class="week-day rest"><span class="wd">Day 7</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep</span></div>
     </div>
     <p class="week-legend">Tap a day to jump to its exercises. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
+  </section>
+
+  <section class="trophies" id="trophyCase" aria-labelledby="trophyTitle">
+    <h2 id="trophyTitle">Trophy Case</h2>
+    <p class="trophies-sub">Finish a workout to earn awards and grow your streak. Train six days, rest one — a single rest day never breaks the chain, so the split and the streak work together.</p>
+    <div class="next-award" id="nextAward" hidden>
+      <div class="na-text"><b id="nextAwardTitle"></b><span id="nextAwardText"></span></div>
+      <div class="na-bar">
+        <div class="progress-track"><div class="na-fill" id="nextAwardFill"></div></div>
+      </div>
+    </div>
+    <div class="badge-grid" id="badgeGrid"></div>
+    <p class="history-line" id="historyLine"></p>
   </section>
 
   <div class="toolbar">
@@ -346,7 +559,7 @@
   </div>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go; progress resets when the page reloads. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
   </footer>
 </div>
 
@@ -375,6 +588,36 @@
     <div class="sheet-nav">
       <button id="prevEx" type="button">← Previous</button>
       <button id="nextEx" type="button">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+  <div class="celebrate-card" id="celebrateCard">
+    <div class="trophy-wrap" aria-hidden="true">
+      <svg class="trophy-svg" width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H4.2c0 2.8 1.4 4.3 3.3 4.6M17 5.5h2.8c0 2.8-1.4 4.3-3.3 4.6"/><path d="M12 14v3.5M8.5 21h7M12 17.5c-1.4 0-2 .8-2 3.5h4c0-2.7-.6-3.5-2-3.5z"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3L12 6.2z" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <p class="cel-kicker">Workout complete</p>
+    <h2 id="celTitle">Trophy earned</h2>
+    <p class="cel-sub" id="celSub"></p>
+    <div class="cel-stats" id="celStats"></div>
+    <div class="cel-awards" id="celAwards"></div>
+    <p class="cel-next" id="celNext"></p>
+    <div class="cel-actions">
+      <button class="btn gold" id="celTrophies" type="button">View trophy case</button>
+      <button class="btn" id="celClose" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="celebrate" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+  <div class="celebrate-card install-card">
+    <p class="cel-kicker">Install the app</p>
+    <h2 id="installSheetTitle">Add SIX/SPLIT to your home screen</h2>
+    <p class="cel-sub" id="installSheetSub"></p>
+    <ol class="install-steps" id="installSteps"></ol>
+    <div class="cel-actions">
+      <button class="btn gold" id="installSheetClose" type="button">Got it</button>
     </div>
   </div>
 </div>
@@ -920,9 +1163,41 @@ var GROUP_ORDER=["Chest","Upper Chest","Shoulders","Front Delts","Side Delts","R
   "Quads","Hamstrings","Glutes","Outer Thigh","Inner Thigh","Calves","Abs","Obliques","Core"];
 function groupsOf(ex){ return GROUP_MAP[ex.muscle]||[ex.muscle]; }
 
+/* ================= Persistence (this device only) ================= */
+function pad2(n){ return (n<10?"0":"")+n; }
+function dateKey(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function parseKey(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function dayDiff(a,b){ return Math.round((parseKey(b)-parseKey(a))/86400000); }
+function storeGet(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:JSON.parse(v); }
+  catch(e){ return fallback; }
+}
+function storeSet(key,value){
+  try{ localStorage.setItem(key,JSON.stringify(value)); }catch(e){}
+}
+var savedSession=storeGet("six.v1.session",null);
+var workoutHistory=storeGet("six.v1.history",[]);
+if(!Array.isArray(workoutHistory)) workoutHistory=[];
+workoutHistory=workoutHistory.filter(function(h){ return h && typeof h.date==="string" && DAYS[h.day]; });
+function saveSession(){
+  storeSet("six.v1.session",{ date:todayKey(), done:Array.from(state.done),
+    session:state.session, includeCore:state.includeCore });
+}
+function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
+
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), current:null,
+            session:"push", includeCore:false,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
+if(savedSession && savedSession.date===todayKey()){
+  /* same day: restore check-offs; a new day starts fresh, streak history kept */
+  (savedSession.done||[]).forEach(function(id){
+    if(EXERCISES.some(function(e){return e.id===id;})) state.done.add(id);
+  });
+  if(DAYS[savedSession.session] && savedSession.session!=="extras") state.session=savedSession.session;
+  state.includeCore=!!savedSession.includeCore && state.session!=="core";
+}
 var canvases=[]; /* {canvas, ctx, ex, visible, scale} */
 
 function el(tag,cls,text){ var n=document.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text; return n; }
@@ -949,7 +1224,7 @@ var daysRoot=document.getElementById("days");
   section.appendChild(head);
   if(dayKey==="extras"){
     var note=el("p","extras-note");
-    note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques. <b>They are not part of Nabhila's 6-day split:</b> add one or two after a session if you like, or skip them entirely. They don't count toward the progress bar or the copied workout.";
+    note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques. <b>They are not part of SIX/SPLIT:</b> add one or two after a session if you like, or skip them entirely. They don't count toward finishing a workout, the progress bar, or the copied workout.";
     section.appendChild(note);
   }
 
@@ -1043,6 +1318,7 @@ function setDay(day){
 document.querySelectorAll(".tab").forEach(function(tab){
   tab.addEventListener("click",function(){
     setDay(tab.dataset.day);
+    if(["push","pull","legs","core"].indexOf(tab.dataset.day)>-1) setSession(tab.dataset.day,false);
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
     applyFilters();
   });
@@ -1051,6 +1327,7 @@ document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
   card.addEventListener("click",function(){
     var day=card.dataset.goto;
     setDay(day);
+    setSession(day,false);
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
     applyFilters();
     document.getElementById("day-"+day).scrollIntoView({behavior:"smooth",block:"start"});
@@ -1075,8 +1352,14 @@ document.getElementById("clearFilters").addEventListener("click",function(){
 
 /* ---------- done / progress ---------- */
 function toggleDone(id){
+  var wasComplete=sessionProgress().complete;
   if(state.done.has(id)) state.done.delete(id); else state.done.add(id);
+  saveSession();
   refreshProgress();
+  /* checking the final required exercise finishes the workout */
+  if(!wasComplete && sessionProgress().complete && canCreditSession()){
+    setTimeout(function(){ finishWorkout(); },450);
+  }
 }
 function refreshProgress(){
   canvases.forEach(function(c){
@@ -1097,8 +1380,424 @@ function refreshProgress(){
   document.getElementById("progressFill").style.width=(total/EXERCISES.length*100)+"%";
   document.getElementById("progressLabel").textContent=
     total===EXERCISES.length ? "All "+EXERCISES.length+" done — split complete" : total+" / "+EXERCISES.length+" done";
+  renderToday();
   if(state.current!=null) syncSheetDone();
 }
+
+/* ---------- streaks & awards ---------- */
+var ICONS={
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H4.2c0 2.8 1.4 4.3 3.3 4.6M17 5.5h2.8c0 2.8-1.4 4.3-3.3 4.6"/><path d="M12 14v3.5M8.5 21h7M12 17.5c-1.4 0-2 .8-2 3.5h4c0-2.7-.6-3.5-2-3.5z"/>',
+  flame:'<path d="M12 21.5c4.1 0 7-2.8 7-6.7 0-3-1.9-5.4-3.4-7C14.2 6.2 13.2 4.2 13.2 2c-3 1.9-5 4.7-5 7.9-.9-.4-1.7-1.2-2.2-2.3-.5 1.6-.9 3.2-.9 4.8 0 5.2 3 9.1 6.9 9.1z"/>',
+  zap:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>',
+  medal:'<circle cx="12" cy="14.5" r="5.5"/><path d="m8.8 9.8-3.3-7h4l2.5 4 2.5-4h4l-3.3 7"/><path d="m12 12 .8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3L12 12z"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6M8.5 15.5l2.5 2.5 4.5-4.5"/>',
+  dumbbell:'<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+  magnet:'<path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4.5M13.5 3H18M6 7h4.5M13.5 7H18"/>',
+  legs:'<path d="M4 20 9.5 8l3 5L16 6l4 14"/><path d="M2.5 20h19"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M4 12.5 9.5 18 20 6.5"/>'
+};
+function icon(name,size){
+  return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+}
+function statsFrom(entries){
+  var dates={}, counts={push:0,pull:0,legs:0,core:0}, coreCount=0;
+  entries.forEach(function(h){
+    dates[h.date]=true;
+    if(counts[h.day]!=null) counts[h.day]++;
+    if(h.day==="core" || h.core) coreCount++;
+  });
+  var sorted=Object.keys(dates).sort();
+  /* a chain survives one rest day: gaps of 2 days or less keep it alive */
+  var longest=0, run=0, prev=null;
+  sorted.forEach(function(d){
+    run=(prev && dayDiff(prev,d)<=2) ? run+1 : 1;
+    if(run>longest) longest=run;
+    prev=d;
+  });
+  var current=0;
+  if(sorted.length && dayDiff(sorted[sorted.length-1],todayKey())<=2){
+    current=1;
+    for(var i=sorted.length-1;i>0;i--){
+      if(dayDiff(sorted[i-1],sorted[i])<=2) current++; else break;
+    }
+  }
+  var bestWindow=0;
+  sorted.forEach(function(d,i){
+    var n=0;
+    for(var j=i;j<sorted.length && dayDiff(d,sorted[j])<=6;j++) n++;
+    if(n>bestWindow) bestWindow=n;
+  });
+  return { total:entries.length, dates:sorted, counts:counts, coreCount:coreCount,
+           longest:longest, current:current, bestWindow:bestWindow };
+}
+var AWARDS=[
+  {id:"first", name:"First Workout", icon:"trophy", color:"#f5c542",
+   desc:"Finish your first SIX/SPLIT workout.", target:1,
+   progress:function(s){ return Math.min(s.total,1); }},
+  {id:"streak3", name:"3-Workout Streak", icon:"flame", color:"#ff8a1e",
+   desc:"Train 3 workout days in a chain. Rest days don't break it.", target:3,
+   progress:function(s){ return Math.min(s.longest,3); }},
+  {id:"streak7", name:"7-Workout Streak", icon:"flame", color:"#ff2e63",
+   desc:"A full cycle of the split, chain unbroken.", target:7,
+   progress:function(s){ return Math.min(s.longest,7); }},
+  {id:"streak14", name:"14-Workout Streak", icon:"zap", color:"#12dfc6",
+   desc:"Two cycles in. This is a habit now.", target:14,
+   progress:function(s){ return Math.min(s.longest,14); }},
+  {id:"streak30", name:"30-Workout Streak", icon:"medal", color:"#a78bfa",
+   desc:"Thirty workout days in one chain. Elite consistency.", target:30,
+   progress:function(s){ return Math.min(s.longest,30); }},
+  {id:"perfectWeek", name:"Perfect Week", icon:"calendar", color:"#22c55e",
+   desc:"6 workout days inside 7 days — the full split, one rest day.", target:6,
+   progress:function(s){ return Math.min(s.bestWindow,6); }},
+  {id:"pushPro", name:"Push Specialist", icon:"dumbbell", color:"#ff2e63",
+   desc:"Finish 5 Push days.", target:5,
+   progress:function(s){ return Math.min(s.counts.push,5); }},
+  {id:"pullPro", name:"Pull Specialist", icon:"magnet", color:"#12dfc6",
+   desc:"Finish 5 Pull days.", target:5,
+   progress:function(s){ return Math.min(s.counts.pull,5); }},
+  {id:"legsPro", name:"Legs Specialist", icon:"legs", color:"#ff8a1e",
+   desc:"Finish 5 Legs days. Earned, never given.", target:5,
+   progress:function(s){ return Math.min(s.counts.legs,5); }},
+  {id:"corePro", name:"Core Finisher", icon:"target", color:"#a78bfa",
+   desc:"Complete the core finisher 3 times.", target:3,
+   progress:function(s){ return Math.min(s.coreCount,3); }}
+];
+function awardState(entries){
+  /* replay history in order to date each award the day it was earned */
+  var ordered=entries.slice().sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0);
+  });
+  var earned={}, prefix=[];
+  ordered.forEach(function(h){
+    prefix.push(h);
+    var s=statsFrom(prefix);
+    AWARDS.forEach(function(a){
+      if(!earned[a.id] && a.progress(s)>=a.target) earned[a.id]=h.date;
+    });
+  });
+  return { stats:statsFrom(entries), earned:earned };
+}
+function fmtDate(key){
+  return parseKey(key).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function nextAward(earned,stats){
+  var best=null;
+  AWARDS.forEach(function(a){
+    if(earned[a.id]) return;
+    var p=a.progress(stats), ratio=p/a.target;
+    if(!best || ratio>best.ratio) best={award:a,progress:p,ratio:ratio};
+  });
+  return best;
+}
+
+/* ---------- today's session ---------- */
+function requiredExercises(){
+  var list=EXERCISES.filter(function(e){return e.day===state.session;});
+  if(state.includeCore && state.session!=="core")
+    list=list.concat(EXERCISES.filter(function(e){return e.day==="core";}));
+  return list;
+}
+function sessionProgress(){
+  var list=requiredExercises();
+  var done=list.filter(function(e){return state.done.has(e.id);}).length;
+  return { list:list, done:done, total:list.length, complete:done===list.length };
+}
+function creditedToday(day){
+  return workoutHistory.some(function(h){ return h.date===todayKey() && h.day===day; });
+}
+function coreCreditedToday(){
+  return workoutHistory.some(function(h){ return h.date===todayKey() && (h.day==="core"||h.core); });
+}
+function canCreditSession(){
+  if(!creditedToday(state.session)) return true;
+  /* main day already banked, but a core finisher can still be claimed */
+  return state.includeCore && state.session!=="core" && !coreCreditedToday();
+}
+function setSession(day,syncFilter){
+  state.session=day;
+  if(day==="core") state.includeCore=false;
+  saveSession();
+  if(syncFilter){
+    setDay(day);
+    if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+    applyFilters();
+  }
+  renderToday();
+}
+function sessionLabel(){
+  return state.session==="core" ? "Core finisher" : DAYS[state.session].label+" day";
+}
+function renderToday(){
+  var p=sessionProgress(), day=DAYS[state.session];
+  var st=awardState(workoutHistory), s=st.stats;
+  document.querySelectorAll(".chip[data-session]").forEach(function(c){
+    c.setAttribute("aria-pressed", c.dataset.session===state.session?"true":"false");
+  });
+  var toggle=document.getElementById("coreToggle");
+  toggle.hidden=state.session==="core";
+  toggle.setAttribute("aria-pressed", state.includeCore?"true":"false");
+  toggle.textContent=state.includeCore?"✓ Core finisher added":"+ Add core finisher";
+  document.getElementById("todayFill").style.width=(p.total?p.done/p.total*100:0)+"%";
+  document.getElementById("todayFill").style.background=day.color;
+  document.getElementById("todayCount").textContent=p.done+" / "+p.total+" exercises";
+  var btn=document.getElementById("finishBtn"), note=document.getElementById("todayNote");
+  btn.classList.remove("ready","credited");
+  if(creditedToday(state.session) && !canCreditSession()){
+    btn.classList.add("credited");
+    btn.innerHTML=icon("check",20)+" "+sessionLabel()+" credited today";
+    note.innerHTML="Already banked for today — no double-counting. Pick another day above, or come back tomorrow to extend the streak.";
+  } else if(p.complete){
+    btn.classList.add("ready");
+    btn.innerHTML=icon("trophy",22)+" Finish workout — claim trophy";
+    note.innerHTML="Every required exercise is checked off. Finish it to bank the workout"+(state.includeCore?" and the core finisher":"")+".";
+  } else {
+    var left=p.total-p.done;
+    btn.innerHTML=icon("trophy",20)+" Finish workout · "+left+" exercise"+(left===1?"":"s")+" left";
+    note.innerHTML="Check off all "+p.total+" "+sessionLabel()+" exercises"+(state.includeCore?" (core finisher included)":"")+" to finish. Extras are always optional and never required.";
+    /* core done on its own but not part of this session: offer the claim */
+    var coreList=EXERCISES.filter(function(e){return e.day==="core";});
+    if(state.session!=="core" && !state.includeCore && !coreCreditedToday() &&
+       coreList.every(function(e){return state.done.has(e.id);})){
+      note.innerHTML='Core finisher is fully checked off. <button type="button" id="claimCore">Claim it as its own workout</button> — or add it to this session above.';
+      document.getElementById("claimCore").addEventListener("click",function(){
+        setSession("core",false); finishWorkout();
+      });
+    }
+  }
+  document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
+  document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current;
+  document.getElementById("statStreak").style.color="#ffb066";
+  document.getElementById("statLongest").textContent=s.longest;
+  document.getElementById("statTotal").textContent=s.total;
+  document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
+  document.getElementById("statTrophies").style.color="#f5c542";
+}
+document.querySelectorAll(".chip[data-session]").forEach(function(chip){
+  chip.addEventListener("click",function(){ setSession(chip.dataset.session,true); });
+});
+document.getElementById("coreToggle").addEventListener("click",function(){
+  state.includeCore=!state.includeCore;
+  saveSession(); renderToday();
+});
+document.getElementById("resetChecks").addEventListener("click",function(){
+  if(!state.done.size){ toast("No check-offs to reset"); return; }
+  state.done.clear(); saveSession(); refreshProgress();
+  toast("Today's check-offs cleared — streak and awards kept");
+});
+document.getElementById("statTrophiesBtn").addEventListener("click",function(){
+  document.getElementById("trophyCase").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("todayDate").textContent=
+  new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+/* ---------- trophy case ---------- */
+function renderTrophies(){
+  var st=awardState(workoutHistory), s=st.stats;
+  var grid=document.getElementById("badgeGrid"); grid.innerHTML="";
+  AWARDS.forEach(function(a){
+    var earnedDate=st.earned[a.id], p=a.progress(s);
+    var card=el("article","badge "+(earnedDate?"earned":"locked"));
+    var medal=el("div","medal"); medal.innerHTML=icon(earnedDate?a.icon:"lock",27);
+    if(earnedDate) medal.style.background=a.color;
+    card.appendChild(medal);
+    card.appendChild(el("h3",null,a.name));
+    card.appendChild(el("p",null,a.desc));
+    if(earnedDate){
+      card.appendChild(el("div","badge-meta","Earned "+fmtDate(earnedDate)));
+    } else {
+      var bar=el("div","badge-bar"), fill=document.createElement("i");
+      fill.style.width=(p/a.target*100)+"%"; bar.appendChild(fill); card.appendChild(bar);
+      card.appendChild(el("div","badge-meta",p+" / "+a.target));
+    }
+    grid.appendChild(card);
+  });
+  var na=nextAward(st.earned,s), naBox=document.getElementById("nextAward");
+  if(na){
+    naBox.hidden=false;
+    document.getElementById("nextAwardTitle").textContent="Next award: "+na.award.name;
+    document.getElementById("nextAwardText").textContent=
+      na.award.desc+" You're at "+na.progress+" of "+na.award.target+".";
+    document.getElementById("nextAwardFill").style.width=(na.ratio*100)+"%";
+  } else {
+    naBox.hidden=false;
+    document.getElementById("nextAwardTitle").textContent="Every award earned";
+    document.getElementById("nextAwardText").textContent="The full trophy case is yours. Now it's about keeping the streak alive.";
+    document.getElementById("nextAwardFill").style.width="100%";
+  }
+  var line=document.getElementById("historyLine");
+  if(!s.total){
+    line.innerHTML="No finished workouts yet — your first trophy is one session away. Streaks, awards and history are saved on this device.";
+  } else {
+    var recent=workoutHistory.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,5)
+      .map(function(h){ return "<b>"+DAYS[h.day].label+"</b> "+fmtDate(h.date)+(h.core&&h.day!=="core"?" + core":""); })
+      .join(" · ");
+    line.innerHTML="Recent finishes: "+recent;
+  }
+}
+
+/* ---------- finish & celebrate ---------- */
+function finishWorkout(){
+  var p=sessionProgress();
+  if(!p.complete){
+    /* jump to the session's exercises so the remaining work is right there */
+    setDay(state.session); applyFilters();
+    document.getElementById("day-"+state.session).scrollIntoView({behavior:"smooth",block:"start"});
+    toast((p.total-p.done)+" exercise"+(p.total-p.done===1?"":"s")+" left on "+sessionLabel());
+    return;
+  }
+  if(!canCreditSession()){
+    toast(sessionLabel()+" is already credited today");
+    renderToday(); return;
+  }
+  var before=awardState(workoutHistory).earned;
+  var coreOnly=creditedToday(state.session); /* claiming just the finisher */
+  var entry={ date:todayKey(), day:coreOnly?"core":state.session,
+              core:coreOnly?true:state.includeCore, exercises:p.total, ts:Date.now() };
+  workoutHistory.push(entry); saveHistory();
+  var after=awardState(workoutHistory);
+  var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
+  renderToday(); renderTrophies();
+  celebrate(entry,after,newAwards);
+}
+document.getElementById("finishBtn").addEventListener("click",finishWorkout);
+
+var celebrateEl=document.getElementById("celebrate");
+function celebrate(entry,st,newAwards){
+  if(overlay.classList.contains("open")) closeSheet();
+  var s=st.stats;
+  var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label+" day";
+  document.getElementById("celTitle").textContent=label+" complete";
+  document.getElementById("celSub").textContent=
+    "Congratulations — "+entry.exercises+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+". That's how the split gets built.";
+  document.getElementById("celStats").innerHTML=
+    '<span class="cel-stat">'+icon("flame",16)+' <b>'+s.current+'</b> workout streak</span>'+
+    '<span class="cel-stat">'+icon("trophy",16)+' <b>'+s.total+'</b> total workout'+(s.total===1?"":"s")+'</span>'+
+    '<span class="cel-stat"><b>'+Object.keys(st.earned).length+" / "+AWARDS.length+'</b> awards</span>';
+  var awardsBox=document.getElementById("celAwards"); awardsBox.innerHTML="";
+  newAwards.forEach(function(a){
+    var row=el("div","cel-award");
+    var medal=el("span","medal"); medal.innerHTML=icon(a.icon,22); medal.style.background=a.color;
+    var text=el("div");
+    text.appendChild(el("b",null,"New award: "+a.name));
+    text.appendChild(el("span",null,a.desc));
+    row.appendChild(medal); row.appendChild(text); awardsBox.appendChild(row);
+  });
+  var na=nextAward(st.earned,s);
+  document.getElementById("celNext").innerHTML=na
+    ? "Next up: <b>"+na.award.name+"</b> — "+na.progress+" of "+na.award.target+". Rest tomorrow if you need it; one rest day never breaks the streak."
+    : "Every award in the case is earned. Keep the chain alive.";
+  celebrateEl.classList.add("open");
+  document.body.style.overflow="hidden";
+  launchConfetti();
+  document.getElementById("celClose").focus();
+}
+function closeCelebrate(){
+  celebrateEl.classList.remove("open");
+  document.body.style.overflow="";
+  document.querySelectorAll(".confetti").forEach(function(c){ c.remove(); });
+}
+document.getElementById("celClose").addEventListener("click",closeCelebrate);
+document.getElementById("celTrophies").addEventListener("click",function(){
+  closeCelebrate();
+  document.getElementById("trophyCase").scrollIntoView({behavior:"smooth",block:"start"});
+});
+celebrateEl.addEventListener("click",function(ev){ if(ev.target===celebrateEl) closeCelebrate(); });
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape" && celebrateEl.classList.contains("open")) closeCelebrate();
+});
+function launchConfetti(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var card=document.getElementById("celebrateCard");
+  var colors=["#ff2e63","#12dfc6","#ff8a1e","#a78bfa","#f5c542","#22c55e"];
+  for(var i=0;i<90;i++){
+    var piece=document.createElement("span");
+    piece.className="confetti";
+    piece.style.left=(Math.random()*100)+"%";
+    piece.style.background=colors[i%colors.length];
+    piece.style.animationDuration=(1.8+Math.random()*1.8)+"s";
+    piece.style.animationDelay=(Math.random()*0.5)+"s";
+    piece.style.transform="rotate("+(Math.random()*360)+"deg)";
+    card.appendChild(piece);
+    (function(node){ setTimeout(function(){ node.remove(); },4500); })(piece);
+  }
+}
+
+/* ---------- installable app (PWA) ---------- */
+/* App name lives here and in the <head> meta/title — change both together. */
+var APP_NAME="SIX/SPLIT", APP_FULL_NAME="SIX/SPLIT by Nabhila";
+(function(){
+  /* manifest.json + sw.js ship alongside index.html on the hosted site;
+     both are optional here, so failures degrade silently in preview. */
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+  var hint=document.getElementById("installHint");
+  var installBtn=document.getElementById("installBtn");
+  var sheet=document.getElementById("installSheet");
+  var standalone=window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+  if(standalone || storeGet("six.v1.installDismissed",false)) return;
+  hint.hidden=false;
+  var deferredInstall=null;
+  window.addEventListener("beforeinstallprompt",function(ev){
+    ev.preventDefault(); deferredInstall=ev;
+  });
+  window.addEventListener("appinstalled",function(){ hint.hidden=true; });
+  function openInstallSheet(){
+    var ua=navigator.userAgent, steps, sub;
+    if(/iphone|ipad|ipod/i.test(ua)){
+      sub="On iPhone and iPad, apps from the web install through Safari's Share menu:";
+      steps=["Tap the <b>Share</b> button in Safari (the square with an arrow pointing up).",
+             "Scroll down and tap <b>Add to Home Screen</b>.",
+             "Tap <b>Add</b> — "+APP_NAME+" lands on your home screen and opens full-screen like an app."];
+    } else if(/android/i.test(ua)){
+      sub="On Android, install it from your browser menu:";
+      steps=["Tap the <b>⋮ menu</b> in Chrome (top right).",
+             "Tap <b>Install app</b> or <b>Add to Home screen</b>.",
+             "Confirm — "+APP_NAME+" gets its own icon and opens full-screen."];
+    } else {
+      sub="On a computer, install it from the address bar or browser menu:";
+      steps=["Look for the <b>install icon</b> at the right end of the address bar, or open the browser <b>menu</b>.",
+             "Choose <b>Install "+APP_NAME+"</b> / <b>Save and share → Install page as app</b>.",
+             "On your phone it's even better: open this link there and use <b>Add to Home Screen</b>."];
+    }
+    document.getElementById("installSheetSub").textContent=sub;
+    var list=document.getElementById("installSteps"); list.innerHTML="";
+    steps.forEach(function(step){
+      var li=document.createElement("li"); li.innerHTML="<span>"+step+"</span>"; list.appendChild(li);
+    });
+    sheet.classList.add("open");
+    document.body.style.overflow="hidden";
+    document.getElementById("installSheetClose").focus();
+  }
+  function closeInstallSheet(){
+    sheet.classList.remove("open");
+    document.body.style.overflow="";
+  }
+  installBtn.addEventListener("click",function(){
+    if(deferredInstall){
+      /* the browser's own install dialog (beforeinstallprompt) */
+      deferredInstall["prompt"]();
+      deferredInstall.userChoice.then(function(choice){
+        if(choice.outcome==="accepted") hint.hidden=true;
+        deferredInstall=null;
+      });
+    } else {
+      openInstallSheet();
+    }
+  });
+  document.getElementById("installSheetClose").addEventListener("click",closeInstallSheet);
+  sheet.addEventListener("click",function(ev){ if(ev.target===sheet) closeInstallSheet(); });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape" && sheet.classList.contains("open")) closeInstallSheet();
+  });
+  document.getElementById("installDismiss").addEventListener("click",function(){
+    hint.hidden=true; storeSet("six.v1.installDismissed",true);
+  });
+})();
 
 /* ---------- copy ---------- */
 function dayText(dayKey){
@@ -1122,7 +1821,7 @@ function copyText(text,msg){
   } else fallback();
 }
 document.getElementById("copyAll").addEventListener("click",function(){
-  copyText(["NABHILA'S 6-DAY SPLIT","",
+  copyText(["SIX/SPLIT BY NABHILA — 6-DAY SPLIT","",
     "THE WEEK","Day 1 Push · Day 2 Legs · Day 3 Pull · Day 4 Legs · Day 5 Push · Day 6 Pull (or a third Legs day) · Day 7 Rest",
     "Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("core")].join("\n"),
@@ -1235,6 +1934,7 @@ function render(ts){
 }
 applyFilters();
 refreshProgress();
+renderTrophies();
 /* draw one frame immediately so cards are never blank */
 canvases.forEach(function(c){
   c.ctx.setTransform(c.scale,0,0,c.scale,0,0);
