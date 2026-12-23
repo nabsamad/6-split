@@ -114,7 +114,15 @@
   }
   .hero-top{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:14px; }
   .hero-top .kicker{ margin:0; }
-  .theme-toggle{ margin-left:auto; display:inline-flex; gap:4px; background:var(--panel);
+  .header-controls{ margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .sound-toggle{ display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px 16px;
+    min-height:52px; min-width:52px; font-weight:700; font-size:13.5px; color:var(--muted);
+    box-shadow:0 4px 14px rgba(var(--shadow-rgb),.06); }
+  .sound-toggle:hover{ color:var(--text); }
+  .sound-toggle[aria-pressed="true"]{ color:var(--sage-strong); }
+  .sound-toggle[aria-pressed="false"]{ color:var(--faint); }
+  .theme-toggle{ display:inline-flex; gap:4px; background:var(--panel);
     border:1px solid var(--line); border-radius:999px; padding:4px; box-shadow:0 4px 14px rgba(var(--shadow-rgb),.06); }
   .theme-toggle button{ border:0; background:transparent; color:var(--muted); font-weight:700;
     font-size:13.5px; border-radius:999px; padding:8px 14px; min-height:44px; min-width:44px;
@@ -122,7 +130,7 @@
   .theme-toggle button:hover{ color:var(--text); }
   .theme-toggle button[aria-pressed="true"]{ background:var(--text); color:var(--toast-text); }
   .theme-toggle svg{ flex:0 0 auto; }
-  @media (max-width:480px){ .theme-toggle{ margin-left:0; } .theme-toggle button{ padding:8px 12px; } }
+  @media (max-width:560px){ .header-controls{ margin-left:0; } .theme-toggle button{ padding:8px 10px; } .sound-toggle{ padding:4px 13px; } .sound-toggle .sound-label{ display:none; } }
   .hero h1{
     margin:0; font-size:clamp(44px, 9vw, 92px); line-height:.95; font-weight:900;
     letter-spacing:-.02em; text-transform:uppercase;
@@ -213,6 +221,71 @@
   .tstat .num{ font-size:28px; font-weight:900; line-height:1; display:flex; align-items:center; gap:8px; }
   .tstat .num svg{ flex:0 0 auto; }
   .tstat .lbl{ color:var(--faint); font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-top:7px; }
+
+  /* ---------- Last 14 days / backdating ---------- */
+  .history-wrap{ margin-top:22px; border-top:1px solid var(--line); padding-top:18px; }
+  .history-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+  .history-head h3{ margin:0; font-size:16px; font-weight:900; text-transform:uppercase; letter-spacing:.02em; }
+  .history-head .spacer{ flex:1; }
+  .log-past-btn{ border:0; background:var(--sage-btn); color:var(--on-sage-btn); font-weight:800;
+    border-radius:999px; padding:10px 18px; min-height:44px; font-size:14.5px; }
+  .history-strip{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:14px; }
+  @media (min-width:760px){ .history-strip{ grid-template-columns:repeat(14,1fr); } }
+  .hist-day{ height:68px; border:1px solid var(--line); background:var(--panel); border-radius:14px;
+    padding:8px 3px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; text-align:center; min-width:0; }
+  button.hist-day:hover{ border-color:var(--hover-line); }
+  .hist-day .hd-wd{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); }
+  .hist-day .hd-num{ font-size:17px; font-weight:900; line-height:1.1; }
+  .hist-day .hd-type{ font-size:9.5px; font-weight:800; letter-spacing:.01em; text-transform:uppercase;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hist-day.missed{ border-style:dashed; color:var(--muted); }
+  .hist-day.missed .hd-type{ color:var(--faint); text-transform:none; font-weight:700; }
+  .hist-day.today{ box-shadow:inset 0 0 0 2px var(--sage-dark); }
+  .hist-day.done[data-day="push"]{ background:rgba(163,74,54,.13); border-color:rgba(163,74,54,.55); }
+  .hist-day.done[data-day="push"] .hd-type{ color:var(--push); }
+  .hist-day.done[data-day="pull"]{ background:rgba(47,107,98,.13); border-color:rgba(47,107,98,.55); }
+  .hist-day.done[data-day="pull"] .hd-type{ color:var(--pull); }
+  .hist-day.done[data-day="legs"]{ background:rgba(143,95,20,.14); border-color:rgba(143,95,20,.55); }
+  .hist-day.done[data-day="legs"] .hd-type{ color:var(--legs); }
+  .hist-day.done[data-day="core"]{ background:rgba(78,95,72,.15); border-color:rgba(78,95,72,.6); }
+  .hist-day.done[data-day="core"] .hd-type{ color:var(--core); }
+  .history-hint{ color:var(--faint); font-size:13.5px; line-height:1.55; margin:12px 0 0; }
+
+  /* ---------- Log a past workout sheet ---------- */
+  .celebrate-card.logger-card{ text-align:left; }
+  .chip[aria-pressed="true"][data-log-session="push"]{ background:var(--push); border-color:var(--push); color:var(--on-accent); }
+  .chip[aria-pressed="true"][data-log-session="pull"]{ background:var(--pull); border-color:var(--pull); color:var(--on-accent); }
+  .chip[aria-pressed="true"][data-log-session="legs"]{ background:var(--legs); border-color:var(--legs); color:var(--on-accent); }
+  .chip[aria-pressed="true"][data-log-session="core"]{ background:var(--core); border-color:var(--core); color:var(--on-accent); }
+  .logger-card h2{ font-size:clamp(26px,6vw,36px); }
+  .logger-card .cel-sub{ margin-left:0; }
+  .logger-card .cel-kicker{ color:var(--sage-dark); }
+  .logger-field{ margin-top:20px; }
+  .logger-field > label, .logger-field > .logger-label{ display:block; font-size:13px; font-weight:800;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-bottom:10px; }
+  .logger-date{ width:100%; min-height:52px; border:1px solid var(--line); border-radius:14px;
+    background:var(--panel2); color:var(--text); padding:0 14px; font-size:16px; font-weight:700; }
+  .logger-quick{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .logger-quick button{ border:1px solid var(--line); background:transparent; color:var(--muted);
+    border-radius:999px; padding:8px 16px; font-weight:700; font-size:13.5px; min-height:40px; }
+  .logger-quick button:hover{ color:var(--text); border-color:var(--hover-line); }
+  .logger-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .dup-notice{ margin-top:18px; border:1px solid var(--gold-border); background:var(--gold-bg);
+    border-radius:14px; padding:13px 16px; font-size:14.5px; line-height:1.55; color:var(--body-soft); }
+  .dup-notice[hidden]{ display:none; }
+  .dup-notice b{ color:var(--text); }
+  .logger-error{ margin-top:14px; color:var(--push); font-size:14.5px; font-weight:700; line-height:1.5; }
+  .logger-error[hidden]{ display:none; }
+  .logger-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .logger-actions .btn{ min-height:52px; padding:12px 24px; font-size:15.5px; }
+  .logger-actions .btn.primary-log{ background:var(--sage-btn); border-color:transparent;
+    color:var(--on-sage-btn); font-weight:900; }
+  .logger-actions .btn.primary-log:disabled{ opacity:.45; cursor:default; }
+  .logger-actions .btn.remove-log{ background:transparent; border-color:var(--push); color:var(--push); }
+  .logger-actions .btn.remove-log.armed{ background:var(--push); color:var(--on-accent); font-weight:900; }
+  .logger-actions .btn[hidden]{ display:none; }
 
   /* ---------- Trophy case ---------- */
   .trophies{ margin-top:44px; }
@@ -528,10 +601,13 @@
   <header class="hero">
     <div class="hero-top">
       <p class="kicker">By Nabhila · 6-Day Split</p>
+      <div class="header-controls">
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound effects on — tap to mute"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg><span class="sound-label">Sound</span></button>
       <div class="theme-toggle" role="group" aria-label="Theme">
         <button type="button" data-theme-pref="auto" aria-pressed="true" aria-label="Theme: auto, follow phone setting"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" fill="currentColor"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>Auto</button>
         <button type="button" data-theme-pref="light" aria-pressed="false" aria-label="Theme: light sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>Light</button>
         <button type="button" data-theme-pref="dark" aria-pressed="false" aria-label="Theme: dark sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Dark</button>
+      </div>
       </div>
     </div>
     <h1>6<span class="slash">/</span>SPLIT</h1>
@@ -587,6 +663,15 @@
       <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
       <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts finished</div></div>
       <button class="tstat" type="button" id="statTrophiesBtn" aria-label="View your trophy case"><div class="num" id="statTrophies">0</div><div class="lbl">Awards earned</div></button>
+    </div>
+    <div class="history-wrap">
+      <div class="history-head">
+        <h3>Last 14 days</h3>
+        <span class="spacer"></span>
+        <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
+      </div>
+      <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
+      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to replace or remove it. The ringed day is today.</p>
     </div>
     <div class="today-actions">
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
@@ -653,7 +738,7 @@
   </div>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
   </footer>
 </div>
 
@@ -691,7 +776,7 @@
     <div class="trophy-wrap" aria-hidden="true">
       <svg class="trophy-svg" width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H4.2c0 2.8 1.4 4.3 3.3 4.6M17 5.5h2.8c0 2.8-1.4 4.3-3.3 4.6"/><path d="M12 14v3.5M8.5 21h7M12 17.5c-1.4 0-2 .8-2 3.5h4c0-2.7-.6-3.5-2-3.5z"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3L12 6.2z" fill="currentColor" stroke="none"/></svg>
     </div>
-    <p class="cel-kicker">Workout complete</p>
+    <p class="cel-kicker" id="celKicker">Workout complete</p>
     <h2 id="celTitle">Trophy earned</h2>
     <p class="cel-sub" id="celSub"></p>
     <div class="cel-stats" id="celStats"></div>
@@ -712,6 +797,40 @@
     <ol class="install-steps" id="installSteps"></ol>
     <div class="cel-actions">
       <button class="btn gold" id="installSheetClose" type="button">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="celebrate" id="loggerSheet" role="dialog" aria-modal="true" aria-labelledby="loggerTitle">
+  <div class="celebrate-card logger-card">
+    <p class="cel-kicker">Log a past workout</p>
+    <h2 id="loggerTitle">Forgot to track it?</h2>
+    <p class="cel-sub">Pick the day you actually trained, up to 30 days back. It banks on that date, and your streak, totals and awards recalculate around it.</p>
+    <div class="logger-field">
+      <label for="loggerDate">Date trained</label>
+      <input class="logger-date" id="loggerDate" type="date">
+      <div class="logger-quick">
+        <button type="button" data-log-offset="1">Yesterday</button>
+        <button type="button" data-log-offset="2">2 days ago</button>
+        <button type="button" data-log-offset="3">3 days ago</button>
+      </div>
+    </div>
+    <div class="logger-field">
+      <span class="logger-label" id="loggerTypeLabel">Workout</span>
+      <div class="logger-chips" role="group" aria-labelledby="loggerTypeLabel">
+        <button class="chip" type="button" data-log-session="push" aria-pressed="false">Push</button>
+        <button class="chip" type="button" data-log-session="pull" aria-pressed="false">Pull</button>
+        <button class="chip" type="button" data-log-session="legs" aria-pressed="false">Legs</button>
+        <button class="chip" type="button" data-log-session="core" aria-pressed="false">Core finisher</button>
+        <button class="chip core-toggle" type="button" id="loggerCore" aria-pressed="false">+ Add core finisher</button>
+      </div>
+    </div>
+    <div class="dup-notice" id="loggerDup" hidden></div>
+    <p class="logger-error" id="loggerError" hidden></p>
+    <div class="logger-actions">
+      <button class="btn primary-log" id="loggerConfirm" type="button">Log workout</button>
+      <button class="btn remove-log" id="loggerRemove" type="button" hidden>Remove logged workout</button>
+      <button class="btn" id="loggerCancel" type="button">Cancel</button>
     </div>
   </div>
 </div>
@@ -1304,6 +1423,97 @@ function saveSession(){
 }
 function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
 
+/* ================= Sound effects (synthesized, no audio files) =================
+   Quiet and premium: soft sine/triangle tones, short envelopes, low volume.
+   The AudioContext is only created/resumed inside a user tap (iOS rule),
+   so nothing ever plays unprompted. Muting silences instantly. */
+var soundOn=storeGet("six.v1.sound",true)!==false;
+var audioCtx=null, masterGain=null;
+function ensureAudio(){
+  if(!soundOn) return null;
+  try{
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx=new AC();
+      masterGain=audioCtx.createGain();
+      masterGain.gain.value=0.9;
+      masterGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freqFrom,freqTo,delay,dur,vol,type){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var t=ctx.currentTime+delay;
+  var osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.type=type||"sine";
+  osc.frequency.setValueAtTime(freqFrom,t);
+  if(freqTo && freqTo!==freqFrom)
+    osc.frequency.exponentialRampToValueAtTime(freqTo,t+Math.min(dur,0.14));
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(t); osc.stop(t+dur+0.05);
+}
+function playSound(name){
+  if(!soundOn) return;
+  if(name==="check"){          /* soft upward pop */
+    tone(540,820,0,0.16,0.055); tone(1080,1240,0.01,0.12,0.016);
+  } else if(name==="uncheck"){ /* lower, gentler fall */
+    tone(430,300,0,0.15,0.04);
+  } else if(name==="click"){   /* day / tab selection */
+    tone(520,520,0,0.07,0.025,"triangle");
+  } else if(name==="finish"){  /* warm chime arpeggio: C E G C */
+    [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+      tone(f,f,i*0.095,0.55,0.06,"triangle");
+      tone(f*2,f*2,i*0.095,0.3,0.012);
+    });
+  } else if(name==="award"){   /* small sparkle over the chime */
+    [1318.5,1568,2093].forEach(function(f,i){ tone(f,f,i*0.08,0.35,0.03); });
+  } else if(name==="logged"){  /* past workout banked: two warm notes */
+    tone(587.33,587.33,0,0.3,0.05,"triangle");
+    tone(880,880,0.1,0.4,0.05,"triangle");
+  }
+}
+function syncSoundUI(){
+  var btn=document.getElementById("soundToggle");
+  if(!btn) return;
+  btn.setAttribute("aria-pressed",soundOn?"true":"false");
+  btn.setAttribute("aria-label",soundOn
+    ?"Sound effects on — tap to mute"
+    :"Sound effects muted — tap to turn on");
+  btn.innerHTML=(soundOn
+    ?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg>'
+    :'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="m15 9.5 5.5 5.5M20.5 9.5 15 15"/></svg>')
+    +'<span class="sound-label">Sound</span>';
+}
+(function(){
+  var btn=document.getElementById("soundToggle");
+  if(!btn) return;
+  syncSoundUI();
+  btn.addEventListener("click",function(){
+    soundOn=!soundOn;
+    storeSet("six.v1.sound",soundOn);
+    if(!soundOn && masterGain){
+      /* silence anything already ringing, right now */
+      try{
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0,audioCtx.currentTime);
+        if(audioCtx.state==="running") audioCtx.suspend();
+      }catch(e){}
+    }
+    if(soundOn && masterGain){
+      try{ masterGain.gain.setValueAtTime(0.9,audioCtx.currentTime); }catch(e){}
+    }
+    syncSoundUI();
+    if(soundOn) playSound("check"); /* a soft tick confirms it's back */
+    toast(soundOn?"Sound on":"Sound muted");
+  });
+})();
+
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), current:null,
             session:"push", includeCore:false,
@@ -1435,6 +1645,7 @@ function setDay(day){
 }
 document.querySelectorAll(".tab").forEach(function(tab){
   tab.addEventListener("click",function(){
+    playSound("click");
     setDay(tab.dataset.day);
     if(["push","pull","legs","core"].indexOf(tab.dataset.day)>-1) setSession(tab.dataset.day,false);
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
@@ -1443,6 +1654,7 @@ document.querySelectorAll(".tab").forEach(function(tab){
 });
 document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
   card.addEventListener("click",function(){
+    playSound("click");
     var day=card.dataset.goto;
     setDay(day);
     setSession(day,false);
@@ -1471,7 +1683,8 @@ document.getElementById("clearFilters").addEventListener("click",function(){
 /* ---------- done / progress ---------- */
 function toggleDone(id){
   var wasComplete=sessionProgress().complete;
-  if(state.done.has(id)) state.done.delete(id); else state.done.add(id);
+  if(state.done.has(id)){ state.done.delete(id); playSound("uncheck"); }
+  else { state.done.add(id); playSound("check"); }
   saveSession();
   refreshProgress();
   /* checking the final required exercise finishes the workout */
@@ -1693,9 +1906,10 @@ function renderToday(){
   document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
 }
 document.querySelectorAll(".chip[data-session]").forEach(function(chip){
-  chip.addEventListener("click",function(){ setSession(chip.dataset.session,true); });
+  chip.addEventListener("click",function(){ playSound("click"); setSession(chip.dataset.session,true); });
 });
 document.getElementById("coreToggle").addEventListener("click",function(){
+  playSound("click");
   state.includeCore=!state.includeCore;
   saveSession(); renderToday();
 });
@@ -1712,6 +1926,7 @@ document.getElementById("todayDate").textContent=
 
 /* ---------- trophy case ---------- */
 function renderTrophies(){
+  renderHistoryStrip();
   var st=awardState(workoutHistory), s=st.stats;
   var grid=document.getElementById("badgeGrid"); grid.innerHTML="";
   AWARDS.forEach(function(a){
@@ -1748,7 +1963,7 @@ function renderTrophies(){
   if(!s.total){
     line.innerHTML="No finished workouts yet — your first trophy is one session away. Streaks, awards and history are saved on this device.";
   } else {
-    var recent=workoutHistory.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,5)
+    var recent=workoutHistory.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0);}).slice(0,5)
       .map(function(h){ return "<b>"+DAYS[h.day].label+"</b> "+fmtDate(h.date)+(h.core&&h.day!=="core"?" + core":""); })
       .join(" · ");
     line.innerHTML="Recent finishes: "+recent;
@@ -1782,13 +1997,15 @@ function finishWorkout(){
 document.getElementById("finishBtn").addEventListener("click",finishWorkout);
 
 var celebrateEl=document.getElementById("celebrate");
-function celebrate(entry,st,newAwards){
+function celebrate(entry,st,newAwards,isPast){
   if(overlay.classList.contains("open")) closeSheet();
   var s=st.stats;
   var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label+" day";
-  document.getElementById("celTitle").textContent=label+" complete";
-  document.getElementById("celSub").textContent=
-    "Congratulations — "+entry.exercises+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+". That's how the split gets built.";
+  document.getElementById("celKicker").textContent=isPast?"Past workout logged":"Workout complete";
+  document.getElementById("celTitle").textContent=label+(isPast?" logged":" complete");
+  document.getElementById("celSub").textContent=isPast
+    ? label+" for "+relativeDateLabel(entry.date)+" ("+fmtDate(entry.date)+") is banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+(s.current?" — streak rebuilt around it, now "+s.current+".":". Your streak and awards have been rebuilt around it.")
+    : "Congratulations — "+entry.exercises+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+". That's how the split gets built.";
   document.getElementById("celStats").innerHTML=
     '<span class="cel-stat">'+icon("flame",16)+' <b>'+s.current+'</b> workout streak</span>'+
     '<span class="cel-stat">'+icon("trophy",16)+' <b>'+s.total+'</b> total workout'+(s.total===1?"":"s")+'</span>'+
@@ -1808,6 +2025,10 @@ function celebrate(entry,st,newAwards){
     : "Every award in the case is earned. Keep the chain alive.";
   celebrateEl.classList.add("open");
   document.body.style.overflow="hidden";
+  /* always reached from a tap (finish / final check-off / log confirm),
+     so the chime never auto-plays; mute silences it via playSound */
+  playSound(isPast?"logged":"finish");
+  if(newAwards.length) setTimeout(function(){ playSound("award"); },520);
   launchConfetti();
   document.getElementById("celClose").focus();
 }
@@ -1841,6 +2062,223 @@ function launchConfetti(){
     (function(node){ setTimeout(function(){ node.remove(); },4500); })(piece);
   }
 }
+
+/* ---------- last 14 days & logging a past workout ---------- */
+function addDaysKey(key,n){
+  var d=parseKey(key); d.setDate(d.getDate()+n); return dateKey(d);
+}
+function relativeDateLabel(key){
+  var ago=dayDiff(key,todayKey());
+  if(ago===0) return "today";
+  if(ago===1) return "yesterday";
+  return parseKey(key).toLocaleDateString(undefined,
+    {weekday:"short",month:"short",day:"numeric"});
+}
+function entriesOn(key){
+  return workoutHistory.filter(function(h){ return h.date===key; });
+}
+function describeEntry(h){
+  var label=h.day==="core"?"Core finisher":DAYS[h.day].label;
+  if(h.core && h.day!=="core") label+=" + core finisher";
+  return label;
+}
+function describeEntries(list){ return list.map(describeEntry).join(" and "); }
+function renderHistoryStrip(){
+  var strip=document.getElementById("historyStrip");
+  if(!strip) return;
+  strip.innerHTML="";
+  for(var i=13;i>=0;i--){
+    (function(key,isToday){
+      var list=entriesOn(key);
+      var main=list.filter(function(h){return h.day!=="core";})[0]||list[0];
+      var hasCore=list.some(function(h){return h.day==="core"||h.core;});
+      var cell=el(isToday?"div":"button","hist-day"+(main?" done":" missed")+(isToday?" today":""));
+      if(!isToday) cell.type="button";
+      if(main) cell.dataset.day=main.day;
+      var d=parseKey(key);
+      cell.appendChild(el("span","hd-wd",
+        d.toLocaleDateString(undefined,{weekday:"short"})));
+      cell.appendChild(el("span","hd-num",String(d.getDate())));
+      cell.appendChild(el("span","hd-type", main
+        ? DAYS[main.day].label+(hasCore&&main.day!=="core"?"+":"")
+        : (isToday?"Today":"+ Log")));
+      var when=d.toLocaleDateString(undefined,
+        {weekday:"short",month:"short",day:"numeric"});
+      cell.setAttribute("aria-label", main
+        ? when+(isToday?" (today)":"")+": "+describeEntries(list)+" logged."+
+          (isToday?"":" Tap to replace or remove it.")
+        : when+(isToday?" (today): no workout logged yet."
+                   :": no workout logged. Tap to log a past workout for this day."));
+      if(!isToday) cell.addEventListener("click",function(){
+        playSound("click"); openLogger(key);
+      });
+      strip.appendChild(cell);
+    })(addDaysKey(todayKey(),-i), i===0);
+  }
+}
+
+var loggerState={ date:null, day:"legs", core:false, removeArmed:false };
+var loggerSheet=document.getElementById("loggerSheet");
+function loggerSameAsExisting(list){
+  return list.length===1 && list[0].day===loggerState.day &&
+    (loggerState.day==="core" || !!list[0].core===loggerState.core);
+}
+function syncLogger(){
+  var input=document.getElementById("loggerDate");
+  input.min=addDaysKey(todayKey(),-30);
+  input.max=addDaysKey(todayKey(),-1);
+  input.value=loggerState.date;
+  document.querySelectorAll("[data-log-session]").forEach(function(c){
+    c.setAttribute("aria-pressed",c.dataset.logSession===loggerState.day?"true":"false");
+  });
+  var coreBtn=document.getElementById("loggerCore");
+  coreBtn.hidden=loggerState.day==="core";
+  coreBtn.setAttribute("aria-pressed",loggerState.core?"true":"false");
+  coreBtn.textContent=loggerState.core?"✓ Core finisher added":"+ Add core finisher";
+  var existing=entriesOn(loggerState.date);
+  var dup=document.getElementById("loggerDup");
+  var confirm=document.getElementById("loggerConfirm");
+  var remove=document.getElementById("loggerRemove");
+  if(existing.length){
+    var same=loggerSameAsExisting(existing);
+    dup.hidden=false;
+    dup.innerHTML="<b>"+describeEntries(existing)+"</b> already logged for "+
+      relativeDateLabel(loggerState.date)+" ("+fmtDate(loggerState.date)+"). "+
+      (same
+        ? "That's already what's logged — pick a different workout to replace it, or remove it below."
+        : "Replace it with the workout above, or cancel — a day never counts twice.");
+    confirm.textContent="Replace workout";
+    confirm.disabled=same;
+    remove.hidden=false;
+  } else {
+    dup.hidden=true;
+    confirm.textContent="Log workout";
+    confirm.disabled=false;
+    remove.hidden=true;
+  }
+  if(!loggerState.removeArmed){
+    remove.textContent="Remove logged workout";
+    remove.classList.remove("armed");
+  }
+  document.getElementById("loggerError").hidden=true;
+}
+function openLogger(key){
+  loggerState.date=key||addDaysKey(todayKey(),-1);
+  var existing=entriesOn(loggerState.date);
+  if(existing.length){
+    var main=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
+    loggerState.day=main.day;
+    loggerState.core=main.day!=="core" &&
+      existing.some(function(h){return h.day==="core"||h.core;});
+  } else {
+    loggerState.day=state.session;
+    loggerState.core=false;
+  }
+  loggerState.removeArmed=false;
+  syncLogger();
+  loggerSheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  var confirm=document.getElementById("loggerConfirm");
+  (confirm.disabled?document.getElementById("loggerCancel"):confirm).focus();
+}
+function closeLogger(){
+  loggerSheet.classList.remove("open");
+  document.body.style.overflow="";
+  loggerState.removeArmed=false;
+}
+document.getElementById("logPastBtn").addEventListener("click",function(){
+  playSound("click"); openLogger(null);
+});
+document.querySelectorAll("[data-log-offset]").forEach(function(b){
+  b.addEventListener("click",function(){
+    playSound("click");
+    loggerState.date=addDaysKey(todayKey(),-parseInt(b.dataset.logOffset,10));
+    loggerState.removeArmed=false;
+    syncLogger();
+  });
+});
+document.getElementById("loggerDate").addEventListener("change",function(ev){
+  if(ev.target.value) loggerState.date=ev.target.value;
+  loggerState.removeArmed=false;
+  syncLogger();
+});
+document.querySelectorAll("[data-log-session]").forEach(function(chip){
+  chip.addEventListener("click",function(){
+    playSound("click");
+    loggerState.day=chip.dataset.logSession;
+    if(loggerState.day==="core") loggerState.core=false;
+    loggerState.removeArmed=false;
+    syncLogger();
+  });
+});
+document.getElementById("loggerCore").addEventListener("click",function(){
+  playSound("click");
+  loggerState.core=!loggerState.core;
+  loggerState.removeArmed=false;
+  syncLogger();
+});
+document.getElementById("loggerCancel").addEventListener("click",closeLogger);
+loggerSheet.addEventListener("click",function(ev){
+  if(ev.target===loggerSheet) closeLogger();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape" && loggerSheet.classList.contains("open")) closeLogger();
+});
+document.getElementById("loggerConfirm").addEventListener("click",function(){
+  var ago=dayDiff(loggerState.date,todayKey());
+  if(!(ago>=1 && ago<=30)){
+    var err=document.getElementById("loggerError");
+    err.textContent="Pick a date in the past 30 days — today's workout goes through Today's Workout above.";
+    err.hidden=false;
+    playSound("uncheck");
+    return;
+  }
+  var existing=entriesOn(loggerState.date);
+  if(existing.length && loggerSameAsExisting(existing)) return;
+  var before=awardState(workoutHistory).earned;
+  var exercises=EXERCISES.filter(function(e){return e.day===loggerState.day;}).length;
+  if(loggerState.core && loggerState.day!=="core")
+    exercises+=EXERCISES.filter(function(e){return e.day==="core";}).length;
+  var entry={ date:loggerState.date, day:loggerState.day,
+              core:loggerState.day==="core"?true:loggerState.core,
+              exercises:exercises, ts:Date.now(), backdated:true };
+  /* one workout per day: replacing clears whatever that date held */
+  workoutHistory=workoutHistory.filter(function(h){ return h.date!==entry.date; });
+  workoutHistory.push(entry);
+  saveHistory();
+  var after=awardState(workoutHistory);
+  var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
+  renderToday(); renderTrophies();
+  closeLogger();
+  if(newAwards.length){
+    celebrate(entry,after,newAwards,true);
+  } else {
+    playSound("logged");
+    var label=describeEntry(entry), rel=relativeDateLabel(entry.date);
+    toast(existing.length
+      ? rel.charAt(0).toUpperCase()+rel.slice(1)+" updated to "+label+" — streak now "+after.stats.current
+      : label+" logged for "+rel+" — streak now "+after.stats.current);
+  }
+});
+document.getElementById("loggerRemove").addEventListener("click",function(){
+  var existing=entriesOn(loggerState.date);
+  if(!existing.length) return;
+  if(!loggerState.removeArmed){
+    loggerState.removeArmed=true;
+    this.textContent="Tap again to remove";
+    this.classList.add("armed");
+    playSound("click");
+    return;
+  }
+  var what=describeEntries(existing), rel=relativeDateLabel(loggerState.date);
+  workoutHistory=workoutHistory.filter(function(h){ return h.date!==loggerState.date; });
+  saveHistory();
+  var after=awardState(workoutHistory);
+  renderToday(); renderTrophies();
+  closeLogger();
+  playSound("uncheck");
+  toast("Removed "+what+" for "+rel+" — streak now "+after.stats.current);
+});
 
 /* ---------- installable app (PWA) ---------- */
 /* App name lives here and in the <head> meta/title — change both together. */
@@ -2083,7 +2521,7 @@ function applyTheme(pref,save){
   });
 }
 document.querySelectorAll("[data-theme-pref]").forEach(function(b){
-  b.addEventListener("click",function(){ applyTheme(b.dataset.themePref,true); });
+  b.addEventListener("click",function(){ playSound("click"); applyTheme(b.dataset.themePref,true); });
 });
 if(themeMq.addEventListener) themeMq.addEventListener("change",function(){
   if((document.documentElement.dataset.themePref||"auto")==="auto") applyTheme("auto",false);
