@@ -63,7 +63,7 @@
     --radius:18px;
   }
   /* Dark sage: deep green-black base, lifted cards, cream text, sage accents
-     brightened for contrast; day colours muted-earthy but legible on dark. */
+     brightened for contrast; day colors muted-earthy but legible on dark. */
   :root[data-theme="dark"]{
     color-scheme:dark;
     --bg:#121814; --bg-top:#182019; --panel:#1d251f; --panel2:#263027; --line:#3d4a3f;
@@ -1014,9 +1014,9 @@
   <div class="session-inner">
     <div class="session-head">
       <div class="session-head-row">
-        <button class="session-min" id="sessionMinimise" type="button" aria-label="Minimise workout and go back home">
+        <button class="session-min" id="sessionMinimise" type="button" aria-label="Minimize workout and go back home">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
-          Minimise
+          Minimize
         </button>
         <span class="spacer"></span>
       </div>
@@ -2178,7 +2178,7 @@ function cancelEditToday(){
   closeSessionView();
   refreshProgress();
   playSound("click");
-  toast("Edit cancelled — today's workout is unchanged");
+  toast("Edit canceled — today's workout is unchanged");
 }
 function undoToday(){
   var done=todayCompleted();
@@ -2452,7 +2452,7 @@ function minimiseWorkout(){
   document.getElementById("todaySection")
     .scrollIntoView({behavior:"smooth",block:"start"});
   if(state.workout)
-    toast("Workout minimised — check-offs saved");
+    toast("Workout minimized — check-offs saved");
 }
 function sessionExerciseRow(ex){
   var wrap=el("div","session-row-wrap");
@@ -3527,7 +3527,7 @@ function applyTheme(pref,save){
   document.getElementById("metaColorScheme").setAttribute("content",dark?"dark":"light");
   if(save) storeSet("six.v1.theme",pref);
   syncThemeUI();
-  /* recolour JS-driven spots; canvases repaint next frame with new palette */
+  /* recolor JS-driven spots; canvases repaint next frame with new palette */
   renderToday(); renderTrophies();
   if(state.current!=null && overlay.classList.contains("open")){
     var ex=ALL_EXERCISES[state.current];
