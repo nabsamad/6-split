@@ -28,12 +28,12 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="SIX/SPLIT" />
-<meta name="application-name" content="SIX/SPLIT" />
-<meta name="description" content="SIX/SPLIT by Nabhila — a 6-day push, pull, legs and core split with animated demos, workout streaks and awards." />
+<meta name="apple-mobile-web-app-title" content="6/SPLIT" />
+<meta name="application-name" content="6/SPLIT" />
+<meta name="description" content="6/SPLIT by Nabhila — a 6-day push, pull, legs and core split with animated demos, workout streaks and awards." />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="data:," />
-<title>SIX/SPLIT by Nabhila — 6-Day Push, Pull, Legs &amp; Core</title>
+<title>6/SPLIT by Nabhila — 6-Day Push, Pull, Legs &amp; Core</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -534,7 +534,7 @@
         <button type="button" data-theme-pref="dark" aria-pressed="false" aria-label="Theme: dark sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Dark</button>
       </div>
     </div>
-    <h1>SIX<span class="slash">/</span>SPLIT</h1>
+    <h1>6<span class="slash">/</span>SPLIT</h1>
     <p class="byline">Nabhila's <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
     <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Check exercises off as you train, finish the workout to claim your trophy, and build your streak — rest days don't break it. Every exercise has its own animated demo; tap any card for a bigger view and form cues.</p>
     <div class="hero-stats">
@@ -556,7 +556,7 @@
     <span class="ih-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 18.5h.01"/></svg></span>
     <div class="ih-text">
       <b>Install the app</b>
-      <span id="installHintText">Put SIX/SPLIT on your home screen for full-screen, one-tap access at the gym. It takes a few seconds — a link can't install itself, so here's the button.</span>
+      <span id="installHintText">Put 6/SPLIT on your home screen for full-screen, one-tap access at the gym. It takes a few seconds — a link can't install itself, so here's the button.</span>
     </div>
     <button class="install-btn" id="installBtn" type="button">Install the app</button>
     <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
@@ -707,7 +707,7 @@
 <div class="celebrate" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
   <div class="celebrate-card install-card">
     <p class="cel-kicker">Install the app</p>
-    <h2 id="installSheetTitle">Add SIX/SPLIT to your home screen</h2>
+    <h2 id="installSheetTitle">Add 6/SPLIT to your home screen</h2>
     <p class="cel-sub" id="installSheetSub"></p>
     <ol class="install-steps" id="installSteps"></ol>
     <div class="cel-actions">
@@ -1342,7 +1342,7 @@ var daysRoot=document.getElementById("days");
   section.appendChild(head);
   if(dayKey==="extras"){
     var note=el("p","extras-note");
-    note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques. <b>They are not part of SIX/SPLIT:</b> add one or two after a session if you like, or skip them entirely. They don't count toward finishing a workout, the progress bar, or the copied workout.";
+    note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques. <b>They are not part of 6/SPLIT:</b> add one or two after a session if you like, or skip them entirely. They don't count toward finishing a workout, the progress bar, or the copied workout.";
     section.appendChild(note);
   }
 
@@ -1552,7 +1552,7 @@ function statsFrom(entries){
 }
 var AWARDS=[
   {id:"first", name:"First Workout", icon:"trophy", color:"#b08a1e",
-   desc:"Finish your first SIX/SPLIT workout.", target:1,
+   desc:"Finish your first 6/SPLIT workout.", target:1,
    progress:function(s){ return Math.min(s.total,1); }},
   {id:"streak3", name:"3-Workout Streak", icon:"flame", color:"#96650f",
    desc:"Train 3 workout days in a chain. Rest days don't break it.", target:3,
@@ -1844,7 +1844,7 @@ function launchConfetti(){
 
 /* ---------- installable app (PWA) ---------- */
 /* App name lives here and in the <head> meta/title — change both together. */
-var APP_NAME="SIX/SPLIT", APP_FULL_NAME="SIX/SPLIT by Nabhila";
+var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT by Nabhila";
 (function(){
   /* manifest.json + sw.js ship alongside index.html on the hosted site;
      both are optional here, so failures degrade silently in preview. */
@@ -1939,7 +1939,7 @@ function copyText(text,msg){
   } else fallback();
 }
 document.getElementById("copyAll").addEventListener("click",function(){
-  copyText(["SIX/SPLIT BY NABHILA — 6-DAY SPLIT","",
+  copyText(["6/SPLIT BY NABHILA — 6-DAY SPLIT","",
     "THE WEEK","Day 1 Push · Day 2 Legs · Day 3 Pull · Day 4 Legs · Day 5 Push · Day 6 Pull (or a third Legs day) · Day 7 Rest",
     "Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("core")].join("\n"),
