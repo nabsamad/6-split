@@ -138,6 +138,15 @@
     letter-spacing:-.02em; text-transform:uppercase;
   }
   .hero h1 .slash{ color:var(--sage); }
+  /* Ladder slash: the brand mark — a sage slash cut by two horizontal
+     rungs into three segments (push, pull, legs). Sized in em so it
+     scales with the clamp headline; bottom sits on the baseline and
+     height matches Archivo cap height. */
+  .hero h1 .ladder-slash{ display:inline-block; width:.36em; height:.72em;
+    vertical-align:baseline; margin:0 .015em; }
+  .hero h1 .ladder-slash polygon{ fill:var(--sage); }
+  .hero .ladder-line{ font-size:clamp(16px,2.2vw,18px); font-weight:600;
+    color:var(--sage-strong); letter-spacing:-.005em; line-height:1.45; margin:10px 0 0; }
   .hero h1 .w-push{ color:var(--push); }
   .hero h1 .w-pull{ color:var(--pull); }
   .hero h1 .w-legs{ color:var(--legs); }
@@ -836,8 +845,9 @@
       </div>
       </div>
     </div>
-    <h1>6<span class="slash">/</span>SPLIT</h1>
+    <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
     <p class="byline">A 6-day <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
+    <p class="ladder-line">The slash is a ladder. Every workout is a rung.</p>
     <p class="lede">Six training days built around legs — two to three times a week, push and pull alternating in between, plus a core finisher for any session. Today's Workout below shows the next session in your rotation from what you last logged, so there's nothing to remember and rest days never skip a workout. Check exercises off, complete whenever you're done, and build your streak.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
