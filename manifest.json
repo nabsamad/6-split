@@ -1,7 +1,7 @@
 {
-  "name": "6/SPLIT by Nabhila",
+  "name": "6/SPLIT",
   "short_name": "6/SPLIT",
-  "description": "Nabhila's 6-day push, pull, legs and core split with animated demos, workout streaks and awards.",
+  "description": "A 6-day push, pull, legs and core split with animated demos, workout streaks and awards.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

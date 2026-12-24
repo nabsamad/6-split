@@ -30,10 +30,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="6/SPLIT" />
 <meta name="application-name" content="6/SPLIT" />
-<meta name="description" content="6/SPLIT by Nabhila — a 6-day push, pull, legs and core split with animated demos, workout streaks and awards." />
+<meta name="description" content="6/SPLIT — a 6-day push, pull, legs and core split with animated demos, workout streaks and awards." />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="data:," />
-<title>6/SPLIT by Nabhila — 6-Day Push, Pull, Legs &amp; Core</title>
+<title>6/SPLIT — 6-Day Push, Pull, Legs &amp; Core</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -826,7 +826,7 @@
 <div class="wrap" id="homeView">
   <header class="hero">
     <div class="hero-top">
-      <p class="kicker">By Nabhila · 6-Day Split</p>
+      <p class="kicker">6-Day Split</p>
       <div class="header-controls">
       <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound effects on — tap to mute"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg><span class="sound-label">Sound</span></button>
       <div class="theme-toggle" role="group" aria-label="Theme">
@@ -837,7 +837,7 @@
       </div>
     </div>
     <h1>6<span class="slash">/</span>SPLIT</h1>
-    <p class="byline">Nabhila's <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
+    <p class="byline">A 6-day <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
     <p class="lede">Six training days built around legs — two to three times a week, push and pull alternating in between, plus a core finisher for any session. Today's Workout below shows the next session in your rotation from what you last logged, so there's nothing to remember and rest days never skip a workout. Check exercises off, complete whenever you're done, and build your streak.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
@@ -4046,7 +4046,7 @@ document.getElementById("loggerRemove").addEventListener("click",function(){
 
 /* ---------- installable app (PWA) ---------- */
 /* App name lives here and in the <head> meta/title — change both together. */
-var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT by Nabhila";
+var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
 (function(){
   /* manifest.json + sw.js ship alongside index.html on the hosted site;
      both are optional here, so failures degrade silently in preview. */
@@ -4141,7 +4141,7 @@ function copyText(text,msg){
   } else fallback();
 }
 document.getElementById("copyAll").addEventListener("click",function(){
-  copyText(["6/SPLIT BY NABHILA — 6-DAY SPLIT","",
+  copyText(["6/SPLIT — 6-DAY SPLIT","",
     "THE ROTATION","Push → Legs → Pull → Legs → Push → Pull (or a third Legs day), then rest whenever you need it",
     "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("core")].join("\n"),
