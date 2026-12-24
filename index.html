@@ -417,9 +417,63 @@
   .logger-ex .ex-name{ display:block; font-weight:700; font-size:15px; line-height:1.3; color:var(--muted); }
   .logger-ex .ex-meta{ display:block; font-family:"IBM Plex Mono",monospace; font-size:12.5px;
     color:var(--faint); margin-top:2px; }
-  .logger-ex[aria-pressed="true"]{ border-color:var(--sage); background:var(--added-bg); }
-  .logger-ex[aria-pressed="true"] .ex-check{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
-  .logger-ex[aria-pressed="true"] .ex-name{ color:var(--text); }
+  .logger-ex.is-checked{ border-color:var(--sage); background:var(--added-bg); }
+  .logger-ex.is-checked .ex-check{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
+  .logger-ex.is-checked .ex-name{ color:var(--text); }
+  /* exercise row: check-off toggle + tappable sets x reps chip.
+     The chip shows the plan until the lifter records what actually
+     happened this workout; then it shows the actual, in the day color
+     with a dot. Adjusting never changes the plan itself. */
+  .logger-ex{ cursor:default; }
+  .ex-toggle{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:12px;
+    background:none; border:0; padding:4px 2px; text-align:left; min-height:52px; }
+  .sets-chip{ flex:0 0 auto; align-self:center; display:inline-flex; align-items:center; gap:7px;
+    font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:13.5px; white-space:nowrap;
+    color:var(--muted); background:var(--panel2); border:1.5px solid var(--line);
+    border-radius:999px; padding:10px 14px; min-height:48px; }
+  .sets-chip:hover{ border-color:var(--hover-line); color:var(--text); }
+  .sets-chip .adj-dot{ width:8px; height:8px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+  .sets-chip.adjusted{ background:var(--panel); font-weight:700; }
+  .sets-chip.adjusted[data-day="push"]{ color:var(--push); border-color:var(--push); }
+  .sets-chip.adjusted[data-day="pull"]{ color:var(--pull); border-color:var(--pull); }
+  .sets-chip.adjusted[data-day="legs"]{ color:var(--legs); border-color:var(--legs); }
+  .sets-chip.adjusted[data-day="core"]{ color:var(--core); border-color:var(--core); }
+  .sets-chip.adjusted[data-day="extras"]{ color:var(--extras); border-color:var(--extras); }
+  @media (max-width:480px){
+    .logger-ex{ gap:8px; padding:8px 10px; }
+    .sets-chip{ padding:9px 11px; font-size:12.5px; }
+    .session-demo-btn{ width:50px; }
+  }
+  /* ---------- sets / reps stepper sheet ---------- */
+  .adjust-sheet{ z-index:96; }
+  .celebrate-card.adjust-card{ text-align:left; }
+  .adjust-card h2{ font-size:clamp(24px,6vw,34px); }
+  .adjust-card .cel-sub{ margin-left:0; }
+  .celebrate-card.adjust-card .cel-kicker{ color:var(--sage-dark); }
+  .adjust-plan{ display:inline-block; margin-top:16px; font-family:"IBM Plex Mono",monospace;
+    font-size:15px; font-weight:600; color:var(--muted); border:1px solid var(--line);
+    border-radius:12px; padding:8px 14px; background:var(--panel2); }
+  .stepper-row{ display:flex; align-items:center; gap:12px; margin-top:18px; }
+  .stepper-label{ flex:1 1 auto; min-width:0; }
+  .stepper-label b{ display:block; font-size:17px; font-weight:800; }
+  .stepper-label span{ color:var(--faint); font-size:13.5px; line-height:1.45; }
+  .stepper{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+  .stepper button{ width:56px; height:56px; min-height:56px; border-radius:50%;
+    border:1.5px solid var(--line); background:var(--panel2); color:var(--text);
+    font-size:26px; font-weight:800; line-height:1; display:grid; place-items:center; padding:0; }
+  .stepper button:hover{ border-color:var(--hover-line); }
+  .stepper button:disabled{ opacity:.35; cursor:default; }
+  .stepper-value{ min-width:64px; text-align:center; font-family:"IBM Plex Mono",monospace;
+    font-size:24px; font-weight:600; }
+  .stepper-value small{ display:block; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--faint); margin-top:2px; }
+  .adjust-preview{ margin-top:22px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:14px; padding:13px 16px; font-size:15px; line-height:1.55; color:var(--body-soft); }
+  .adjust-preview b{ font-family:"IBM Plex Mono",monospace; color:var(--text); }
+  .adjust-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .adjust-actions .btn{ min-height:54px; padding:12px 24px; font-size:15.5px; }
+  .adjust-actions .btn.primary-adjust{ background:var(--sage-btn); border-color:transparent;
+    color:var(--on-sage-btn); font-weight:900; flex:1 1 auto; justify-content:center; }
   .logger-extras-toggle{ width:100%; margin-top:16px; border:1.5px dashed var(--line); background:transparent;
     color:var(--muted); font-weight:800; font-size:14.5px; border-radius:14px; min-height:52px;
     padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -828,7 +882,7 @@
         <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
       </div>
       <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
-      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to see its exercises, replace it, or remove it. The ringed day is today.</p>
+      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, adjust sets / reps where you deviated from the plan, and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to see its exercises and actual sets / reps, replace it, or remove it. The ringed day is today.</p>
     </div>
     <div class="today-actions">
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
@@ -988,7 +1042,7 @@
         <span class="logger-label" id="loggerExLabel">Exercises completed</span>
         <span class="logger-ex-count" id="loggerExCount" aria-live="polite"></span>
       </div>
-      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped; a partial workout still counts, it just logs honestly.</p>
+      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped, and tap an exercise's sets × reps if you did more or less than the plan; a partial workout still counts, it just logs honestly.</p>
       <div class="logger-ex-quick">
         <button type="button" id="loggerSelectAll">Select all</button>
         <button type="button" id="loggerClearAll">Clear</button>
@@ -1058,6 +1112,37 @@
     <div class="complete-actions">
       <button class="btn gold" id="completeConfirm" type="button">Complete workout</button>
       <button class="btn" id="completeKeepGoing" type="button">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<div class="celebrate adjust-sheet" id="adjustSheet" role="dialog" aria-modal="true" aria-labelledby="adjustTitle">
+  <div class="celebrate-card adjust-card">
+    <p class="cel-kicker">Sets / reps for this workout</p>
+    <h2 id="adjustTitle" tabindex="-1">Adjust sets / reps</h2>
+    <p class="cel-sub">Log what you actually did. This changes this workout only — your plan stays exactly as written for next time.</p>
+    <span class="adjust-plan" id="adjustPlan"></span>
+    <div class="stepper-row">
+      <div class="stepper-label"><b>Sets</b><span id="adjustSetsHint"></span></div>
+      <div class="stepper">
+        <button type="button" id="adjustSetsMinus" aria-label="One fewer set">−</button>
+        <span class="stepper-value" aria-live="polite"><span id="adjustSetsValue">3</span><small>sets</small></span>
+        <button type="button" id="adjustSetsPlus" aria-label="One more set">+</button>
+      </div>
+    </div>
+    <div class="stepper-row">
+      <div class="stepper-label"><b id="adjustRepsLabel">Reps</b><span id="adjustRepsHint"></span></div>
+      <div class="stepper">
+        <button type="button" id="adjustRepsMinus" aria-label="One fewer rep">−</button>
+        <span class="stepper-value" aria-live="polite"><span id="adjustRepsValue">10</span><small id="adjustRepsUnit">reps</small></span>
+        <button type="button" id="adjustRepsPlus" aria-label="One more rep">+</button>
+      </div>
+    </div>
+    <p class="adjust-preview" id="adjustPreview" aria-live="polite"></p>
+    <div class="adjust-actions">
+      <button class="btn primary-adjust" id="adjustDone" type="button">Done</button>
+      <button class="btn" id="adjustReset" type="button">Reset to plan</button>
+      <button class="btn" id="adjustCancel" type="button">Cancel</button>
     </div>
   </div>
 </div>
@@ -1648,9 +1733,255 @@ function saveSession(){
   storeSet("six.v1.session",{ date:todayKey(), done:Array.from(state.done),
     session:state.session, includeCore:state.includeCore,
     extrasDone:Array.from(state.extrasDone||[]),
+    adjustments:state.adjustments||{},
     workout:state.workout||null });
 }
 function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
+
+/* ================= Sets / reps: plan vs. what actually happened =================
+   The plan string ("3 × 10", "3 × 10–12", "3 × 45–60s", "3 × 8–12 / leg")
+   stays the plan forever. Per workout, the lifter can record actual
+   sets/reps; those live in an adjustments map {exerciseId:{sets,reps}}
+   (reps holds seconds for time-based work) and are saved onto the
+   history entry as actualSets/actualReps per exercise. No adjustment
+   recorded = followed the plan = zero extra taps. */
+function parseSetsString(str){
+  var m=/^\s*(\d+)\s*×\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(s)?\s*(\/\s*(?:leg|side))?\s*$/.exec(str||"");
+  if(!m) return null;
+  var low=+m[2], high=m[3]?+m[3]:low, unit=m[4]?"sec":"reps";
+  var def=high>low?Math.round((low+high)/2):low;
+  if(unit==="sec") def=Math.max(15,Math.round(def/15)*15);
+  return { sets:+m[1], low:low, high:high, unit:unit,
+           suffix:m[5]?m[5].replace(/\s+/g," "):"", defaultReps:def };
+}
+function planOf(ex){
+  if(!ex._plan) ex._plan=parseSetsString(ex.sets)||
+    {sets:3,low:10,high:10,unit:"reps",suffix:"",defaultReps:10};
+  return ex._plan;
+}
+function defaultActual(ex){
+  var p=planOf(ex); return { sets:p.sets, reps:p.defaultReps };
+}
+function formatActual(ex,actual){
+  var p=planOf(ex);
+  return actual.sets+" × "+actual.reps+(p.unit==="sec"?"s":"")+
+    (p.suffix?" "+p.suffix:"");
+}
+function isDeviation(ex,actual){
+  if(!actual) return false;
+  var p=planOf(ex);
+  return actual.sets!==p.sets || actual.reps<p.low || actual.reps>p.high;
+}
+function validActual(ex,sets,reps){
+  var p=planOf(ex);
+  sets=Math.round(+sets); reps=Math.round(+reps);
+  if(!(sets>=1&&sets<=10)) return null;
+  if(p.unit==="sec"){ if(!(reps>=15&&reps<=300)) return null; }
+  else if(!(reps>=1&&reps<=50)) return null;
+  return { sets:sets, reps:reps };
+}
+function validateAdjustments(raw){
+  var out={};
+  if(raw && typeof raw==="object"){
+    Object.keys(raw).forEach(function(k){
+      var ex=ALL_EXERCISES[+k];
+      if(ex && raw[k]){
+        var a=validActual(ex,raw[k].sets,raw[k].reps);
+        if(a) out[ex.id]=a;
+      }
+    });
+  }
+  return out;
+}
+/* actuals saved on a history entry, as an adjustments map */
+function adjustmentsFromEntry(entry){
+  var out={}, list=entryExerciseList(entry);
+  if(list) list.forEach(function(item){
+    var ex=ALL_EXERCISES[item.id];
+    if(ex && item.actualSets!=null){
+      var a=validActual(ex,item.actualSets,item.actualReps);
+      if(a) out[ex.id]=a;
+    }
+  });
+  return out;
+}
+function entryTotalSets(entry){
+  var list=entryExerciseList(entry), total=0;
+  if(list){
+    list.forEach(function(item){
+      var ex=ALL_EXERCISES[item.id];
+      total+=item.actualSets!=null?item.actualSets
+        :(ex?planOf(ex).sets:(parseSetsString(item.sets)||{sets:0}).sets);
+    });
+    return total;
+  }
+  plannedExercises(entry.day,entry.core).forEach(function(e){
+    total+=planOf(e).sets;
+  });
+  return total;
+}
+function setsChipLabel(ex,actual){
+  var p=planOf(ex), unit=p.unit==="sec"?"seconds":"reps";
+  return "Adjust sets and "+(p.unit==="sec"?"seconds":"reps")+" for "+ex.name+
+    ". Currently "+(actual
+      ? actual.sets+" sets of "+actual.reps+" "+unit+", plan "+ex.sets
+      : "the plan, "+ex.sets)+
+    ". Tap to log what you actually did this workout.";
+}
+function syncSetsChip(chip,ex,actual){
+  chip.classList.toggle("adjusted",!!actual);
+  chip.innerHTML=(actual?'<span class="adj-dot" aria-hidden="true"></span>':"")+
+    (actual?formatActual(ex,actual):ex.sets);
+  chip.setAttribute("aria-label",setsChipLabel(ex,actual));
+}
+/* the tappable sets x reps chip on a session / logger row */
+function setsChip(ex,context){
+  var chip=el("button","sets-chip"); chip.type="button";
+  chip.dataset.day=ex.day;
+  chip.dataset.setsChip=context; chip.dataset.setsChipId=ex.id;
+  syncSetsChip(chip,ex,adjustmentsFor(context)[ex.id]||null);
+  chip.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    openAdjustEditor(context,ex.id,chip);
+  });
+  return chip;
+}
+function adjustmentsFor(context){
+  return context==="logger" ? loggerState.adjustments : state.adjustments;
+}
+function refreshSetsChips(context){
+  document.querySelectorAll('[data-sets-chip="'+context+'"]').forEach(function(chip){
+    var ex=ALL_EXERCISES[+chip.dataset.setsChipId];
+    if(ex) syncSetsChip(chip,ex,adjustmentsFor(context)[ex.id]||null);
+  });
+}
+
+/* ---------- sets / reps stepper sheet (shared: session + logger) ---------- */
+var adjustState={ context:null, exId:null, sets:3, reps:10, returnFocus:null };
+var adjustSheet=document.getElementById("adjustSheet");
+function openAdjustEditor(context,exId,chip){
+  var ex=ALL_EXERCISES[exId]; if(!ex) return;
+  var current=adjustmentsFor(context)[exId]||defaultActual(ex);
+  adjustState={ context:context, exId:exId, sets:current.sets,
+                reps:current.reps, returnFocus:chip||null };
+  var p=planOf(ex);
+  document.getElementById("adjustTitle").textContent=ex.name;
+  document.getElementById("adjustPlan").textContent=
+    "Plan: "+ex.sets+" · "+ex.muscle;
+  document.getElementById("adjustSetsHint").textContent=
+    "Plan is "+p.sets+" sets. 1 to 10.";
+  document.getElementById("adjustRepsLabel").textContent=
+    p.unit==="sec"?"Seconds":"Reps";
+  document.getElementById("adjustRepsUnit").textContent=
+    p.unit==="sec"?"sec":(p.suffix==="/ leg"?"reps / leg":
+      p.suffix==="/ side"?"reps / side":"reps");
+  document.getElementById("adjustRepsHint").textContent=p.high>p.low
+    ? "Plan is "+p.low+"–"+p.high+(p.unit==="sec"?" seconds":" reps")+
+      (p.suffix?" "+p.suffix:"")+", so this starts at "+p.defaultReps+
+      (p.unit==="sec"?" seconds. Steps of 15.":", the middle of the range.")
+    : "Plan is "+p.low+(p.unit==="sec"?" seconds":" reps")+
+      (p.suffix?" "+p.suffix:"")+"."+
+      (p.unit==="sec"?" Steps of 15 seconds.":" 1 to 50.");
+  document.getElementById("adjustRepsMinus").setAttribute("aria-label",
+    p.unit==="sec"?"15 fewer seconds":"One fewer rep");
+  document.getElementById("adjustRepsPlus").setAttribute("aria-label",
+    p.unit==="sec"?"15 more seconds":"One more rep");
+  syncAdjustEditor();
+  adjustSheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  playSound("click");
+  document.getElementById("adjustTitle").focus({preventScroll:true});
+}
+function syncAdjustEditor(){
+  var ex=ALL_EXERCISES[adjustState.exId]; if(!ex) return;
+  var p=planOf(ex), def=defaultActual(ex);
+  var actual={sets:adjustState.sets,reps:adjustState.reps};
+  document.getElementById("adjustSetsValue").textContent=adjustState.sets;
+  document.getElementById("adjustRepsValue").textContent=adjustState.reps;
+  document.getElementById("adjustSetsMinus").disabled=adjustState.sets<=1;
+  document.getElementById("adjustSetsPlus").disabled=adjustState.sets>=10;
+  var step=p.unit==="sec"?15:1, max=p.unit==="sec"?300:50, min=p.unit==="sec"?15:1;
+  document.getElementById("adjustRepsMinus").disabled=adjustState.reps<=min;
+  document.getElementById("adjustRepsPlus").disabled=adjustState.reps>=max;
+  var preview=document.getElementById("adjustPreview");
+  if(actual.sets===def.sets && actual.reps===def.reps){
+    preview.innerHTML="Logging the plan: <b>"+ex.sets+"</b>. "+
+      "Tap + or − only if this workout was different.";
+  } else if(isDeviation(ex,actual)){
+    preview.innerHTML="Logging <b>"+formatActual(ex,actual)+"</b> for this "+
+      "workout — different from the plan ("+ex.sets+"). Next time the plan "+
+      "still says "+ex.sets+".";
+  } else {
+    preview.innerHTML="Logging <b>"+formatActual(ex,actual)+"</b> for this "+
+      "workout — inside the plan range ("+ex.sets+").";
+  }
+  document.getElementById("adjustReset").disabled=
+    actual.sets===def.sets && actual.reps===def.reps &&
+    !adjustmentsFor(adjustState.context)[ex.id];
+}
+function stepAdjust(field,dir){
+  var ex=ALL_EXERCISES[adjustState.exId]; if(!ex) return;
+  var p=planOf(ex);
+  if(field==="sets"){
+    adjustState.sets=Math.min(10,Math.max(1,adjustState.sets+dir));
+  } else if(p.unit==="sec"){
+    adjustState.reps=Math.min(300,Math.max(15,adjustState.reps+dir*15));
+  } else {
+    adjustState.reps=Math.min(50,Math.max(1,adjustState.reps+dir));
+  }
+  playSound("step");
+  syncAdjustEditor();
+}
+function closeAdjustEditor(){
+  adjustSheet.classList.remove("open");
+  /* the session page or logger underneath still owns the scroll lock */
+  document.body.style.overflow=
+    (state.sessionOpen || loggerSheet.classList.contains("open"))?"hidden":"";
+  if(adjustState.returnFocus && document.contains(adjustState.returnFocus))
+    adjustState.returnFocus.focus({preventScroll:true});
+}
+function saveAdjustEditor(){
+  var ex=ALL_EXERCISES[adjustState.exId]; if(!ex) return;
+  var def=defaultActual(ex), map=adjustmentsFor(adjustState.context);
+  if(adjustState.sets===def.sets && adjustState.reps===def.reps){
+    delete map[ex.id]; /* back to plan: nothing to record */
+  } else {
+    map[ex.id]={ sets:adjustState.sets, reps:adjustState.reps };
+  }
+  if(adjustState.context==="logger"){
+    loggerState.removeArmed=false;
+    refreshSetsChips("logger");
+    updateLoggerSummary();
+  } else {
+    saveSession(); /* adjustments survive minimize / reload, like check-offs */
+    refreshSetsChips("session");
+    if(state.sessionOpen) syncSessionUI();
+  }
+  playSound("check");
+  closeAdjustEditor();
+}
+document.getElementById("adjustSetsMinus").addEventListener("click",function(){ stepAdjust("sets",-1); });
+document.getElementById("adjustSetsPlus").addEventListener("click",function(){ stepAdjust("sets",1); });
+document.getElementById("adjustRepsMinus").addEventListener("click",function(){ stepAdjust("reps",-1); });
+document.getElementById("adjustRepsPlus").addEventListener("click",function(){ stepAdjust("reps",1); });
+document.getElementById("adjustReset").addEventListener("click",function(){
+  var ex=ALL_EXERCISES[adjustState.exId]; if(!ex) return;
+  var def=defaultActual(ex);
+  adjustState.sets=def.sets; adjustState.reps=def.reps;
+  playSound("uncheck");
+  syncAdjustEditor();
+});
+document.getElementById("adjustDone").addEventListener("click",saveAdjustEditor);
+document.getElementById("adjustCancel").addEventListener("click",function(){
+  playSound("click"); closeAdjustEditor();
+});
+adjustSheet.addEventListener("click",function(ev){
+  if(ev.target===adjustSheet) closeAdjustEditor();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape" && adjustSheet.classList.contains("open"))
+    closeAdjustEditor();
+});
 
 /* ================= Sound effects (synthesized, no audio files) =================
    Quiet and premium: soft sine/triangle tones, short envelopes, low volume.
@@ -1695,6 +2026,8 @@ function playSound(name){
     tone(430,300,0,0.15,0.04);
   } else if(name==="click"){   /* day / tab selection */
     tone(520,520,0,0.07,0.025,"triangle");
+  } else if(name==="step"){    /* sets / reps stepper tick */
+    tone(640,700,0,0.06,0.028,"triangle");
   } else if(name==="finish"){  /* warm chime arpeggio: C E G C */
     [523.25,659.25,783.99,1046.5].forEach(function(f,i){
       tone(f,f,i*0.095,0.55,0.06,"triangle");
@@ -1745,6 +2078,7 @@ function syncSoundUI(){
 
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
+            adjustments:{},
             current:null, session:"push", includeCore:false, editing:null,
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
             sessionExtrasOpen:false,
@@ -1759,6 +2093,7 @@ if(savedSession && savedSession.date===todayKey()){
   });
   if(DAYS[savedSession.session] && savedSession.session!=="extras") state.session=savedSession.session;
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
+  state.adjustments=validateAdjustments(savedSession.adjustments);
   /* an in-progress workout survives closing the app: checks and selections
      intact, offered as Resume on the home screen. No time is tracked. */
   var w=savedSession.workout;
@@ -2133,7 +2468,9 @@ function entryLabel(entry){
   return label;
 }
 function loadEntryIntoCheckoffs(entry){
-  /* restore the entry's selections, keeping check-offs from other days */
+  /* restore the entry's selections and actual sets/reps,
+     keeping check-offs from other days */
+  state.adjustments=adjustmentsFromEntry(entry);
   var planned=plannedExercises(entry.day,true);
   planned.forEach(function(e){ state.done.delete(e.id); });
   var detail=entryExerciseList(entry);
@@ -2374,9 +2711,11 @@ document.getElementById("coreToggle").addEventListener("click",function(){
   saveSession(); renderToday();
 });
 document.getElementById("resetChecks").addEventListener("click",function(){
-  if(!state.done.size && !state.extrasDone.size){ toast("No check-offs to reset"); return; }
-  state.done.clear(); state.extrasDone.clear(); saveSession(); refreshProgress();
-  toast("Today's check-offs cleared — streak and awards kept");
+  if(!state.done.size && !state.extrasDone.size &&
+     !Object.keys(state.adjustments).length){ toast("No check-offs to reset"); return; }
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={};
+  saveSession(); refreshProgress();
+  toast("Today's check-offs and sets/reps adjustments cleared — streak and awards kept");
 });
 document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
 document.getElementById("undoTodayBtn").addEventListener("click",undoToday);
@@ -2456,18 +2795,23 @@ function minimiseWorkout(){
 }
 function sessionExerciseRow(ex){
   var wrap=el("div","session-row-wrap");
-  var row=el("button","logger-ex"); row.type="button";
+  var row=el("div","logger-ex");
   row.dataset.sessionExId=ex.id;
   var isExtra=ex.day==="extras";
-  row.setAttribute("aria-pressed",
-    (isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id))?"true":"false");
+  var checked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
+  row.classList.toggle("is-checked",checked);
+  var toggle=el("button","ex-toggle"); toggle.type="button";
+  toggle.dataset.sessionToggleId=ex.id;
+  toggle.setAttribute("aria-pressed",checked?"true":"false");
+  toggle.setAttribute("aria-label",
+    (checked?"Mark not done: ":"Mark as done: ")+ex.name);
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",ex.name));
-  text.appendChild(el("span","ex-meta",ex.sets+" · "+ex.muscle));
-  row.appendChild(check); row.appendChild(text);
-  row.addEventListener("click",function(){
+  text.appendChild(el("span","ex-meta",ex.muscle));
+  toggle.appendChild(check); toggle.appendChild(text);
+  toggle.addEventListener("click",function(){
     if(isExtra){
       if(state.extrasDone.has(ex.id)){ state.extrasDone.delete(ex.id); playSound("uncheck"); }
       else { state.extrasDone.add(ex.id); playSound("check"); }
@@ -2476,6 +2820,8 @@ function sessionExerciseRow(ex){
       toggleDone(ex.id);
     }
   });
+  row.appendChild(toggle);
+  row.appendChild(setsChip(ex,"session"));
   var demo=el("button","session-demo-btn"); demo.type="button";
   demo.setAttribute("aria-label","View animated demo and form cues for "+ex.name);
   demo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
@@ -2520,7 +2866,7 @@ function syncSessionUI(){
   document.getElementById("sessionSub").textContent=
     new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+
     " · "+p.total+" exercises"+(p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"")+
-    " · tap an exercise to check it off, tap the eye for its animated demo"+
+    " · tap an exercise to check it off, tap its sets × reps to log what you actually did, tap the eye for its animated demo"+
     (state.editing?". Saving updates today's entry — no double-counting.":".");
   document.getElementById("sessionFill").style.width=
     (p.total?p.done/p.total*100:0)+"%";
@@ -2546,9 +2892,16 @@ function syncSessionUI(){
   document.querySelectorAll("[data-session-ex-id]").forEach(function(row){
     var id=+row.dataset.sessionExId;
     var ex=ALL_EXERCISES[id];
-    row.setAttribute("aria-pressed",
-      (ex&&ex.day==="extras"?state.extrasDone.has(id):state.done.has(id))?"true":"false");
+    var checked=ex&&ex.day==="extras"?state.extrasDone.has(id):state.done.has(id);
+    row.classList.toggle("is-checked",checked);
+    var toggle=row.querySelector("[data-session-toggle-id]");
+    if(toggle && ex){
+      toggle.setAttribute("aria-pressed",checked?"true":"false");
+      toggle.setAttribute("aria-label",
+        (checked?"Mark not done: ":"Mark as done: ")+ex.name);
+    }
   });
+  refreshSetsChips("session");
   var btn=document.getElementById("sessionCompleteBtn");
   var hint=document.getElementById("sessionFootHint");
   btn.classList.toggle("ready",p.mainDone>0);
@@ -2579,6 +2932,7 @@ function discardWorkout(){
     ? workoutDayLabel(state.workout.day,state.workout.core) : sessionLabel();
   plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
   state.extrasDone.clear();
+  state.adjustments={};
   state.workout=null;
   state.discardArmed=false;
   sessionScrollTop=0;
@@ -2658,7 +3012,10 @@ function doCompleteWorkout(){
               core:state.session==="core" ? true
                    : (state.includeCore && p.coreDone>0),
               exercises:p.doneList.concat(p.extrasList).map(function(e){
-                return {id:e.id,name:e.name,day:e.day,sets:e.sets}; }),
+                var item={id:e.id,name:e.name,day:e.day,sets:e.sets};
+                var actual=state.adjustments[e.id];
+                if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
+                return item; }),
               exerciseTotal:p.total, exerciseDone:p.done,
               completion:p.total?p.done/p.total:0, extrasDone:p.extrasDone,
               ts:Date.now() };
@@ -2678,9 +3035,11 @@ function doCompleteWorkout(){
   } else {
     workoutHistory.push(entry);
   }
+  entry.totalSets=entryTotalSets(entry);
   saveHistory();
   state.undoArmed=false;
   state.workout=null;
+  state.adjustments={}; /* banked on the entry; editing restores them */
   sessionScrollTop=0;
   saveSession();
   var after=awardState(workoutHistory);
@@ -2693,7 +3052,7 @@ function doCompleteWorkout(){
   if(wasEditing && !newAwards.length){
     playSound("logged");
     toast(entryLabel(entry)+" updated · "+entryCompletionText(entry)+
-      ", streak now "+after.stats.current);
+      ", "+entry.totalSets+" total sets, streak now "+after.stats.current);
   } else {
     celebrate(entry,after,newAwards);
   }
@@ -2777,6 +3136,7 @@ function celebrate(entry,st,newAwards,isPast){
     : "Congratulations — "+ec.done+" of "+ec.total+" exercises checked off and banked"+(entry.core&&entry.day!=="core"?" with the core finisher":"")+(ec.done<ec.total?". The skipped ones don't count against your streak.":". That's how the split gets built.");
   document.getElementById("celStats").innerHTML=
     '<span class="cel-stat">'+icon("check",16)+' <b>'+ec.done+" / "+ec.total+'</b> exercises'+(ec.extras?" + "+ec.extras+" extra"+(ec.extras===1?"":"s"):"")+'</span>'+
+    '<span class="cel-stat">'+icon("dumbbell",16)+' <b>'+entryTotalSets(entry)+'</b> total sets</span>'+
     '<span class="cel-stat">'+icon("flame",16)+' <b>'+s.current+'</b> workout streak</span>'+
     '<span class="cel-stat">'+icon("trophy",16)+' <b>'+s.total+'</b> total workout'+(s.total===1?"":"s")+'</span>'+
     '<span class="cel-stat"><b>'+Object.keys(st.earned).length+" / "+AWARDS.length+'</b> awards</span>';
@@ -2848,18 +3208,26 @@ function entriesOn(key){
   return workoutHistory.filter(function(h){ return h.date===key; });
 }
 /* Completed-exercise detail on a history entry. New entries carry
-   exercises:[{id,name,day,sets}], exerciseTotal (planned main + core),
-   exerciseDone and completion (0–1). Older entries stored exercises as a
-   plain count or nothing at all — those read as a full workout with no
-   detail and must never break. */
+   exercises:[{id,name,day,sets,actualSets?,actualReps?}] where sets is
+   the plan string and actualSets/actualReps appear only when the lifter
+   deviated from (or explicitly recorded) that workout's numbers, plus
+   exerciseTotal (planned main + core), exerciseDone, totalSets and
+   completion (0–1). Older entries stored exercises as a plain count or
+   nothing at all — those read as a full workout with no detail, plan
+   sets/reps, and must never break. */
 function entryExerciseList(h){
   if(!h || !Array.isArray(h.exercises)) return null;
   return h.exercises.map(function(item){
     var ex=null;
     if(item && typeof item==="object"){
       ex=ALL_EXERCISES.filter(function(e){return e.id===item.id;})[0]||null;
-      return { id:item.id, name:item.name||(ex?ex.name:"Exercise"),
+      var out={ id:item.id, name:item.name||(ex?ex.name:"Exercise"),
                day:item.day||(ex?ex.day:h.day), sets:item.sets||(ex?ex.sets:"") };
+      if(ex && item.actualSets!=null){
+        var actual=validActual(ex,item.actualSets,item.actualReps);
+        if(actual){ out.actualSets=actual.sets; out.actualReps=actual.reps; }
+      }
+      return out;
     }
     ex=ALL_EXERCISES.filter(function(e){return e.id===item;})[0];
     return ex?{id:ex.id,name:ex.name,day:ex.day,sets:ex.sets}:null;
@@ -2886,6 +3254,15 @@ function entryCompletionText(h){
   if(!c.detail) return "Full workout";
   return c.done+" of "+c.total+" exercises"+
     (c.extras?" + "+c.extras+" extra"+(c.extras===1?"":"s"):"");
+}
+/* one completed exercise for history detail: actual sets x reps when
+   recorded, with the plan named when it was a deviation */
+function describeEntryItem(item){
+  var ex=ALL_EXERCISES[item.id];
+  if(!ex || item.actualSets==null) return item.name+" "+(item.sets||"");
+  var actual={sets:item.actualSets,reps:item.actualReps};
+  return item.name+" "+formatActual(ex,actual)+
+    (isDeviation(ex,actual)?" (plan "+ex.sets+")":"");
 }
 function describeEntry(h){
   var label=h.day==="core"?"Core finisher":DAYS[h.day].label;
@@ -2935,7 +3312,7 @@ function renderHistoryStrip(){
 }
 
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
-                  selected:new Set(), extrasOpen:false };
+                  selected:new Set(), extrasOpen:false, adjustments:{} };
 var loggerSheet=document.getElementById("loggerSheet");
 function loggerMainList(){ return EXERCISES.filter(function(e){return e.day===loggerState.day;}); }
 function loggerCoreList(){
@@ -2967,6 +3344,11 @@ function loadLoggerFromExisting(existing){
   loggerState.core=main.day!=="core" &&
     existing.some(function(h){return h.day==="core"||h.core;});
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
+  loggerState.adjustments={};
+  existing.forEach(function(h){
+    var saved=adjustmentsFromEntry(h);
+    Object.keys(saved).forEach(function(id){ loggerState.adjustments[id]=saved[id]; });
+  });
   if(detail.length){
     loggerState.selected=new Set();
     detail.forEach(function(list){
@@ -2998,28 +3380,47 @@ function loggerSameAsExisting(list){
   if(existingIds.size!==loggerState.selected.size) return false;
   var same=true;
   existingIds.forEach(function(id){ if(!loggerState.selected.has(id)) same=false; });
+  if(!same) return false;
+  /* actual sets/reps count too: adjusting a logged day is a change */
+  var saved=adjustmentsFromEntry(list[0]);
+  loggerState.selected.forEach(function(id){
+    var a=loggerState.adjustments[id], b=saved[id];
+    if(!a && !b) return;
+    if(!a || !b || a.sets!==b.sets || a.reps!==b.reps) same=false;
+  });
   return same;
 }
 function loggerExerciseRow(ex){
-  var row=el("button","logger-ex"); row.type="button";
+  var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
-  row.setAttribute("aria-pressed",loggerState.selected.has(ex.id)?"true":"false");
+  var selected=loggerState.selected.has(ex.id);
+  row.classList.toggle("is-checked",selected);
+  var toggle=el("button","ex-toggle"); toggle.type="button";
+  toggle.setAttribute("aria-pressed",selected?"true":"false");
+  toggle.setAttribute("aria-label",
+    (selected?"Mark not completed: ":"Mark as completed: ")+ex.name);
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",ex.name));
-  text.appendChild(el("span","ex-meta",ex.sets+" · "+ex.muscle));
-  row.appendChild(check); row.appendChild(text);
-  row.addEventListener("click",function(){
+  text.appendChild(el("span","ex-meta",ex.muscle));
+  toggle.appendChild(check); toggle.appendChild(text);
+  toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
       loggerState.selected.delete(ex.id); playSound("uncheck");
     } else {
       loggerState.selected.add(ex.id); playSound("check");
     }
-    row.setAttribute("aria-pressed",loggerState.selected.has(ex.id)?"true":"false");
+    var now=loggerState.selected.has(ex.id);
+    row.classList.toggle("is-checked",now);
+    toggle.setAttribute("aria-pressed",now?"true":"false");
+    toggle.setAttribute("aria-label",
+      (now?"Mark not completed: ":"Mark as completed: ")+ex.name);
     loggerState.removeArmed=false;
     updateLoggerSummary();
   });
+  row.appendChild(toggle);
+  row.appendChild(setsChip(ex,"logger"));
   return row;
 }
 function loggerExerciseSection(dayKey,title,list){
@@ -3095,8 +3496,10 @@ function updateLoggerSummary(){
         existing.some(function(h){return h.day==="core"||h.core;});
       var skipped=plannedExercises(main0.day,core0)
         .filter(function(e){return !doneIds.has(e.id);});
-      detailText='<span class="dup-list">Completed: '+
-        doneItems.map(function(i){return i.name;}).join(", ")+
+      var totalSets=existing.reduce(function(sum,h){
+        return sum+entryTotalSets(h); },0);
+      detailText='<span class="dup-list">Completed ('+totalSets+' total sets): '+
+        doneItems.map(describeEntryItem).join("; ")+
         (skipped.length?". Skipped: "+skipped.map(function(e){return e.name;}).join(", "):"")+
         ".</span>";
     } else {
@@ -3148,6 +3551,7 @@ function openLogger(key){
     loggerState.day=state.session;
     loggerState.core=false;
     loggerState.extrasOpen=false;
+    loggerState.adjustments={};
     setLoggerFullSelection();
   }
   loggerState.removeArmed=false;
@@ -3192,6 +3596,7 @@ document.querySelectorAll("[data-log-session]").forEach(function(chip){
     loggerState.day=chip.dataset.logSession;
     if(loggerState.day==="core") loggerState.core=false;
     loggerState.extrasOpen=false;
+    loggerState.adjustments={};
     setLoggerFullSelection();
     loggerState.removeArmed=false;
     syncLogger();
@@ -3231,7 +3636,8 @@ loggerSheet.addEventListener("click",function(ev){
   if(ev.target===loggerSheet) closeLogger();
 });
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape" && loggerSheet.classList.contains("open")) closeLogger();
+  if(ev.key==="Escape" && loggerSheet.classList.contains("open") &&
+     !adjustSheet.classList.contains("open")) closeLogger();
 });
 document.getElementById("loggerConfirm").addEventListener("click",function(){
   var ago=dayDiff(loggerState.date,todayKey());
@@ -3252,7 +3658,12 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   /* completed exercises in plan order: main day, core finisher, extras */
   var completed=loggerMainList().concat(loggerCoreList(),EXTRAS)
     .filter(function(e){return loggerState.selected.has(e.id);})
-    .map(function(e){return {id:e.id,name:e.name,day:e.day,sets:e.sets};});
+    .map(function(e){
+      var item={id:e.id,name:e.name,day:e.day,sets:e.sets};
+      var actual=loggerState.adjustments[e.id];
+      if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
+      return item;
+    });
   var entry={ date:loggerState.date, day:loggerState.day,
               core:loggerEffectiveCore(),
               exercises:completed,
@@ -3260,10 +3671,12 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
               completion:counts.total?counts.done/counts.total:0,
               extrasDone:counts.extrasDone,
               ts:Date.now(), backdated:true };
+  entry.totalSets=entryTotalSets(entry);
   /* one workout per day: replacing clears whatever that date held */
   workoutHistory=workoutHistory.filter(function(h){ return h.date!==entry.date; });
   workoutHistory.push(entry);
   saveHistory();
+  loggerState.adjustments={};
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
   renderToday(); renderTrophies();
@@ -3277,9 +3690,9 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
     var rel=relativeDateLabel(entry.date);
     toast(existing.length
       ? rel.charAt(0).toUpperCase()+rel.slice(1)+" updated to "+label+", "+
-        entryCompletionText(entry)+", streak now "+after.stats.current
+        entryCompletionText(entry)+", "+entry.totalSets+" total sets, streak now "+after.stats.current
       : label+" logged for "+rel+", "+entryCompletionText(entry)+
-        ", streak now "+after.stats.current);
+        ", "+entry.totalSets+" total sets, streak now "+after.stats.current);
   }
 });
 document.getElementById("loggerRemove").addEventListener("click",function(){
