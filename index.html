@@ -2187,11 +2187,14 @@ document.addEventListener("keydown",function(ev){
 });
 
 /* ================= Sound effects (synthesized, no audio files) =================
-   Quiet and premium: soft sine/triangle tones, short envelopes, low volume.
-   The AudioContext is only created/resumed inside a user tap (iOS rule),
-   so nothing ever plays unprompted. Muting silences instantly. */
+   Minimalist warm mallet / felt-piano character to match the sage/cream
+   brand: fixed pitches only (no sweeps), a slow ~25ms attack, long natural
+   exponential decay, and a low F-major palette (F4 A4 C5 F5). A 1400Hz
+   lowpass in the master chain keeps everything soft, never bright or
+   robotic. The AudioContext is only created/resumed inside a user tap
+   (iOS rule), so nothing ever plays unprompted. Muting silences instantly. */
 var soundOn=storeGet("six.v1.sound",true)!==false;
-var audioCtx=null, masterGain=null;
+var audioCtx=null, masterGain=null, masterFilter=null;
 function ensureAudio(){
   if(!soundOn) return null;
   try{
@@ -2201,46 +2204,56 @@ function ensureAudio(){
       audioCtx=new AC();
       masterGain=audioCtx.createGain();
       masterGain.gain.value=0.9;
-      masterGain.connect(audioCtx.destination);
+      masterFilter=audioCtx.createBiquadFilter();
+      masterFilter.type="lowpass";
+      masterFilter.frequency.value=1400;
+      masterFilter.Q.value=0.5;
+      masterGain.connect(masterFilter);
+      masterFilter.connect(audioCtx.destination);
     }
     if(audioCtx.state==="suspended") audioCtx.resume();
     return audioCtx;
   }catch(e){ return null; }
 }
-function tone(freqFrom,freqTo,delay,dur,vol,type){
+/* One fixed-pitch sine note: ~25ms soft attack, exponential decay over dur. */
+function tone(freq,delay,dur,vol){
   var ctx=ensureAudio(); if(!ctx) return;
   var t=ctx.currentTime+delay;
   var osc=ctx.createOscillator(), g=ctx.createGain();
-  osc.type=type||"sine";
-  osc.frequency.setValueAtTime(freqFrom,t);
-  if(freqTo && freqTo!==freqFrom)
-    osc.frequency.exponentialRampToValueAtTime(freqTo,t+Math.min(dur,0.14));
+  osc.type="sine";
+  osc.frequency.setValueAtTime(freq,t);
   g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.025);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   osc.connect(g); g.connect(masterGain);
   osc.start(t); osc.stop(t+dur+0.05);
 }
+/* Mallet note: sine fundamental plus one soft 2x harmonic at 20% volume
+   with a shorter decay, for a felt-piano body without brightness. */
+function mallet(freq,delay,dur,vol){
+  tone(freq,delay,dur,vol);
+  tone(freq*2,delay,dur*0.6,vol*0.2);
+}
 function playSound(name){
   if(!soundOn) return;
-  if(name==="check"){          /* soft upward pop */
-    tone(540,820,0,0.16,0.055); tone(1080,1240,0.01,0.12,0.016);
-  } else if(name==="uncheck"){ /* lower, gentler fall */
-    tone(430,300,0,0.15,0.04);
-  } else if(name==="click"){   /* day / tab selection */
-    tone(520,520,0,0.07,0.025,"triangle");
-  } else if(name==="step"){    /* sets / reps stepper tick */
-    tone(640,700,0,0.06,0.028,"triangle");
-  } else if(name==="finish"){  /* warm chime arpeggio: C E G C */
-    [523.25,659.25,783.99,1046.5].forEach(function(f,i){
-      tone(f,f,i*0.095,0.55,0.06,"triangle");
-      tone(f*2,f*2,i*0.095,0.3,0.012);
+  if(name==="check"){          /* single warm pluck: C5 over a quiet A4 layer */
+    tone(523.25,0,0.45,0.045);
+    tone(440,0,0.45,0.01);
+  } else if(name==="uncheck"){ /* single lower pluck: F4 */
+    mallet(349.23,0,0.35,0.032);
+  } else if(name==="click"){   /* very soft short wood tap */
+    tone(220,0,0.09,0.018);
+  } else if(name==="step"){    /* same tap, slightly higher */
+    tone(262,0,0.09,0.016);
+  } else if(name==="finish"){  /* three slow mallet notes: F4 A4 C5 */
+    [349.23,440,523.25].forEach(function(f,i){
+      mallet(f,i*0.15,1.0,0.05);
     });
-  } else if(name==="award"){   /* small sparkle over the chime */
-    [1318.5,1568,2093].forEach(function(f,i){ tone(f,f,i*0.08,0.35,0.03); });
-  } else if(name==="logged"){  /* past workout banked: two warm notes */
-    tone(587.33,587.33,0,0.3,0.05,"triangle");
-    tone(880,880,0.1,0.4,0.05,"triangle");
+  } else if(name==="award"){   /* one soft F5 pluck, no sparkle */
+    mallet(698.46,0,0.8,0.035);
+  } else if(name==="logged"){  /* past workout banked: F4 then C5 */
+    mallet(349.23,0,0.7,0.045);
+    mallet(523.25,0.13,0.7,0.045);
   }
 }
 function syncSoundUI(){
