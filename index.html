@@ -180,11 +180,29 @@
   .today-head h2{ margin:0; font-size:clamp(24px,4vw,32px); font-weight:900; text-transform:uppercase; letter-spacing:-.01em; }
   .today-date{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--faint); }
   .today-head .spacer{ flex:1; }
+  .today-reason{ color:var(--muted); font-size:15px; line-height:1.55; margin:10px 0 0; max-width:680px; }
+  .today-reason b{ color:var(--text); }
+  .switch-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px; }
+  .switch-label{ font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--faint); margin-right:2px; }
+  .switch-row .session-chips{ margin-top:0; }
+  .override-note{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
+    color:var(--faint); font-size:13.5px; line-height:1.5; margin:12px 0 0; }
+  .override-note[hidden]{ display:none; }
+  .override-note button{ background:none; border:0; padding:4px 0; color:var(--sage-strong);
+    font-weight:800; font-size:13.5px; text-decoration:underline; text-underline-offset:3px; min-height:36px; }
+  .up-next{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:16px;
+    border:1px solid var(--line); background:var(--panel2); border-radius:14px; padding:13px 16px;
+    color:var(--muted); font-size:14.5px; line-height:1.5; }
+  .up-next[hidden]{ display:none; }
+  .up-next b{ color:var(--text); font-size:16px; }
+  .chip.is-suggested{ box-shadow:inset 0 0 0 1.5px var(--sage); }
   .streak-pill{ display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:15px;
     border:1px solid var(--streak-border); color:var(--streak-text); background:var(--streak-bg);
     border-radius:999px; padding:7px 15px; }
   .streak-pill svg{ color:var(--legs); }
   .session-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .session-chips .chip{ font-size:14px; padding:8px 16px; min-height:44px; }
   .chip{ border:1.5px solid var(--line); background:var(--panel); color:var(--muted); font-weight:800;
     font-size:15.5px; border-radius:999px; padding:11px 22px; min-height:48px; transition:all .18s; }
   .chip:hover{ border-color:var(--hover-line); color:var(--text); }
@@ -577,6 +595,9 @@
   .week h2{ margin:0 0 6px; font-size:clamp(26px,4vw,36px); font-weight:900; text-transform:uppercase; letter-spacing:-.01em; }
   .week .week-sub{ color:var(--muted); font-size:15.5px; line-height:1.6; max-width:760px; margin:0 0 18px; }
   .week .week-sub b{ color:var(--text); }
+  .week-current{ display:inline-block; border:1px solid var(--line); background:var(--panel);
+    border-radius:999px; padding:8px 16px; font-size:14px; color:var(--muted); margin:0 0 16px; }
+  .week-current b{ color:var(--text); }
   .week-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr)); gap:12px; }
   .week-day{
     text-align:left; border:1px solid var(--line); background:var(--panel); border-radius:16px; box-shadow:0 6px 18px rgba(var(--shadow-rgb),.06);
@@ -817,7 +838,7 @@
     </div>
     <h1>6<span class="slash">/</span>SPLIT</h1>
     <p class="byline">Nabhila's <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
-    <p class="lede">Six training days built around legs: legs run two to three times a week, with push and pull alternating on the days in between, plus a short core finisher you can bolt onto any session. Check exercises off as you train, tap Complete workout whenever you're done — even if you skipped a few — claim your trophy, and build your streak. Rest days don't break it. Every exercise has its own animated demo; tap any card for a bigger view and form cues.</p>
+    <p class="lede">Six training days built around legs — two to three times a week, push and pull alternating in between, plus a core finisher for any session. Today's Workout below shows the next session in your rotation from what you last logged, so there's nothing to remember and rest days never skip a workout. Check exercises off, complete whenever you're done, and build your streak.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
@@ -845,18 +866,27 @@
 
   <section class="today" id="todaySection" aria-labelledby="todayTitle">
     <div class="today-head">
-      <h2 id="todayTitle">Today's Workout</h2>
+      <h2 id="todayTitle">Today: Push</h2>
       <span class="today-date" id="todayDate"></span>
       <span class="spacer"></span>
       <span class="streak-pill" id="streakPill"></span>
     </div>
-    <div class="session-chips" role="group" aria-label="Choose today's workout">
-      <button class="chip" type="button" data-session="push" aria-pressed="false">Push</button>
-      <button class="chip" type="button" data-session="pull" aria-pressed="false">Pull</button>
-      <button class="chip" type="button" data-session="legs" aria-pressed="false">Legs</button>
-      <button class="chip" type="button" data-session="core" aria-pressed="false">Core finisher</button>
-      <button class="chip core-toggle" type="button" id="coreToggle" aria-pressed="false">+ Add core finisher</button>
+    <p class="today-reason" id="todayReason" aria-live="polite"></p>
+    <div class="switch-row">
+      <span class="switch-label" id="switchLabel">Switch</span>
+      <div class="session-chips" role="group" aria-labelledby="switchLabel">
+        <button class="chip" type="button" data-session="push" aria-pressed="false">Push</button>
+        <button class="chip" type="button" data-session="pull" aria-pressed="false">Pull</button>
+        <button class="chip" type="button" data-session="legs" aria-pressed="false">Legs</button>
+        <button class="chip" type="button" data-session="core" aria-pressed="false">Core finisher</button>
+        <button class="chip core-toggle" type="button" id="coreToggle" aria-pressed="false">+ Add core finisher</button>
+      </div>
     </div>
+    <p class="override-note" id="overrideNote" hidden>
+      <span>Switched for today — the rotation itself doesn't change.</span>
+      <button type="button" id="backToSuggested"></button>
+    </p>
+    <div class="up-next" id="upNext" hidden></div>
     <div class="today-progress" aria-live="polite">
       <div class="progress-track"><div class="today-fill" id="todayFill"></div></div>
       <span class="today-count" id="todayCount"></span>
@@ -882,7 +912,7 @@
         <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
       </div>
       <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
-      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, adjust sets / reps where you deviated from the plan, and log it where it belongs — your streak and awards rebuild around it. Tap a completed day to see its exercises and actual sets / reps, replace it, or remove it. The ringed day is today.</p>
+      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, adjust sets / reps where you deviated from the plan, and log it where it belongs — your streak, awards, and today's suggested workout rebuild around it right away. Tap a completed day to see its exercises and actual sets / reps, replace it, or remove it. The ringed day is today.</p>
     </div>
     <div class="today-actions">
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
@@ -890,18 +920,19 @@
   </section>
 
   <section class="week" aria-labelledby="weekTitle">
-    <h2 id="weekTitle">The Week</h2>
-    <p class="week-sub">Legs anchor the week, twice for certain and a third time when recovery allows. Push and pull alternate around the leg days, so the upper body is never asked to do the same job two days running. <b>Day 6 is the flex day:</b> pull if legs need the break, a third legs session if they don't. Add the core finisher after any session, two to three times a week.</p>
+    <h2 id="weekTitle">The Rotation</h2>
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days so the upper body is never asked to do the same job two days running. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout. Add the core finisher after any session, two to three times a week — it never changes the rotation.</p>
+    <p class="week-current" id="weekCurrent"></p>
     <div class="week-grid">
-      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Day 1</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
-      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Day 2</span><span class="focus">Legs</span><span class="note">First leg day of the week</span></button>
-      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Day 3</span><span class="focus">Pull</span><span class="note">Back and biceps</span></button>
-      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Day 4</span><span class="focus">Legs</span><span class="note">Second leg day</span></button>
-      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Day 5</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
-      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Day 6</span><span class="focus">Pull / Legs</span><span class="note">Pull, or a third legs day</span></button>
-      <div class="week-day rest"><span class="wd">Day 7</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep</span></div>
+      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 1</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
+      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Step 2</span><span class="focus">Legs</span><span class="note">First leg day of the cycle</span></button>
+      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 3</span><span class="focus">Pull</span><span class="note">Back and biceps</span></button>
+      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Step 4</span><span class="focus">Legs</span><span class="note">Second leg day</span></button>
+      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 5</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
+      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 6</span><span class="focus">Pull / Legs</span><span class="note">Pull, or a third legs day</span></button>
+      <div class="week-day rest"><span class="wd">Anytime</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep — the rotation waits for you</span></div>
     </div>
-    <p class="week-legend">Tap a day to jump to its exercises. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
+    <p class="week-legend">Tap a step to browse its exercises — browsing never changes today's suggested workout. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
   </section>
 
   <section class="trophies" id="trophyCase" aria-labelledby="trophyTitle">
@@ -949,7 +980,7 @@
   </div>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
   </footer>
 </div>
 
@@ -1068,7 +1099,7 @@
   <div class="session-inner">
     <div class="session-head">
       <div class="session-head-row">
-        <button class="session-min" id="sessionMinimise" type="button" aria-label="Minimize workout and go back home">
+        <button class="session-min" id="sessionMinimize" type="button" aria-label="Minimize workout and go back home">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
           Minimize
         </button>
@@ -1734,9 +1765,117 @@ function saveSession(){
     session:state.session, includeCore:state.includeCore,
     extrasDone:Array.from(state.extrasDone||[]),
     adjustments:state.adjustments||{},
+    /* a manual switch is for today only: it carries its date so
+       reopening today keeps it and tomorrow recomputes from history */
+    override:(state.override && state.override.date===todayKey())
+      ? state.override : null,
     workout:state.workout||null });
 }
 function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
+
+/* ================= Smart next-workout rotation =================
+   Today's suggested workout comes from what was actually logged, never
+   from the weekday. Only main days (Push / Pull / Legs) move the
+   rotation — the core finisher and extras never do, and a partial
+   workout counts as that day done, same as for streaks.
+   - No main history: Push is the starting point.
+   - Last main workout was Legs: whichever of Push / Pull was done less
+     recently is next (never done wins; a tie goes to Push).
+   - Last was Push or Pull: Legs is next unless Legs already appears
+     twice in the 7-day window ending on that last workout, in which
+     case the other upper day is next and a third leg day stays a
+     manual switch. Anchoring the window to the last workout (instead
+     of today) is what makes rest days harmless: the suggestion stays
+     exactly the same however many days pass until a workout is logged.
+   One main workout per day is the model; if a day somehow holds more,
+   the latest entry is the one the rotation reads. */
+var MAIN_DAYS=["push","pull","legs"];
+function isMainDay(day){ return MAIN_DAYS.indexOf(day)>-1; }
+function rotationEntries(beforeKey,includeKey){
+  /* main entries strictly before beforeKey, or up to and including
+     includeKey when given; oldest first, one (the latest) per date */
+  var byDate={};
+  workoutHistory.forEach(function(h){
+    if(!isMainDay(h.day)) return;
+    if(includeKey ? h.date>includeKey : h.date>=beforeKey) return;
+    var prev=byDate[h.date];
+    if(!prev || (h.ts||0)>=(prev.ts||0)) byDate[h.date]=h;
+  });
+  return Object.keys(byDate).sort().map(function(k){ return byDate[k]; });
+}
+function suggestionFromEntries(entries){
+  if(!entries.length)
+    return { day:"push", last:null, legsInWindow:0, otherUpper:null };
+  var last=entries[entries.length-1];
+  if(last.day==="legs"){
+    var lastPush=null, lastPull=null;
+    entries.forEach(function(h){
+      if(h.day==="push") lastPush=h.date;
+      if(h.day==="pull") lastPull=h.date;
+    });
+    var next;
+    if(!lastPush && !lastPull) next="push";
+    else if(!lastPush) next="push";
+    else if(!lastPull) next="pull";
+    else next=lastPush<=lastPull ? "push" : "pull"; /* older wins, tie -> Push */
+    return { day:next, last:last, legsInWindow:0,
+             otherUpper:next==="push"?"pull":"push",
+             lastPush:lastPush, lastPull:lastPull };
+  }
+  var legsInWindow=entries.filter(function(h){
+    var gap=dayDiff(h.date,last.date);
+    return h.day==="legs" && gap>=0 && gap<7;
+  }).length;
+  var other=last.day==="push" ? "pull" : "push";
+  return { day:legsInWindow<2 ? "legs" : other, last:last,
+           legsInWindow:legsInWindow, otherUpper:other };
+}
+function suggestedToday(){
+  return suggestionFromEntries(rotationEntries(todayKey(),null));
+}
+function upNextAfterToday(){
+  /* computed as if today's logged workout is the last one; a core-only
+     day leaves the main rotation untouched, so this is just today's
+     suggestion in that case */
+  return suggestionFromEntries(rotationEntries(null,todayKey()));
+}
+function todayMainEntry(){
+  var list=workoutHistory.filter(function(h){
+    return h.date===todayKey() && isMainDay(h.day);
+  }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  return list.length ? list[list.length-1] : null;
+}
+function shortDate(key){
+  var d=parseKey(key), opts={month:"short",day:"numeric"};
+  if(d.getFullYear()!==new Date().getFullYear()) opts.year="numeric";
+  return d.toLocaleDateString(undefined,opts);
+}
+function suggestionReason(sug){
+  var label=DAYS[sug.day].label;
+  if(!sug.last)
+    return "Starting point — <b>"+label+"</b> begins the rotation. "+
+      "Switch below if you'd rather start somewhere else.";
+  var lastLabel=DAYS[sug.last.day].label;
+  var ago=dayDiff(sug.last.date,todayKey()), when;
+  if(ago===1) when="Yesterday you did <b>"+lastLabel+"</b>.";
+  else if(ago>=2 && ago<=6)
+    when="Last workout: <b>"+lastLabel+"</b>, "+ago+" days ago.";
+  else when="Last workout: <b>"+lastLabel+"</b> on "+shortDate(sug.last.date)+".";
+  var why;
+  if(sug.last.day==="legs"){
+    var otherDone=sug.day==="push" ? sug.lastPush : sug.lastPull;
+    why=otherDone
+      ? "<b>"+label+"</b> is next — it's waited longer than "+
+        DAYS[sug.otherUpper].label+"."
+      : "<b>"+label+"</b> is next — it hasn't come up yet in the rotation.";
+  } else if(sug.day==="legs"){
+    why="<b>Legs</b> is next in the rotation.";
+  } else {
+    why="Legs is already in twice in this cycle, so <b>"+label+"</b> is "+
+      "next. Switch to Legs below for a third leg day if recovery allows.";
+  }
+  return when+" "+why;
+}
 
 /* ================= Sets / reps: plan vs. what actually happened =================
    The plan string ("3 × 10", "3 × 10–12", "3 × 45–60s", "3 × 8–12 / leg")
@@ -2080,6 +2219,7 @@ function syncSoundUI(){
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
             adjustments:{},
             current:null, session:"push", includeCore:false, editing:null,
+            override:null,
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
             sessionExtrasOpen:false,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
@@ -2102,6 +2242,41 @@ if(savedSession && savedSession.date===todayKey()){
     state.session=w.day;
     state.includeCore=state.workout.core;
   }
+}
+if(savedSession && savedSession.override &&
+   savedSession.override.date===todayKey() &&
+   DAYS[savedSession.override.day] && savedSession.override.day!=="extras")
+  state.override={ date:todayKey(), day:savedSession.override.day };
+/* Opening the app lands on the right workout with no remembering:
+   an in-progress workout first, then today's logged main workout,
+   then a manual switch made today, then the rotation suggestion
+   from history. Yesterday's saved selection never carries over. */
+function effectiveTodayDay(){
+  if(state.workout) return state.workout.day;
+  var main=todayMainEntry();
+  if(main) return main.day;
+  if(state.override && state.override.date===todayKey())
+    return state.override.day;
+  return suggestedToday().day;
+}
+if(!state.workout){
+  state.session=effectiveTodayDay();
+  if(state.session==="core") state.includeCore=false;
+}
+/* After history changes (backdate / replace / remove / undo / discard),
+   today's target follows the recomputed suggestion — unless a workout
+   is in progress, an edit is open, today is already logged, or the
+   lifter switched today on purpose. */
+function syncSessionToRotation(){
+  if(state.editing || state.workout) return;
+  if(todayMainEntry()) return;
+  if(state.override && state.override.date===todayKey()){
+    state.session=state.override.day;
+  } else {
+    state.session=suggestedToday().day;
+  }
+  if(state.session==="core") state.includeCore=false;
+  saveSession();
 }
 var canvases=[]; /* {canvas, ctx, ex, visible, scale} */
 
@@ -2220,11 +2395,13 @@ function setDay(day){
   });
   state.day=day;
 }
+/* Browsing is browsing: tabs and rotation steps only filter the
+   exercise list. They never change today's suggested workout —
+   only the Switch chips in Today's Workout do that. */
 document.querySelectorAll(".tab").forEach(function(tab){
   tab.addEventListener("click",function(){
     playSound("click");
     setDay(tab.dataset.day);
-    if(["push","pull","legs","core"].indexOf(tab.dataset.day)>-1) setSession(tab.dataset.day,false);
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
     applyFilters();
   });
@@ -2234,7 +2411,6 @@ document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
     playSound("click");
     var day=card.dataset.goto;
     setDay(day);
-    setSession(day,false);
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
     applyFilters();
     document.getElementById("day-"+day).scrollIntoView({behavior:"smooth",block:"start"});
@@ -2446,8 +2622,17 @@ function todayCompleted(){
   return null;
 }
 function canCreditSession(){ return !state.editing && !todayCompleted(); }
-function setSession(day,syncFilter){
+/* The Switch chips: choosing a different day changes today's target
+   for today only and is remembered with today's date, so reopening
+   the app today keeps it and tomorrow recomputes from history.
+   Once a main workout is banked today, switching to another day is
+   just lining up a second session — it is not saved as an override,
+   and the completed workout stays the day's rotation entry. */
+function chooseToday(day,syncFilter){
   if(state.editing && day!==state.session) return; /* finish or cancel the edit first */
+  var main=todayMainEntry();
+  if(!main || day===main.day)
+    state.override={ date:todayKey(), day:day };
   state.session=day;
   if(day==="core") state.includeCore=false;
   state.undoArmed=false;
@@ -2457,6 +2642,18 @@ function setSession(day,syncFilter){
     if(state.muscle){ state.muscle=""; muscleSel.value=""; }
     applyFilters();
   }
+  renderToday();
+}
+function backToSuggested(){
+  if(state.editing || state.workout) return;
+  var sug=suggestedToday();
+  state.override=null;
+  state.session=sug.day;
+  state.undoArmed=false;
+  saveSession();
+  setDay(sug.day);
+  if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+  applyFilters();
   renderToday();
 }
 function sessionLabel(){
@@ -2530,7 +2727,9 @@ function undoToday(){
   workoutHistory=workoutHistory.filter(function(h){ return h!==entry; });
   saveHistory();
   state.undoArmed=false;
-  /* keep the check-offs so it can be re-completed right away */
+  /* keep the check-offs so it can be re-completed right away, and keep
+     that day as today's target even if it was a switch */
+  state.override={ date:todayKey(), day:entry.day };
   state.session=entry.day;
   state.includeCore=entry.day!=="core" && !!entry.core;
   loadEntryIntoCheckoffs(entry);
@@ -2590,18 +2789,111 @@ function renderCompleteBar(p,completed,s){
   bar.setAttribute("aria-hidden",completeBarVisible?"false":"true");
   btn.tabIndex=completeBarVisible?0:-1;
 }
+/* Header for Today's Workout: the suggested day and why, the switched
+   state with its way back, and the Up next preview once today is
+   banked. An in-progress workout takes precedence over the
+   suggestion; browsing tabs never touches any of this. */
+function renderRotationHeader(completed){
+  var sug=suggestedToday(), main=todayMainEntry();
+  var overrideActive=!!(state.override &&
+    state.override.date===todayKey() && state.override.day!==sug.day && !main);
+  var displayDay, reasonHtml, upNextHtml=null, weekHtml;
+  function upNextLine(up,afterLabel){
+    return "<b>Up next: "+DAYS[up.day].label+"</b><span>"+
+      (afterLabel
+        ? "That's the next session in the rotation after today's "+afterLabel+"."
+        : "The core finisher doesn't move the rotation, so "+
+          DAYS[up.day].label+" is still the main session up today.")+
+      "</span>";
+  }
+  if(state.editing){
+    displayDay=state.session;
+    reasonHtml="Editing today's completed <b>"+sessionLabel()+
+      "</b>. Saving updates the same entry — the rotation reads it as today's workout.";
+    weekHtml="Right now: editing today's <b>"+DAYS[displayDay].label+"</b>.";
+  } else if(state.workout){
+    displayDay=state.workout.day;
+    reasonHtml="<b>"+workoutDayLabel(state.workout.day,state.workout.core)+
+      "</b> workout in progress — resume it when you're ready. "+
+      "The rotation suggestion waits until it's completed or discarded.";
+    weekHtml="Right now: <b>"+DAYS[displayDay].label+"</b> workout in progress.";
+  } else if(completed && state.session==="core"){
+    displayDay="core";
+    reasonHtml="Core finisher banked for today — it doesn't move the rotation.";
+    var upCore=upNextAfterToday();
+    upNextHtml=upNextLine(upCore, main?DAYS[main.day].label:null);
+    weekHtml="Right now: core finisher banked today · up next <b>"+
+      DAYS[upCore.day].label+"</b>.";
+  } else if(completed && main && state.session===main.day){
+    displayDay=main.day;
+    reasonHtml="<b>"+DAYS[main.day].label+"</b> is banked for today.";
+    var up=upNextAfterToday();
+    upNextHtml=upNextLine(up,DAYS[main.day].label);
+    weekHtml="Right now: <b>"+DAYS[main.day].label+
+      "</b> banked today · up next <b>"+DAYS[up.day].label+"</b>.";
+  } else if(main && state.session!==main.day){
+    displayDay=state.session;
+    reasonHtml="<b>"+DAYS[main.day].label+"</b> is already banked today. <b>"+
+      (displayDay==="core"?"Core finisher":DAYS[displayDay].label)+
+      "</b> is lined up if you want more — the rotation still reads "+
+      DAYS[main.day].label+" as today's workout.";
+    weekHtml="Right now: <b>"+DAYS[main.day].label+"</b> banked today · up next <b>"+
+      DAYS[upNextAfterToday().day].label+"</b>.";
+  } else if(overrideActive && state.session===state.override.day){
+    displayDay=state.session;
+    reasonHtml="Switched for today. "+suggestionReason(sug);
+    weekHtml="Right now: <b>"+
+      (displayDay==="core"?"Core finisher":DAYS[displayDay].label)+
+      "</b> today, switched from suggested <b>"+DAYS[sug.day].label+"</b>.";
+  } else {
+    displayDay=sug.day;
+    reasonHtml=suggestionReason(sug);
+    if(coreCreditedToday() && !main)
+      reasonHtml+=" Core finisher is already banked today.";
+    weekHtml="Right now: <b>"+DAYS[sug.day].label+"</b> is up today.";
+  }
+  var title=document.getElementById("todayTitle");
+  title.innerHTML="Today: <span style=\"color:"+dayColor(displayDay)+"\">"+
+    (displayDay==="core"?"Core finisher":DAYS[displayDay].label)+"</span>";
+  document.getElementById("todayReason").innerHTML=reasonHtml;
+  document.querySelectorAll(".chip[data-session]").forEach(function(c){
+    var isSug=c.dataset.session===sug.day && !main && !state.workout && !state.editing;
+    c.classList.toggle("is-suggested",isSug);
+    c.setAttribute("aria-label",
+      (c.dataset.session==="core"?"Core finisher":DAYS[c.dataset.session].label)+
+      (isSug?" (suggested for today)":""));
+    c.title=isSug?"Suggested for today":"";
+  });
+  var note=document.getElementById("overrideNote");
+  note.hidden=!(overrideActive && !state.workout && !state.editing && !completed);
+  document.getElementById("backToSuggested").textContent=
+    "Back to suggested: "+DAYS[sug.day].label;
+  var upEl=document.getElementById("upNext");
+  upEl.hidden=!upNextHtml;
+  upEl.innerHTML=upNextHtml||"";
+  var weekCurrent=document.getElementById("weekCurrent");
+  if(weekCurrent) weekCurrent.innerHTML=weekHtml;
+}
 function renderToday(){
   var p=sessionCounts();
   var st=awardState(workoutHistory), s=st.stats;
   var completed=state.editing?null:todayCompleted();
+  renderRotationHeader(completed);
   document.querySelectorAll(".chip[data-session]").forEach(function(c){
     c.setAttribute("aria-pressed", c.dataset.session===state.session?"true":"false");
     c.disabled=!!state.editing;
   });
   var toggle=document.getElementById("coreToggle");
   toggle.hidden=state.session==="core";
-  toggle.setAttribute("aria-pressed", state.includeCore?"true":"false");
-  toggle.textContent=state.includeCore?"✓ Core finisher added":"+ Add core finisher";
+  /* a core finisher already banked today (on its own or inside the
+     main workout) can't be added a second time; editing the entry
+     that holds it can still take it back off */
+  var coreBanked=coreCreditedToday() && !state.includeCore && !state.editing;
+  toggle.disabled=!!completed || coreBanked;
+  toggle.setAttribute("aria-pressed",
+    (state.includeCore||coreBanked)?"true":"false");
+  toggle.textContent=coreBanked?"✓ Core finisher banked"
+    : state.includeCore?"✓ Core finisher added":"+ Add core finisher";
   document.getElementById("todayFill").style.width=(p.total?p.done/p.total*100:0)+"%";
   document.getElementById("todayFill").style.background=dayColor(state.session);
   document.getElementById("todayCount").textContent=p.done+" / "+p.total+" exercises";
@@ -2678,7 +2970,7 @@ function renderToday(){
        coreList0.some(function(e){return state.done.has(e.id);})){
       note.innerHTML='Core finisher check-offs are in. <button type="button" id="claimCore">Complete it as its own workout</button> — or add it to this session above.';
       document.getElementById("claimCore").addEventListener("click",function(){
-        setSession("core",false); requestCompleteWorkout();
+        chooseToday("core",false); requestCompleteWorkout();
       });
     }
   } else {
@@ -2701,7 +2993,10 @@ function renderToday(){
   document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
 }
 document.querySelectorAll(".chip[data-session]").forEach(function(chip){
-  chip.addEventListener("click",function(){ playSound("click"); setSession(chip.dataset.session,true); });
+  chip.addEventListener("click",function(){ playSound("click"); chooseToday(chip.dataset.session,true); });
+});
+document.getElementById("backToSuggested").addEventListener("click",function(){
+  playSound("click"); backToSuggested();
 });
 document.getElementById("coreToggle").addEventListener("click",function(){
   playSound("click");
@@ -2723,8 +3018,31 @@ document.getElementById("cancelEditBtn").addEventListener("click",cancelEditToda
 document.getElementById("statTrophiesBtn").addEventListener("click",function(){
   document.getElementById("trophyCase").scrollIntoView({behavior:"smooth",block:"start"});
 });
-document.getElementById("todayDate").textContent=
-  new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+function syncTodayDate(){
+  document.getElementById("todayDate").textContent=
+    new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+}
+syncTodayDate();
+/* A home-screen app left open overnight still wakes up on the right
+   workout: when the date rolls over and nothing is mid-workout,
+   yesterday's check-offs and switch expire and the suggestion
+   recomputes from history, exactly like a fresh open. */
+var appDate=todayKey();
+function checkDateRollover(){
+  if(todayKey()===appDate) return;
+  if(state.workout || state.editing || state.sessionOpen) return;
+  appDate=todayKey();
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={};
+  state.includeCore=false; state.override=null; state.undoArmed=false;
+  state.session=effectiveTodayDay();
+  syncTodayDate();
+  saveSession();
+  refreshProgress(); renderTrophies();
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden) checkDateRollover();
+});
+window.addEventListener("focus",checkDateRollover);
 /* the sticky bar takes over once Today's Workout scrolls out of view,
    so it never covers the install banner or the panel itself */
 (function(){
@@ -2757,6 +3075,10 @@ function startWorkout(){
     state.session=state.workout.day;
     state.includeCore=state.workout.core;
   } else {
+    if(!todayMainEntry()){
+      state.session=effectiveTodayDay();
+      if(state.session==="core") state.includeCore=false;
+    }
     state.workout={ day:state.session, core:state.includeCore };
     sessionScrollTop=0;
   }
@@ -2785,7 +3107,7 @@ function closeSessionView(){
   document.body.style.overflow="";
   renderToday();
 }
-function minimiseWorkout(){
+function minimizeWorkout(){
   playSound("click");
   closeSessionView();
   document.getElementById("todaySection")
@@ -2937,6 +3259,7 @@ function discardWorkout(){
   state.discardArmed=false;
   sessionScrollTop=0;
   saveSession();
+  syncSessionToRotation();
   closeSessionView();
   refreshProgress();
   playSound("uncheck");
@@ -2945,7 +3268,7 @@ function discardWorkout(){
     .scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("startBtn").addEventListener("click",startWorkout);
-document.getElementById("sessionMinimise").addEventListener("click",minimiseWorkout);
+document.getElementById("sessionMinimize").addEventListener("click",minimizeWorkout);
 document.getElementById("sessionCoreToggle").addEventListener("click",function(){
   playSound("click");
   state.includeCore=!state.includeCore;
@@ -3150,9 +3473,12 @@ function celebrate(entry,st,newAwards,isPast){
     row.appendChild(medal); row.appendChild(text); awardsBox.appendChild(row);
   });
   var na=nextAward(st.earned,s);
-  document.getElementById("celNext").innerHTML=na
-    ? "Next up: <b>"+na.award.name+"</b> — "+na.progress+" of "+na.award.target+". Rest tomorrow if you need it; one rest day never breaks the streak."
-    : "Every award in the case is earned. Keep the chain alive.";
+  var upNextText=isPast ? ""
+    : " Up next in the rotation: <b>"+DAYS[upNextAfterToday().day].label+
+      "</b> whenever you're ready — rest days never skip it.";
+  document.getElementById("celNext").innerHTML=(na
+    ? "Next award: <b>"+na.award.name+"</b> — "+na.progress+" of "+na.award.target+". Rest tomorrow if you need it; one rest day never breaks the streak."
+    : "Every award in the case is earned. Keep the chain alive.")+upNextText;
   celebrateEl.classList.add("open");
   document.body.style.overflow="hidden";
   /* always reached from a tap (finish / final check-off / log confirm),
@@ -3548,7 +3874,8 @@ function openLogger(key){
   if(existing.length){
     loadLoggerFromExisting(existing);
   } else {
-    loggerState.day=state.session;
+    loggerState.day=suggestionFromEntries(
+      rotationEntries(loggerState.date,null)).day;
     loggerState.core=false;
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
@@ -3679,6 +4006,7 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   loggerState.adjustments={};
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
+  syncSessionToRotation();
   renderToday(); renderTrophies();
   closeLogger();
   if(newAwards.length){
@@ -3709,6 +4037,7 @@ document.getElementById("loggerRemove").addEventListener("click",function(){
   workoutHistory=workoutHistory.filter(function(h){ return h.date!==loggerState.date; });
   saveHistory();
   var after=awardState(workoutHistory);
+  syncSessionToRotation();
   renderToday(); renderTrophies();
   closeLogger();
   playSound("uncheck");
@@ -3813,8 +4142,8 @@ function copyText(text,msg){
 }
 document.getElementById("copyAll").addEventListener("click",function(){
   copyText(["6/SPLIT BY NABHILA — 6-DAY SPLIT","",
-    "THE WEEK","Day 1 Push · Day 2 Legs · Day 3 Pull · Day 4 Legs · Day 5 Push · Day 6 Pull (or a third Legs day) · Day 7 Rest",
-    "Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
+    "THE ROTATION","Push → Legs → Pull → Legs → Push → Pull (or a third Legs day), then rest whenever you need it",
+    "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("core")].join("\n"),
            "Full 6-day split copied — paste it anywhere");
 });
