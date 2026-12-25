@@ -1,7 +1,7 @@
 {
   "name": "6/SPLIT",
   "short_name": "6/SPLIT",
-  "description": "A 6-day push, pull, legs and core split with animated demos, workout streaks and awards.",
+  "description": "A 6-day push, pull, legs and core split. Say what happened, it logs the rung. Taken? Reroute.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
