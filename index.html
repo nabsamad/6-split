@@ -1487,7 +1487,7 @@
   </section>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscles on each figure show the target muscles and pulse brightest at peak contraction, easing off as they stretch. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Custom exercises you add also stay on this device. Anonymous usage stats (for example, that a workout was completed — never your email, exercise names, or exercise details) help improve 6/SPLIT; until analytics is activated they stay queued on this device only, and Do Not Track is respected.</p>
   </footer>
   </div>
@@ -1974,7 +1974,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v27";
+    p.app_version="v28";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2133,7 +2133,11 @@ var DAYS = {
 function isDarkTheme(){ return document.documentElement.dataset.theme==="dark"; }
 function dayColor(dayKey){ var d=DAYS[dayKey]; return isDarkTheme()&&d.colorDark?d.colorDark:d.color; }
 function dayHl(dayKey){ var d=DAYS[dayKey]; return isDarkTheme()&&d.hlDark?d.hlDark:d.hl; }
-/* pattern = animation, hl = highlighted muscle segment */
+/* pattern = animation, hl = highlighted target-muscle segments.
+   Audit v28: highlight prime movers plus essential isometric prime
+   contributors (spinal erectors in hinge lifts); stabilizers such as
+   grip in rows or core bracing in squats stay unhighlighted so the
+   one-color figure stays readable. */
 var EXERCISES = [
  /* ---- PUSH ---- */
  {day:"push", name:"Push-Up (Warm-Up)", sets:"5 × 20", muscle:"Chest", equip:"Bodyweight", pattern:"pushup", hl:"chest",
@@ -2167,8 +2171,8 @@ var EXERCISES = [
   cues:["Start by pulling your shoulder blades down, then bend the elbows.","Bring the bar or V-bar handle to your upper chest, elbows driving down and back.","Control the bar all the way up to a full stretch."]},
  {day:"pull", name:"Pull-Up", option:"Overhand grip", sets:"5 × 10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
   cues:["Full hang at the bottom, chin clearly over the bar at the top.","Think elbows down to your ribs, not just pulling with your arms.","No swinging — strict reps build the back."]},
- {day:"pull", name:"Deadlift or Romanian Deadlift", option:"Choose one · barbell or dumbbell", sets:"3 × 8–10", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"hamstringsglutes",
-  cues:["Deadlift: set up with the weight on the floor each rep, chest up, push the floor away.","Romanian deadlift: start standing and hinge your hips back, weight skimming your legs.","Either way, keep your back flat and finish standing tall, glutes squeezed."]},
+ {day:"pull", name:"Deadlift or Romanian Deadlift", option:"Choose one · barbell or dumbbell", sets:"3 × 8–10", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"posteriorchain",
+  cues:["Deadlift: set up with the weight on the floor each rep, chest up, push the floor away.","Romanian deadlift: start standing and hinge your hips back, weight skimming your legs.","Either way, brace hard with a flat back — lower back, glutes and hamstrings share the work — and finish standing tall."]},
  {day:"pull", name:"Barbell or Dumbbell Row", sets:"3 × 10", muscle:"Back", equip:"Barbell / Dumbbell", pattern:"row", hl:"back",
   cues:["Hinge to about 45°, brace hard, and stay there.","Row the weight to your lower ribs, elbows skimming your sides.","Lower to straight arms without your torso bobbing."]},
  {day:"pull", name:"T-Bar Row", sets:"3 × 10", muscle:"Mid Back", equip:"Barbell / Machine", pattern:"tbar", hl:"back",
@@ -2177,7 +2181,7 @@ var EXERCISES = [
   cues:["Elbows stay at your sides — no swinging from the hips.","Curl all the way up and squeeze for a beat.","Lower slowly to fully straight arms."]},
  {day:"pull", name:"Hammer Curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
   cues:["Neutral grip the whole way, thumbs pointing up.","Keep your wrists straight and elbows tucked.","Control the negative — don't just drop the dumbbells."]},
- {day:"pull", name:"Face Pull", option:"Rope attachment, cable at face height", sets:"3 × 12–15", muscle:"Rear Delts / Upper Back", equip:"Cable", pattern:"facepull", hl:"shoulders", added:true,
+ {day:"pull", name:"Face Pull", option:"Rope attachment, cable at face height", sets:"3 × 12–15", muscle:"Rear Delts / Upper Back", equip:"Cable", pattern:"facepull", hl:"reardeltsupperback", added:true,
   cues:["Pull the rope toward your face, hands splitting apart at the end.","Elbows stay high, finishing in a double-biceps pose.","Light weight, perfect reps — this one is for shoulder health and posture."]},
  {day:"pull", name:"Incline Dumbbell Curl", option:"Bench at 45–60°", sets:"3 × 10–12", muscle:"Biceps", equip:"Dumbbell", pattern:"inclinecurl", hl:"biceps", added:true,
   cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down — the stretch is the point."]},
@@ -2194,12 +2198,12 @@ var EXERCISES = [
   cues:["Pads sit on the inside of your knees — this is the inner-thigh machine.","Start at a comfortable stretch, then squeeze your knees together, inward against the pads.","Slow return; never let the stack pull you open."]},
  {day:"legs", name:"Leg Extension", sets:"3 × 10–12", muscle:"Quads", equip:"Machine", pattern:"legext", hl:"quads",
   cues:["Pad just above your ankles, back pressed into the seat.","Extend fully and squeeze your quads at the top.","Lower slowly — the negative is where it counts."]},
- {day:"legs", name:"Leg Press", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quads",
+ {day:"legs", name:"Leg Press", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quadsglutes",
   cues:["Feet shoulder-width, whole foot pressed into the plate.","Lower as deep as you can while your hips and lower back stay pressed into the pad.","Press without slamming your knees into lockout."]},
- {day:"legs", name:"Hack Squat / Sumo Squat", option:"Hack machine, or sumo dumbbell as shown", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quads",
+ {day:"legs", name:"Hack Squat / Sumo Squat", option:"Hack machine, or sumo dumbbell as shown", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quadsglutes",
   cues:["Hack squat: back on the pad, feet shoulder-width on the platform, knees tracking over toes.","Sumo squat: wide stance, toes turned out, sit down between your hips with your chest up.","Either way, drive through your whole foot to stand."]},
- {day:"legs", name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"hamstringsglutes",
-  cues:["Soft knees, hips pushed way back, weight skimming your legs.","Stop when your hips can't travel back any further.","Snap the hips through and squeeze your glutes."]},
+ {day:"legs", name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings / Glutes / Lower Back", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"posteriorchain",
+  cues:["Soft knees, hips pushed way back, weight skimming your legs.","Brace with a flat back — your lower back works isometrically while hamstrings and glutes move the load.","Snap the hips through and squeeze your glutes."]},
  {day:"legs", name:"Hamstring Curl", option:"Lying machine, as shown", sets:"3 × 10–12", muscle:"Hamstrings", equip:"Machine", pattern:"hamcurl", hl:"hamstrings",
   cues:["Hips pressed into the pad — don't let them lift.","Curl all the way up and squeeze your hamstrings.","Lower slowly to a full stretch."]},
  {day:"legs", name:"Standing Calf Raise", option:"Machine or dumbbell · straight knee", sets:"4 × 10–12", muscle:"Calves", equip:"Machine / Dumbbell", pattern:"calf", hl:"calves",
@@ -2233,7 +2237,7 @@ var EXTRAS = [
   cues:["Hinge over with a flat back and a slight bend in the elbows.","Open your arms wide, squeezing your rear delts — not your shoulder blades together.","Light weight, strict form, slow return."]},
  {day:"extras", name:"Straight-Arm Pulldown", option:"Rope or straight bar, arms locked", sets:"3 × 12–15", muscle:"Lats", equip:"Cable", pattern:"straightarm", hl:"lats", extra:true,
   cues:["Hinge slightly, arms straight with just a soft bend in the elbows.","Sweep the bar down to your thighs by driving your elbows back.","Feel the lats stretch at the top of every rep."]},
- {day:"extras", name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps", equip:"Dumbbell", pattern:"farmer", hl:"traps", extra:true,
+ {day:"extras", name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps / Forearms", equip:"Dumbbell", pattern:"farmer", hl:"trapsforearms", extra:true,
   cues:["Pick the weights up with a flat back and stand tall, shoulders down.","Walk slowly without leaning or shrugging up to your ears.","Grip gives out first for most people — that is forearm work too."]},
  {day:"extras", name:"Reverse Curl", option:"Overhand grip, EZ bar or dumbbells", sets:"3 × 10–12", muscle:"Forearms / Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"bicepsforearms", extra:true,
   cues:["Overhand grip, elbows pinned to your sides.","Curl without letting your wrists bend back.","Lower slowly — the top of the forearm does the work."]},
@@ -2241,7 +2245,7 @@ var EXTRAS = [
   cues:["Only your wrists move — forearms stay glued down.","Let the weight roll to your fingertips, then curl it back up.","High reps and a full stretch beat heavy, partial reps here."]},
  {day:"extras", name:"Cable Glute Kickback", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Glutes", equip:"Cable", pattern:"kickback", hl:"glutes", extra:true,
   cues:["Hinge slightly and brace — your lower back stays still.","Kick straight back from the hip and squeeze the glute at the top.","Don't swing or arch to get the leg higher."]},
- {day:"extras", name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back", equip:"Barbell", pattern:"goodmorning", hl:"lowerbackglutes", extra:true,
+ {day:"extras", name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back / Hamstrings / Glutes", equip:"Barbell", pattern:"goodmorning", hl:"posteriorchain", extra:true,
   cues:["Soft knees, brace hard, and hinge your hips back with a flat back.","Stop when your torso is roughly parallel or your hamstrings say no.","Drive your hips through to stand — never round under the bar."]},
  {day:"extras", name:"Cable Hip Abduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Outer Thigh", equip:"Cable", pattern:"hipabd", hl:"abductors", extra:true,
   cues:["Stand tall holding the frame, working leg furthest from the pulley.","Sweep the leg out to the side, toes pointing forward.","Control it back across without letting your torso lean away."]},
@@ -2264,7 +2268,7 @@ EXTRAS.forEach(function(e,i){ e.id=EXERCISES.length+i; });
    exercise name/sets, so deleting a custom never rewrites the past. */
 var CUSTOM_KEY="six.v1.customExercises.v1";
 var CUSTOM_MUSCLES=["Chest","Upper Chest","Shoulders","Front Delts","Side Delts",
-  "Rear Delts","Traps","Lats","Back","Mid Back","Lower Back","Biceps","Triceps",
+  "Rear Delts","Traps","Lats","Back","Mid Back","Lower Back","Posterior Chain","Biceps","Triceps",
   "Forearms","Quads","Hamstrings","Glutes","Outer Thigh","Inner Thigh","Calves",
   "Abs","Obliques","Core","Other"];
 var CUSTOM_EQUIPMENT=["Bodyweight","Dumbbell","Barbell","Cable","Machine",
@@ -2315,8 +2319,11 @@ function customTemplateLabel(value){
 var CUSTOM_HIGHLIGHTS=[["chest","Chest"],["chesttriceps","Chest + triceps"],
   ["shoulders","Shoulders"],["triceps","Triceps"],["biceps","Biceps"],
   ["bicepsforearms","Biceps + forearms"],["forearms","Forearms"],
-  ["traps","Traps"],["lats","Lats"],["back","Back"],
+  ["traps","Traps"],["trapsforearms","Traps + forearms"],
+  ["reardeltsupperback","Rear delts + upper back"],
+  ["lats","Lats"],["back","Back"],
   ["lowerback","Lower back"],["lowerbackglutes","Lower back + glutes"],
+  ["posteriorchain","Posterior chain (lower back + glutes + hamstrings)"],
   ["quads","Quads"],["quadsglutes","Quads + glutes"],
   ["hamstrings","Hamstrings"],["hamstringsglutes","Hamstrings + glutes"],
   ["glutes","Glutes"],["abductors","Outer thigh"],["adductors","Inner thigh"],
@@ -2324,8 +2331,14 @@ var CUSTOM_HIGHLIGHTS=[["chest","Chest"],["chesttriceps","Chest + triceps"],
 function customHlFor(muscle){
   var map={Chest:"chest","Upper Chest":"chest",Shoulders:"shoulders",
     "Front Delts":"shoulders","Side Delts":"shoulders","Rear Delts":"shoulders",
-    Traps:"traps",Lats:"lats",Back:"back","Mid Back":"back",
-    "Lower Back":"lowerback",Biceps:"biceps",Triceps:"triceps",
+    Traps:"traps","Traps / Forearms":"trapsforearms",
+    "Rear Delts / Upper Back":"reardeltsupperback",
+    Lats:"lats",Back:"back","Mid Back":"back",
+    "Lower Back":"lowerback","Posterior Chain":"posteriorchain",
+    "Hamstrings / Glutes / Lower Back":"posteriorchain",
+    "Lower Back / Hamstrings / Glutes":"posteriorchain",
+    "Lower Back / Glutes":"lowerbackglutes",
+    Biceps:"biceps",Triceps:"triceps",
     Forearms:"forearms",Quads:"quads",Hamstrings:"hamstrings",Glutes:"glutes",
     "Outer Thigh":"abductors","Inner Thigh":"adductors",Calves:"calves",
     Abs:"core",Obliques:"obliques",Core:"core",Other:"chest"};
@@ -2755,6 +2768,16 @@ function highlightSegs(j,hl,ex){
     case "lowerback": return [torsoSeg(.55,1,-1)];
     case "lowerbackglutes":
       return [torsoSeg(.55,1,-1),gluteSeg()];
+    case "posteriorchain": /* spinal erectors + glutes + hamstrings:
+       the whole back-side chain that hinges the load (deadlift, RDL,
+       good morning). Lower-back segment runs higher than lowerback
+       alone so the erectors read along the spine, not just the hips. */
+      return [torsoSeg(.38,1,-1),gluteSeg()].concat(thigh(-5));
+    case "reardeltsupperback": /* rear delt balls + upper-back strip */
+      return [[j.sh,j.sh],[j.sh2,j.sh2],torsoSeg(.02,.4,-1)];
+    case "trapsforearms": /* traps hold the shoulders down, forearms
+       hold the handles: both are prime in a carry */
+      return [[j.neck,j.sh],[j.neck,j.sh2],[j.el,j.wr],[j.el2,j.wr2]];
     case "quads": /* front of the thigh: on top when seated/reclined */
       if(ex.pattern==="legext") return [[[j.hip[0],j.hip[1]-5],[j.knee[0],j.knee[1]-5]],
                                         [[j.hip[0],j.hip[1]-5],[j.knee2[0],j.knee2[1]-5]]];
@@ -2763,6 +2786,12 @@ function highlightSegs(j,hl,ex){
       return thigh(front?0:5);
     case "quadsglutes":
       if(ex.pattern==="split") return [[[j.hip[0]+5,j.hip[1]+2],[j.knee[0]+5,j.knee[1]]],gluteSeg()]; /* working leg only */
+      if(ex.pattern==="legpress") return [[[j.hip[0]-2,j.hip[1]-5],[j.knee[0]-2,j.knee[1]-5]],
+                                          [[j.hip[0]-2,j.hip[1]-5],[j.knee2[0]-2,j.knee2[1]-5]],
+                                          gluteSeg()]; /* reclined: quads on top, glute at the hip */
+      if(ex.pattern==="sumo") return thigh(0).concat([ /* front view: glutes at both hips */
+                                          [[j.hip[0]-13,j.hip[1]-4],[j.hip[0]-13,j.hip[1]+7]],
+                                          [[j.hip[0]+13,j.hip[1]-4],[j.hip[0]+13,j.hip[1]+7]]]);
       return thigh(5).concat([gluteSeg()]);
     case "hamstrings": /* back of the thigh: on top when prone */
       if(ex.pattern==="hamcurl") return [[[j.hip[0],j.hip[1]-5],[j.knee[0],j.knee[1]-5]],
@@ -2891,6 +2920,9 @@ var GROUP_MAP={
   "Lower Back / Glutes":["Lower Back","Glutes"], "Lower Back":["Lower Back","Hamstrings"],
   "Mid Back":["Back","Mid Back"], "Back":["Back","Mid Back"], "Lats":["Lats","Back"],
   "Posterior Chain":["Hamstrings","Glutes","Lower Back"],
+  "Hamstrings / Glutes / Lower Back":["Hamstrings","Glutes","Lower Back"],
+  "Lower Back / Hamstrings / Glutes":["Lower Back","Hamstrings","Glutes"],
+  "Traps / Forearms":["Traps","Forearms"],
   "Biceps":["Biceps"], "Biceps / Forearms":["Biceps","Forearms"],
   "Forearms":["Forearms"], "Forearms / Biceps":["Forearms","Biceps"],
   "Front Delts":["Shoulders","Front Delts"],
