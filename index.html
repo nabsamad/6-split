@@ -893,6 +893,46 @@
     html.theme-ready .chip, html.theme-ready .tab, html.theme-ready .theme-toggle,
     html.theme-ready .stat, html.theme-ready .next-award, html.theme-ready .finish-btn{ transition:none; }
   }
+
+  /* ---------- Founding list (email capture) ---------- */
+  .founding-card{ position:relative; margin-top:28px; background:var(--panel);
+    border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+    box-shadow:var(--shadow); }
+  .founding-card[hidden]{ display:none; }
+  .founding-kicker{ font-family:"IBM Plex Mono",monospace; font-size:12px;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--sage-dark); margin:0 0 10px; }
+  .founding-card h2{ margin:0; font-size:clamp(24px,5vw,32px); font-weight:900;
+    text-transform:uppercase; line-height:1.05; letter-spacing:-.01em; }
+  .founding-sub{ color:var(--muted); font-size:15.5px; line-height:1.55; margin:10px 0 0; max-width:560px; }
+  .founding-form{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .founding-form label{ position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; }
+  .founding-input{ flex:1 1 240px; min-height:54px; border:1px solid var(--line);
+    border-radius:14px; background:var(--bg); color:var(--text); padding:0 16px;
+    font-size:16px; font-weight:600; }
+  .founding-input::placeholder{ color:var(--faint); font-weight:500; }
+  .founding-input[aria-invalid="true"]{ border-color:var(--push); }
+  .founding-btn{ flex:0 0 auto; min-height:54px; border:0; border-radius:14px;
+    background:var(--sage-btn); color:var(--on-sage-btn); font-weight:800;
+    font-size:15.5px; padding:0 24px; }
+  .founding-btn:disabled{ opacity:.6; cursor:default; }
+  .founding-msg{ margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted); }
+  .founding-msg[hidden]{ display:none; }
+  .founding-msg.ok{ color:var(--sage-strong); font-weight:700; }
+  .founding-msg.err{ color:var(--push); font-weight:700; }
+  .founding-dismiss{ position:absolute; top:12px; right:12px; width:40px; height:40px;
+    border:0; border-radius:50%; background:transparent; color:var(--faint);
+    display:inline-flex; align-items:center; justify-content:center; }
+  .founding-dismiss:hover{ color:var(--text); background:var(--panel2); }
+  .founding-rungs{ display:flex; gap:6px; margin-bottom:16px; }
+  .founding-rungs span{ width:34px; height:7px; border-radius:99px; transform:skewX(-24deg); }
+  .founding-rungs .r-push{ background:var(--push); }
+  .founding-rungs .r-pull{ background:var(--pull); }
+  .founding-rungs .r-legs{ background:var(--legs); }
+  @media (max-width:560px){
+    .founding-card{ padding:20px 18px; }
+    .founding-btn{ flex:1 1 100%; }
+  }
 </style>
 </head>
 <body>
@@ -921,6 +961,7 @@
   try{ seen=!!sessionStorage.getItem("six.v1.introSeen"); }catch(e){}
   if(seen){ intro.remove(); return; }
   try{ sessionStorage.setItem("six.v1.introSeen","1"); }catch(e){}
+  window.__sixIntroShown=true;
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var timer=setTimeout(remove, reduced?1100:3400);
   function remove(){ clearTimeout(timer); if(intro.parentNode) intro.remove(); }
@@ -1025,6 +1066,21 @@
     </div>
   </section>
 
+  <section class="founding-card" id="foundingAfterWorkout" data-founding-card data-source="after_workout" aria-labelledby="foundingAfterTitle" hidden>
+    <button class="founding-dismiss" type="button" data-founding-dismiss aria-label="Dismiss founding list card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="founding-rungs" aria-hidden="true"><span class="r-legs"></span><span class="r-pull"></span><span class="r-push"></span></div>
+    <p class="founding-kicker">Founding list</p>
+    <h2 id="foundingAfterTitle">Join the founding list</h2>
+    <p class="founding-sub">iOS launch, beta invites, and training notes. No spam, climb at your pace.</p>
+    <form class="founding-form" data-founding-form novalidate>
+      <label for="foundingAfterWorkoutEmail">Email address</label>
+      <input class="founding-input" id="foundingAfterWorkoutEmail" name="email" type="email" inputmode="email"
+             autocomplete="email" placeholder="you@example.com" required>
+      <button class="founding-btn" type="submit">Join the list</button>
+    </form>
+    <p class="founding-msg" data-founding-msg role="status" aria-live="polite" hidden></p>
+  </section>
+
   <section class="week" aria-labelledby="weekTitle">
     <h2 id="weekTitle">The Rotation</h2>
     <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days so the upper body is never asked to do the same job two days running. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout. Add the core finisher after any session, two to three times a week — it never changes the rotation.</p>
@@ -1085,8 +1141,23 @@
     <button id="clearFilters" type="button">Clear filters</button>
   </div>
 
+  <section class="founding-card" id="foundingFooter" data-founding-card data-source="footer" aria-labelledby="foundingFooterTitle">
+    <div class="founding-rungs" aria-hidden="true"><span class="r-legs"></span><span class="r-pull"></span><span class="r-push"></span></div>
+    <p class="founding-kicker">Founding list</p>
+    <h2 id="foundingFooterTitle">Join the founding list</h2>
+    <p class="founding-sub">iOS launch, beta invites, and training notes. No spam, climb at your pace.</p>
+    <form class="founding-form" data-founding-form novalidate>
+      <label for="foundingFooterEmail">Email address</label>
+      <input class="founding-input" id="foundingFooterEmail" name="email" type="email" inputmode="email"
+             autocomplete="email" placeholder="you@example.com" required>
+      <button class="founding-btn" type="submit">Join the list</button>
+    </form>
+    <p class="founding-msg" data-founding-msg role="status" aria-live="polite" hidden></p>
+  </section>
+
   <footer>
     <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Anonymous usage stats (for example, that a workout was completed — never your email or exercise details) help improve 6/SPLIT; until analytics is activated they stay queued on this device only, and Do Not Track is respected.</p>
   </footer>
 </div>
 
@@ -1287,6 +1358,251 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+
+/* =====================================================================
+   6/SPLIT growth config — ACTIVATION (Boxing Day):
+   1) Kit: create account + form "6/SPLIT founding list", paste the
+      numeric form ID from the form URL/embed into kitFormId below.
+   2) PostHog: create project, paste the Project API Key (phc_...)
+      into posthogKey below. Leave posthogHost unless EU cloud.
+   Until both are filled in, nothing leaves the device: emails wait in
+   a local pending slot and analytics events queue locally (capped),
+   then flush automatically on the first load after activation.
+   ===================================================================== */
+window.SIX_CONFIG = {
+  kitFormId: "",                              /* <-- paste Kit form ID here */
+  posthogKey: "",                             /* <-- paste PostHog project key here */
+  posthogHost: "https://us.i.posthog.com"
+};
+
+(function(){
+  "use strict";
+  var CFG = window.SIX_CONFIG;
+  function lsGet(k, fb){ try{ var v=localStorage.getItem(k); return v==null?fb:JSON.parse(v); }catch(e){ return fb; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  /* ---------- analytics (anonymous, DNT-respecting) ---------- */
+  var dnt = (navigator.doNotTrack==="1" || window.doNotTrack==="1" ||
+             navigator.msDoNotTrack==="1");
+  var QUEUE_KEY="six.v1.analyticsQueue", ID_KEY="six.v1.anonId", FIRST_KEY="six.v1.firstSeen";
+  var anonId=null, firstSeen=null, phReady=false, phLoading=false;
+
+  function newId(){
+    try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return "anon-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+  }
+  if(!dnt){
+    anonId = lsGet(ID_KEY, null);
+    if(!anonId){ anonId=newId(); lsSet(ID_KEY, anonId); }
+    firstSeen = lsGet(FIRST_KEY, null);
+    if(!firstSeen){ firstSeen=new Date().toISOString().slice(0,10); lsSet(FIRST_KEY, firstSeen); }
+  }
+  function cleanProps(props){
+    var out={}, k, v;
+    if(!props) return out;
+    for(k in props){
+      if(!Object.prototype.hasOwnProperty.call(props,k)) continue;
+      v=props[k];
+      if(typeof v==="string") out[k]=v.slice(0,120);
+      else if(typeof v==="number" || typeof v==="boolean") out[k]=v;
+    }
+    return out;
+  }
+  function queueEvent(name, props, ts){
+    var q=lsGet(QUEUE_KEY, []);
+    if(!Array.isArray(q)) q=[];
+    q.push({event:name, properties:props, timestamp:ts});
+    while(q.length>200) q.shift();
+    lsSet(QUEUE_KEY, q);
+  }
+  function phCapture(name, props, ts){
+    try{
+      window.posthog.capture(name, props, ts?{timestamp:new Date(ts)}:undefined);
+      return true;
+    }catch(e){ return false; }
+  }
+  function flushQueue(){
+    if(!phReady) return;
+    var q=lsGet(QUEUE_KEY, []);
+    if(!Array.isArray(q) || !q.length) return;
+    var remaining=[];
+    q.forEach(function(item){
+      if(!phCapture(item.event, item.properties, item.timestamp)) remaining.push(item);
+    });
+    if(remaining.length) lsSet(QUEUE_KEY, remaining); else lsDel(QUEUE_KEY);
+  }
+  function loadPostHog(){
+    if(phLoading || phReady || !CFG.posthogKey || dnt) return;
+    phLoading=true;
+    var s=document.createElement("script");
+    s.async=true;
+    s.src=CFG.posthogHost.replace(/\/$/,"")+"/static/array.js";
+    s.onload=function(){
+      try{
+        window.posthog.init(CFG.posthogKey, {
+          api_host: CFG.posthogHost,
+          autocapture:false, capture_pageview:false, capture_pageleave:false,
+          disable_session_recording:true, persistence:"localStorage",
+          respect_dnt:true
+        });
+        if(anonId) window.posthog.identify(anonId);
+        phReady=true; flushQueue();
+      }catch(e){ phLoading=false; }
+    };
+    s.onerror=function(){ phLoading=false; /* queue stays for next load */ };
+    document.head.appendChild(s);
+  }
+  function track(name, props){
+    if(dnt) return;
+    var p=cleanProps(props);
+    p.app_version="v23";
+    if(firstSeen) p.first_seen=firstSeen;
+    var ts=new Date().toISOString();
+    if(phReady && phCapture(name, p, ts)) return;
+    queueEvent(name, p, ts);
+    loadPostHog();
+  }
+  window.sixTrack = track;
+
+  /* page view + intro */
+  (function(){
+    var q=new URLSearchParams(location.search), props={path:location.pathname};
+    ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){
+      var v=q.get(k); if(v) props[k]=v;
+    });
+    try{ if(document.referrer) props.referrer_host=new URL(document.referrer).hostname; }catch(e){}
+    props.standalone = !!(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone);
+    if(firstSeen){
+      var days=Math.round((Date.parse(new Date().toISOString().slice(0,10))-Date.parse(firstSeen))/86400000);
+      props.days_since_first_seen=isNaN(days)?0:days;
+      props.is_returning=props.days_since_first_seen>0;
+    }
+    track("page_view", props);
+    if(window.__sixIntroShown) track("intro_seen", {});
+  })();
+  loadPostHog();
+
+  /* ---------- founding list (email capture) ---------- */
+  var STATE_KEY="six.v1.foundingState", PENDING_KEY="six.v1.foundingPending";
+  function foundingState(){ return lsGet(STATE_KEY, null) || {}; }
+  function setFoundingState(st){ lsSet(STATE_KEY, st); }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+
+  function kitSubmit(email, source){
+    var body=new FormData();
+    body.append("email_address", email);
+    body.append("fields[source]", source||"app");
+    return fetch("https://app.kit.com/forms/"+encodeURIComponent(CFG.kitFormId)+"/subscriptions", {
+      method:"POST", body:body, headers:{ "Accept":"application/json" }
+    }).then(function(r){
+      if(!r.ok) throw new Error("kit "+r.status);
+      return r.json().catch(function(){ return {}; });
+    });
+  }
+  function flushPendingEmail(){
+    if(!CFG.kitFormId) return;
+    var pending=lsGet(PENDING_KEY, null);
+    if(!pending || !pending.email) return;
+    kitSubmit(pending.email, pending.source).then(function(){
+      lsDel(PENDING_KEY);
+      setFoundingState({status:"subscribed", source:pending.source||"app", ts:Date.now()});
+      syncFoundingUI();
+    }).catch(function(){ /* stays pending, retried next load */ });
+  }
+
+  function cardEls(card){
+    return { form:card.querySelector("[data-founding-form]"),
+             input:card.querySelector(".founding-input"),
+             btn:card.querySelector(".founding-btn"),
+             msg:card.querySelector("[data-founding-msg]") };
+  }
+  function showMsg(card, text, kind){
+    var e=cardEls(card); if(!e.msg) return;
+    e.msg.textContent=text; e.msg.hidden=false;
+    e.msg.className="founding-msg"+(kind?" "+kind:"");
+  }
+  function syncFoundingUI(){
+    var st=foundingState(), pending=lsGet(PENDING_KEY, null);
+    document.querySelectorAll("[data-founding-card]").forEach(function(card){
+      var e=cardEls(card), source=card.getAttribute("data-source");
+      if(st.status==="subscribed"){
+        if(source==="after_workout"){ card.hidden=true; return; }
+        if(e.form) e.form.hidden=true;
+        showMsg(card, "You're on the founding list. Climb at your pace.", "ok");
+      } else if(pending && pending.email){
+        if(e.input && !e.input.value) e.input.value=pending.email;
+        showMsg(card, CFG.kitFormId
+          ? "Saved on this device — we'll finish joining the list automatically. No need to re-enter it."
+          : "Saved on this device. The founding list opens soon, and this app will submit your spot automatically next time you open it after launch — no need to re-enter it.", "ok");
+      }
+    });
+    maybeShowAfterWorkout();
+  }
+  function maybeShowAfterWorkout(){
+    var card=document.getElementById("foundingAfterWorkout");
+    if(!card) return;
+    var st=foundingState();
+    if(st.status==="dismissed" || st.status==="subscribed"){ card.hidden=true; return; }
+    var hist=lsGet("six.v1.history", []);
+    if(Array.isArray(hist) && hist.length>=1) card.hidden=false;
+  }
+  window.sixMaybeShowFounding = maybeShowAfterWorkout;
+
+  document.querySelectorAll("[data-founding-card]").forEach(function(card){
+    var e=cardEls(card), source=card.getAttribute("data-source")||"app";
+    var dismiss=card.querySelector("[data-founding-dismiss]");
+    if(dismiss) dismiss.addEventListener("click", function(){
+      setFoundingState({status:"dismissed", source:source, ts:Date.now()});
+      card.hidden=true;
+      track("email_card_dismissed", {source:source});
+    });
+    if(!e.form) return;
+    e.form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var email=(e.input.value||"").trim().toLowerCase();
+      if(!validEmail(email)){
+        e.input.setAttribute("aria-invalid","true");
+        showMsg(card, "That email doesn't look complete — check it and try again.", "err");
+        e.input.focus();
+        return;
+      }
+      e.input.removeAttribute("aria-invalid");
+      track("email_signup_submitted", {source:source, configured:!!CFG.kitFormId});
+      if(!CFG.kitFormId){
+        lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
+        setFoundingState({status:"pending", source:source, ts:Date.now()});
+        syncFoundingUI();
+        return;
+      }
+      e.btn.disabled=true; e.btn.textContent="Joining…";
+      kitSubmit(email, source).then(function(){
+        lsDel(PENDING_KEY);
+        setFoundingState({status:"subscribed", source:source, ts:Date.now()});
+        e.btn.disabled=false; e.btn.textContent="Join the list";
+        syncFoundingUI();
+        showMsg(card, "You're on the founding list. Check your inbox to confirm — then climb at your pace.", "ok");
+      }).catch(function(){
+        lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
+        setFoundingState({status:"pending", source:source, ts:Date.now()});
+        e.btn.disabled=false; e.btn.textContent="Join the list";
+        showMsg(card, "Couldn't reach the list just now, so your spot is saved on this device and will submit automatically next time you open the app.", "err");
+      });
+    });
+  });
+  syncFoundingUI();
+  flushPendingEmail();
+
+  /* debug hook: SIX_DEBUG.queue() / .pendingEmail() / .configured() */
+  window.SIX_DEBUG={
+    configured:function(){ return {kit:!!CFG.kitFormId, posthog:!!CFG.posthogKey, dnt:dnt}; },
+    queue:function(){ return lsGet(QUEUE_KEY, []); },
+    pendingEmail:function(){ var p=lsGet(PENDING_KEY,null); return p?{source:p.source,ts:p.ts}:null; },
+    track:track
+  };
+})();
+
+
 "use strict";
 /* ================= Data ================= */
 var DAYS = {
@@ -3256,6 +3572,7 @@ function startWorkout(){
     sessionScrollTop=0;
   }
   state.discardArmed=false;
+  if(window.sixTrack) sixTrack("workout_started",{day:state.session,core:!!state.includeCore});
   saveSession();
   refreshProgress();
   openSessionView();
@@ -3533,6 +3850,9 @@ function doCompleteWorkout(){
   }
   entry.totalSets=entryTotalSets(entry);
   saveHistory();
+  if(!wasEditing && window.sixTrack) sixTrack("workout_completed",{day:entry.day,core:!!entry.core,
+    completion:p.complete?"full":"partial",backdated:false});
+  if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   state.undoArmed=false;
   state.workout=null;
   state.adjustments={}; /* banked on the entry; editing restores them */
@@ -4176,6 +4496,9 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   workoutHistory=workoutHistory.filter(function(h){ return h.date!==entry.date; });
   workoutHistory.push(entry);
   saveHistory();
+  if(window.sixTrack) sixTrack("backdated_log",{day:entry.day,core:!!entry.core,
+    completion:counts.done>=counts.total?"full":"partial",backdated:true,replaced:existing.length>0});
+  if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   loggerState.adjustments={};
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
@@ -4232,13 +4555,17 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
   var installBtn=document.getElementById("installBtn");
   var sheet=document.getElementById("installSheet");
   var standalone=window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+  window.addEventListener("appinstalled",function(){
+    hint.hidden=true;
+    if(window.sixTrack) sixTrack("app_installed",{});
+  });
   if(standalone || storeGet("six.v1.installDismissed",false)) return;
   hint.hidden=false;
+  if(window.sixTrack) sixTrack("install_prompt_shown",{});
   var deferredInstall=null;
   window.addEventListener("beforeinstallprompt",function(ev){
     ev.preventDefault(); deferredInstall=ev;
   });
-  window.addEventListener("appinstalled",function(){ hint.hidden=true; });
   function openInstallSheet(){
     var ua=navigator.userAgent, steps, sub;
     if(/iphone|ipad|ipod/i.test(ua)){
@@ -4275,6 +4602,7 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
       /* the browser's own install dialog (beforeinstallprompt) */
       deferredInstall["prompt"]();
       deferredInstall.userChoice.then(function(choice){
+        if(window.sixTrack) sixTrack(choice.outcome==="accepted"?"install_prompt_accepted":"install_prompt_dismissed",{via:"browser_prompt"});
         if(choice.outcome==="accepted") hint.hidden=true;
         deferredInstall=null;
       });
@@ -4289,6 +4617,7 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
   });
   document.getElementById("installDismiss").addEventListener("click",function(){
     hint.hidden=true; storeSet("six.v1.installDismissed",true);
+    if(window.sixTrack) sixTrack("install_prompt_dismissed",{via:"hint"});
   });
 })();
 
