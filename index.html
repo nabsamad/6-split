@@ -1738,14 +1738,14 @@
   <div class="celebrate-card v24-card">
     <p class="cel-kicker">Screenshot import</p>
     <h2 id="shotTitle" tabindex="-1">Screenshot the mess. We sort the split.</h2>
-    <p class="cel-sub">Bring an old notes-app workout or a screenshot from another tracker. We read the text, sort it into Push / Pull / Legs, and you confirm every exercise before anything saves. The image is read on this device and never stored or uploaded by 6/SPLIT.</p>
+    <p class="cel-sub">Bring a screenshot or a photo of your notes. Typed works best, neat handwriting may work, and you confirm everything before anything saves. The image is read on this device and never stored or uploaded by 6/SPLIT.</p>
     <input type="file" id="shotFile" accept="image/*" hidden>
     <button class="shot-file" id="shotPickBtn" type="button">Choose a screenshot or photo of your notes</button>
     <div class="shot-preview" id="shotPreview" hidden><img id="shotImg" alt="Preview of the screenshot you picked"></div>
     <p class="v24-status" id="shotStatus" role="status" aria-live="polite" hidden></p>
     <label class="v24-label" for="shotText">Or paste the text</label>
     <textarea class="v24-text" id="shotText" rows="5" placeholder="Legs — squat 4x8, hip thrust 4x10, leg press 3x10, hamstring curl, calf raises. Skipped leg extension."></textarea>
-    <p class="v24-hint">On iPhone: open the screenshot in Photos, long-press the text (Live Text), copy, and paste it here — that is often cleaner than automatic reading. Fix any misread words before sorting; you confirm the final list either way.</p>
+    <p class="v24-hint">For a photo: fill the frame with the page, keep it flat and straight-on in even light, no shadow across the writing. On iPhone, Live Text copy-paste is often cleaner for typed screenshots. Fix any misread words before sorting; you confirm the final list either way.</p>
     <div class="v24-actions">
       <button class="btn primary-v24" id="shotParseBtn" type="button">Sort it into a rung</button>
       <button class="btn" id="shotCancel" type="button">Cancel</button>
@@ -1974,7 +1974,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v28";
+    p.app_version="v29";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -5662,8 +5662,15 @@ var SIX_NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9
 function sixNormalize(text){
   var s=" "+String(text||"").toLowerCase()+" ";
   s=s.replace(/[’‘]/g,"'").replace(/'/g,"");
-  s=s.replace(/(\d)\s*[×*x]\s*([0-9ol]+)(?![a-z])/g,function(m,a,b){
-    return a+"x"+b.replace(/o/g,"0").replace(/l/g,"1");
+  /* OCR number cleanup in sets context only: 3x1O, 3 by l0, 3 sets of 1O */
+  s=s.replace(/(\d+)\s*(?:[×*x]|by)\s*([0-9oli]+)(?![a-z])/g,function(m,a,b){
+    return a+"x"+b.replace(/o/g,"0").replace(/[li]/g,"1");
+  });
+  s=s.replace(/(\bsets?\s+of\s+)([0-9oli]+)(?![a-z])/g,function(m,a,b){
+    return a+b.replace(/o/g,"0").replace(/[li]/g,"1");
+  });
+  s=s.replace(/\b([0-9oli]*\d[0-9oli]*)\s*(sets?|reps?)\b/g,function(m,a,b){
+    return a.replace(/o/g,"0").replace(/[li]/g,"1")+" "+b;
   });
   s=s.replace(/[-_/\\]/g," ");
   s=s.replace(/[^a-z0-9,;.\n ]+/g," ");
@@ -5702,6 +5709,150 @@ function sixBuildAliasIndex(){
   sixAliasIndex=list;
   return list;
 }
+
+/* ----- Tier 1 fuzzy matching for OCR/handwriting misreads -----
+   Exact matches always win. Fuzzy only fills spans exact matching
+   missed, only against the real exercise vocabulary (built-ins +
+   custom names + aliases), and every result still lands on the
+   editable confirm screen. Nothing auto-saves. */
+var SIX_FUZZY_STOP={the:1,and:1,with:1,from:1,this:1,that:1,have:1,will:1,
+  just:1,very:1,good:1,feel:1,sore:1,tired:1,heavy:1,light:1,easy:1,hard:1,
+  reps:1,rep:1,sets:1,set:1,weight:1,pounds:1,minutes:1,seconds:1,warm:1,
+  cool:1,stretch:1,water:1,protein:1,sleep:1,work:1,school:1,home:1,gym:1,
+  time:1,week:1,next:1,last:1,first:1,second:1,third:1,today:1,yesterday:1,
+  morning:1,evening:1,notes:1,note:1,list:1,done:1,finished:1,workout:1,
+  training:1,day:1,session:1,for:1,was:1,were:1,are:1,not:1,but:1,all:1,
+  out:1,off:1,per:1,each:1,side:1,left:1,right:1,more:1,less:1,than:1,
+  then:1,when:1,what:1,into:1,over:1,under:1,about:1,after:1,before:1};
+function sixCanonOcr(str){
+  /* fold common OCR confusions on BOTH sides before comparing */
+  return String(str).replace(/0/g,"o").replace(/1/g,"l")
+    .replace(/rn/g,"m").replace(/cl/g,"d").replace(/vv/g,"w");
+}
+function sixLev(a,b,cap){
+  var la=a.length,lb=b.length;
+  if(Math.abs(la-lb)>cap) return cap+1;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=lb;j++) prev[j]=j;
+  for(i=1;i<=la;i++){
+    cur[0]=i; var rowMin=cur[0];
+    for(j=1;j<=lb;j++){
+      var cost=a.charAt(i-1)===b.charAt(j-1)?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+      if(cur[j]<rowMin) rowMin=cur[j];
+    }
+    if(rowMin>cap) return cap+1;
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[lb];
+}
+function sixFuzzyAccept(candJoined,aliasJoined,hasContext){
+  var a=sixCanonOcr(candJoined), b=sixCanonOcr(aliasJoined);
+  if(b.length<4||a.length<3) return null;
+  if(a.charAt(0)!==b.charAt(0)) return null;
+  if(Math.abs(a.length-b.length)>3) return null;
+  var cap=b.length<=6?1:(b.length<=9?2:3);
+  var dist=sixLev(a,b,cap);
+  if(dist===0||dist>cap) return null;
+  var sim=1-dist/Math.max(a.length,b.length);
+  var need;
+  if(hasContext) need=b.length<=5?0.75:(b.length<=8?0.74:0.76);
+  else need=0.87; /* no sets/status/day context: only near-certain */
+  if(!hasContext&&b.length<7) return null;
+  if(sim<need) return null;
+  return sim-dist*0.01+b.length*0.0005;
+}
+function sixFuzzyMatches(norm,exact){
+  var index=sixBuildAliasIndex();
+  var byTokenCount={};
+  index.forEach(function(e){
+    var toks=e.alias.split(" ").filter(Boolean);
+    if(!toks.length||toks.length>4) return;
+    var joined=toks.join("");
+    if(joined.length<4) return;
+    (byTokenCount[toks.length]=byTokenCount[toks.length]||[])
+      .push({alias:e.alias,ex:e.ex,toks:toks,joined:joined});
+  });
+  var tokens=[],re=/[a-z][a-z0-9]*/g,m;
+  while((m=re.exec(norm))!==null)
+    tokens.push({word:m[0],start:m.index,end:m.index+m[0].length});
+  var exactIds={};
+  exact.forEach(function(e){ exactIds[e.ex.id]=1; });
+  function overlapsExact(start,end){
+    return exact.some(function(e){ return start<e.end&&e.start<end; });
+  }
+  function lineHasContext(start,end){
+    var ls=norm.lastIndexOf("\n",start-1)+1;
+    var le=norm.indexOf("\n",end); if(le<0) le=norm.length;
+    var line=norm.slice(ls,le);
+    if(/\d+\s*x\s*\d+|\bsets?\b|\breps?\b|\b(push|pull|legs|core)\b/.test(line))
+      return true;
+    if(/\b(skipped|skip|missed|partial|done)\b/.test(line)) return true;
+    return exact.some(function(e){ return e.start>=ls&&e.start<le; });
+  }
+  var candidates=[];
+  for(var n=1;n<=4;n++){
+    for(var i=0;i+n<=tokens.length;i++){
+      var slice=tokens.slice(i,i+n);
+      var start=slice[0].start,end=slice[n-1].end;
+      if(overlapsExact(start,end)) continue;
+      var joined="",ok=true,hasStop=false;
+      for(var k=0;k<n;k++){
+        if(/\d/.test(slice[k].word)){ ok=false; break; }
+        if(k&&!/^ +$/.test(norm.slice(slice[k-1].end,slice[k].start))){
+          ok=false; break;
+        }
+        if(SIX_FUZZY_STOP[slice[k].word]) hasStop=true;
+        joined+=slice[k].word;
+      }
+      if(!ok||joined.length<4) continue;
+      var pool=byTokenCount[n]||[];
+      var context=lineHasContext(start,end);
+      var best=null;
+      for(var q=0;q<pool.length;q++){
+        var entry=pool[q];
+        if(exactIds[entry.ex.id]) continue;
+        if(Math.abs(entry.joined.length-joined.length)>3) continue;
+        if(hasStop){
+          var stopOk=slice.every(function(t){
+            return !SIX_FUZZY_STOP[t.word]||entry.toks.indexOf(t.word)>-1;
+          });
+          if(!stopOk) continue;
+        }
+        var score=sixFuzzyAccept(joined,entry.joined,context);
+        if(score!=null&&(!best||score>best.score))
+          best={start:start,end:end,ex:entry.ex,alias:entry.alias,
+                fuzzy:true,score:score};
+      }
+      if(best) candidates.push(best);
+    }
+  }
+  candidates.sort(function(a,b){
+    return b.score-a.score||(b.end-b.start)-(a.end-a.start)||a.start-b.start;
+  });
+  var accepted=[],usedIds={};
+  candidates.forEach(function(c){
+    if(usedIds[c.ex.id]||exactIds[c.ex.id]) return;
+    var clash=accepted.some(function(a){ return c.start<a.end&&a.start<c.end; });
+    if(clash) return;
+    usedIds[c.ex.id]=1; accepted.push(c);
+  });
+  return accepted;
+}
+function sixFuzzyStatusIn(text,words){
+  var toks=String(text||"").split(/[^a-z]+/).filter(Boolean);
+  for(var i=0;i<toks.length;i++){
+    for(var j=0;j<words.length;j++){
+      var t=toks[i],w=words[j];
+      if(t===w) return true;
+      if(t.length<5||t.charAt(0)!==w.charAt(0)) continue;
+      var cap=w.length<=6?1:2;
+      var dist=sixLev(sixCanonOcr(t),sixCanonOcr(w),cap);
+      if(dist<=cap&&1-dist/Math.max(t.length,w.length)>=0.72) return true;
+    }
+  }
+  return false;
+}
 function sixFindMatches(norm){
   var index=sixBuildAliasIndex(), found=[];
   index.forEach(function(entry){
@@ -5735,7 +5886,11 @@ function sixFindMatches(norm){
   accepted.forEach(function(m){
     if(byId[m.ex.id]==null){ byId[m.ex.id]=out.length; out.push(m); }
   });
-  return out;
+  /* Tier 1: fuzzy fill for OCR/handwriting misreads exact missed */
+  var fuzzy=sixFuzzyMatches(norm,out);
+  var merged=out.concat(fuzzy);
+  merged.sort(function(a,b){ return a.start-b.start; });
+  return merged;
 }
 function sixClauseBounds(norm,match,prevEnd,nextStart){
   var before=norm.slice(prevEnd,match.start);
@@ -5841,9 +5996,13 @@ function sixParseWorkoutText(raw){
     var status="done";
     var skipRe=/\b(skipped|skip|skipping|missed|miss|didn t|did not|left out|dropped|no time for)\b/;
     var partialRe=/\b(partial|partly|half|cut short|stopped early|ran out of time|only)\b/;
-    if(skipRe.test(w.pre)||skipRe.test(w.post)||/^\s*no\s+$/.test(w.pre)||/\bno\s+$/.test(w.pre))
+    if(skipRe.test(w.pre)||skipRe.test(w.post)||/^\s*no\s+$/.test(w.pre)||/\bno\s+$/.test(w.pre)||
+       sixFuzzyStatusIn(w.pre,["skipped","missed"])||
+       sixFuzzyStatusIn(w.post,["skipped","missed"]))
       status="skipped";
-    else if(partialRe.test(w.pre)||partialRe.test(w.post))
+    else if(partialRe.test(w.pre)||partialRe.test(w.post)||
+       sixFuzzyStatusIn(w.pre,["partial","partly"])||
+       sixFuzzyStatusIn(w.post,["partial","partly"]))
       status="partial";
     else if(prevStatus && (prevStatus==="skipped"||prevStatus==="partial") &&
             /^[\s,;]*(and|then)?[\s,;]*$/.test(w.between.replace(/^\s*(and|then)\s*$/," and ")))
@@ -5864,12 +6023,18 @@ function sixParseWorkoutText(raw){
   }
   /* clauses with words but no exercise match, so OCR misses are visible */
   var unmatched=[];
-  norm.split(/[,;.\n]/).forEach(function(clause){
+  var clauseOffset=0;
+  norm.split(/([,;.\n])/).forEach(function(part){
+    var partStart=clauseOffset;
+    clauseOffset+=part.length;
+    if(/^[,.\n;]$/.test(part)) return;
+    var clause=part;
     var c=clause.trim();
     if(c.length<4) return;
     if(!/[a-z]{3,}/.test(c)) return;
     var hasMatch=matches.some(function(mt){
-      return c.indexOf(mt.alias)>-1;
+      return (mt.start>=partStart&&mt.start<partStart+part.length)||
+             c.indexOf(mt.alias)>-1;
     });
     if(hasMatch) return;
     if(/^(push|pull|legs?|core)( day| workout| session)?$/.test(c)) return;
@@ -6588,8 +6753,15 @@ document.getElementById("voiceCancel").addEventListener("click",function(){
   sixCloseSheet("voiceSheet");
 });
 
-/* ----- screenshot import (on-device OCR, paste fallback) ----- */
+/* ----- screenshot / notes-photo import (on-device OCR, paste fallback) -----
+   Tier 1 handwriting help, all on-device: canvas preprocessing
+   (upscale, grayscale, contrast stretch, adaptive threshold),
+   up to 3 OCR passes scored by parser yield, best text wins.
+   The image is processed in memory, never stored or uploaded,
+   and the preview clears on close. Typed works best; neat
+   handwriting may work; the lifter confirms everything. */
 var sixShotUrl=null, sixTesseractLoading=null;
+var sixShotRun=0, sixShotWorker=null;
 function setShotStatus(msg,isErr){
   var s=document.getElementById("shotStatus");
   s.hidden=!msg;
@@ -6597,6 +6769,11 @@ function setShotStatus(msg,isErr){
   s.textContent=msg||"";
 }
 function clearShotPreview(){
+  sixShotRun++; /* invalidate any in-flight OCR pass */
+  if(sixShotWorker){
+    try{ sixShotWorker.terminate(); }catch(e){}
+    sixShotWorker=null;
+  }
   if(sixShotUrl){ URL.revokeObjectURL(sixShotUrl); sixShotUrl=null; }
   document.getElementById("shotPreview").hidden=true;
   document.getElementById("shotImg").removeAttribute("src");
@@ -6624,6 +6801,144 @@ function loadTesseract(){
   sixTesseractLoading.catch(function(){ sixTesseractLoading=null; });
   return sixTesseractLoading;
 }
+function sixShotDecode(file){
+  function viaImage(){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){ URL.revokeObjectURL(url); resolve(img); };
+      img.onerror=function(){
+        URL.revokeObjectURL(url); reject(new Error("image decode failed"));
+      };
+      img.src=url;
+    });
+  }
+  if(window.createImageBitmap){
+    /* respect EXIF orientation as the browser provides it */
+    try{
+      return createImageBitmap(file,{imageOrientation:"from-image"})
+        .catch(function(){ return createImageBitmap(file); })
+        .catch(function(){ return viaImage(); });
+    }catch(e){ return viaImage(); }
+  }
+  return viaImage();
+}
+function sixShotPadded(canvas){
+  var pad=24;
+  var out=document.createElement("canvas");
+  out.width=canvas.width+pad*2; out.height=canvas.height+pad*2;
+  var ctx=out.getContext("2d");
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,out.width,out.height);
+  ctx.drawImage(canvas,pad,pad);
+  return out;
+}
+/* Build OCR variants: contrast-stretched grayscale + adaptive-
+   threshold bilevel. Resolves [] if canvas work fails, caller
+   falls back to reading the original file directly. */
+function sixShotVariants(file){
+  return sixShotDecode(file).then(function(src){
+    var sw=src.width||src.naturalWidth, sh=src.height||src.naturalHeight;
+    if(!sw||!sh) return [];
+    var longEdge=Math.max(sw,sh);
+    var scale=1;
+    if(longEdge<2000) scale=Math.min(2000/longEdge,2.5);
+    else if(longEdge>2200) scale=2200/longEdge;
+    var w=Math.max(1,Math.round(sw*scale));
+    var h=Math.max(1,Math.round(sh*scale));
+    var base=document.createElement("canvas");
+    base.width=w; base.height=h;
+    var bctx=base.getContext("2d");
+    bctx.fillStyle="#ffffff"; bctx.fillRect(0,0,w,h);
+    bctx.imageSmoothingEnabled=true;
+    bctx.imageSmoothingQuality="high";
+    bctx.drawImage(src,0,0,w,h);
+    if(src.close) try{ src.close(); }catch(e){}
+    var data=bctx.getImageData(0,0,w,h);
+    var px=data.data, n=w*h;
+    var gray=new Uint8ClampedArray(n);
+    var hist=new Array(256).fill(0), sum=0;
+    for(var i=0;i<n;i++){
+      var g=Math.round(0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2]);
+      gray[i]=g; hist[g]++; sum+=g;
+    }
+    /* dark screenshot (light text): invert so text is dark on light */
+    if(sum/n<105){
+      for(var j=0;j<n;j++) gray[j]=255-gray[j];
+      hist=new Array(256).fill(0);
+      for(var k=0;k<n;k++) hist[gray[k]]++;
+    }
+    /* contrast stretch between 2nd and 98th percentile */
+    function pct(p){
+      var need=n*p, acc=0;
+      for(var v=0;v<256;v++){ acc+=hist[v]; if(acc>=need) return v; }
+      return 255;
+    }
+    var lo=pct(0.02), hi=pct(0.98);
+    if(hi-lo<30){ lo=Math.max(0,lo-15); hi=Math.min(255,hi+15); }
+    var stretched=new Uint8ClampedArray(n);
+    for(var a=0;a<n;a++)
+      stretched[a]=Math.max(0,Math.min(255,
+        Math.round((gray[a]-lo)*255/Math.max(1,hi-lo))));
+    function toCanvas(values){
+      var c=document.createElement("canvas");
+      c.width=w; c.height=h;
+      var ctx=c.getContext("2d");
+      var img=ctx.createImageData(w,h);
+      for(var q=0;q<n;q++){
+        img.data[q*4]=values[q]; img.data[q*4+1]=values[q];
+        img.data[q*4+2]=values[q]; img.data[q*4+3]=255;
+      }
+      ctx.putImageData(img,0,0);
+      return sixShotPadded(c);
+    }
+    /* adaptive threshold via integral image: local mean window
+       handles shadows and warm uneven light across a notebook page */
+    var integral=new Float64Array((w+1)*(h+1));
+    for(var y=0;y<h;y++){
+      var rowSum=0;
+      for(var x=0;x<w;x++){
+        rowSum+=stretched[y*w+x];
+        integral[(y+1)*(w+1)+(x+1)]=
+          integral[y*(w+1)+(x+1)]+rowSum;
+      }
+    }
+    var r=Math.max(12,Math.min(40,Math.round(w/45)));
+    var bilevel=new Uint8ClampedArray(n);
+    for(var yy=0;yy<h;yy++){
+      var y0=Math.max(0,yy-r), y1=Math.min(h-1,yy+r);
+      for(var xx=0;xx<w;xx++){
+        var x0=Math.max(0,xx-r), x1=Math.min(w-1,xx+r);
+        var area=(x1-x0+1)*(y1-y0+1);
+        var localSum=integral[(y1+1)*(w+1)+(x1+1)]
+          -integral[y0*(w+1)+(x1+1)]
+          -integral[(y1+1)*(w+1)+x0]
+          +integral[y0*(w+1)+x0];
+        var mean=localSum/area;
+        bilevel[yy*w+xx]=stretched[yy*w+xx]<mean-14?0:255;
+      }
+    }
+    return [
+      {label:"cleaned-up", image:toCanvas(bilevel), psm:"6"},
+      {label:"contrast", image:toCanvas(stretched), psm:"6"},
+      {label:"original", image:file, psm:"11"}
+    ];
+  }).catch(function(){ return []; });
+}
+function sixOcrScore(text,confidence){
+  var parsed;
+  try{ parsed=sixParseWorkoutText(text||""); }
+  catch(e){ parsed={items:[],unmatched:[]}; }
+  var explicit=0,statuses=0;
+  parsed.items.forEach(function(it){
+    if(it.explicit) explicit++;
+    if(it.status!=="done") statuses++;
+  });
+  var score=parsed.items.length*12+explicit*4+statuses*2
+    -parsed.unmatched.length*2
+    +Math.min(100,Math.max(0,confidence||0))/10
+    +Math.min((text||"").length,600)/200;
+  return {score:score,items:parsed.items.length,explicit:explicit};
+}
 document.getElementById("shotPickBtn").addEventListener("click",function(){
   document.getElementById("shotFile").click();
 });
@@ -6631,42 +6946,102 @@ document.getElementById("shotFile").addEventListener("change",function(ev){
   var file=ev.target.files&&ev.target.files[0];
   if(!file) return;
   clearShotPreview();
+  var run=++sixShotRun;
   sixShotUrl=URL.createObjectURL(file);
   var img=document.getElementById("shotImg");
   img.src=sixShotUrl;
   document.getElementById("shotPreview").hidden=false;
-  setShotStatus("Reading the screenshot on this device… first time downloads the reader (a few MB), the image itself is never uploaded or stored.",false);
-  var timedOut=false;
-  var timeout=new Promise(function(_,reject){
-    setTimeout(function(){ timedOut=true; reject(new Error("timeout")); },90000);
-  });
-  Promise.race([
-    loadTesseract().then(function(Tesseract){
-      return Tesseract.recognize(file,"eng",{
-        logger:function(m){
-          if(m&&m.status==="recognizing text"&&typeof m.progress==="number")
-            setShotStatus("Reading the screenshot on this device… "+
-              Math.round(m.progress*100)+"%",false);
+  setShotStatus("Reading your notes on this device… cleaning up the image first. First time downloads the reader (a few MB); the image itself is never uploaded or stored. Typed works best, neat handwriting may work.",false);
+  var timedOut=false, passNo=0, passTotal=3;
+  var timeoutId=setTimeout(function(){
+    timedOut=true;
+    if(sixShotWorker){
+      try{ sixShotWorker.terminate(); }catch(e){}
+      sixShotWorker=null;
+    }
+  },150000);
+  function progress(m){
+    if(run!==sixShotRun) return;
+    if(m&&m.status==="recognizing text"&&typeof m.progress==="number"){
+      var overall=Math.round(((passNo-1)+m.progress)/passTotal*100);
+      setShotStatus("Reading your notes on this device… pass "+passNo+
+        " of up to "+passTotal+" ("+overall+"%). You confirm everything before anything saves.",false);
+    }
+  }
+  var best=null, passesRun=0;
+  loadTesseract().then(function(Tesseract){
+    return sixShotVariants(file).then(function(variants){
+      if(!variants.length)
+        variants=[{label:"original",image:file,psm:"11"}];
+      passTotal=variants.length;
+      var workerPromise;
+      if(Tesseract.createWorker){
+        workerPromise=Tesseract.createWorker("eng",1,{logger:progress})
+          .then(function(w){ sixShotWorker=w; return w; })
+          .catch(function(){ return null; });
+      }else workerPromise=Promise.resolve(null);
+      return workerPromise.then(function(worker){
+        function runPass(idx){
+          if(idx>=variants.length||run!==sixShotRun||timedOut)
+            return Promise.resolve();
+          /* strong yield already: skip the last sparse pass */
+          if(idx===variants.length-1&&idx>0&&best&&best.items>=4)
+            return Promise.resolve();
+          passNo=idx+1; passesRun++;
+          var v=variants[idx];
+          var recognize;
+          if(worker){
+            recognize=worker.setParameters({tessedit_pageseg_mode:v.psm})
+              .catch(function(){})
+              .then(function(){ return worker.recognize(v.image); });
+          }else{
+            recognize=Tesseract.recognize(v.image,"eng",{logger:progress});
+          }
+          return recognize.then(function(result){
+            var text=(result&&result.data&&result.data.text||"").trim();
+            var conf=result&&result.data&&result.data.confidence;
+            if(text){
+              var scored=sixOcrScore(text,conf);
+              if(!best||scored.score>best.score)
+                best={text:text,score:scored.score,items:scored.items,
+                      explicit:scored.explicit,label:v.label};
+            }
+          }).catch(function(){
+            /* one pass failing is not fatal if another reads */
+          }).then(function(){ return runPass(idx+1); });
         }
+        return runPass(0).then(function(){
+          if(worker){
+            try{ worker.terminate(); }catch(e){}
+            if(sixShotWorker===worker) sixShotWorker=null;
+          }
+        });
       });
-    }),
-    timeout
-  ]).then(function(result){
-    var text=(result&&result.data&&result.data.text||"").trim();
-    if(!text) throw new Error("no text read");
+    });
+  }).then(function(){
+    clearTimeout(timeoutId);
+    if(run!==sixShotRun) return; /* cancelled or replaced */
+    if(timedOut) throw new Error("timeout");
+    if(!best||!best.text) throw new Error("no text read");
     var box=document.getElementById("shotText");
-    box.value=box.value.trim()?box.value.trim()+"\n"+text:text;
-    setShotStatus("Read it. Check the words below — fix anything misread (exercise names matter most), then sort it. The image itself isn't kept.",false);
+    box.value=box.value.trim()?box.value.trim()+"\n"+best.text:best.text;
+    setShotStatus(best.items>0
+      ? "Read it ("+passesRun+" pass"+(passesRun===1?"":"es")+
+        ", matched "+best.items+" exercise"+(best.items===1?"":"s")+
+        " so far). Check the words below, fix anything misread, then sort it. The image itself isn't kept."
+      : "Read some text but couldn't match exercises yet. Fix the names below, or paste/type the workout, then sort it. Typed notes read best; neat handwriting may need a straighter, brighter photo. The image itself isn't kept.",
+      false);
     playSound("check");
   }).catch(function(err){
+    clearTimeout(timeoutId);
+    if(run!==sixShotRun) return;
     setShotStatus(timedOut
       ? "Reading took too long, so we stopped. The paste path below always works: on iPhone, long-press the text in Photos (Live Text), copy, and paste it here."
       : "Couldn't read that image here ("+((err&&err.message)||"reader unavailable")+
         "). No dead end: on iPhone, long-press the text in Photos (Live Text), copy, and paste it below — or type the workout. Then sort it.",true);
   }).then(function(){
-    /* process, then let the image go: preview clears on close and the
-       file input resets so the same screenshot can be picked again */
-    document.getElementById("shotFile").value="";
+    if(run===sixShotRun)
+      document.getElementById("shotFile").value="";
   });
 });
 document.getElementById("shotParseBtn").addEventListener("click",function(){
