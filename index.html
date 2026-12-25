@@ -1195,6 +1195,96 @@
   .session-add-custom,.logger-add-custom{ width:100%; margin-top:12px; }
   @media (max-width:560px){ .custom-form-grid{ grid-template-columns:1fr; }
     .custom-row{ align-items:flex-start; flex-direction:column; } }
+
+  /* ---------- launch attraction pack (v30) ---------- */
+  .hero{ padding-top:30px; }
+  .hero .byline{ font-size:clamp(22px,4vw,34px); }
+  .hero-personal{ margin:10px 0 0; color:var(--muted); font-size:15px; line-height:1.5; max-width:620px; }
+  .hero-personal[hidden]{ display:none; }
+  .demo-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:14px; }
+  .demo-btn{ border:1.5px dashed var(--sage-dark); background:transparent; color:var(--sage-strong);
+    font-weight:800; font-size:15px; border-radius:999px; padding:11px 20px; min-height:48px; }
+  .demo-btn:hover{ background:var(--sage-tint); }
+  .demo-note{ color:var(--faint); font-size:13.5px; line-height:1.45; flex:1 1 200px; }
+  .onboard-card{ margin-top:20px; border:1px solid var(--line); background:var(--panel);
+    box-shadow:var(--shadow); border-radius:20px; padding:20px 22px; }
+  .onboard-card h2{ margin:0; font-size:21px; font-weight:900; letter-spacing:-.01em; }
+  .onboard-sub{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:8px 0 0; }
+  .onboard-group{ margin-top:16px; }
+  .onboard-group .ob-label{ font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--faint); display:block; margin-bottom:8px; }
+  .onboard-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .onboard-chips .chip{ min-height:46px; padding:10px 18px; font-size:14.5px; }
+  .onboard-chips .chip[aria-pressed="true"]{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
+  .onboard-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .onboard-actions .btn{ min-height:50px; padding:12px 24px; }
+  .btn.primary-attract{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; font-weight:800; }
+  .attract-sheet{ position:fixed; inset:0; z-index:95; background:var(--overlay);
+    display:none; align-items:flex-end; justify-content:center; padding:14px; }
+  .attract-sheet.open{ display:flex; }
+  .attract-card{ position:relative; width:min(560px,100%); max-height:92dvh; overflow-y:auto;
+    background:var(--panel); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow);
+    padding:24px 22px calc(22px + env(safe-area-inset-bottom,0px)); }
+  .attract-card h2{ margin:6px 0 0; font-size:25px; font-weight:900; letter-spacing:-.01em; line-height:1.15; }
+  .attract-kicker{ font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--sage-strong); margin:0; }
+  .attract-sub{ color:var(--muted); font-size:15px; line-height:1.55; margin:10px 0 0; }
+  .attract-close{ position:absolute; top:14px; right:14px; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-size:18px; line-height:1; }
+  .demo-tabs{ display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .demo-tabs .chip{ min-height:46px; padding:10px 16px; font-size:14px; }
+  .demo-tabs .chip[aria-pressed="true"]{ background:var(--text); border-color:var(--text); color:var(--toast-text); }
+  .demo-panel{ margin-top:16px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:16px; }
+  .demo-input{ font-size:15px; line-height:1.55; color:var(--body-soft); background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0; }
+  .demo-arrow{ text-align:center; color:var(--sage-strong); font-weight:900; margin:10px 0; font-size:14px;
+    letter-spacing:.08em; text-transform:uppercase; }
+  .demo-checks{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .demo-checks li{ display:flex; align-items:center; gap:10px; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-size:15px; font-weight:600; }
+  .demo-checks .st{ margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11px;
+    letter-spacing:.12em; text-transform:uppercase; padding:4px 9px; border-radius:999px; flex:0 0 auto; }
+  .demo-checks .st.done{ background:var(--credited-bg); color:var(--credited-text); }
+  .demo-checks .st.skipped{ background:var(--extra-bg); color:var(--extra-text); }
+  .demo-checks .st.partial{ background:var(--streak-bg); color:var(--streak-text); }
+  .demo-checks .st.swap{ background:var(--sage-tint); color:var(--sage-strong); }
+  .attract-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .attract-actions .btn{ min-height:52px; padding:13px 22px; flex:1 1 auto; }
+  .session-row-wrap{ flex-wrap:wrap; }
+  .weight-row{ flex:1 1 100%; order:3; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    padding:2px 4px 8px 52px; }
+  .weight-field{ display:inline-flex; align-items:center; gap:7px; color:var(--faint); font-size:13.5px; font-weight:700; }
+  .weight-input{ width:86px; min-height:44px; border:1.5px solid var(--line); border-radius:12px;
+    background:var(--panel); color:var(--text); padding:8px 10px; font-size:15px; font-weight:700; text-align:center; }
+  .weight-unit{ border:1.5px solid var(--line); background:var(--panel); color:var(--muted);
+    border-radius:999px; min-height:44px; padding:8px 14px; font-weight:800; font-size:13.5px; }
+  .last-time{ font-size:13px; color:var(--sage-strong); font-weight:700; background:var(--sage-tint);
+    border-radius:999px; padding:6px 12px; }
+  .progress-hint{ font-size:13px; color:var(--faint); line-height:1.45; flex:1 1 220px; }
+  .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:16px; }
+  .share-toggle{ display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--muted);
+    font-size:14.5px; font-weight:600; min-height:44px; cursor:pointer; }
+  .share-toggle input{ width:22px; height:22px; accent-color:var(--sage-dark); }
+  .history-share{ margin-top:18px; }
+  .install-coach{ margin-top:14px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:16px; }
+  .install-coach b{ display:block; font-size:16px; }
+  .install-coach p{ color:var(--muted); font-size:14px; line-height:1.55; margin:6px 0 0; }
+  .install-coach .attract-actions{ margin-top:14px; }
+  .more-attract-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .more-attract-row .btn{ min-height:48px; padding:11px 20px; }
+  @media (max-width:560px){
+    .hero{ padding-top:22px; }
+    .weight-row{ padding-left:8px; }
+    .attract-sheet{ padding:8px; }
+    .attract-card{ padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px)); }
+    .demo-btn{ width:100%; }
+    .demo-note{ flex-basis:100%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .demo-btn,.attract-card{ transition:none; animation:none; }
+  }
 </style>
 </head>
 <body>
@@ -1239,11 +1329,11 @@
       <p class="home-date" id="homeDate"></p>
     </div>
     <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
-    <p class="byline">A 6-day <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
-    <p class="ladder-line">The slash is a ladder. Every workout is a rung.</p>
+    <p class="byline">Push. Pull. Legs. Know today&rsquo;s rung.</p>
+    <p class="ladder-line">The slash is a ladder. Every workout is a rung. Log what actually happened &mdash; partial counts, rest never breaks the chain, no timer.</p>
+    <p class="hero-personal" id="heroPersonal" hidden></p>
   </header>
-
-  </header>
+  <div id="onboardingMount"></div>
   <section class="today" id="todaySection" data-day="push" aria-labelledby="todayTitle">
     <p class="rung-kicker">Today's rung</p>
     <div class="today-head">
@@ -1281,6 +1371,11 @@
       <button class="reroute-btn" id="rerouteBtn" type="button">Taken? Reroute</button>
       <button class="import-link" id="importLinkBtn" type="button">Screenshot the mess. We sort the split.</button>
     </div>
+    <div class="demo-row">
+      <button class="demo-btn" id="demoBtn" type="button">Try a 10-second demo</button>
+      <span class="demo-note">No account. Nothing saves. See voice, reroute and screenshot sorting work.</span>
+    </div>
+    <div id="installCoachMount"></div>
     <button class="finish-btn" id="finishBtn" type="button"></button>
     <p class="today-note" id="todayNote"></p>
     <div class="today-completed-actions" id="todayCompletedActions" hidden>
@@ -1974,7 +2069,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v29";
+    p.app_version="v30";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2958,7 +3053,7 @@ function saveSession(){
   storeSet("six.v1.session",{ date:todayKey(), done:Array.from(state.done),
     session:state.session, includeCore:state.includeCore,
     extrasDone:Array.from(state.extrasDone||[]),
-    adjustments:state.adjustments||{},
+    adjustments:state.adjustments||{}, weights:state.weights||{},
     /* a manual switch is for today only: it carries its date so
        reopening today keeps it and tomorrow recomputes from history */
     override:(state.override && state.override.date===todayKey())
@@ -3137,6 +3232,48 @@ function adjustmentsFromEntry(entry){
     }
   });
   return out;
+}
+/* optional per-exercise weight: {exerciseId:{value,unit:"lb"|"kg"}}
+   recorded only when the lifter types one; never required, partial
+   still counts, and it rides the history entry as weight/weightUnit */
+function validWeight(raw){
+  if(!raw || typeof raw!=="object") return null;
+  var v=Math.round((+raw.value)*2)/2;
+  if(!(v>0 && v<=1000)) return null;
+  return { value:v, unit:raw.unit==="kg"?"kg":"lb" };
+}
+function validateWeights(raw){
+  var out={};
+  if(raw && typeof raw==="object") Object.keys(raw).forEach(function(k){
+    var ex=exerciseById(k), w=validWeight(raw[k]);
+    if(ex && w) out[ex.id]=w;
+  });
+  return out;
+}
+function weightsFromEntry(entry){
+  var out={}, list=entryExerciseList(entry);
+  if(list) list.forEach(function(item){
+    var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+    var w=validWeight({value:item.weight,unit:item.weightUnit});
+    if(ex && w) out[ex.id]=w;
+  });
+  return out;
+}
+/* backdate / voice / screenshot replace flows carry a previously
+   recorded weight forward instead of silently dropping it */
+function carryEntryWeight(item, existingEntries){
+  if(!existingEntries) return item;
+  for(var i=0;i<existingEntries.length;i++){
+    var list=entryExerciseList(existingEntries[i])||[];
+    for(var j=0;j<list.length;j++){
+      if(list[j].id===item.id && list[j].weight!=null){
+        var w=validWeight({value:list[j].weight,unit:list[j].weightUnit});
+        if(w){ item.weight=w.value; item.weightUnit=w.unit; }
+        return item;
+      }
+    }
+  }
+  return item;
 }
 function entryTotalSets(entry){
   var list=entryExerciseList(entry), total=0;
@@ -3428,7 +3565,7 @@ function syncSoundUI(){
 
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
-            adjustments:{},
+            adjustments:{}, weights:{},
             current:null, session:"push", includeCore:false, editing:null,
             override:null,
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
@@ -3445,6 +3582,7 @@ if(savedSession && savedSession.date===todayKey()){
   if(DAYS[savedSession.session] && savedSession.session!=="extras") state.session=savedSession.session;
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
   state.adjustments=validateAdjustments(savedSession.adjustments);
+  state.weights=validateWeights(savedSession.weights);
   /* an in-progress workout survives closing the app: checks and selections
      intact, offered as Resume on the home screen. No time is tracked. */
   var w=savedSession.workout;
@@ -3907,6 +4045,7 @@ function loadEntryIntoCheckoffs(entry){
   /* restore the entry's selections and actual sets/reps,
      keeping check-offs from other days */
   state.adjustments=adjustmentsFromEntry(entry);
+  state.weights=weightsFromEntry(entry);
   var planned=plannedExercises(entry.day,true);
   planned.forEach(function(e){ state.done.delete(e.id); });
   var detail=entryExerciseList(entry);
@@ -4249,7 +4388,7 @@ document.getElementById("coreToggle").addEventListener("click",function(){
 document.getElementById("resetChecks").addEventListener("click",function(){
   if(!state.done.size && !state.extrasDone.size &&
      !Object.keys(state.adjustments).length){ toast("No check-offs to reset"); return; }
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={};
   saveSession(); refreshProgress();
   toast("Today's check-offs and sets/reps adjustments cleared — streak and awards kept");
 });
@@ -4273,7 +4412,7 @@ function checkDateRollover(){
   if(todayKey()===appDate) return;
   if(state.workout || state.editing || state.sessionOpen) return;
   appDate=todayKey();
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={};
   state.includeCore=false; state.override=null; state.undoArmed=false;
   state.session=effectiveTodayDay();
   syncTodayDate();
@@ -4403,6 +4542,7 @@ function sessionExerciseRow(ex){
   demo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
   demo.addEventListener("click",function(){ playSound("click"); openSheet(displayEx.id); });
   wrap.appendChild(row); wrap.appendChild(demo);
+  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex));
   return wrap;
 }
 function sessionSection(dayKey,title,list){
@@ -4510,7 +4650,7 @@ function discardWorkout(){
     ? workoutDayLabel(state.workout.day,state.workout.core) : sessionLabel();
   plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
   state.extrasDone.clear();
-  state.adjustments={};
+  state.adjustments={}; state.weights={};
   state.workout=null;
   state.discardArmed=false;
   sessionScrollTop=0;
@@ -4599,6 +4739,8 @@ function doCompleteWorkout(){
                 if(swapLabel) item.swapFor=e.name;
                 var actual=state.adjustments[e.id];
                 if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
+                var wgt=validWeight(state.weights[e.id]);
+                if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; }
                 return item; }),
               exerciseTotal:p.total, exerciseDone:p.done,
               completion:p.total?p.done/p.total:0, extrasDone:p.extrasDone,
@@ -4623,10 +4765,13 @@ function doCompleteWorkout(){
   saveHistory();
   if(!wasEditing && window.sixTrack) sixTrack("workout_completed",{day:entry.day,core:!!entry.core,
     completion:p.complete?"full":"partial",backdated:false});
+  var weightsLogged=entry.exercises.filter(function(i){return i.weight!=null;}).length;
+  if(weightsLogged && window.sixTrack) sixTrack("weight_logged",{exercise_count:weightsLogged});
+  if(window.sixOnWorkoutBanked) sixOnWorkoutBanked(entry);
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   state.undoArmed=false;
   state.workout=null;
-  state.adjustments={}; /* banked on the entry; editing restores them */
+  state.adjustments={}; state.weights={}; /* banked on the entry; editing restores them */
   sessionScrollTop=0;
   saveSession();
   var after=awardState(workoutHistory);
@@ -4821,6 +4966,8 @@ function entryExerciseList(h){
           actual={sets:Math.round(+item.actualSets),reps:Math.round(+item.actualReps)};
         if(actual){ out.actualSets=actual.sets; out.actualReps=actual.reps; }
       }
+      var wgt=validWeight({value:item.weight,unit:item.weightUnit});
+      if(wgt){ out.weight=wgt.value; out.weightUnit=wgt.unit; }
       return out;
     }
     ex=ALL_EXERCISES.filter(function(e){return e.id===item;})[0];
@@ -4853,11 +5000,12 @@ function entryCompletionText(h){
    recorded, with the plan named when it was a deviation */
 function describeEntryItem(item){
   var ex=sixExerciseByName(item.name)||exerciseById(item.id);
-  if(item.actualSets==null) return item.name+" "+(item.sets||"");
-  if(!ex) return item.name+" "+item.actualSets+" × "+item.actualReps;
+  var wtxt=item.weight!=null?" · "+item.weight+" "+(item.weightUnit==="kg"?"kg":"lb"):"";
+  if(item.actualSets==null) return item.name+" "+(item.sets||"")+wtxt;
+  if(!ex) return item.name+" "+item.actualSets+" × "+item.actualReps+wtxt;
   var actual={sets:item.actualSets,reps:item.actualReps};
   return item.name+" "+formatActual(ex,actual)+
-    (isDeviation(ex,actual)?" (plan "+ex.sets+")":"");
+    (isDeviation(ex,actual)?" (plan "+ex.sets+")":"")+wtxt;
 }
 function describeEntry(h){
   var label=h.day==="core"?"Core finisher":DAYS[h.day].label;
@@ -5258,7 +5406,7 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
       var item={id:e.id,name:e.name,day:e.day,sets:e.sets};
       var actual=loggerState.adjustments[e.id];
       if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
-      return item;
+      return carryEntryWeight(item,existing);
     });
   var entry={ date:loggerState.date, day:loggerState.day,
               core:loggerEffectiveCore(),
@@ -5336,8 +5484,9 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
     if(window.sixTrack) sixTrack("app_installed",{});
   });
   if(standalone || storeGet("six.v1.installDismissed",false)) return;
-  hint.hidden=false;
-  if(window.sixTrack) sixTrack("install_prompt_shown",{});
+  /* after value, not before: the attraction module unhides this once
+     the lifter has completed a demo or banked a workout */
+  hint.hidden=true;
   var deferredInstall=null;
   window.addEventListener("beforeinstallprompt",function(ev){
     ev.preventDefault(); deferredInstall=ev;
@@ -6570,7 +6719,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
                   isDeviation(r.ex,actual))){
         item.actualSets=actual.sets; item.actualReps=actual.reps;
       }
-      return item;
+      return carryEntryWeight(item,replacedEntries);
     });
   var doneCount=selected.filter(function(r){
     return r.ex.day!=="extras" || r.ex.assocDay===parseState.day; }).length;
@@ -6579,7 +6728,8 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var total=Math.max(plannedExercises(parseState.day,coreIncluded).length,
                      doneCount);
   var before=awardState(workoutHistory).earned;
-  var replaced=entriesOn(parseState.date).length>0;
+  var replacedEntries=entriesOn(parseState.date);
+  var replaced=replacedEntries.length>0;
   var entry={ date:parseState.date, day:parseState.day,
               core:parseState.day==="core"?true:coreIncluded,
               exercises:completed,
@@ -7616,6 +7766,562 @@ canvases.forEach(function(c){
 requestAnimationFrame(render);
 
 
+</script>
+<script>
+/* ================= Launch attraction pack (v30) =================
+   First-10-seconds curiosity, first-workout completion, share loop.
+   Demo never writes history. Onboarding is local, skippable, once.
+   Weights optional. Share card has no name/location, weights off
+   by default. Install coach only after value. */
+(function(){
+"use strict";
+function track(name,props){ if(window.sixTrack) sixTrack(name,props||{}); }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- weight unit + last time ---------- */
+function weightUnit(){ return storeGet("six.v1.weightUnit","lb")==="kg"?"kg":"lb"; }
+function setWeightUnit(u){
+  storeSet("six.v1.weightUnit",u==="kg"?"kg":"lb");
+  document.querySelectorAll("[data-weight-unit-label]").forEach(function(n){ n.textContent=weightUnit(); });
+  if(state.sessionOpen && typeof renderSessionList==="function") renderSessionList();
+}
+function convertWeight(v,from,to){
+  if(from===to) return v;
+  var out=from==="lb"?v*0.45359237:v/0.45359237;
+  return Math.round(out*2)/2;
+}
+function fmtWeight(v){ return (Math.round(v*2)/2).toString().replace(/\.0$/,""); }
+function lastTimeFor(displayEx,planEx){
+  var entries=workoutHistory.filter(function(h){ return h.date<todayKey(); })
+    .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0); });
+  for(var i=0;i<entries.length;i++){
+    var list=entryExerciseList(entries[i])||[];
+    for(var j=0;j<list.length;j++){
+      var item=list[j];
+      if((item.id===planEx.id || item.name===displayEx.name) && item.weight!=null){
+        var c=entryCounts(entries[i]);
+        return { value:item.weight, unit:item.weightUnit==="kg"?"kg":"lb",
+          reps:item.actualReps!=null?item.actualReps:null,
+          sets:item.actualSets!=null?item.actualSets:null,
+          full:c.done>=c.total, date:entries[i].date };
+      }
+    }
+  }
+  return null;
+}
+window.sixWeightControl=function(displayEx,planEx){
+  var row=el("div","weight-row");
+  var unit=weightUnit();
+  var stored=validWeight(state.weights[planEx.id]);
+  var field=el("label","weight-field");
+  field.appendChild(document.createTextNode("Weight (optional)"));
+  var input=document.createElement("input");
+  input.className="weight-input"; input.type="number"; input.inputMode="decimal";
+  input.min="0"; input.max="1000"; input.step="0.5"; input.placeholder="—";
+  input.setAttribute("aria-label","Optional weight for "+displayEx.name+" in "+unit);
+  if(stored) input.value=fmtWeight(convertWeight(stored.value,stored.unit,unit));
+  input.addEventListener("change",function(){
+    var v=parseFloat(input.value);
+    if(!input.value || !(v>0)){ delete state.weights[planEx.id]; input.value=""; }
+    else{
+      var w=validWeight({value:v,unit:weightUnit()});
+      if(w){ state.weights[planEx.id]=w; input.value=fmtWeight(w.value); }
+      else { delete state.weights[planEx.id]; input.value=""; }
+    }
+    saveSession();
+  });
+  field.appendChild(input);
+  var unitBtn=el("button","weight-unit"); unitBtn.type="button";
+  unitBtn.innerHTML='<span data-weight-unit-label>'+unit+'</span> ⇄';
+  unitBtn.setAttribute("aria-label","Weight unit, currently "+unit+". Tap to switch between pounds and kilograms");
+  unitBtn.addEventListener("click",function(){ setWeightUnit(weightUnit()==="lb"?"kg":"lb"); });
+  field.appendChild(unitBtn);
+  row.appendChild(field);
+  var last=lastTimeFor(displayEx,planEx);
+  if(last){
+    var shown=convertWeight(last.value,last.unit,unit);
+    var chip=el("span","last-time","Last time: "+fmtWeight(shown)+" "+unit+
+      (last.reps?" × "+last.reps:""));
+    row.appendChild(chip);
+    if(last.full){
+      row.appendChild(el("span","progress-hint",
+        "Matched last time? Add a rep or a small weight when form is clean. Partial still counts."));
+    }
+  }
+  return row;
+};
+
+/* ---------- onboarding + personalization ---------- */
+var OB_KEY="six.v1.onboarding";
+var obSel={experience:null,goal:null,start:null};
+var OB_GROUPS=[
+  {key:"experience",label:"Training experience",options:[
+    ["new","New to lifting"],["mid","1–3 years"],["exp","3+ years"]]},
+  {key:"goal",label:"What are you here for?",options:[
+    ["balanced","Build a balanced physique"],["consistent","Get consistent"],["legs","Legs priority"]]},
+  {key:"start",label:"Where should the ladder start?",options:[
+    ["push","Start Push"],["legs","Start Legs"],["rotation","Let rotation decide"]]}
+];
+function personalize(ob){
+  var line=document.getElementById("heroPersonal");
+  if(!line) return;
+  if(!ob || ob.skipped || ob.existing){ line.hidden=true; line.textContent=""; return; }
+  var bits=[];
+  if(ob.goal==="balanced") bits.push("Built for a balanced physique: every major muscle group twice a week, legs anchoring the climb.");
+  if(ob.goal==="consistent") bits.push("Built for consistency: your place in the rotation is kept, so a missed day never resets you to zero.");
+  if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice a week, a third time when recovery allows.");
+  if(ob.experience==="new") bits.push("New here? Tap the eye on any exercise for its animated demo and form cues.");
+  if(ob.experience==="exp") bits.push("Log optional weights in a session and last time shows up next round.");
+  line.textContent=bits.join(" ");
+  line.hidden=!bits.length;
+}
+function renderOnboarding(force){
+  var mount=document.getElementById("onboardingMount");
+  if(!mount) return;
+  var saved=storeGet(OB_KEY,null);
+  if(saved && !force){ mount.innerHTML=""; personalize(saved); return; }
+  if(!saved && workoutHistory.length && !force){
+    storeSet(OB_KEY,{existing:true}); mount.innerHTML=""; return;
+  }
+  obSel={experience:saved&&saved.experience||null,goal:saved&&saved.goal||null,
+         start:saved&&saved.start||null};
+  var card=el("section","onboard-card");
+  card.setAttribute("aria-labelledby","onboardTitle");
+  card.innerHTML='<p class="attract-kicker">30 seconds, skippable</p>'+
+    '<h2 id="onboardTitle">Make the ladder yours</h2>'+
+    '<p class="onboard-sub">Three taps. No account, no email. This only tunes your first rung and the words up top — the split itself never locks, and you can change it anytime in More.</p>';
+  OB_GROUPS.forEach(function(g){
+    var group=el("div","onboard-group");
+    group.appendChild(el("span","ob-label",g.label));
+    var chips=el("div","onboard-chips");
+    chips.setAttribute("role","group"); chips.setAttribute("aria-label",g.label);
+    g.options.forEach(function(opt){
+      var b=el("button","chip",opt[1]); b.type="button";
+      b.setAttribute("aria-pressed",obSel[g.key]===opt[0]?"true":"false");
+      b.addEventListener("click",function(){
+        obSel[g.key]=opt[0];
+        chips.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+      });
+      chips.appendChild(b);
+    });
+    group.appendChild(chips); card.appendChild(group);
+  });
+  var actions=el("div","onboard-actions");
+  var save=el("button","btn primary-attract","Save and climb"); save.type="button";
+  save.addEventListener("click",function(){
+    var ob={experience:obSel.experience,goal:obSel.goal,start:obSel.start||"rotation"};
+    storeSet(OB_KEY,ob);
+    track("onboarding_completed",{experience:ob.experience||"unset",
+      goal:ob.goal||"unset",start:ob.start});
+    mount.innerHTML=""; personalize(ob);
+    if((ob.start==="push"||ob.start==="legs") && !workoutHistory.length && !state.workout){
+      chooseToday(ob.start,true);
+      toast("First rung set: "+DAYS[ob.start].label+". Switch anytime — the rotation follows what you log.");
+    } else {
+      toast("Saved. Climb at your pace.");
+    }
+  });
+  var skip=el("button","btn","Skip for now"); skip.type="button";
+  skip.addEventListener("click",function(){
+    storeSet(OB_KEY,{skipped:true});
+    track("onboarding_skipped",{});
+    mount.innerHTML=""; personalize({skipped:true});
+  });
+  actions.appendChild(save); actions.appendChild(skip);
+  card.appendChild(actions);
+  mount.innerHTML=""; mount.appendChild(card);
+}
+
+/* ---------- sheets (demo / share) ---------- */
+function makeSheet(id,kicker,title,sub){
+  var sheet=el("div","attract-sheet"); sheet.id=id;
+  sheet.setAttribute("role","dialog"); sheet.setAttribute("aria-modal","true");
+  sheet.setAttribute("aria-labelledby",id+"Title");
+  var card=el("div","attract-card");
+  var close=el("button","attract-close","×"); close.type="button";
+  close.setAttribute("aria-label","Close");
+  close.addEventListener("click",function(){ closeSheet(sheet); });
+  card.appendChild(close);
+  card.appendChild(el("p","attract-kicker",kicker));
+  var h=el("h2",null,title); h.id=id+"Title"; h.tabIndex=-1; card.appendChild(h);
+  if(sub) card.appendChild(el("p","attract-sub",sub));
+  var body=el("div"); body.id=id+"Body"; card.appendChild(body);
+  sheet.appendChild(card);
+  sheet.addEventListener("click",function(ev){ if(ev.target===sheet) closeSheet(sheet); });
+  document.body.appendChild(sheet);
+  return {sheet:sheet,body:body,title:h};
+}
+var lastFocus=null;
+function openSheetObj(o){
+  lastFocus=document.activeElement;
+  o.sheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  o.title.focus({preventScroll:true});
+}
+function closeSheet(sheet){
+  sheet.classList.remove("open");
+  if(!document.querySelector(".attract-sheet.open")) document.body.style.overflow="";
+  if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
+}
+document.addEventListener("keydown",function(ev){
+  if(ev.key!=="Escape") return;
+  document.querySelectorAll(".attract-sheet.open").forEach(closeSheet);
+});
+
+/* ---------- interactive demo ---------- */
+var DEMOS=[
+ {key:"voice",tab:"Say it",title:"Say what happened",
+  input:"“Push day. Bench three by ten. Overhead press done. Skipped shrugs. Cable fly partial.”",
+  arrow:"Sorts into your rung",
+  rows:[["Flat Bench Press · 3 × 10","done","Done"],
+        ["Seated / Standing Shoulder Press","done","Done"],
+        ["Shrugs","skipped","Skipped"],
+        ["Cable Crossover","partial","Partial"]],
+  note:"Demo only — nothing saved. In the real log you confirm the list before anything banks, and partial counts."},
+ {key:"reroute",tab:"Bench taken?",title:"Taken? Reroute.",
+  input:"Bench is taken. Cables are taken. It's 6pm and the gym is packed.",
+  arrow:"Today rebuilds around it",
+  rows:[["Flat Bench Press → Diamond Push-Up","swap","Swap today"],
+        ["Cable Crossover → Feet-Elevated Push-Up","swap","Swap today"],
+        ["Side Lateral Raise · dumbbells are free","done","Moves up"]],
+  note:"Demo only — nothing saved. Reroute is today only, undo anytime, and your plan itself never changes."},
+ {key:"screenshot",tab:"Screenshot it",title:"Screenshot the mess",
+  input:"Legs — squat 4x8, hip thrust 4x10, leg press 3x10, hamstring curl done, skipped leg extension",
+  arrow:"We sort the split",
+  rows:[["Barbell Squats · 4 × 8","done","Done"],
+        ["Hip Thrust · 4 × 10","done","Done"],
+        ["Leg Press · 3 × 10","done","Done"],
+        ["Hamstring Curls","done","Done"],
+        ["Leg Extensions","skipped","Skipped"]],
+  note:"Demo only — nothing saved. Real imports read the image on your device, never store it, and you confirm every exercise."}
+];
+var demoObj=null, demoSeen={}, demoDoneTracked=false;
+function demoCompleted(source){
+  if(demoDoneTracked) return;
+  demoDoneTracked=true;
+  track("demo_completed",{via:source});
+  maybeInstallCoach("demo");
+}
+function openDemo(){
+  if(!demoObj){
+    demoObj=makeSheet("demoSheet","10-second demo","See it work. Nothing saves.",
+      "Three proofs, no account, no fake history. This is the whole pitch: other apps make you type. 6/SPLIT sorts what actually happened.");
+    var tabs=el("div","demo-tabs"); tabs.setAttribute("role","group");
+    tabs.setAttribute("aria-label","Demo proofs");
+    var panel=el("div","demo-panel"); panel.id="demoPanel";
+    DEMOS.forEach(function(d,i){
+      var b=el("button","chip",d.tab); b.type="button";
+      b.dataset.demoKey=d.key;
+      b.setAttribute("aria-pressed",i===0?"true":"false");
+      b.addEventListener("click",function(){ showDemo(d.key); });
+      tabs.appendChild(b);
+    });
+    demoObj.body.appendChild(tabs);
+    demoObj.body.appendChild(panel);
+    var actions=el("div","attract-actions");
+    var start=el("button","btn primary-attract","Start today's rung"); start.type="button";
+    start.addEventListener("click",function(){
+      demoCompleted("cta_start"); closeSheet(demoObj.sheet);
+      var sb=document.getElementById("startBtn");
+      if(sb && !sb.hidden) sb.click();
+      else document.getElementById("todaySection").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    var yours=el("button","btn","Try with your workout"); yours.type="button";
+    yours.addEventListener("click",function(){
+      demoCompleted("cta_voice"); closeSheet(demoObj.sheet);
+      var vb=document.getElementById("voiceBtn"); if(vb) vb.click();
+    });
+    actions.appendChild(start); actions.appendChild(yours);
+    demoObj.body.appendChild(actions);
+  }
+  track("demo_opened",{});
+  openSheetObj(demoObj);
+  showDemo("voice");
+}
+function showDemo(key){
+  var d=DEMOS.filter(function(x){return x.key===key;})[0]||DEMOS[0];
+  demoSeen[d.key]=true;
+  document.querySelectorAll("[data-demo-key]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.demoKey===d.key?"true":"false");
+  });
+  var panel=document.getElementById("demoPanel");
+  panel.innerHTML='<p class="demo-input">'+esc(d.input)+'</p>'+
+    '<p class="demo-arrow">↓ '+esc(d.arrow)+'</p>'+
+    '<ul class="demo-checks">'+d.rows.map(function(r){
+      return '<li><span>'+esc(r[0])+'</span><span class="st '+r[1]+'">'+esc(r[2])+'</span></li>';
+    }).join("")+'</ul>'+
+    '<p class="attract-sub">'+esc(d.note)+'</p>';
+  if(Object.keys(demoSeen).length>=3) demoCompleted("all_three");
+}
+
+/* ---------- shareable rung card ---------- */
+function latestEntry(){
+  if(!workoutHistory.length) return null;
+  return workoutHistory.slice().sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0);
+  }).pop();
+}
+function fitText(ctx,text,maxW){
+  if(ctx.measureText(text).width<=maxW) return text;
+  var t=text;
+  while(t.length>4 && ctx.measureText(t+"…").width>maxW) t=t.slice(0,-1);
+  return t+"…";
+}
+function drawShareCard(canvas,entry,includeWeights){
+  var ctx=canvas.getContext("2d"), W=1080, H=1350;
+  canvas.width=W; canvas.height=H;
+  var dark={push:"#e59a7e",pull:"#74bca9",legs:"#e0b15c",core:"#aec7a2",extras:"#cbb287"};
+  var accent=dark[entry.day]||"#a9bfa1";
+  ctx.fillStyle="#121814"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#1d251f"; ctx.fillRect(0,0,W,300);
+  /* ladder rungs, day colour */
+  var rungs=[[860,70],[838,140],[816,210]];
+  ctx.fillStyle=accent;
+  rungs.forEach(function(r,i){
+    ctx.beginPath();
+    ctx.moveTo(r[0],r[1]); ctx.lineTo(r[0]+90,r[1]);
+    ctx.lineTo(r[0]+68,r[1]+54); ctx.lineTo(r[0]-22,r[1]+54);
+    ctx.closePath(); ctx.globalAlpha=1-i*0.22; ctx.fill(); ctx.globalAlpha=1;
+  });
+  ctx.fillStyle="#e8eae3"; ctx.textBaseline="alphabetic";
+  ctx.font="800 54px Archivo, sans-serif";
+  ctx.fillText("6/SPLIT",72,118);
+  ctx.font="600 27px Archivo, sans-serif"; ctx.fillStyle="#a9b8a4";
+  ctx.fillText("THE SLASH IS A LADDER",72,168);
+  ctx.fillText(fmtDate(entry.date).toUpperCase(),72,238);
+  var c=entryCounts(entry);
+  var label=entry.day==="core"?"Core finisher":DAYS[entry.day].label+" day";
+  ctx.fillStyle=accent; ctx.font="900 118px Archivo, sans-serif";
+  ctx.fillText(fitText(ctx,label.toUpperCase(),936),72,452);
+  ctx.fillStyle="#e8eae3"; ctx.font="800 52px Archivo, sans-serif";
+  ctx.fillText(c.done+" of "+c.total+" exercises"+(c.extras?" + "+c.extras+" extra":""),72,532);
+  var week=workoutHistory.filter(function(h){
+    var gap=dayDiff(h.date,entry.date); return gap>=0&&gap<7;
+  }).length;
+  var streak=awardState(workoutHistory).stats.current;
+  var isLatest=latestEntry()===entry;
+  ctx.font="600 34px Archivo, sans-serif"; ctx.fillStyle="#c3ccbc";
+  ctx.fillText((isLatest&&streak?streak+"-workout streak · ":"")+
+    week+" rung"+(week===1?"":"s")+" this week · "+entryTotalSets(entry)+" total sets",72,592);
+  ctx.strokeStyle="#3d4a3f"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(72,640); ctx.lineTo(1008,640); ctx.stroke();
+  var list=(entryExerciseList(entry)||[]).slice(0,8);
+  ctx.font="600 36px Archivo, sans-serif";
+  var y=700;
+  if(!list.length){
+    ctx.fillStyle="#c3ccbc"; ctx.fillText("Full workout banked.",72,y); y+=58;
+  }
+  list.forEach(function(item){
+    var sets=item.actualSets!=null?item.actualSets+" × "+item.actualReps:(item.sets||"");
+    var wtxt=(includeWeights&&item.weight!=null)
+      ?" · "+item.weight+" "+(item.weightUnit==="kg"?"kg":"lb"):"";
+    ctx.strokeStyle=accent; ctx.lineWidth=6; ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath(); ctx.moveTo(74,y-12); ctx.lineTo(88,y+2); ctx.lineTo(112,y-26); ctx.stroke();
+    ctx.fillStyle="#e8eae3";
+    ctx.fillText(fitText(ctx,item.name+"  "+sets+wtxt,860),128,y);
+    y+=52;
+  });
+  var total=(entryExerciseList(entry)||[]).length;
+  if(total>8){
+    ctx.fillStyle="#a9b8a4"; ctx.font="600 32px Archivo, sans-serif";
+    ctx.fillText("+ "+(total-8)+" more",128,y); y+=52;
+  }
+  ctx.fillStyle="#e8eae3"; ctx.font="900 58px Archivo, sans-serif";
+  ctx.fillText("Climb at your pace.",72,1218);
+  ctx.fillStyle=accent; ctx.font="800 36px Archivo, sans-serif";
+  ctx.fillText("@6splitapp",72,1280);
+  ctx.fillStyle="#a9b8a4"; ctx.font="600 28px Archivo, sans-serif";
+  var tag="Partial counts. Rest never breaks the chain.";
+  ctx.fillText(tag,W-72-ctx.measureText(tag).width,1280);
+  return canvas;
+}
+var shareObj=null, shareEntry=null, shareCreatedTracked=false;
+function openShare(entry){
+  shareEntry=entry||latestEntry();
+  if(!shareEntry){ toast("Bank a workout first — then your rung card is ready to share"); return; }
+  if(!shareObj){
+    shareObj=makeSheet("shareSheet","Share the climb","Your rung card",
+      "Preview first. No name, no location. Weights stay off unless you turn them on.");
+    var canvas=document.createElement("canvas");
+    canvas.className="share-preview"; canvas.id="shareCanvas";
+    canvas.width=1080; canvas.height=1350;
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label","Preview of your 6/SPLIT rung card");
+    shareObj.body.appendChild(canvas);
+    var label=el("label","share-toggle");
+    var box=document.createElement("input");
+    box.type="checkbox"; box.id="shareWeights"; box.checked=false;
+    label.appendChild(box);
+    label.appendChild(document.createTextNode("Include weights on the card"));
+    box.addEventListener("change",function(){ renderShare(); });
+    shareObj.body.appendChild(label);
+    var actions=el("div","attract-actions");
+    var shareBtn=el("button","btn primary-attract","Share card"); shareBtn.type="button";
+    shareBtn.addEventListener("click",function(){ shareCardFile("share"); });
+    var dlBtn=el("button","btn","Download PNG"); dlBtn.type="button";
+    dlBtn.addEventListener("click",function(){ shareCardFile("download"); });
+    actions.appendChild(shareBtn); actions.appendChild(dlBtn);
+    shareObj.body.appendChild(actions);
+  }
+  renderShare();
+  openSheetObj(shareObj);
+}
+function renderShare(){
+  var canvas=document.getElementById("shareCanvas");
+  var box=document.getElementById("shareWeights");
+  drawShareCard(canvas,shareEntry,!!(box&&box.checked));
+  if(!shareCreatedTracked){
+    shareCreatedTracked=true;
+    track("share_card_created",{day:shareEntry.day,include_weights:!!(box&&box.checked)});
+  }
+}
+function shareCardFile(method){
+  var canvas=document.getElementById("shareCanvas");
+  if(!canvas||!shareEntry) return;
+  canvas.toBlob(function(blob){
+    if(!blob){ toast("Card export didn't work on this device"); return; }
+    var name="6split-"+shareEntry.day+"-rung.png";
+    var file=null;
+    try{ file=new File([blob],name,{type:"image/png"}); }catch(e){}
+    if(method==="share" && file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"6/SPLIT rung",
+        text:"Climb at your pace. @6splitapp"}).then(function(){
+          track("share_card_shared",{method:"web_share",day:shareEntry.day});
+        }).catch(function(){});
+      return;
+    }
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    track("share_card_shared",{method:"download",day:shareEntry.day});
+    toast("Rung card downloaded — post it wherever you climb");
+  },"image/png");
+}
+window.sixOpenShareCard=openShare;
+window.sixDrawShareCard=drawShareCard;
+
+/* ---------- install coach, after value ---------- */
+var coachShown=false;
+function maybeInstallCoach(source){
+  if(coachShown) return;
+  var standalone=window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone===true;
+  if(standalone || storeGet("six.v1.installDismissed",false)) return;
+  coachShown=true;
+  var hint=document.getElementById("installHint");
+  if(hint) hint.hidden=false;
+  var mount=document.getElementById("installCoachMount");
+  if(!mount || mount.firstChild) return;
+  var ua=navigator.userAgent, isIOS=/iphone|ipad|ipod/i.test(ua);
+  var card=el("section","install-coach");
+  card.setAttribute("aria-label","Add 6/SPLIT to your home screen");
+  card.innerHTML="<b>Keep the ladder one tap away</b><p>"+
+    (isIOS
+      ? "Add 6/SPLIT to your home screen: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>. Full-screen at the gym, your streak saved on this device."
+      : "Install 6/SPLIT for full-screen, one-tap access at the gym. Your streak and history stay saved on this device.")+
+    "</p>";
+  var actions=el("div","attract-actions");
+  if(!isIOS){
+    var install=el("button","btn primary-attract","Install the app"); install.type="button";
+    install.addEventListener("click",function(){
+      var b=document.getElementById("installBtn"); if(b) b.click();
+    });
+    actions.appendChild(install);
+  }
+  var dismiss=el("button","btn","Not now"); dismiss.type="button";
+  dismiss.addEventListener("click",function(){
+    storeSet("six.v1.installDismissed",true);
+    card.remove();
+    var h=document.getElementById("installHint"); if(h) h.hidden=true;
+    track("install_prompt_dismissed",{via:"coach_"+source});
+  });
+  actions.appendChild(dismiss);
+  card.appendChild(actions);
+  mount.appendChild(card);
+  track("install_prompt_shown",{via:"coach_"+source});
+}
+window.sixOnWorkoutBanked=function(entry){
+  maybeInstallCoach("workout");
+  refreshHistoryShare();
+};
+
+/* ---------- History + celebrate share entry points ---------- */
+function refreshHistoryShare(){
+  var btn=document.getElementById("historyShareBtn");
+  if(btn) btn.disabled=!latestEntry();
+  var sub=document.getElementById("historyShareSub");
+  if(sub){
+    var e=latestEntry();
+    sub.textContent=e
+      ? "Latest rung: "+(e.day==="core"?"Core finisher":DAYS[e.day].label+" day")+
+        ", "+fmtDate(e.date)+". Preview the card, weights off by default, then share or download."
+      : "Bank your first workout and your rung card appears here, ready to post. No name, no location, weights off by default.";
+  }
+}
+function injectShareEntryPoints(){
+  var celActions=document.querySelector("#celebrate .cel-actions");
+  if(celActions && !document.getElementById("celShare")){
+    var b=el("button","btn","Share rung card"); b.type="button"; b.id="celShare";
+    b.addEventListener("click",function(){
+      var cel=document.getElementById("celebrate");
+      if(cel) cel.classList.remove("open");
+      openShare(latestEntry());
+    });
+    celActions.insertBefore(b,celActions.firstChild);
+  }
+  var historyPanel=document.getElementById("panel-history");
+  var importCard=historyPanel&&historyPanel.querySelector(".import-card");
+  if(historyPanel && importCard && !document.getElementById("historyShareCard")){
+    var sec=el("section","import-card history-share");
+    sec.id="historyShareCard";
+    sec.setAttribute("aria-labelledby","historyShareTitle");
+    sec.innerHTML='<p class="founding-kicker">Share the climb</p>'+
+      '<h2 id="historyShareTitle">Your rung card</h2>'+
+      '<p id="historyShareSub"></p>';
+    var btn=el("button","import-open-btn","Preview and share rung card");
+    btn.type="button"; btn.id="historyShareBtn";
+    btn.addEventListener("click",function(){ openShare(latestEntry()); });
+    sec.appendChild(btn);
+    historyPanel.insertBefore(sec,importCard);
+  }
+  refreshHistoryShare();
+}
+
+/* ---------- More: unit + onboarding edit ---------- */
+function injectMoreControls(){
+  var settings=document.querySelector("#panel-more .branch-card");
+  if(!settings || document.getElementById("moreAttractRow")) return;
+  var row=el("div","more-attract-row"); row.id="moreAttractRow";
+  var unitBtn=el("button","btn"); unitBtn.type="button";
+  unitBtn.innerHTML='Weight unit: <span data-weight-unit-label>'+weightUnit()+'</span> ⇄';
+  unitBtn.setAttribute("aria-label","Switch weight unit between pounds and kilograms");
+  unitBtn.addEventListener("click",function(){
+    setWeightUnit(weightUnit()==="lb"?"kg":"lb");
+    toast("Weights now show in "+weightUnit());
+  });
+  var obBtn=el("button","btn","Edit ladder setup"); obBtn.type="button";
+  obBtn.addEventListener("click",function(){
+    if(window.sixShowTab) sixShowTab("today");
+    renderOnboarding(true);
+    var mount=document.getElementById("onboardingMount");
+    if(mount) mount.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  var demoBtn=el("button","btn","Watch the 10-second demo"); demoBtn.type="button";
+  demoBtn.addEventListener("click",openDemo);
+  row.appendChild(unitBtn); row.appendChild(obBtn); row.appendChild(demoBtn);
+  settings.appendChild(row);
+}
+
+/* ---------- init ---------- */
+var demoBtn=document.getElementById("demoBtn");
+if(demoBtn) demoBtn.addEventListener("click",openDemo);
+renderOnboarding(false);
+injectShareEntryPoints();
+injectMoreControls();
+})();
 </script>
 </body>
 </html>
