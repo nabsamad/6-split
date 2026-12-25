@@ -1176,6 +1176,20 @@
     font-size:16px; }
   .custom-field textarea{ min-height:92px; resize:vertical; line-height:1.45; }
   .custom-error{ color:var(--push); font-weight:800; line-height:1.45; }
+  .custom-anim{ border:1.5px dashed var(--line); border-radius:16px;
+    padding:14px; gap:10px; }
+  .custom-anim-title{ font-size:13px; font-weight:900; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--muted); }
+  .custom-anim-sub{ margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .custom-anim-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .custom-anim-preview{ position:relative; aspect-ratio:4/3; max-height:300px;
+    margin:0 auto; width:100%; background:var(--demo-bg); border-radius:14px;
+    overflow:hidden; }
+  .custom-anim-preview canvas{ position:absolute; inset:0; width:100%;
+    height:100%; display:block; }
+  .custom-anim-note{ margin:0; color:var(--muted); font-size:13.5px;
+    line-height:1.5; font-weight:700; }
+  @media (max-width:560px){ .custom-anim-grid{ grid-template-columns:1fr; } }
   .sheet-custom-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
   .parse-add .add-custom-btn{ min-height:44px; padding:8px 14px; }
   .session-add-custom,.logger-add-custom{ width:100%; margin-top:12px; }
@@ -1826,6 +1840,24 @@
           <label for="customReps">Default reps</label>
           <input id="customReps" type="number" min="1" max="50" step="1" value="10" inputmode="numeric">
         </div>
+        <div class="custom-field full custom-anim">
+          <span class="custom-anim-title" id="customAnimTitle">Animation</span>
+          <p class="custom-anim-sub">Pick the movement template closest to yours. The figure moves like the built-in demos, with your muscle highlighted. Nothing close? Choose No animation and it stays a clean card.</p>
+          <div class="custom-anim-grid">
+            <div class="custom-field">
+              <label for="customTemplate">Movement template</label>
+              <select id="customTemplate" aria-describedby="customAnimNote"></select>
+            </div>
+            <div class="custom-field">
+              <label for="customHighlight">Highlighted muscle</label>
+              <select id="customHighlight"></select>
+            </div>
+          </div>
+          <div class="custom-anim-preview">
+            <canvas id="customAnimCanvas" width="720" height="540" aria-label="Animation preview"></canvas>
+          </div>
+          <p class="custom-anim-note" id="customAnimNote" role="status"></p>
+        </div>
         <div class="custom-field full">
           <label for="customCues">Your cues / notes (optional, one per line)</label>
           <textarea id="customCues" maxlength="600" placeholder="Setup, form cue, or the swap this replaces"></textarea>
@@ -1942,7 +1974,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v26";
+    p.app_version="v27";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2237,6 +2269,58 @@ var CUSTOM_MUSCLES=["Chest","Upper Chest","Shoulders","Front Delts","Side Delts"
   "Abs","Obliques","Core","Other"];
 var CUSTOM_EQUIPMENT=["Bodyweight","Dumbbell","Barbell","Cable","Machine",
   "Bench / Box","Band","Kettlebell","Other"];
+/* Animation templates for custom exercises (v27): every built-in
+   movement pattern, grouped with plain labels, so a custom exercise
+   can borrow the closest built-in animation now. This list is also
+   the whitelist a future AI lookup must choose from (see Boxing Day
+   agenda, "AI exercise lookup + animation"): AI fills these same
+   structured fields, it never invents a movement unchecked. */
+var CUSTOM_TEMPLATES=[
+ ["Push",[["pushup","Push-up"],["bench","Bench press (flat)"],
+   ["incline","Incline press"],["overhead","Overhead press"],["dip","Dip"],
+   ["crossover","Cable crossover / fly"],["lowfly","Low-to-high fly"],
+   ["lateral","Lateral raise"],["cablelateral","Cable lateral raise"],
+   ["frontraise","Front raise"],["revfly","Reverse fly (machine)"],
+   ["bentfly","Bent-over rear delt fly"],["pushdown","Triceps pushdown"],
+   ["triext","Overhead triceps extension"],["shrug","Shrug"]]],
+ ["Pull",[["seatedrow","Seated row"],["row","Bent-over row"],
+   ["tbar","T-bar row"],["pulldown","Lat pulldown"],["pullup","Pull-up"],
+   ["straightarm","Straight-arm pulldown"],["facepull","Face pull"],
+   ["curl","Curl"],["hammer","Hammer curl"],["inclinecurl","Incline curl"],
+   ["wristcurl","Wrist curl"],["backext","Back extension"],
+   ["hinge","Deadlift hinge"],["farmer","Farmer's carry"]]],
+ ["Legs",[["squat","Squat"],["sumo","Sumo / hack squat"],
+   ["split","Split squat / lunge"],["legpress","Leg press"],
+   ["hipthrust","Hip thrust"],["rdl","Romanian deadlift"],
+   ["goodmorning","Good morning"],["legext","Leg extension"],
+   ["hamcurl","Hamstring curl"],["abductor","Hip abductor (machine)"],
+   ["adductor","Hip adductor (machine)"],
+   ["hipabd","Cable hip abduction"],["hipadd","Cable hip adduction"],
+   ["kickback","Glute kickback"],["calf","Standing calf raise"],
+   ["seatedcalf","Seated calf raise"]]],
+ ["Core",[["cablecrunch","Cable crunch"],["hangingraise","Hanging knee raise"],
+   ["plank","Plank"],["woodchopper","Woodchopper"],["deadbug","Dead bug"],
+   ["twist","Russian twist"]]]
+];
+var CUSTOM_TEMPLATE_VALUES=[];
+CUSTOM_TEMPLATES.forEach(function(g){ g[1].forEach(function(t){
+  CUSTOM_TEMPLATE_VALUES.push(t[0]); }); });
+function customTemplateLabel(value){
+  for(var i=0;i<CUSTOM_TEMPLATES.length;i++)
+    for(var j=0;j<CUSTOM_TEMPLATES[i][1].length;j++)
+      if(CUSTOM_TEMPLATES[i][1][j][0]===value)
+        return CUSTOM_TEMPLATES[i][1][j][1];
+  return "";
+}
+var CUSTOM_HIGHLIGHTS=[["chest","Chest"],["chesttriceps","Chest + triceps"],
+  ["shoulders","Shoulders"],["triceps","Triceps"],["biceps","Biceps"],
+  ["bicepsforearms","Biceps + forearms"],["forearms","Forearms"],
+  ["traps","Traps"],["lats","Lats"],["back","Back"],
+  ["lowerback","Lower back"],["lowerbackglutes","Lower back + glutes"],
+  ["quads","Quads"],["quadsglutes","Quads + glutes"],
+  ["hamstrings","Hamstrings"],["hamstringsglutes","Hamstrings + glutes"],
+  ["glutes","Glutes"],["abductors","Outer thigh"],["adductors","Inner thigh"],
+  ["calves","Calves"],["core","Core / abs"],["obliques","Obliques"]];
 function customHlFor(muscle){
   var map={Chest:"chest","Upper Chest":"chest",Shoulders:"shoulders",
     "Front Delts":"shoulders","Side Delts":"shoulders","Rear Delts":"shoulders",
@@ -2262,11 +2346,18 @@ function sanitizeCustom(raw){
     return String(c||"").trim().slice(0,180);
   }).filter(Boolean).slice(0,5):[];
   if(!cues.length) cues=["Your exercise, your setup. Log what actually happened — partial counts."];
+  /* Animation template (v27): whitelist only. Older customs saved
+     before templates existed have no pattern and keep the clean
+     no-demo card until edited. Highlight defaults from muscle. */
+  var pattern=CUSTOM_TEMPLATE_VALUES.indexOf(raw.pattern)>-1
+    ? raw.pattern : "custom";
+  var hl=CUSTOM_HIGHLIGHTS.some(function(h){ return h[0]===raw.hl; })
+    ? raw.hl : customHlFor(muscle);
   return { id:id, day:"extras", assocDay:assoc, name:name,
     option:assoc==="extras"?"Your custom exercise":
       "Your custom exercise · belongs with "+(assoc==="core"?"Core finisher":DAYS[assoc].label),
     sets:setsN+" × "+repsN, setsN:setsN, repsN:repsN,
-    muscle:muscle, equip:equip, pattern:"custom", hl:customHlFor(muscle),
+    muscle:muscle, equip:equip, pattern:pattern, hl:hl,
     extra:true, custom:true, cues:cues };
 }
 var customStore=(function(){
@@ -2703,9 +2794,11 @@ var REDUCED_MOTION=window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 function drawFigure(ctx,ex,phase){
   var accent=dayHl(ex.day), P=pal();
-  if(ex.custom || !PATTERNS[ex.pattern]){
+  if(!PATTERNS[ex.pattern]){
     /* No fake demo for a movement we have not animated: a clean
-       "your exercise" card instead. Cues live under the canvas. */
+       "your exercise" card instead. Cues live under the canvas.
+       Custom exercises that picked a movement template (v27) carry a
+       real pattern and animate exactly like built-ins below. */
     var cg=ctx.createRadialGradient(120,86,10,120,86,150);
     cg.addColorStop(0,P.stage0); cg.addColorStop(1,P.stage1);
     ctx.fillStyle=cg; ctx.fillRect(0,0,240,180);
@@ -3376,9 +3469,9 @@ function buildExerciseCard(ex,dayKey){
   var demo=el("div","demo");
   var canvas=document.createElement("canvas"); canvas.width=480; canvas.height=360;
   canvas.setAttribute("role","img");
-  canvas.setAttribute("aria-label",ex.custom
-    ? "Your custom exercise "+ex.name+", targeting "+ex.muscle.toLowerCase()
-    : "Animated demo of "+ex.name+", highlighting the "+ex.muscle.toLowerCase());
+  canvas.setAttribute("aria-label",PATTERNS[ex.pattern]
+    ? "Animated demo of "+ex.name+", highlighting the "+ex.muscle.toLowerCase()
+    : "Your custom exercise "+ex.name+", targeting "+ex.muscle.toLowerCase());
   demo.appendChild(canvas);
   demo.appendChild(el("span","sets-badge",ex.sets));
   if(!ex.extra){
@@ -3402,14 +3495,14 @@ function buildExerciseCard(ex,dayKey){
   body.appendChild(tags);
   body.appendChild(el("p","cue",ex.cues[0]));
   var hint=el("div","view-hint");
-  hint.innerHTML=(ex.custom?"View your cues":"View demo & form cues")+
+  hint.innerHTML=(PATTERNS[ex.pattern]?"View demo & form cues":"View your cues")+
     ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
   body.appendChild(hint);
   card.appendChild(body);
   card.style.cursor="pointer";
   card.setAttribute("tabindex","0");
   card.setAttribute("role","button");
-  card.setAttribute("aria-label","Open "+ex.name+(ex.custom?" cues":" demo"));
+  card.setAttribute("aria-label","Open "+ex.name+(PATTERNS[ex.pattern]?" demo":" cues"));
   card.addEventListener("click",function(){ openSheet(ex.id); });
   card.addEventListener("keydown",function(ev){
     if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openSheet(ex.id); }
@@ -5330,8 +5423,8 @@ function openSheet(id){
   if(ex.extra) tags.appendChild(el("span","tag extra","Extra · Optional"));
   var cues=document.getElementById("sheetCues"); cues.innerHTML="";
   ex.cues.forEach(function(c){ cues.appendChild(el("li",null,c)); });
-  document.getElementById("playPause").hidden=!!ex.custom;
-  document.getElementById("speedBtn").hidden=!!ex.custom;
+  document.getElementById("playPause").hidden=!PATTERNS[ex.pattern];
+  document.getElementById("speedBtn").hidden=!PATTERNS[ex.pattern];
   document.getElementById("sheetCustomActions").hidden=!ex.custom;
   var delBtn=document.getElementById("sheetCustomDelete");
   delBtn.textContent="Delete"; delBtn.dataset.armed="";
@@ -6602,10 +6695,12 @@ renderV24Home();
    confirms it, and it behaves like a built-in extra everywhere.
    Analytics: muscle/equipment/association/context only, never the
    exercise name. */
-var customFormState={ mode:"add", exId:null, context:"train", deleteArmed:false };
+var customFormState={ mode:"add", exId:null, context:"train", deleteArmed:false,
+  templateTouched:false, hlTouched:false, suggested:false };
 function customTrack(name,ex,context){
   if(window.sixTrack) sixTrack(name,{muscle:ex?ex.muscle:null,
     equipment:ex?ex.equip:null,assoc_day:ex?ex.assocDay:null,
+    animation:ex?(ex.pattern==="custom"?"none":ex.pattern):null,
     context:context||customFormState.context});
 }
 function renderCustomList(){
@@ -6676,12 +6771,133 @@ function refreshAfterCustomChange(savedEx,context){
     if(window.sixShowTab) sixShowTab("train",{scrollTo:"day-extras"});
   }
 }
+/* Auto-suggest the closest movement template from the name first,
+   then the muscle group. A suggestion only: the lifter can change
+   it, and picking No animation is always respected (once touched,
+   typing never overrides their choice). */
+function suggestCustomTemplate(name,muscle,equip){
+  var n=" "+String(name||"").toLowerCase().replace(/[-_]+/g," ")+" ";
+  var cable=/cable/.test(n)||equip==="Cable";
+  var rules=[
+    [/push ?up|press ?up/,"pushup"],
+    [/split squat|lunge|step ?up/,"split"],
+    [/hip thrust|glute bridge/,"hipthrust"],
+    [/romanian|\brdl\b|stiff ?leg/,"rdl"],
+    [/good morning/,"goodmorning"],
+    [/leg press/,"legpress"],
+    [/leg extension|knee extension/,"legext"],
+    [/hamstring curl|leg curl|nordic/,"hamcurl"],
+    [/seated calf/,"seatedcalf"],[/calf|calves/,"calf"],
+    [/sumo|hack squat/,"sumo"],[/squat/,"squat"],
+    [/kickback/,"kickback"],
+    [/abduct/,cable?"hipabd":"abductor"],
+    [/adduct/,cable?"hipadd":"adductor"],
+    [/deadlift|hinge/,"hinge"],
+    [/pull ?up|chin ?up/,"pullup"],
+    [/straight ?arm/,"straightarm"],
+    [/face pull/,"facepull"],
+    [/pull ?down|pulldown/,"pulldown"],
+    [/t ?bar row/,"tbar"],
+    [/seated row|cable row/,"seatedrow"],[/row/,"row"],
+    [/hammer/,"hammer"],[/incline[^.]*curl|curl[^.]*incline/,"inclinecurl"],
+    [/wrist curl/,"wristcurl"],[/curl/,"curl"],
+    [/shrug/,"shrug"],[/carry|farmer/,"farmer"],
+    [/back extension|hyperextension/,"backext"],
+    [/lateral raise|side raise|y raise/,cable?"cablelateral":"lateral"],
+    [/front raise/,"frontraise"],
+    [/rear delt|reverse fly|reverse pec/,
+      /bent|dumbbell/.test(n)?"bentfly":"revfly"],
+    [/low[^.]*fly|fly[^.]*low/,"lowfly"],
+    [/fly|flye|crossover|cross ?over|pec deck/,"crossover"],
+    [/pushdown|pressdown/,"pushdown"],
+    [/triceps extension|overhead extension|skull/,"triext"],
+    [/\bdip\b|dips/,"dip"],
+    [/overhead press|shoulder press|military|arnold/,"overhead"],
+    [/incline[^.]*press|incline bench/,"incline"],
+    [/bench|chest press|floor press/,"bench"],
+    [/press/,(muscle==="Shoulders"||/delt/.test(muscle||""))?"overhead":"bench"],
+    [/crunch/,"cablecrunch"],
+    [/knee raise|leg raise|toes to bar/,"hangingraise"],
+    [/plank/,"plank"],[/woodchopper|\bchop\b/,"woodchopper"],
+    [/dead bug/,"deadbug"],[/twist|rotation/,"twist"],
+    [/raise/,"lateral"]
+  ];
+  for(var i=0;i<rules.length;i++) if(rules[i][0].test(n)) return rules[i][1];
+  var byMuscle={Chest:"bench","Upper Chest":"incline",Shoulders:"overhead",
+    "Front Delts":"frontraise","Side Delts":"lateral","Rear Delts":"bentfly",
+    Traps:"shrug",Lats:"pulldown",Back:"row","Mid Back":"seatedrow",
+    "Lower Back":"backext",Biceps:"curl",Triceps:"pushdown",
+    Forearms:"wristcurl",Quads:"squat",Hamstrings:"rdl",Glutes:"hipthrust",
+    "Outer Thigh":"abductor","Inner Thigh":"adductor",Calves:"calf",
+    Abs:"cablecrunch",Obliques:"twist",Core:"plank"};
+  return byMuscle[muscle]||"";
+}
+var customPreviewRaf=null, customPreviewStart=0;
+function customPreviewExercise(){
+  var assoc=document.getElementById("customAssoc").value;
+  return { custom:true, day:assoc==="extras"?"extras":assoc,
+    name:document.getElementById("customName").value.trim()||"Your exercise",
+    muscle:document.getElementById("customMuscle").value,
+    pattern:document.getElementById("customTemplate").value||"custom",
+    hl:document.getElementById("customHighlight").value };
+}
+function updateCustomAnimNote(){
+  var note=document.getElementById("customAnimNote");
+  var tpl=document.getElementById("customTemplate").value;
+  if(!tpl){
+    note.textContent="No animation. Your exercise shows a clean card with your cues, like it does today.";
+    return;
+  }
+  var hlSel=document.getElementById("customHighlight");
+  var hlLabel=hlSel.options[hlSel.selectedIndex]
+    ? hlSel.options[hlSel.selectedIndex].textContent : "";
+  note.textContent=(customFormState.suggested?"Suggested from the name. ":"")+
+    customTemplateLabel(tpl)+" template, "+hlLabel.toLowerCase()+
+    " highlighted. Closest match wins, change it anytime.";
+}
+function drawCustomPreviewFrame(ts){
+  var canvas=document.getElementById("customAnimCanvas");
+  if(!canvas) return;
+  var ctx=canvas.getContext("2d");
+  ctx.setTransform(3,0,0,3,0,0);
+  var phase=REDUCED_MOTION?0.65:
+    0.5-0.5*Math.cos((ts-customPreviewStart)/2400*Math.PI*2);
+  drawFigure(ctx,customPreviewExercise(),phase);
+}
+function startCustomPreview(){
+  stopCustomPreview();
+  updateCustomAnimNote();
+  if(REDUCED_MOTION){ drawCustomPreviewFrame(0); return; }
+  customPreviewStart=performance.now();
+  var loop=function(ts){
+    if(!document.getElementById("customSheet").classList.contains("open")){
+      customPreviewRaf=null; return;
+    }
+    drawCustomPreviewFrame(ts);
+    customPreviewRaf=requestAnimationFrame(loop);
+  };
+  customPreviewRaf=requestAnimationFrame(loop);
+}
+function stopCustomPreview(){
+  if(customPreviewRaf!=null) cancelAnimationFrame(customPreviewRaf);
+  customPreviewRaf=null;
+}
+function refreshCustomSuggestion(){
+  if(customFormState.templateTouched) return;
+  var tpl=suggestCustomTemplate(
+    document.getElementById("customName").value,
+    document.getElementById("customMuscle").value,
+    document.getElementById("customEquip").value);
+  document.getElementById("customTemplate").value=tpl;
+  customFormState.suggested=!!tpl;
+}
 function openCustomExerciseForm(opts){
   opts=opts||{};
   var ex=opts.mode==="edit"?exerciseById(opts.exId):null;
   if(opts.mode==="edit" && (!ex||!ex.custom)) return;
   customFormState={ mode:ex?"edit":"add", exId:ex?ex.id:null,
-    context:opts.context||"train", deleteArmed:false };
+    context:opts.context||"train", deleteArmed:false,
+    templateTouched:!!ex, hlTouched:!!ex, suggested:false };
   document.getElementById("customTitle").textContent=
     ex?"Edit your exercise":"Add your own exercise";
   document.getElementById("customSave").textContent=
@@ -6695,15 +6911,25 @@ function openCustomExerciseForm(opts){
   document.getElementById("customSets").value=ex?ex.setsN:3;
   document.getElementById("customReps").value=ex?ex.repsN:10;
   document.getElementById("customCues").value=ex?ex.cues.join("\n"):"";
+  /* Existing customs without a template open on No animation and can
+     pick one up here; new exercises get a name/muscle suggestion. */
+  document.getElementById("customTemplate").value=
+    ex?(ex.pattern==="custom"?"":ex.pattern)
+      :suggestCustomTemplate(opts.prefillName||"","Chest","Bodyweight");
+  customFormState.suggested=!ex&&
+    !!document.getElementById("customTemplate").value;
+  document.getElementById("customHighlight").value=
+    ex?ex.hl:customHlFor("Chest");
   var err=document.getElementById("customError");
   err.hidden=true; err.textContent="";
   playSound("click");
   sixOpenSheet("customSheet");
+  startCustomPreview();
   setTimeout(function(){
     document.getElementById("customName").focus({preventScroll:true});
   },60);
 }
-function closeCustomForm(){ sixCloseSheet("customSheet"); }
+function closeCustomForm(){ stopCustomPreview(); sixCloseSheet("customSheet"); }
 function deleteCustomExercise(id,context){
   var ex=exerciseById(id);
   if(!ex||!ex.custom) return;
@@ -6725,6 +6951,47 @@ function deleteCustomExercise(id,context){
   var muscle=document.getElementById("customMuscle");
   CUSTOM_MUSCLES.forEach(function(m){
     var o=el("option",null,m); o.value=m; muscle.appendChild(o);
+  });
+  var tplSel=document.getElementById("customTemplate");
+  var noneOpt=el("option",null,"No animation"); noneOpt.value="";
+  tplSel.appendChild(noneOpt);
+  CUSTOM_TEMPLATES.forEach(function(group){
+    var og=document.createElement("optgroup"); og.label=group[0];
+    group[1].forEach(function(t){
+      var o=el("option",null,t[1]); o.value=t[0]; og.appendChild(o);
+    });
+    tplSel.appendChild(og);
+  });
+  var hlSel=document.getElementById("customHighlight");
+  CUSTOM_HIGHLIGHTS.forEach(function(h){
+    var o=el("option",null,h[1]); o.value=h[0]; hlSel.appendChild(o);
+  });
+  document.getElementById("customName").addEventListener("input",function(){
+    refreshCustomSuggestion(); updateCustomAnimNote();
+    if(REDUCED_MOTION) drawCustomPreviewFrame(0);
+  });
+  document.getElementById("customMuscle").addEventListener("change",function(){
+    if(!customFormState.hlTouched)
+      hlSel.value=customHlFor(this.value);
+    refreshCustomSuggestion(); updateCustomAnimNote();
+    if(REDUCED_MOTION) drawCustomPreviewFrame(0);
+  });
+  document.getElementById("customEquip").addEventListener("change",function(){
+    refreshCustomSuggestion(); updateCustomAnimNote();
+  });
+  document.getElementById("customAssoc").addEventListener("change",function(){
+    if(REDUCED_MOTION) drawCustomPreviewFrame(0);
+  });
+  tplSel.addEventListener("change",function(){
+    customFormState.templateTouched=true;
+    customFormState.suggested=false;
+    updateCustomAnimNote();
+    if(REDUCED_MOTION) drawCustomPreviewFrame(0);
+  });
+  hlSel.addEventListener("change",function(){
+    customFormState.hlTouched=true;
+    updateCustomAnimNote();
+    if(REDUCED_MOTION) drawCustomPreviewFrame(0);
   });
   function wire(id,context,prefill){
     var btn=document.getElementById(id);
@@ -6805,6 +7072,8 @@ function deleteCustomExercise(id,context){
       muscle:document.getElementById("customMuscle").value,
       equip:document.getElementById("customEquip").value,
       assocDay:document.getElementById("customAssoc").value,
+      pattern:document.getElementById("customTemplate").value||"custom",
+      hl:document.getElementById("customHighlight").value,
       setsN:setsN, repsN:repsN, cues:cues
     });
     if(!ex) return fail("That exercise could not be saved. Check the name and try again.");
