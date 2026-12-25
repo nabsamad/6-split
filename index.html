@@ -1091,6 +1091,58 @@
     font-weight:900; font-size:14px; }
   .swap-line{ display:block; color:var(--sage-strong); font-weight:800; font-size:13px;
     margin-top:2px; }
+
+  /* ---------- v25 bottom-nav branches ---------- */
+  .tab-panel[hidden]{ display:none; }
+  .wrap{ padding-bottom:calc(118px + env(safe-area-inset-bottom,0px)); }
+  .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:65;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:2px;
+    max-width:760px; margin:0 auto;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+    background:var(--toolbar-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);
+    box-shadow:0 -12px 34px rgba(var(--shadow-rgb),.14); }
+  @media (min-width:760px){ .bottom-nav{ border-left:1px solid var(--line);
+    border-right:1px solid var(--line); border-radius:20px 20px 0 0; } }
+  .bottom-nav-btn{ border:0; background:transparent; color:var(--muted);
+    font-family:"Archivo",system-ui,sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:.02em; min-height:54px; border-radius:14px; padding:7px 4px 6px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .bottom-nav-btn svg{ flex:0 0 auto; }
+  .bottom-nav-btn:hover{ color:var(--text); }
+  .bottom-nav-btn[aria-current="page"]{ color:var(--sage-strong); background:var(--sage-tint);
+    box-shadow:inset 0 0 0 1.5px var(--sage); }
+  body.session-open .bottom-nav{ display:none; }
+  /* sticky complete bar rides above the bottom nav, never under it */
+  .complete-bar{ bottom:calc(86px + env(safe-area-inset-bottom,0px)); z-index:66; }
+  .panel-head{ padding:30px 0 4px; }
+  .panel-head h2{ margin:0; font-size:clamp(34px,7vw,54px); font-weight:900;
+    text-transform:uppercase; letter-spacing:-.015em; line-height:1; }
+  .panel-sub{ color:var(--muted); font-size:15.5px; line-height:1.55; margin:12px 0 0; max-width:640px; }
+  .branch-card{ margin-top:24px; border:1px solid var(--line); background:var(--panel);
+    border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); }
+  .branch-card h3{ margin:0; font-size:clamp(20px,4vw,26px); font-weight:900; letter-spacing:-.01em; }
+  .branch-sub{ color:var(--muted); font-size:15px; line-height:1.55; margin:10px 0 0; max-width:620px; }
+  .branch-card .week-sub, .branch-card .week-legend{ color:var(--muted); font-size:15px;
+    line-height:1.6; margin:0; max-width:760px; }
+  .branch-card .week-legend{ margin-top:14px; }
+  .settings-controls{ margin:18px 0 0; }
+  .settings-controls .sound-label{ display:inline !important; }
+  .branch-card .import-open-btn{ margin-top:16px; border:0; background:var(--sage-btn);
+    color:var(--on-sage-btn); font-weight:900; border-radius:999px; padding:12px 24px;
+    min-height:50px; font-size:15px; }
+  .history-card .today-stats{ margin-top:0; }
+  .history-card .history-wrap{ margin-top:20px; }
+  .about-card .about-message{ font-size:clamp(22px,4.5vw,30px); font-weight:900;
+    color:var(--sage-strong); margin:12px 0 0; letter-spacing:-.01em; }
+  .about-card p.lede{ max-width:620px; color:var(--muted); font-size:16px; line-height:1.55; margin:14px 0 0; }
+  #panel-train .toolbar{ margin-top:24px; }
+  #panel-history .trophies{ margin-top:34px; }
+  @media (max-width:560px){
+    .branch-card{ padding:18px; }
+    .panel-head{ padding-top:24px; }
+    .bottom-nav-btn{ font-size:12px; min-height:52px; }
+  }
 </style>
 </head>
 <body>
@@ -1128,38 +1180,18 @@
 })();
 </script>
 <div class="wrap" id="homeView">
+  <div class="tab-panel" id="panel-today" data-tab-panel="today" role="tabpanel" aria-label="Today">
   <header class="hero">
     <div class="hero-top">
       <p class="kicker">6-Day Split</p>
       <p class="home-date" id="homeDate"></p>
-      <div class="header-controls">
-      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound effects on — tap to mute"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg><span class="sound-label">Sound</span></button>
-      <div class="theme-toggle" role="group" aria-label="Theme">
-        <button type="button" data-theme-pref="auto" aria-pressed="true" aria-label="Theme: auto, follow phone setting"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" fill="currentColor"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>Auto</button>
-        <button type="button" data-theme-pref="light" aria-pressed="false" aria-label="Theme: light sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>Light</button>
-        <button type="button" data-theme-pref="dark" aria-pressed="false" aria-label="Theme: dark sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Dark</button>
-      </div>
-      </div>
     </div>
     <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
     <p class="byline">A 6-day <span class="w-push">push</span>, <span class="w-pull">pull</span>, <span class="w-legs">legs</span> &amp; <span class="w-core">core</span> split</p>
     <p class="ladder-line">The slash is a ladder. Every workout is a rung.</p>
-    <p class="lede">Six training days built around legs — push and pull alternating in between, core finisher after any session. Today's rung below follows what you last logged, so there's nothing to remember, rest days never skip a workout, and a partial still counts.</p>
-    <div class="hero-stats">
-      <span class="stat"><b>6 days</b> · 1 rest day</span>
-      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
-      <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 11 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 12 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · 5 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · 13 optional add-ons</span>
-    </div>
-    <div class="progress-row" aria-live="polite">
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-label" id="progressLabel">0 / 39 done</span>
-    </div>
   </header>
 
+  </header>
   <section class="today" id="todaySection" data-day="push" aria-labelledby="todayTitle">
     <p class="rung-kicker">Today's rung</p>
     <div class="today-head">
@@ -1204,35 +1236,10 @@
       <button class="btn undo-today" id="undoTodayBtn" type="button">Undo workout</button>
       <button class="btn" id="cancelEditBtn" type="button" hidden>Cancel edit</button>
     </div>
-    <div class="today-stats">
-      <div class="tstat"><div class="num" id="statStreak">0</div><div class="lbl">Current streak</div></div>
-      <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
-      <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts finished</div></div>
-      <button class="tstat" type="button" id="statTrophiesBtn" aria-label="View your trophy case"><div class="num" id="statTrophies">0</div><div class="lbl">Awards earned</div></button>
-    </div>
-    <div class="history-wrap">
-      <div class="history-head">
-        <h3>Last 14 days</h3>
-        <span class="spacer"></span>
-        <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
-      </div>
-      <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
-      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, adjust sets / reps where you deviated from the plan, and log it where it belongs — your streak, awards, and today's suggested workout rebuild around it right away. Tap a completed day to see its exercises and actual sets / reps, replace it, or remove it. The ringed day is today.</p>
-    </div>
     <div class="today-actions">
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
     </div>
   </section>
-
-  <div class="install-hint" id="installHint" hidden>
-    <span class="ih-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 18.5h.01"/></svg></span>
-    <div class="ih-text">
-      <b>Install the app</b>
-      <span id="installHintText">Put 6/SPLIT on your home screen for full-screen, one-tap access at the gym. It takes a few seconds — a link can't install itself, so here's the button.</span>
-    </div>
-    <button class="install-btn" id="installBtn" type="button">Install the app</button>
-    <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
-  </div>
 
   <section class="founding-card" id="foundingAfterWorkout" data-founding-card data-source="after_workout" aria-labelledby="foundingAfterTitle" hidden>
     <button class="founding-dismiss" type="button" data-founding-dismiss aria-label="Dismiss founding list card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1251,7 +1258,6 @@
 
   <section class="week" aria-labelledby="weekTitle">
     <h2 id="weekTitle">The Rotation</h2>
-    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days so the upper body is never asked to do the same job two days running. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week — it never changes the rotation.</p>
     <p class="week-current" id="weekCurrent"></p>
     <div class="week-grid">
       <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 1</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
@@ -1262,22 +1268,20 @@
       <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 6</span><span class="focus">Pull / Legs</span><span class="note">Pull, or a third legs day</span></button>
       <div class="week-day rest"><span class="wd">Anytime</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep — the rotation waits for you</span></div>
     </div>
+  </section>
+
+  </section>
+  </div>
+  <div class="tab-panel" id="panel-train" data-tab-panel="train" role="tabpanel" aria-label="Train" hidden>
+  <div class="panel-head">
+    <p class="rung-kicker">The plan</p>
+    <h2>Train</h2>
+    <p class="panel-sub">Push, pull, legs, core finisher and extras. Browse the exercises, tap one for the animated demo and form cues. Browsing never changes today's suggested workout.</p>
+  </div>
+  <section class="branch-card" aria-label="How the rotation works">
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days so the upper body is never asked to do the same job two days running. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week — it never changes the rotation.</p>
     <p class="week-legend">Tap a step to browse its exercises — browsing never changes today's suggested workout. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
   </section>
-
-  <section class="trophies" id="trophyCase" aria-labelledby="trophyTitle">
-    <h2 id="trophyTitle">Trophy Case</h2>
-    <p class="trophies-sub">Finish a workout to earn awards and grow your streak. Train six days, rest one — a single rest day never breaks the chain, so the split and the streak work together.</p>
-    <div class="next-award" id="nextAward" hidden>
-      <div class="na-text"><b id="nextAwardTitle"></b><span id="nextAwardText"></span></div>
-      <div class="na-bar">
-        <div class="progress-track"><div class="na-fill" id="nextAwardFill"></div></div>
-      </div>
-    </div>
-    <div class="badge-grid" id="badgeGrid"></div>
-    <p class="history-line" id="historyLine"></p>
-  </section>
-
   <div class="toolbar">
     <div class="toolbar-inner">
       <div class="tabs" role="tablist" aria-label="Filter by day">
@@ -1309,6 +1313,43 @@
     <button id="clearFilters" type="button">Clear filters</button>
   </div>
 
+  </div>
+  <div class="tab-panel" id="panel-history" data-tab-panel="history" role="tabpanel" aria-label="History" hidden>
+  <div class="panel-head">
+    <p class="rung-kicker">Proof of climb</p>
+    <h2>History</h2>
+    <p class="panel-sub">Streak, last 14 days, trophy case. Forgot to track a session? Log it backdated, partial counts, rest never breaks the chain.</p>
+  </div>
+  <section class="branch-card history-card" aria-label="Streak and recent days">
+    <div class="today-stats">
+      <div class="tstat"><div class="num" id="statStreak">0</div><div class="lbl">Current streak</div></div>
+      <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
+      <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts finished</div></div>
+      <button class="tstat" type="button" id="statTrophiesBtn" aria-label="View your trophy case"><div class="num" id="statTrophies">0</div><div class="lbl">Awards earned</div></button>
+    </div>
+    <div class="history-wrap">
+      <div class="history-head">
+        <h3>Last 14 days</h3>
+        <span class="spacer"></span>
+        <button class="log-past-btn" id="logPastBtn" type="button">+ Log a past workout</button>
+      </div>
+      <div class="history-strip" id="historyStrip" aria-label="Workout history, last 14 days"></div>
+      <p class="history-hint">Trained yesterday but forgot to track it? Tap that day, uncheck anything you skipped, adjust sets / reps where you deviated from the plan, and log it where it belongs — your streak, awards, and today's suggested workout rebuild around it right away. Tap a completed day to see its exercises and actual sets / reps, replace it, or remove it. The ringed day is today.</p>
+    </div>
+  </section>
+  <section class="trophies" id="trophyCase" aria-labelledby="trophyTitle">
+    <h2 id="trophyTitle">Trophy Case</h2>
+    <p class="trophies-sub">Finish a workout to earn awards and grow your streak. Train six days, rest one — a single rest day never breaks the chain, so the split and the streak work together.</p>
+    <div class="next-award" id="nextAward" hidden>
+      <div class="na-text"><b id="nextAwardTitle"></b><span id="nextAwardText"></span></div>
+      <div class="na-bar">
+        <div class="progress-track"><div class="na-fill" id="nextAwardFill"></div></div>
+      </div>
+    </div>
+    <div class="badge-grid" id="badgeGrid"></div>
+    <p class="history-line" id="historyLine"></p>
+  </section>
+
   <section class="import-card" aria-labelledby="importCardTitle">
     <p class="founding-kicker">Bring your history</p>
     <h2 id="importCardTitle">Screenshot the mess. We sort the split.</h2>
@@ -1316,6 +1357,57 @@
     <button class="import-open-btn" id="importCardBtn" type="button">Import a screenshot</button>
   </section>
 
+  </div>
+  <div class="tab-panel" id="panel-more" data-tab-panel="more" role="tabpanel" aria-label="More" hidden>
+  <div class="panel-head">
+    <p class="rung-kicker">Settings and story</p>
+    <h2>More</h2>
+  </div>
+  <section class="branch-card" aria-labelledby="settingsTitle">
+    <h3 id="settingsTitle">Settings</h3>
+    <p class="branch-sub">Sound for check-off ticks and the trophy chime. Theme follows your phone on Auto, or lock light or dark sage.</p>
+      <div class="header-controls settings-controls">
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound effects on — tap to mute"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg><span class="sound-label">Sound</span></button>
+      <div class="theme-toggle" role="group" aria-label="Theme">
+        <button type="button" data-theme-pref="auto" aria-pressed="true" aria-label="Theme: auto, follow phone setting"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" fill="currentColor"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>Auto</button>
+        <button type="button" data-theme-pref="light" aria-pressed="false" aria-label="Theme: light sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>Light</button>
+        <button type="button" data-theme-pref="dark" aria-pressed="false" aria-label="Theme: dark sage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Dark</button>
+      </div>
+      </div>
+  </section>
+  <section class="branch-card" aria-labelledby="moreImportTitle">
+    <h3 id="moreImportTitle">Bring your history</h3>
+    <p class="branch-sub">Screenshot the mess. We sort the split. Old notes or another tracker, imported once, confirmed by you before anything saves. The image is read on this device, never stored.</p>
+    <button class="import-open-btn" id="importMoreBtn" type="button">Import a screenshot</button>
+  </section>
+  <div class="install-hint" id="installHint" hidden>
+    <span class="ih-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 18.5h.01"/></svg></span>
+    <div class="ih-text">
+      <b>Install the app</b>
+      <span id="installHintText">Put 6/SPLIT on your home screen for full-screen, one-tap access at the gym. It takes a few seconds — a link can't install itself, so here's the button.</span>
+    </div>
+    <button class="install-btn" id="installBtn" type="button">Install the app</button>
+    <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
+  </div>
+
+  <section class="branch-card about-card" aria-labelledby="aboutTitle">
+    <h3 id="aboutTitle">About the ladder</h3>
+    <p class="about-message">Climb at your pace.</p>
+    <p class="lede">Six training days built around legs — push and pull alternating in between, core finisher after any session. Today's rung below follows what you last logged, so there's nothing to remember, rest days never skip a workout, and a partial still counts.</p>
+    <div class="hero-stats">
+      <span class="stat"><b>6 days</b> · 1 rest day</span>
+      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
+      <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 11 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 12 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · 5 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · 13 optional add-ons</span>
+    </div>
+    <div class="progress-row" aria-live="polite">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">0 / 39 done</span>
+    </div>
+  </section>
   <section class="founding-card" id="foundingFooter" data-founding-card data-source="footer" aria-labelledby="foundingFooterTitle">
     <div class="founding-rungs" aria-hidden="true"><span class="r-legs"></span><span class="r-pull"></span><span class="r-push"></span></div>
     <p class="founding-kicker">Founding list</p>
@@ -1334,7 +1426,27 @@
     <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscle on each figure shows the primary target and pulses brightest at peak contraction, easing off as the muscle stretches. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Anonymous usage stats (for example, that a workout was completed — never your email or exercise details) help improve 6/SPLIT; until analytics is activated they stay queued on this device only, and Do Not Track is respected.</p>
   </footer>
+  </div>
 </div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Main">
+  <button class="bottom-nav-btn" type="button" data-nav-tab="today" aria-current="page">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20h9M8 14h9M11 8h9M14 2.5 10 21.5" stroke-linejoin="round"/></svg>
+    <span>Today</span>
+  </button>
+  <button class="bottom-nav-btn" type="button" data-nav-tab="train">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+    <span>Train</span>
+  </button>
+  <button class="bottom-nav-btn" type="button" data-nav-tab="history">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 9.5h16M8 2.8V6M16 2.8V6"/></svg>
+    <span>History</span>
+  </button>
+  <button class="bottom-nav-btn" type="button" data-nav-tab="more">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+    <span>More</span>
+  </button>
+</nav>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet">
@@ -1718,7 +1830,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v24";
+    p.app_version="v25";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3864,6 +3976,7 @@ function closeSessionView(){
 function minimizeWorkout(){
   playSound("click");
   closeSessionView();
+  if(window.sixShowTab) sixShowTab("today",{scroll:false});
   document.getElementById("todaySection")
     .scrollIntoView({behavior:"smooth",block:"start"});
   if(state.workout)
@@ -6185,6 +6298,106 @@ document.getElementById("importLinkBtn").addEventListener("click",openShot);
 var importCardBtn=document.getElementById("importCardBtn");
 if(importCardBtn) importCardBtn.addEventListener("click",openShot);
 renderV24Home();
+
+/* ---------- v25 bottom-nav branches ----------
+   Hybrid IA: Today is the one-screen daily job; Train / History / More
+   are branches. Voice, screenshot import and reroute stay sheets over
+   the current tab; the session stays a focused screen (nav hidden via
+   body.session-open, synced below). Hash deep-links: #today #train
+   #history #more. Scroll position is kept per tab. */
+(function(){
+  "use strict";
+  var TABS=["today","train","history","more"];
+  var current="today";
+  var scrollPos={today:0,train:0,history:0,more:0};
+  var panels={}, buttons={};
+  TABS.forEach(function(t){
+    panels[t]=document.getElementById("panel-"+t);
+    buttons[t]=document.querySelector('[data-nav-tab="'+t+'"]');
+  });
+  function tabFromHash(){
+    var h=(location.hash||"").replace(/^#/,"").toLowerCase();
+    return TABS.indexOf(h)>=0 ? h : null;
+  }
+  function showTab(tab, opts){
+    opts=opts||{};
+    if(TABS.indexOf(tab)<0) tab="today";
+    if(tab!==current) scrollPos[current]=window.scrollY||window.pageYOffset||0;
+    current=tab;
+    TABS.forEach(function(t){
+      if(panels[t]) panels[t].hidden = (t!==tab);
+      if(buttons[t]){
+        if(t===tab) buttons[t].setAttribute("aria-current","page");
+        else buttons[t].removeAttribute("aria-current");
+      }
+    });
+    document.body.dataset.tab=tab;
+    if(opts.hash!==false){
+      var target="#"+tab;
+      if(location.hash!==target){
+        try{ history.pushState({sixTab:tab},"",target); }
+        catch(e){ location.hash=target; }
+      }
+    }
+    if(opts.scrollTo){
+      var el=document.getElementById(opts.scrollTo);
+      if(el){ el.scrollIntoView({behavior:opts.smooth===false?"auto":"smooth",block:"start"}); }
+      else window.scrollTo(0,scrollPos[tab]||0);
+    } else if(opts.scroll!==false){
+      window.scrollTo(0,scrollPos[tab]||0);
+    }
+    if(opts.track!==false && window.sixTrack) sixTrack("tab_viewed",{tab:tab});
+    /* let the sticky complete-bar observer re-evaluate for this tab */
+    try{ window.dispatchEvent(new Event("scroll")); }catch(e){}
+    return tab;
+  }
+  window.sixShowTab=showTab;
+  window.sixCurrentTab=function(){ return current; };
+  TABS.forEach(function(t){
+    if(buttons[t]) buttons[t].addEventListener("click",function(){
+      if(t===current){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+      showTab(t);
+    });
+  });
+  window.addEventListener("hashchange",function(){
+    var t=tabFromHash();
+    if(t && t!==current) showTab(t,{hash:false});
+  });
+  window.addEventListener("popstate",function(){
+    var t=tabFromHash()||"today";
+    if(t!==current) showTab(t,{hash:false});
+  });
+  /* cross-tab jumps that used to scroll within one long page */
+  document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
+    card.addEventListener("click",function(){
+      showTab("train",{scrollTo:"day-"+card.dataset.goto});
+    });
+  });
+  ["statTrophiesBtn","celTrophies"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b) b.addEventListener("click",function(){
+      showTab("history",{scrollTo:"trophyCase"});
+    });
+  });
+  var importMore=document.getElementById("importMoreBtn");
+  if(importMore) importMore.addEventListener("click",function(){
+    var b=document.getElementById("importCardBtn");
+    if(b) b.click();
+  });
+  /* hide nav while the focused session screen is open */
+  var sessionView=document.getElementById("sessionView");
+  function syncSessionNav(){
+    document.body.classList.toggle("session-open",
+      !!(sessionView && !sessionView.hidden));
+  }
+  if(sessionView && window.MutationObserver){
+    new MutationObserver(syncSessionNav)
+      .observe(sessionView,{attributes:true,attributeFilter:["hidden"]});
+  }
+  syncSessionNav();
+  /* initial tab from hash (deep link), tracked once */
+  showTab(tabFromHash()||"today",{hash:false,scroll:false});
+})();
 
 applyFilters();
 refreshProgress();
