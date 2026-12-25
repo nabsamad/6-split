@@ -145,8 +145,8 @@
   .hero h1 .ladder-slash{ display:inline-block; width:.36em; height:.72em;
     vertical-align:baseline; margin:0 .015em; }
   .hero h1 .ladder-slash polygon{ fill:var(--sage); }
-  .hero .ladder-line{ font-size:clamp(16px,2.2vw,18px); font-weight:600;
-    color:var(--sage-strong); letter-spacing:-.005em; line-height:1.45; margin:10px 0 0; }
+  .hero .ladder-line{ font-size:clamp(15.5px,2vw,17px); font-weight:500;
+    color:var(--muted); letter-spacing:-.005em; line-height:1.55; margin:12px 0 0; max-width:620px; }
   .hero h1 .w-push{ color:var(--push); }
   .hero h1 .w-pull{ color:var(--pull); }
   .hero h1 .w-legs{ color:var(--legs); }
@@ -1343,8 +1343,8 @@
       <p class="home-date" id="homeDate"></p>
     </div>
     <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
-    <p class="byline">Push. Pull. Legs. Know today&rsquo;s rung.</p>
-    <p class="ladder-line">The slash is a ladder. Every workout is a rung. Log what actually happened &mdash; partial counts, rest never breaks the chain, no timer.</p>
+    <p class="byline"><span class="w-push">Push.</span> <span class="w-pull">Pull.</span> <span class="w-legs">Legs.</span> Know today&rsquo;s rung.</p>
+    <p class="ladder-line">The slash is a ladder. Every workout is a rung &mdash; log what actually happened. Partial counts, rest never breaks the chain, no timer.</p>
     <p class="hero-personal" id="heroPersonal" hidden></p>
   </header>
   <div id="onboardingMount"></div>
@@ -2083,7 +2083,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v31";
+    p.app_version="v32";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
