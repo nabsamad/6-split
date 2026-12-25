@@ -1312,6 +1312,11 @@
     height:100%; display:block; }
   .custom-anim-note{ margin:0; color:var(--muted); font-size:13.5px;
     line-height:1.5; font-weight:700; }
+  .custom-template-suggest{ margin-top:10px; min-height:44px;
+    border:1px solid var(--sage); border-radius:999px; padding:9px 16px;
+    background:var(--sage-tint); color:var(--sage-strong);
+    font-weight:900; font-size:13.5px; text-align:left; }
+  .custom-template-suggest[hidden]{ display:none; }
   @media (max-width:560px){ .custom-anim-grid{ grid-template-columns:1fr; } }
   .sheet-custom-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
   .parse-add .add-custom-btn{ min-height:44px; padding:8px 14px; }
@@ -2106,6 +2111,7 @@
             <canvas id="customAnimCanvas" width="720" height="540" aria-label="Animation preview"></canvas>
           </div>
           <p class="custom-anim-note" id="customAnimNote" role="status"></p>
+          <button class="custom-template-suggest" id="customTemplateSuggest" type="button" hidden></button>
         </div>
         <div class="custom-field full">
           <label for="customCues">Your cues / notes (optional, one per line)</label>
@@ -2230,7 +2236,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v34";
+    p.app_version="v35";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -8303,7 +8309,7 @@ function suggestCustomTemplate(name,muscle,equip){
     [/pull ?up|chin ?up/,"pullup"],
     [/straight ?arm/,"straightarm"],
     [/face pull/,"facepull"],
-    [/pull ?down|pulldown/,"pulldown"],
+    [/pull ?down|pulldown|lat pull|seated cable pull/,"pulldown"],
     [/t ?bar row/,"tbar"],
     [/seated row|cable row/,"seatedrow"],[/row/,"row"],
     [/hammer/,"hammer"],[/incline[^.]*curl|curl[^.]*incline/,"inclinecurl"],
@@ -8348,9 +8354,32 @@ function customPreviewExercise(){
     pattern:document.getElementById("customTemplate").value||"custom",
     hl:document.getElementById("customHighlight").value };
 }
+function customSuggestedTemplate(){
+  return suggestCustomTemplate(
+    document.getElementById("customName").value,
+    document.getElementById("customMuscle").value,
+    document.getElementById("customEquip").value);
+}
 function updateCustomAnimNote(){
   var note=document.getElementById("customAnimNote");
   var tpl=document.getElementById("customTemplate").value;
+  var offer=document.getElementById("customTemplateSuggest");
+  if(offer){
+    var sugTpl=customSuggestedTemplate();
+    var sugHl=customHlFor(document.getElementById("customMuscle").value);
+    var hlNow=document.getElementById("customHighlight").value;
+    var differs=sugTpl && (sugTpl!==tpl || sugHl!==hlNow);
+    offer.hidden=!differs;
+    if(differs){
+      var hlOpt=document.querySelector(
+        '#customHighlight option[value="'+sugHl+'"]');
+      offer.textContent="Use suggested template: "+
+        customTemplateLabel(sugTpl)+
+        (hlOpt?" \u00B7 "+hlOpt.textContent.toLowerCase()+" highlighted":"");
+      offer.dataset.template=sugTpl;
+      offer.dataset.highlight=sugHl;
+    }
+  }
   if(!tpl){
     note.textContent="No animation. Your exercise shows a clean card with your cues, like it does today.";
     return;
@@ -8584,6 +8613,18 @@ function deleteCustomExercise(id,context){
   document.getElementById("customAssoc").addEventListener("change",function(){
     if(REDUCED_MOTION) drawCustomPreviewFrame(0);
   });
+  document.getElementById("customTemplateSuggest")
+    .addEventListener("click",function(){
+      if(!this.dataset.template) return;
+      tplSel.value=this.dataset.template;
+      if(this.dataset.highlight) hlSel.value=this.dataset.highlight;
+      customFormState.templateTouched=false;
+      customFormState.hlTouched=false;
+      customFormState.suggested=true;
+      playSound("check");
+      updateCustomAnimNote();
+      if(REDUCED_MOTION) drawCustomPreviewFrame(0);
+    });
   tplSel.addEventListener("change",function(){
     customFormState.templateTouched=true;
     customFormState.suggested=false;
