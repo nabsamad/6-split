@@ -1560,8 +1560,13 @@
     <p class="panel-sub">Push, pull, legs, core finisher and extras. Browse the exercises, tap one for the animated demo and form cues. Browsing never changes today's suggested workout.</p>
   </div>
   <section class="branch-card" aria-label="How the rotation works">
-    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days so the upper body is never asked to do the same job two days running. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week — it never changes the rotation.</p>
-    <p class="week-legend">Tap a step to browse its exercises — browsing never changes today's suggested workout. Exercises tagged <b>Added</b> are new staples filling gaps in the original split; everything else is exactly as written. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days. Some fatigue is shared across days — rear delts, traps, grip and spinal erectors overlap — so alternate choices and partial days are built in, not failures. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week, picking 2–3 core exercises and rotating them — it never changes the rotation.</p>
+    <p class="week-legend">Tap a step to browse its exercises — browsing never changes today's suggested workout. Exercises marked <b>Alternate — pick one</b> share one slot: choose either, both is bonus, neither choice is punished. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
+  </section>
+
+  <section class="branch-card" aria-label="Effort, rest and progression">
+    <p class="week-sub"><b>How hard, how long, how to progress.</b> Warm up with 2–4 ramp sets on your first compound, one feeder set on later compounds, none needed on isolation. Most working sets end with <b>0–3 reps in reserve</b> (compounds 1–3, isolation 0–2; beginners keep 2–3 while form settles). Rest about <b>2–3 minutes</b> on compounds and <b>60–90 seconds</b> on isolation — guidance, not a timer: go when breathing and performance are back. Hit the top of a rep range clean on every set, then add a rep or the smallest load. Alternate slots are pick-one choices, core is pick 2–3 and rotate, and a partial still counts. Sharp pain means stop that exercise.</p>
+    <p class="week-legend">Evidence frame: ACSM Position Stand 2026, <i>Medicine &amp; Science in Sports &amp; Exercise</i>; Schoenfeld et al. 2017 and 2019, <i>Journal of Sports Sciences</i>; Robinson et al. 2024, <i>Sports Medicine</i> (effort near failure); Nunes et al. 2021, <i>European Journal of Sport Science</i> (exercise order).</p>
   </section>
   <div class="train-add-row">
     <button class="add-custom-btn" id="addCustomTrainBtn" type="button">+ Add your own exercise</button>
@@ -1690,15 +1695,15 @@
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
-      <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 11 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 12 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · 5 exercises</span>
-      <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · <span id="extrasStatCount">15 optional add-ons</span></span>
+      <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 9 exercises</span>
+      <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 slots</span>
+      <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 11 slots</span>
+      <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · pick 2–3 of 5</span>
+      <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · <span id="extrasStatCount">14 optional add-ons</span></span>
     </div>
     <div class="progress-row" aria-live="polite">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-label" id="progressLabel">0 / 39 done</span>
+      <span class="progress-label" id="progressLabel">0 / 34 slots done</span>
     </div>
   </section>
   <section class="founding-card" id="foundingFooter" data-founding-card data-source="footer" aria-labelledby="foundingFooterTitle">
@@ -1716,7 +1721,7 @@
   </section>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscles on each figure show the target muscles and pulse brightest at peak contraction, easing off as they stretch. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form, warm up first, and adjust the weight so the last reps are challenging but clean. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 2–4 ramp sets on your first compound, one feeder set on later compounds, none needed on isolation. Most working sets should end with about 0–3 reps in reserve — compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Custom exercises you add also stay on this device. Anonymous usage stats (for example, that a workout was completed — never your email, exercise names, or exercise details) help improve 6/SPLIT; until analytics is activated they stay queued on this device only, and Do Not Track is respected.</p>
   </footer>
   </div>
@@ -1971,7 +1976,7 @@
     </button>
     <p class="v24-status" id="voiceStatus" role="status" aria-live="polite" hidden></p>
     <label class="v24-label" for="voiceText">What happened</label>
-    <textarea class="v24-text" id="voiceText" rows="4" placeholder="Push day, bench three by ten, overhead press done, skipped shrugs, cable fly partial"></textarea>
+    <textarea class="v24-text" id="voiceText" rows="4" placeholder="Push day, bench three by ten, overhead press done, skipped dips, cable fly partial"></textarea>
     <p class="v24-hint" id="voiceHint">No mic button here? Tap the box and use your keyboard's dictation mic — it works the same. Or just type it. Try "yesterday, legs, squats 4 by 8, RDLs done, skipped leg extension".</p>
     <div class="v24-actions">
       <button class="btn primary-v24" id="voiceParseBtn" type="button">Sort it into a rung</button>
@@ -2236,7 +2241,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v37";
+    p.app_version="v38";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2417,126 +2422,128 @@ function dayHl(dayKey){ var d=DAYS[dayKey]||DAYS.mixed; return isDarkTheme()&&d.
    grip in rows or core bracing in squats stay unhighlighted so the
    one-color figure stays readable. */
 var EXERCISES = [
- /* ---- PUSH ---- */
- {day:"push", name:"Push-Up (Warm-Up)", sets:"5 × 20", muscle:"Chest", equip:"Bodyweight", pattern:"pushup", hl:"chest",
-  cues:["Hands under your shoulders, body in one straight line from head to heels, core braced.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Press the floor away and fully lock out each rep."]},
- {day:"push", name:"Flat Bench Press", option:"Barbell or dumbbell — alternate days", sets:"3 × 10", muscle:"Chest", equip:"Barbell / Dumbbell", pattern:"bench", hl:"chest",
-  cues:["Shoulder blades pinched into the bench, feet planted hard.","Lower the bar or dumbbells to mid-chest with forearms vertical.","Press up and slightly back, keeping your wrists stacked over your elbows."]},
- {day:"push", name:"Seated / Standing Shoulder Press", option:"Overhead press · seated or standing · barbell or dumbbell", sets:"3 × 10", muscle:"Shoulders", equip:"Barbell / Dumbbell", pattern:"overhead", hl:"shoulders",
-  cues:["Brace your core (and squeeze your glutes standing) so your back doesn't arch.","Press overhead until your arms are straight, biceps by your ears.","Lower under control to chin height each rep."]},
- {day:"push", name:"Cable Crossover", option:"High pulleys, as shown", sets:"3 × 10", muscle:"Chest", equip:"Cable", pattern:"crossover", hl:"chest",
-  cues:["Slight bend in the elbows, locked in for the whole set.","Sweep your hands together in a wide arc, like hugging a barrel.","Squeeze your chest hard where the handles meet, then stretch slowly."]},
- {day:"push", name:"Incline Barbell Bench Press", sets:"3 × 10", muscle:"Upper Chest", equip:"Barbell", pattern:"incline", hl:"chest",
-  cues:["Bench at roughly 30° — steeper turns it into a shoulder press.","Touch the bar to your upper chest, just below the collarbone.","Keep elbows under the bar and press up and slightly back."]},
- {day:"push", name:"Side Lateral Raise", option:"Cable or dumbbell — your preference", sets:"3 × 10–12", muscle:"Side Delts", equip:"Cable / Dumbbell", pattern:"lateral", hl:"shoulders",
-  cues:["Slight bend in the elbows; lead with your elbows, not your hands.","Raise only to shoulder height — higher recruits traps.","Lower slowly; the way down builds the cap."]},
- {day:"push", name:"Triceps Pushdown", option:"Rope or straight bar", sets:"3 × 10–12", muscle:"Triceps", equip:"Cable", pattern:"pushdown", hl:"triceps",
-  cues:["Elbows pinned to your sides — only the forearms move.","Push down until your arms are fully straight and squeeze.","Let the weight rise slowly without your elbows drifting forward."]},
- {day:"push", name:"Overhead Triceps Extension", option:"Dumbbell or cable, as shown", sets:"3 × 10–12", muscle:"Triceps", equip:"Dumbbell / Cable", pattern:"triext", hl:"triceps",
-  cues:["Upper arms stay still, pointing up beside your ears.","Lower behind your head for a deep stretch in the long head.","Extend fully without flaring your elbows out."]},
- {day:"push", name:"Reverse Fly", option:"Machine", sets:"3 × 10", muscle:"Rear Delts", equip:"Machine", pattern:"revfly", hl:"shoulders",
-  cues:["Chest glued to the pad, slight bend in the elbows, shoulders down.","Open your arms wide until they are in line with your torso, squeezing your rear delts.","Don't shrug or let the stack slam — control the return."]},
- {day:"push", name:"Shrugs", sets:"3 × 10–12", muscle:"Traps", equip:"Dumbbell / Barbell", pattern:"shrug", hl:"traps",
-  cues:["Shrug straight up toward your ears — no rolling the shoulders.","Pause and squeeze at the top for a full second.","Use straps if your grip gives out before your traps do."]},
- {day:"push", name:"Dip", option:"Parallel bars · add weight when bodyweight gets easy", sets:"3 × 8–12", muscle:"Chest / Triceps", equip:"Bodyweight", pattern:"dip", hl:"chesttriceps", added:true,
+ /* ---- PUSH — 9 exercises ---- */
+ {day:"push", id:0, name:"Push-Up (Warm-Up)", option:"Volume primer — leave reps in reserve, stop every set clean so bench stays strong", sets:"4 × 15–20", muscle:"Chest", equip:"Bodyweight", pattern:"pushup", hl:"chest",
+  cues:["Hands slightly wider than your shoulders, body in one straight line, ribs down and glutes tight.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Press the floor away to lockout. Four primer sets, split across your warm-up if you like — leave reps in reserve and stop each set clean so bench is not wrecked."]},
+ {day:"push", id:1, name:"Flat Bench Press", option:"Barbell or dumbbell — alternate days", sets:"3 × 6–10", muscle:"Chest", equip:"Barbell / Dumbbell", pattern:"bench", hl:"chest",
+  cues:["Retract and depress your shoulder blades into the bench, feet planted and driving into the floor. Use safeties or a spotter for heavy sets.","Lower the bar or dumbbells to your mid-to-lower sternum with forearms vertical.","Press up and slightly back, wrists stacked over elbows."]},
+ {day:"push", id:4, name:"Incline Barbell Bench Press", sets:"3 × 8–10", muscle:"Upper Chest", equip:"Barbell", pattern:"incline", hl:"chest",
+  cues:["Bench at roughly 30° — steeper turns it into a shoulder press.","Touch the bar to your upper sternum, elbows 45–60° from your torso — not up by your collarbone.","Keep elbows under the bar and press up and slightly back."]},
+ {day:"push", id:2, name:"Seated / Standing Shoulder Press", option:"Overhead press · seated or standing · alternate order with incline across Push days", sets:"3 × 8–10", muscle:"Shoulders", equip:"Barbell / Dumbbell", pattern:"overhead", hl:"shoulders",
+  cues:["Brace your core and squeeze your glutes standing so your ribs stay down and your back does not arch.","Press overhead to straight arms, moving your head through once the weight passes your face.","Lower under control to about chin height each rep."]},
+ {day:"push", id:10, name:"Dip", option:"Parallel bars · assisted until clean, add weight when bodyweight gets easy", sets:"3 × 8–12", muscle:"Chest / Triceps", equip:"Bodyweight", pattern:"dip", hl:"chesttriceps", added:true,
   cues:["Lean slightly forward for chest, stay upright for triceps.","Lower until your upper arms are about parallel to the floor — stop sooner if your shoulders complain.","Lock out fully at the top without shrugging."]},
- /* ---- PULL ---- */
- {day:"pull", name:"Back Extension", sets:"3 × 8–10", muscle:"Lower Back / Glutes", equip:"Hyperextension Bench", pattern:"backext", hl:"lowerbackglutes",
-  cues:["Pad just below your hip crease; hinge from the hips, not the waist, with a neutral spine.","Rise until your body is in one straight line — no higher.","Squeeze your glutes at the top of every rep."]},
- {day:"pull", name:"Seated Row", sets:"3 × 8", muscle:"Mid Back", equip:"Cable", pattern:"seatedrow", hl:"back",
-  cues:["Sit tall, chest up, shoulders down away from your ears.","Pull the handle to your stomach and pinch your shoulder blades.","Reach forward for a stretch without rounding your back."]},
- {day:"pull", name:"Lat Pulldown", option:"Long bar or V-bar", sets:"3 × 8–10", muscle:"Lats", equip:"Cable", pattern:"pulldown", hl:"lats",
-  cues:["Start by pulling your shoulder blades down, then bend the elbows.","Bring the bar or V-bar handle to your upper chest, elbows driving down and back.","Control the bar all the way up to a full stretch."]},
- {day:"pull", name:"Pull-Up", option:"Overhand grip", sets:"5 × 10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
-  cues:["Full hang at the bottom, chin clearly over the bar at the top.","Think elbows down to your ribs, not just pulling with your arms.","No swinging — strict reps build the back."]},
- {day:"pull", name:"Deadlift or Romanian Deadlift", option:"Choose one · barbell or dumbbell", sets:"3 × 8–10", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"posteriorchain",
-  cues:["Deadlift: set up with the weight on the floor each rep, chest up, push the floor away.","Romanian deadlift: start standing and hinge your hips back, weight skimming your legs.","Either way, brace hard with a flat back — lower back, glutes and hamstrings share the work — and finish standing tall."]},
- {day:"pull", name:"Barbell or Dumbbell Row", sets:"3 × 10", muscle:"Back", equip:"Barbell / Dumbbell", pattern:"row", hl:"back",
-  cues:["Hinge to about 45°, brace hard, and stay there.","Row the weight to your lower ribs, elbows skimming your sides.","Lower to straight arms without your torso bobbing."]},
- {day:"pull", name:"T-Bar Row", sets:"3 × 10", muscle:"Mid Back", equip:"Barbell / Machine", pattern:"tbar", hl:"back",
-  cues:["Chest up, hips back, neutral grip on the handle.","Pull into your stomach and squeeze the middle of your back.","Keep your torso angle fixed — no heaving the weight up."]},
- {day:"pull", name:"Biceps Curl", option:"Barbell (close or normal grip) or dumbbell", sets:"4 × 10–12", muscle:"Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"biceps",
-  cues:["Elbows stay at your sides — no swinging from the hips.","Curl all the way up and squeeze for a beat.","Lower slowly to fully straight arms."]},
- {day:"pull", name:"Hammer Curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
-  cues:["Neutral grip the whole way, thumbs pointing up.","Keep your wrists straight and elbows tucked.","Control the negative — don't just drop the dumbbells."]},
- {day:"pull", name:"Face Pull", option:"Rope attachment, cable at face height", sets:"3 × 12–15", muscle:"Rear Delts / Upper Back", equip:"Cable", pattern:"facepull", hl:"reardeltsupperback", added:true,
-  cues:["Pull the rope toward your face, hands splitting apart at the end.","Elbows stay high, finishing in a double-biceps pose.","Light weight, perfect reps — this one is for shoulder health and posture."]},
- {day:"pull", name:"Incline Dumbbell Curl", option:"Bench at 45–60°", sets:"3 × 10–12", muscle:"Biceps", equip:"Dumbbell", pattern:"inclinecurl", hl:"biceps", added:true,
+ {day:"push", id:5, name:"Side Lateral Raise", option:"Cable or dumbbell — your preference", sets:"4 × 12–15", muscle:"Side Delts", equip:"Cable / Dumbbell", pattern:"lateral", hl:"shoulders",
+  cues:["Slight bend in the elbows; lead with your elbows in the scapular plane, slightly in front of your body.","Raise to about shoulder height and pause — no shrugging the weight up.","Lower slowly; the controlled way down builds the cap."]},
+ {day:"push", id:3, name:"Cable Crossover", option:"High pulleys, as shown · lower-chest bias", sets:"2 × 12–15", muscle:"Chest", equip:"Cable", pattern:"crossover", hl:"chest",
+  cues:["High pulleys bias the lower chest. Slight forward hinge, soft elbows locked in for the whole set.","Sweep your hands together in a wide arc, like hugging a barrel, meeting in front of your lower chest.","Squeeze where the handles meet, then stretch slowly."]},
+ {day:"push", id:7, name:"Overhead Triceps Extension", option:"Cable preferred for constant tension · dumbbell works too", sets:"3 × 10–12", muscle:"Triceps", equip:"Dumbbell / Cable", pattern:"triext", hl:"triceps",
+  cues:["Elbows point forward, upper arms still beside your head — only as close to your ears as your shoulders comfortably allow.","Lower behind your head for a deep stretch in the long head, without shoulder pain.","Extend fully without flaring your elbows out."]},
+ {day:"push", id:6, name:"Triceps Pushdown", option:"Rope or straight bar · after overhead extension", sets:"2 × 10–15", muscle:"Triceps", equip:"Cable", pattern:"pushdown", hl:"triceps",
+  cues:["Shoulders down, elbows pinned to your sides — only the forearms move.","Push down to fully straight arms and split the rope apart at the bottom.","Let the weight rise slowly without your elbows drifting forward."]},
+ /* ---- PULL — 11 slots, alternate choices listed ---- */
+ {day:"pull", id:15, name:"Deadlift or Romanian Deadlift", option:"Choose one · deadlift heavy day or RDL hypertrophy day · animation shows the hinge", sets:"3 × 5–8", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"posteriorchain",
+  cues:["Deadlift: bar over mid-foot, lats tight, brace 360°, push the floor away — no chest-up hyperextension at the top.","Romanian deadlift: start standing, hips back, weight skimming your legs to your hamstring stretch limit.","Either way finish standing tall, glutes squeezed. Heavy hinge goes first while you are fresh."]},
+ {day:"pull", id:14, name:"Pull-Up", option:"Overhand grip · assisted, banded or lat pulldown swap until 5 clean reps", sets:"4 × 6–10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
+  cues:["Start each rep by pulling your shoulder blades down, then drive elbows to your ribs.","Full hang at the bottom, chin clearly over the bar at the top.","No swinging — strict reps build the back."]},
+ {day:"pull", id:12, name:"Seated Row", option:"Cable · chest-supported row swap spares your lower back when available", sets:"3 × 8–12", muscle:"Mid Back", equip:"Cable", pattern:"seatedrow", hl:"back",
+  cues:["Sit tall, chest up, shoulders down away from your ears.","Pull the handle to your lower ribs or navel and pinch your shoulder blades.","Reach forward and let your blades protract for the stretch, torso still, no rounding."]},
+ {day:"pull", id:13, name:"Lat Pulldown", alt:"pull-vertical", option:"Alternate — pick one · long bar or V-bar · or straight-arm pulldown", sets:"3 × 10–12", muscle:"Lats", equip:"Cable", pattern:"pulldown", hl:"lats",
+  cues:["Grip just outside your shoulders, slight lean back, start by pulling your shoulder blades down.","Bring the bar to your upper chest, elbows driving down and back — never behind your neck.","Control the bar all the way up to a full stretch."]},
+ {day:"pull", id:43, name:"Straight-Arm Pulldown", alt:"pull-vertical", option:"Alternate — pick one · rope or straight bar · or lat pulldown", sets:"3 × 10–12", muscle:"Lats", equip:"Cable", pattern:"straightarm", hl:"lats",
+  cues:["Hinge slightly, arms long with just a soft bend in the elbows, locked in for the set.","Sweep the bar down to your thighs by driving your elbows back.","Feel the lats stretch at the top of every rep."]},
+ {day:"pull", id:17, name:"T-Bar Row", option:"Alternate — pick one · chest-supported or landmine · or barbell/dumbbell row", alt:"pull-row", sets:"3 × 8–10", muscle:"Mid Back", equip:"Barbell / Machine", pattern:"tbar", hl:"back",
+  cues:["Name your setup: chest-supported pad, or landmine with hips back and a flat back.","Pull into your stomach and squeeze the middle of your back.","Keep your torso angle fixed — no heaving the weight up."]},
+ {day:"pull", id:16, name:"Barbell or Dumbbell Row", option:"Alternate — pick one · or T-bar row · chest-supported swap spares erectors", alt:"pull-row", sets:"3 × 8–10", muscle:"Back", equip:"Barbell / Dumbbell", pattern:"row", hl:"back",
+  cues:["Hinge to a torso angle you can hold flat-backed — about 45° is a guide, not a rule — brace hard, and stay there.","Row the weight to your lower ribs, elbows skimming your sides.","Lower to straight arms without your torso bobbing."]},
+ {day:"pull", id:20, name:"Face Pull", option:"Rope attachment, cable at face height", sets:"3 × 12–15", muscle:"Rear Delts / Upper Back", equip:"Cable", pattern:"facepull", hl:"reardeltsupperback", added:true,
+  cues:["Pull the rope toward your forehead or eye line, hands splitting apart at the end.","Elbows stay at shoulder height, finishing in a double-biceps pose.","Light weight, perfect reps — shoulder health and posture."]},
+ {day:"pull", id:8, name:"Reverse Fly", option:"Machine · rear delts belong with Pull", sets:"2 × 12–15", muscle:"Rear Delts", equip:"Machine", pattern:"revfly", hl:"shoulders",
+  cues:["Chest glued to the pad, slight bend in the elbows, shoulders down, thumbs neutral.","Open your arms until your upper arms reach your torso line — no further, no shrug.","Control the return; don't let the stack slam."]},
+ {day:"pull", id:9, name:"Shrugs", option:"Traps belong with Pull · dumbbell or barbell", sets:"3 × 10–12", muscle:"Traps", equip:"Dumbbell / Barbell", pattern:"shrug", hl:"traps",
+  cues:["Shrug straight up and slightly back toward your ears — no rolling the shoulders.","Pause and squeeze at the top, then lower into a dead-hang stretch.","Use straps if your grip gives out before your traps do."]},
+ {day:"pull", id:18, name:"Biceps Curl", option:"Barbell (close or normal grip) or dumbbell", sets:"3 × 10–12", muscle:"Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"biceps",
+  cues:["Elbows mostly still at your sides — a slight forward drift at the top is fine, no hip swing.","Curl all the way up and squeeze for a beat.","Lower slowly to fully straight arms and a full stretch."]},
+ {day:"pull", id:21, name:"Incline Dumbbell Curl", alt:"pull-curl", option:"Alternate — pick one · bench 45–60° · or hammer curl", sets:"3 × 10–12", muscle:"Biceps", equip:"Dumbbell", pattern:"inclinecurl", hl:"biceps", added:true,
   cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down — the stretch is the point."]},
- /* ---- LEGS ---- */
- {day:"legs", name:"Barbell Squat", sets:"4 × 8–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
-  cues:["Big breath, brace, then sit down between your heels to about parallel or deeper if comfortable.","Knees track over toes; chest stays proud.","Drive the floor away and stand tall, glutes squeezed."]},
- {day:"legs", name:"Hip Thrust", sets:"4 × 8–15", muscle:"Glutes", equip:"Barbell / Bench", pattern:"hipthrust", hl:"glutes",
-  cues:["Upper back on the bench, chin tucked, ribs down — move only from the hips.","Lock out with your shins vertical and squeeze hard.","Lower under control without letting the bar crash down."]},
- {day:"legs", name:"Split Squat / Lunge", option:"Per leg · dumbbell or bodyweight", sets:"3 × 8–12 / leg", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quadsglutes",
-  cues:["Long stance, torso tall, most of your weight on the front leg.","Drop straight down until the back knee nearly touches.","Push through the front heel to stand."]},
- {day:"legs", name:"Hip Abductor Machine (Outer)", option:"Outer thigh · pads outside your knees, press outward", sets:"4 × 10–20", muscle:"Outer Thigh / Glutes", equip:"Machine", pattern:"abductor", hl:"abductors",
-  cues:["Pads sit on the outside of your knees — this is the outer-thigh machine.","Sit tall (or lean slightly forward) and press your knees apart, outward against the pads.","Pause at the widest point and squeeze the outer glutes, then resist the pads on the way back in."]},
- {day:"legs", name:"Hip Adductor Machine (Inner)", option:"Inner thigh · pads inside your knees, squeeze inward", sets:"4 × 10–20", muscle:"Inner Thigh", equip:"Machine", pattern:"adductor", hl:"adductors",
-  cues:["Pads sit on the inside of your knees — this is the inner-thigh machine.","Start at a comfortable stretch, then squeeze your knees together, inward against the pads.","Slow return; never let the stack pull you open."]},
- {day:"legs", name:"Leg Extension", sets:"3 × 10–12", muscle:"Quads", equip:"Machine", pattern:"legext", hl:"quads",
-  cues:["Pad just above your ankles, back pressed into the seat.","Extend fully and squeeze your quads at the top.","Lower slowly — the negative is where it counts."]},
- {day:"legs", name:"Leg Press", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quadsglutes",
-  cues:["Feet shoulder-width, whole foot pressed into the plate.","Lower as deep as you can while your hips and lower back stay pressed into the pad.","Press without slamming your knees into lockout."]},
- {day:"legs", name:"Hack Squat / Sumo Squat", option:"Hack machine, or sumo dumbbell as shown", sets:"3 × 8–10", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quadsglutes",
-  cues:["Hack squat: back on the pad, feet shoulder-width on the platform, knees tracking over toes.","Sumo squat: wide stance, toes turned out, sit down between your hips with your chest up.","Either way, drive through your whole foot to stand."]},
- {day:"legs", name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings / Glutes / Lower Back", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"posteriorchain",
-  cues:["Soft knees, hips pushed way back, weight skimming your legs.","Brace with a flat back — your lower back works isometrically while hamstrings and glutes move the load.","Snap the hips through and squeeze your glutes."]},
- {day:"legs", name:"Hamstring Curl", option:"Lying machine, as shown", sets:"3 × 10–12", muscle:"Hamstrings", equip:"Machine", pattern:"hamcurl", hl:"hamstrings",
-  cues:["Hips pressed into the pad — don't let them lift.","Curl all the way up and squeeze your hamstrings.","Lower slowly to a full stretch."]},
- {day:"legs", name:"Standing Calf Raise", option:"Machine or dumbbell · straight knee", sets:"4 × 10–12", muscle:"Calves", equip:"Machine / Dumbbell", pattern:"calf", hl:"calves",
-  cues:["Full stretch at the bottom, pause there briefly.","Rise as high as you can onto the balls of your feet.","No bouncing — slow, controlled reps."]},
- {day:"legs", name:"Seated Calf Raise", option:"Bent knee targets the soleus under the calf", sets:"3 × 12–15", muscle:"Calves", equip:"Machine", pattern:"seatedcalf", hl:"calves", added:true,
-  cues:["Pad snug on your thighs, balls of your feet on the platform.","Drop your heels into a deep stretch, pause, then press up high.","Slow tempo — calves respond to time under tension."]},
- /* ---- CORE FINISHER ---- */
- {day:"core", name:"Cable Crunch", sets:"3 × 12–15", muscle:"Abs", equip:"Cable", pattern:"cablecrunch", hl:"core",
+ {day:"pull", id:19, name:"Hammer Curl", option:"Alternate — pick one · or incline curl · brachialis and forearms", alt:"pull-curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
+  cues:["Neutral grip the whole way, thumbs pointing up — this hits the brachialis under the biceps plus forearms.","Keep your wrists straight and elbows tucked.","Control the negative — don't just drop the dumbbells."]},
+ {day:"pull", id:11, name:"Back Extension", option:"Light finisher last — never before deadlift or rows", sets:"2 × 10–15", muscle:"Lower Back / Glutes", equip:"Hyperextension Bench", pattern:"backext", hl:"lowerbackglutes",
+  cues:["Pad at your hip crease. Slight upper-back rounding biases glutes; a neutral spine biases spinal erectors — pick one on purpose.","Hinge from the hips and rise only to one straight line, no higher.","Squeeze your glutes at the top. Light and controlled, this finishes Pull, it never starts it."]},
+ /* ---- LEGS — 11 slots, alternate choices listed ---- */
+ {day:"legs", id:22, name:"Barbell Squat", sets:"4 × 6–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
+  cues:["Tripod foot — heel, big toe, little toe planted. Big breath and brace before you descend, safeties set.","Sit down to about parallel or deeper as mobility allows, knees tracking over toes.","Drive the floor away and stand tall, glutes squeezed."]},
+ {day:"legs", id:30, name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings / Glutes / Lower Back", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"posteriorchain",
+  cues:["Soft knees, hips pushed way back, weight skimming your legs, flat back braced.","Stop at your hamstring stretch limit — hips back, not weight down.","Stand by squeezing your glutes, hips through under control. No snapping."]},
+ {day:"legs", id:23, name:"Hip Thrust", sets:"4 × 8–12", muscle:"Glutes", equip:"Barbell / Bench", pattern:"hipthrust", hl:"glutes",
+  cues:["Upper back on the bench, pad across your hip crease, chin tucked, ribs down — move only from the hips.","Lock out with shins vertical and a posterior pelvic tilt, squeeze hard.","Lower under control without letting the bar crash down."]},
+ {day:"legs", id:24, name:"Split Squat / Lunge", option:"Per leg · dumbbell or bodyweight", sets:"3 × 8–10 / leg", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quadsglutes",
+  cues:["Long stance, most weight on the front leg, hold support for balance if you need it.","Drop straight down, front knee travelling forward is fine, back heel raised, toes forward.","Push through your whole front foot. Torso tall biases quads, slight lean biases glutes."]},
+ {day:"legs", id:28, name:"Leg Press", option:"Alternate — pick one · or hack squat", alt:"legs-press", sets:"3 × 10–12", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quadsglutes",
+  cues:["Feet shoulder-width, whole foot pressed into the plate.","Lower until just before your pelvis starts to tuck, hips and lower back staying in the pad, knees tracking over toes.","Press to a soft lockout — never slam your knees straight."]},
+ {day:"legs", id:29, name:"Hack Squat / Sumo Squat", alt:"legs-press", option:"Alternate — pick one · hack machine, or sumo dumbbell as shown · or leg press", sets:"3 × 10–12", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quadsglutes",
+  cues:["Hack squat: back on the pad, feet shoulder-width or lower on the platform for quad bias, knees tracking over toes.","Sumo squat: wide stance, toes turned out, sit down between your hips with your chest up — the no-machine swap.","Either way, drive through your whole foot to stand. Animation shows the sumo variant."]},
+ {day:"legs", id:27, name:"Leg Extension", sets:"2 × 12–15", muscle:"Quads", equip:"Machine", pattern:"legext", hl:"quads",
+  cues:["Align your knee joint with the machine pivot, pad just above your ankles, back in the seat.","Extend fully and pause with a hard quad squeeze — full extension is safe for healthy knees.","Lower slowly into the stretch; that lengthened work is why this slot exists."]},
+ {day:"legs", id:31, name:"Hamstring Curl", option:"Lying machine as shown · seated option trains hamstrings longer", sets:"3 × 10–15", muscle:"Hamstrings", equip:"Machine", pattern:"hamcurl", hl:"hamstrings",
+  cues:["Hips pressed into the pad — don't let them lift.","Curl all the way up and squeeze your hamstrings.","Lower slowly to a full stretch, pad above your heels."]},
+ {day:"legs", id:25, name:"Hip Abductor Machine (Outer)", option:"Outer thigh · pads outside your knees, press outward", sets:"3 × 12–20", muscle:"Outer Thigh / Glutes", equip:"Machine", pattern:"abductor", hl:"abductors",
+  cues:["Pads on the outside of your knees — glute medius and minimus plus TFL, the outer glutes.","Sit tall, or lean slightly forward to shift emphasis, and press your knees apart against the pads.","Pause at the widest point, squeeze, then resist the pads on the way back in."]},
+ {day:"legs", id:26, name:"Hip Adductor Machine (Inner)", option:"Inner thigh · pads inside your knees, squeeze inward", sets:"3 × 12–20", muscle:"Inner Thigh", equip:"Machine", pattern:"adductor", hl:"adductors",
+  cues:["Pads on the inside of your knees — this is the inner-thigh machine.","Start at a conservative stretch, then squeeze your knees together against the pads. Groin tissue adapts slowly, progress load gradually.","Slow return; never let the stack pull you open."]},
+ {day:"legs", id:32, name:"Standing Calf Raise", option:"Machine or dumbbell · straight knee · priority calf slot", sets:"4 × 10–15", muscle:"Calves", equip:"Machine / Dumbbell", pattern:"calf", hl:"calves",
+  cues:["Straight knee, full stretch at the bottom, pause there briefly.","Rise as high as you can onto the balls of your feet.","No bouncing — full range and a stretch pause beat heavier partial reps."]},
+ {day:"legs", id:33, name:"Seated Calf Raise", option:"Optional · bent knee biases the soleus · standing raise stays priority", sets:"2 × 12–15", muscle:"Calves", equip:"Machine", pattern:"seatedcalf", hl:"calves", added:true,
+  cues:["Pad snug on your thighs, balls of your feet on the platform, knees bent to bias the soleus.","Drop your heels into a deep stretch and pause, then press up high.","Slow eccentric, controlled reps — optional after standing raises, not instead of them."]},
+ /* ---- CORE FINISHER — pick 2–3, rotate ---- */
+ {day:"core", id:34, name:"Cable Crunch", option:"Core pick 2–3 · flexion · rotate across the week", sets:"3 × 12–15", muscle:"Abs", equip:"Cable", pattern:"cablecrunch", hl:"core",
   cues:["Kneel facing the stack, rope held beside your head.","Curl your ribs down toward your pelvis — hips stay still.","Exhale hard at the bottom and squeeze for a beat."]},
- {day:"core", name:"Hanging Knee Raise", option:"Straight legs when knees get easy", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"hangingraise", hl:"core",
+ {day:"core", id:35, name:"Hanging Knee Raise", option:"Core pick 2–3 · flexion · straight legs when knees get easy", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"hangingraise", hl:"core",
   cues:["Hang still first — kill any swing before you start.","Curl your pelvis up as your knees rise, don't just lift your legs.","Lower slowly without letting your body sway."]},
- {day:"core", name:"Plank", sets:"3 × 45–60s", muscle:"Core", equip:"Bodyweight", pattern:"plank", hl:"core",
+ {day:"core", id:36, name:"Plank", option:"Core pick 2–3 · anti-extension · stop on form loss", sets:"3 × 45–60s", muscle:"Core", equip:"Bodyweight", pattern:"plank", hl:"core",
   cues:["Forearms on the floor, elbows under shoulders, body in one straight line.","Squeeze your glutes and brace like you're about to be poked.","Stop the set when your hips start to sag — form over time."]},
- {day:"core", name:"Cable Woodchopper", option:"High to low · both sides", sets:"3 × 12 / side", muscle:"Obliques", equip:"Cable", pattern:"woodchopper", hl:"obliques",
-  cues:["Rotate through your trunk, hips and shoulders turning together, back foot pivoting.","Arms stay mostly straight — your core does the work.","Control the cable back up, don't let it yank you."]},
- {day:"core", name:"Dead Bug", option:"Opposite arm and leg · both sides", sets:"3 × 10 / side", muscle:"Deep Core", equip:"Bodyweight", pattern:"deadbug", hl:"core",
-  cues:["Lower back pressed into the floor for the whole set.","Reach one arm back as the opposite leg extends.","Move slowly — if your back arches, shorten the reach."]}
+ {day:"core", id:37, name:"Cable Woodchopper", option:"Core pick 2–3 · rotation · high to low, both sides", sets:"3 × 12 / side", muscle:"Obliques", equip:"Cable", pattern:"woodchopper", hl:"obliques",
+  cues:["Pivot your back foot and rotate hips and shoulders together — this trains rotation on purpose.","Arms stay long, your trunk does the work.","Control the cable back; don't let it yank you. Anti-rotation is a different drill."]},
+ {day:"core", id:38, name:"Dead Bug", option:"Core pick 2–3 · anti-extension · opposite arm and leg", sets:"3 × 10 / side", muscle:"Deep Core", equip:"Bodyweight", pattern:"deadbug", hl:"core",
+  cues:["Exhale, ribs down, lower back heavy on the floor for the whole set.","Reach one arm back as the opposite leg extends.","Move slowly — if your back arches, shorten the reach."]}
 ];
-EXERCISES.forEach(function(e,i){ e.id=i; });
+/* Stable IDs: explicit id on every entry, preserved across the
+   v38 audit reorder so history, weights and check-offs never remap. */
 /* Optional extras: fill muscle groups the split touches lightly.
    They live outside the plan days and are never counted in day totals,
    the progress bar, check-offs, or the copied split. */
 var EXTRAS = [
- {day:"extras", name:"Low-to-High Cable Fly", option:"Low pulleys, sweep up and together", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"lowfly", hl:"chest", extra:true,
+ /* ---- EXTRAS — optional, never counted ---- */
+ {day:"extras", id:39, name:"Low-to-High Cable Fly", option:"Low pulleys, sweep up and together", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"lowfly", hl:"chest", extra:true,
   cues:["Set both pulleys low and step forward into a staggered stance.","Sweep your hands up and together until they meet in front of your upper chest.","Squeeze for a beat, then lower slowly into the stretch."]},
- {day:"extras", name:"Dumbbell Front Raise", option:"One arm at a time or both together", sets:"3 × 10–12", muscle:"Front Delts", equip:"Dumbbell", pattern:"frontraise", hl:"shoulders", extra:true,
+ {day:"extras", id:40, name:"Dumbbell Front Raise", option:"One arm at a time or both together", sets:"3 × 10–12", muscle:"Front Delts", equip:"Dumbbell", pattern:"frontraise", hl:"shoulders", extra:true,
   cues:["Slight bend in the elbows, palms facing down.","Raise to shoulder height only — no swinging from the hips.","Lower slowly; front delts already work hard on every press."]},
- {day:"extras", name:"Single-Arm Cable Lateral Raise", option:"Cable behind your back for a longer stretch", sets:"3 × 12–15 / side", muscle:"Side Delts", equip:"Cable", pattern:"cablelateral", hl:"shoulders", extra:true,
+ {day:"extras", id:41, name:"Single-Arm Cable Lateral Raise", option:"Cable behind your back for a longer stretch", sets:"3 × 12–15 / side", muscle:"Side Delts", equip:"Cable", pattern:"cablelateral", hl:"shoulders", extra:true,
   cues:["Stand side-on to a low pulley, handle in the far hand.","Lead with your elbow and raise to shoulder height.","The cable keeps tension at the bottom where dumbbells go slack."]},
- {day:"extras", name:"Bent-Over Rear Delt Fly", option:"Dumbbells, chest nearly parallel to the floor", sets:"3 × 12–15", muscle:"Rear Delts", equip:"Dumbbell", pattern:"bentfly", hl:"shoulders", extra:true,
+ {day:"extras", id:42, name:"Bent-Over Rear Delt Fly", option:"Dumbbells, chest nearly parallel to the floor", sets:"3 × 12–15", muscle:"Rear Delts", equip:"Dumbbell", pattern:"bentfly", hl:"shoulders", extra:true,
   cues:["Hinge over with a flat back and a slight bend in the elbows.","Open your arms wide, squeezing your rear delts — not your shoulder blades together.","Light weight, strict form, slow return."]},
- {day:"extras", name:"Straight-Arm Pulldown", option:"Rope or straight bar, arms locked", sets:"3 × 12–15", muscle:"Lats", equip:"Cable", pattern:"straightarm", hl:"lats", extra:true,
-  cues:["Hinge slightly, arms straight with just a soft bend in the elbows.","Sweep the bar down to your thighs by driving your elbows back.","Feel the lats stretch at the top of every rep."]},
- {day:"extras", name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps / Forearms", equip:"Dumbbell", pattern:"farmer", hl:"trapsforearms", extra:true,
+ {day:"extras", id:44, name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps / Forearms", equip:"Dumbbell", pattern:"farmer", hl:"trapsforearms", extra:true,
   cues:["Pick the weights up with a flat back and stand tall, shoulders down.","Walk slowly without leaning or shrugging up to your ears.","Grip gives out first for most people — that is forearm work too."]},
- {day:"extras", name:"Reverse Curl", option:"Overhand grip, EZ bar or dumbbells", sets:"3 × 10–12", muscle:"Forearms / Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"bicepsforearms", extra:true,
+ {day:"extras", id:45, name:"Reverse Curl", option:"Overhand grip, EZ bar or dumbbells", sets:"3 × 10–12", muscle:"Forearms / Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"bicepsforearms", extra:true,
   cues:["Overhand grip, elbows pinned to your sides.","Curl without letting your wrists bend back.","Lower slowly — the top of the forearm does the work."]},
- {day:"extras", name:"Wrist Curl", option:"Forearms supported on a bench or your thighs", sets:"3 × 15–20", muscle:"Forearms", equip:"Dumbbell / Barbell", pattern:"wristcurl", hl:"forearms", extra:true,
+ {day:"extras", id:46, name:"Wrist Curl", option:"Forearms supported on a bench or your thighs", sets:"3 × 15–20", muscle:"Forearms", equip:"Dumbbell / Barbell", pattern:"wristcurl", hl:"forearms", extra:true,
   cues:["Only your wrists move — forearms stay glued down.","Let the weight roll to your fingertips, then curl it back up.","High reps and a full stretch beat heavy, partial reps here."]},
- {day:"extras", name:"Cable Glute Kickback", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Glutes", equip:"Cable", pattern:"kickback", hl:"glutes", extra:true,
+ {day:"extras", id:47, name:"Cable Glute Kickback", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Glutes", equip:"Cable", pattern:"kickback", hl:"glutes", extra:true,
   cues:["Hinge slightly and brace — your lower back stays still.","Kick straight back from the hip and squeeze the glute at the top.","Don't swing or arch to get the leg higher."]},
- {day:"extras", name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back / Hamstrings / Glutes", equip:"Barbell", pattern:"goodmorning", hl:"posteriorchain", extra:true,
+ {day:"extras", id:48, name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back / Hamstrings / Glutes", equip:"Barbell", pattern:"goodmorning", hl:"posteriorchain", extra:true,
   cues:["Soft knees, brace hard, and hinge your hips back with a flat back.","Stop when your torso is roughly parallel or your hamstrings say no.","Drive your hips through to stand — never round under the bar."]},
- {day:"extras", name:"Cable Hip Abduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Outer Thigh", equip:"Cable", pattern:"hipabd", hl:"abductors", extra:true,
+ {day:"extras", id:49, name:"Cable Hip Abduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Outer Thigh", equip:"Cable", pattern:"hipabd", hl:"abductors", extra:true,
   cues:["Stand tall holding the frame, working leg furthest from the pulley.","Sweep the leg out to the side, toes pointing forward.","Control it back across without letting your torso lean away."]},
- {day:"extras", name:"Cable Hip Adduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Inner Thigh", equip:"Cable", pattern:"hipadd", hl:"adductors", extra:true,
+ {day:"extras", id:50, name:"Cable Hip Adduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Inner Thigh", equip:"Cable", pattern:"hipadd", hl:"adductors", extra:true,
   cues:["Stand side-on with the working leg nearest the pulley.","Pull the leg across your body, squeezing the inner thigh.","Slow return — the stretch is part of the exercise."]},
- {day:"extras", name:"Russian Twist", option:"Plate or dumbbell · feet down to start", sets:"3 × 12 / side", muscle:"Obliques", equip:"Plate / Dumbbell", pattern:"twist", hl:"obliques", extra:true,
-  cues:["Sit tall, lean back slightly, and rotate your whole ribcage — not just your arms.","Tap the weight beside each hip under control.","Lift your feet only once you can twist without rounding your back."]},
- {day:"extras", name:"Diamond Push-Up", option:"Hands under your sternum, thumbs and index fingers touching", sets:"3 × 8–15", muscle:"Triceps", equip:"Bodyweight", pattern:"pushup", hl:"triceps", extra:true,
+ {day:"extras", id:51, name:"Russian Twist", option:"Optional only · loaded rotation · feet down to start", sets:"3 × 12 / side", muscle:"Obliques", equip:"Plate / Dumbbell", pattern:"twist", hl:"obliques", extra:true,
+  cues:["Sit tall, lean back slightly, rotate your whole ribcage — not just your arms. Keep the load light.","Tap the weight beside each hip under control.","Lift your feet only once you can twist without rounding your back. Woodchopper is the stronger rotation choice."]},
+ {day:"extras", id:52, name:"Diamond Push-Up", option:"Hands close under your sternum · diamond shape optional for wrists", sets:"3 × 8–15", muscle:"Triceps", equip:"Bodyweight", pattern:"pushup", hl:"triceps", extra:true,
   cues:["Set your hands under your sternum with thumbs and index fingers forming a diamond, body in one straight line.","Lower with elbows tracking close to your ribs until your chest nears your hands.","Press the floor away to full lockout without letting your hips sag."]},
- {day:"extras", name:"Feet-Elevated Push-Up", option:"Feet on a bench or box · higher feet, more upper chest and shoulders", sets:"3 × 8–15", muscle:"Upper Chest", equip:"Bodyweight / Bench or Box", pattern:"pushup", hl:"chest", extra:true,
+ {day:"extras", id:53, name:"Feet-Elevated Push-Up", option:"Feet on a bench or box · higher feet, more upper chest and shoulders", sets:"3 × 8–15", muscle:"Upper Chest", equip:"Bodyweight / Bench or Box", pattern:"pushup", hl:"chest", extra:true,
   cues:["Put your feet on a stable bench or box and your hands under your shoulders, body in one straight line.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Press through your whole palm to lockout, keeping your ribs down and glutes tight."]}
 ];
-EXTRAS.forEach(function(e,i){ e.id=EXERCISES.length+i; });
+/* Extras keep their original stable IDs too (see EXERCISES note). */
 /* Custom exercises (v26): user-added movements that are not in the
    built-in database. Stored on-device under a versioned key with
    stable, never-reused numeric IDs, merged into ALL_EXERCISES so
@@ -4101,15 +4108,19 @@ function refreshProgress(){
       btn.setAttribute("aria-label",(done?"Mark not done: ":"Mark as done: ")+c.ex.name);
     }
   });
+  var planTotal=0, planDone=0;
   ["push","pull","legs","core"].forEach(function(dayKey){
     var list=EXERCISES.filter(function(e){return e.day===dayKey;});
-    var done=list.filter(function(e){return state.done.has(e.id);}).length;
-    document.getElementById("count-"+dayKey).textContent=done+" / "+list.length+" done";
+    var tot=dayKey==="core"?corePickTotal():slotTotal(list);
+    var done=dayKey==="core"
+      ? Math.min(corePickTotal(),list.filter(function(e){return state.done.has(e.id);}).length)
+      : slotDone(list,function(e){return state.done.has(e.id);});
+    planTotal+=tot; planDone+=done;
+    document.getElementById("count-"+dayKey).textContent=done+" / "+tot+" done";
   });
-  var total=state.done.size;
-  document.getElementById("progressFill").style.width=(total/EXERCISES.length*100)+"%";
+  document.getElementById("progressFill").style.width=(planDone/planTotal*100)+"%";
   document.getElementById("progressLabel").textContent=
-    total===EXERCISES.length ? "All "+EXERCISES.length+" done — split complete" : total+" / "+EXERCISES.length+" done";
+    planDone===planTotal ? "All "+planTotal+" slots done — split complete" : planDone+" / "+planTotal+" slots done";
   renderToday();
   if(state.current!=null) syncSheetDone();
 }
@@ -4222,6 +4233,38 @@ function nextAward(earned,stats){
   return best;
 }
 
+
+/* Alternate slots (v38 audit): exercises sharing an alt group are
+   pick-one choices for ONE slot. Denominators count the group once,
+   checking either (or both) credits the slot once, and the unchosen
+   alternate never shows as skipped. Core finisher is pick 2-3 and
+   never inflates a main day's denominator. */
+function slotTotal(list){
+  var seen={}, total=0;
+  list.forEach(function(e){
+    if(e.alt){ if(seen[e.alt]) return; seen[e.alt]=1; }
+    total++;
+  });
+  return total;
+}
+function slotDone(list,isDone){
+  var seen={}, done=0;
+  list.forEach(function(e){
+    if(!isDone(e)) return;
+    if(e.alt){ if(seen[e.alt]) return; seen[e.alt]=1; }
+    done++;
+  });
+  return done;
+}
+function slotSkipped(list,isDone){
+  var credited={};
+  list.forEach(function(e){ if(e.alt && isDone(e)) credited[e.alt]=1; });
+  return list.filter(function(e){
+    return !isDone(e) && !(e.alt && credited[e.alt]);
+  });
+}
+function corePickTotal(){ return 3; }
+
 /* ---------- today's session ---------- */
 function requiredExercises(){
   var list=EXERCISES.filter(function(e){return e.day===state.session;});
@@ -4231,23 +4274,36 @@ function requiredExercises(){
 }
 function sessionProgress(){
   var list=requiredExercises();
-  var done=list.filter(function(e){return state.done.has(e.id);}).length;
-  return { list:list, done:done, total:list.length, complete:done===list.length };
+  var main=list.filter(function(e){return e.day===state.session;});
+  var isCoreDay=state.session==="core";
+  var done=isCoreDay
+    ? Math.min(corePickTotal(), main.filter(function(e){return state.done.has(e.id);}).length)
+    : slotDone(main,function(e){return state.done.has(e.id);});
+  var total=isCoreDay?corePickTotal():slotTotal(main);
+  return { list:list, done:done, total:total, complete:done>=total };
 }
 function sessionCounts(){
   var main=EXERCISES.filter(function(e){return e.day===state.session;});
   var core=(state.includeCore && state.session!=="core")
     ? EXERCISES.filter(function(e){return e.day==="core";}) : [];
   var list=main.concat(core);
-  var doneList=list.filter(function(e){return state.done.has(e.id);});
+  var isCoreDay=state.session==="core";
+  var mainDoneRaw=main.filter(function(e){return state.done.has(e.id);}).length;
+  var mainDone=isCoreDay?Math.min(corePickTotal(),mainDoneRaw)
+    :slotDone(main,function(e){return state.done.has(e.id);});
+  var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
+  var coreDone=core.filter(function(e){return state.done.has(e.id);}).length;
   var extrasList=allExtras().filter(function(e){return state.extrasDone.has(e.id);});
-  return { main:main, core:core, list:list, doneList:doneList,
-    skipped:list.filter(function(e){return !state.done.has(e.id);}),
-    mainDone:main.filter(function(e){return state.done.has(e.id);}).length,
-    coreDone:core.filter(function(e){return state.done.has(e.id);}).length,
+  var skipped=isCoreDay?[]
+    :slotSkipped(main,function(e){return state.done.has(e.id);});
+  return { main:main, core:core, list:list,
+    doneList:list.filter(function(e){return state.done.has(e.id);}),
+    skipped:skipped,
+    mainDone:mainDone, mainDoneRaw:mainDoneRaw, mainTotal:mainTotal,
+    coreDone:coreDone,
     extrasList:extrasList, extrasDone:extrasList.length,
-    done:doneList.length, total:list.length,
-    complete:doneList.length===list.length };
+    done:mainDone, total:mainTotal,
+    complete:mainDone>=mainTotal };
 }
 function creditedToday(day){
   return workoutHistory.some(function(h){ return h.date===todayKey() && h.day===day; });
@@ -4986,6 +5042,7 @@ function sessionExerciseRow(ex){
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||ex.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+
+    (displayEx.alt?" · Alternate, pick one":"")+
     (displayEx.custom?" · Custom":"")));
   if(swapLabel) text.appendChild(el("span","swap-line",
     "Swap today for "+ex.name+" · counts as this rung"));
@@ -5092,8 +5149,8 @@ function syncSessionUI(){
     var key=node.dataset.sessionSecCount;
     if(key==="extras") node.textContent=p.extrasDone+" selected";
     else if(key==="core" && state.session!=="core")
-      node.textContent=p.coreDone+" / "+p.core.length;
-    else node.textContent=p.mainDone+" / "+p.main.length;
+      node.textContent=p.coreDone+" picked · 2–3 is plenty";
+    else node.textContent=p.mainDone+" / "+p.mainTotal;
   });
   document.querySelectorAll("[data-session-ex-id]").forEach(function(row){
     var id=+row.dataset.sessionExId;
@@ -5486,10 +5543,14 @@ function plannedExercises(day,core,categories){
 }
 function entryCounts(h){
   var list=entryExerciseList(h);
+  var planned=plannedExercises(h.day,h.core,h.mixedCategories);
+  var slotPlanned=h.day==="core"?corePickTotal()
+    :slotTotal(planned.filter(function(e){return e.day!=="core";}));
   var total=(typeof h.exerciseTotal==="number" && h.exerciseTotal>0)
-    ? h.exerciseTotal : plannedExercises(h.day,h.core,h.mixedCategories).length;
+    ? h.exerciseTotal : slotPlanned;
   if(!list) return { detail:false, done:total, total:total, extras:0, completion:1 };
-  var done=list.filter(function(item){return item.day!=="extras";}).length;
+  var done=Math.min(total,
+    list.filter(function(item){return item.day!=="extras" && item.day!=="core";}).length);
   var extras=list.filter(function(item){return item.day==="extras";}).length;
   return { detail:true, done:done, total:total, extras:extras,
            completion:total?done/total:0 };
@@ -5589,12 +5650,14 @@ function loggerCoreList(){
 }
 function loggerCounts(){
   var main=loggerMainList(), core=loggerCoreList();
-  var mainDone=main.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  var isCoreDay=loggerState.day==="core";
+  var mainDoneRaw=main.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  var mainDone=isCoreDay?Math.min(corePickTotal(),mainDoneRaw)
+    :slotDone(main,function(e){return loggerState.selected.has(e.id);});
+  var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
   var coreDone=core.filter(function(e){return loggerState.selected.has(e.id);}).length;
   var extrasDone=allExtras().filter(function(e){return loggerState.selected.has(e.id);}).length;
   if(loggerState.day==="mixed"){
-    /* picker spans every split + core + custom: anything selected
-       that is not a plain extra counts toward the rung */
     var mixedDone=EXERCISES.concat(CUSTOM_EXERCISES).filter(function(e){
       return loggerState.selected.has(e.id) &&
         (e.day!=="extras" || isMainDay(e.assocDay) || e.assocDay==="core");
@@ -5603,14 +5666,14 @@ function loggerCounts(){
       return loggerState.selected.has(e.id) && e.day==="extras" &&
         !isMainDay(e.assocDay) && e.assocDay!=="core";
     }).length;
-    return { mainDone:mixedDone, mainTotal:main.length,
-             coreDone:coreDone, coreTotal:core.length,
+    return { mainDone:mixedDone, mainTotal:slotTotal(main),
+             coreDone:coreDone, coreTotal:corePickTotal(),
              done:mixedDone, total:Math.max(mixedDone,1),
              extrasDone:mixedExtras };
   }
-  return { mainDone:mainDone, mainTotal:main.length,
-           coreDone:coreDone, coreTotal:core.length,
-           done:mainDone+coreDone, total:main.length+core.length,
+  return { mainDone:mainDone, mainDoneRaw:mainDoneRaw, mainTotal:mainTotal,
+           coreDone:coreDone, coreTotal:corePickTotal(),
+           done:mainDone, total:mainTotal,
            extrasDone:extrasDone };
 }
 function loggerEffectiveCore(){
@@ -5621,10 +5684,20 @@ function loggerEffectiveCore(){
       return e.day==="core" && loggerState.selected.has(e.id); });
   return loggerState.core && loggerCounts().coreDone>0;
 }
+var CORE_DEFAULT_NAMES=["Cable Crunch","Plank","Cable Woodchopper"];
+function defaultSelection(list){
+  var seenAlt={}, out=[];
+  list.forEach(function(e){
+    if(e.alt){ if(seenAlt[e.alt]) return; seenAlt[e.alt]=1; }
+    if(e.day==="core" && CORE_DEFAULT_NAMES.indexOf(e.name)<0) return;
+    out.push(e.id);
+  });
+  return out;
+}
 function setLoggerFullSelection(){
   if(loggerState.day==="mixed"){ loggerState.selected=new Set(); return; }
-  loggerState.selected=new Set(plannedExercises(loggerState.day,loggerState.core)
-    .map(function(e){return e.id;}));
+  loggerState.selected=new Set(defaultSelection(
+    plannedExercises(loggerState.day,loggerState.core)));
 }
 function loadLoggerFromExisting(existing){
   var main=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
@@ -5707,7 +5780,7 @@ function loggerExerciseRow(ex){
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",ex.name));
-  text.appendChild(el("span","ex-meta",ex.muscle));
+  text.appendChild(el("span","ex-meta",ex.muscle+(ex.alt?" · Alternate, pick one":"")));
   toggle.appendChild(check); toggle.appendChild(text);
   toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
@@ -5828,11 +5901,14 @@ function updateLoggerSummary(){
     var key=node.dataset.secCount;
     if(key==="extras") node.textContent=c.extrasDone+" selected";
     else if(key==="core" && loggerState.day!=="core")
-      node.textContent=c.coreDone+" / "+c.coreTotal;
+      node.textContent=c.coreDone+" picked · 2–3 is plenty";
     else if(loggerState.day==="mixed"){
-      var secTotal=EXERCISES.filter(function(e){return e.day===key;}).length;
-      var secDone=EXERCISES.filter(function(e){
-        return e.day===key && loggerState.selected.has(e.id); }).length;
+      var secList=EXERCISES.filter(function(e){return e.day===key;});
+      var secTotal=key==="core"?corePickTotal():slotTotal(secList);
+      var secDone=key==="core"
+        ? Math.min(corePickTotal(),secList.filter(function(e){
+            return loggerState.selected.has(e.id); }).length)
+        : slotDone(secList,function(e){return loggerState.selected.has(e.id);});
       node.textContent=secDone+" / "+secTotal;
     }
     else node.textContent=c.mainDone+" / "+c.mainTotal;
@@ -5868,8 +5944,9 @@ function updateLoggerSummary(){
       var core0=main0.day!=="core" &&
         existing.some(function(h){return h.day==="core"||h.core;});
       var skipped=main0.day==="mixed" ? []
-        : plannedExercises(main0.day,core0,main0.mixedCategories)
-          .filter(function(e){return !doneIds.has(e.id);});
+        : slotSkipped(plannedExercises(main0.day,core0,main0.mixedCategories)
+            .filter(function(e){return e.day!=="core";}),
+            function(e){return doneIds.has(e.id);});
       var totalSets=existing.reduce(function(sum,h){
         return sum+entryTotalSets(h); },0);
       detailText='<span class="dup-list">Completed ('+totalSets+' total sets): '+
@@ -6004,17 +6081,17 @@ document.getElementById("loggerCore").addEventListener("click",function(){
   loggerState.core=!loggerState.core;
   playSound(loggerState.core?"check":"uncheck");
   EXERCISES.filter(function(e){return e.day==="core";}).forEach(function(e){
-    if(loggerState.core) loggerState.selected.add(e.id);
-    else loggerState.selected.delete(e.id);
+    if(loggerState.core && CORE_DEFAULT_NAMES.indexOf(e.name)>-1)
+      loggerState.selected.add(e.id);
+    else if(!loggerState.core) loggerState.selected.delete(e.id);
   });
   loggerState.removeArmed=false;
   syncLogger();
 });
 document.getElementById("loggerSelectAll").addEventListener("click",function(){
   playSound("check");
-  plannedExercises(loggerState.day,loggerState.core).forEach(function(e){
-    loggerState.selected.add(e.id);
-  });
+  defaultSelection(plannedExercises(loggerState.day,loggerState.core))
+    .forEach(function(id){ loggerState.selected.add(id); });
   loggerState.removeArmed=false;
   syncLogger();
 });
@@ -7608,10 +7685,13 @@ document.getElementById("parseSave").addEventListener("click",function(){
       if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
       return item; /* cleared in the sheet stays cleared */
     });
-  var doneCount=selected.filter(function(r){
+  var doneRows=selected.filter(function(r){
     return isMixedDay
       ? r.ex.day!=="extras" || isMainDay(r.ex.assocDay)
-      : r.ex.day!=="extras" || r.ex.assocDay===parseState.day; }).length;
+      : (r.ex.day!=="extras" && r.ex.day!=="core") ||
+        r.ex.assocDay===parseState.day; });
+  var doneCount=isMixedDay?doneRows.length
+    :slotDone(doneRows.map(function(r){return r.ex;}),function(){return true;});
   var extrasCount=selected.length-doneCount;
   /* a Mixed rung is what you actually did, not two full plans:
      total is the exercises named/added, so skipped ones still show */
@@ -7619,7 +7699,8 @@ document.getElementById("parseSave").addEventListener("click",function(){
     ? Math.max(doneCount,parseState.rows.filter(function(r){
         return r.ex.day!=="extras" || isMainDay(r.ex.assocDay);
       }).length)
-    : Math.max(plannedExercises(parseState.day,coreIncluded).length,
+    : Math.max(parseState.day==="core"?corePickTotal()
+        :slotTotal(plannedExercises(parseState.day,false)),
                doneCount);
   var before=awardState(workoutHistory).earned;
   var replaced=replacedEntries.length>0;
@@ -7807,7 +7888,7 @@ document.getElementById("voiceMicBtn").addEventListener("click",function(){
     sixListening=true;
     this.classList.add("listening");
     document.getElementById("voiceMicLabel").textContent="Listening… tap to stop";
-    setVoiceStatus("Listening — say what happened. \"Push day, bench three by ten, skipped shrugs…\"",false);
+    setVoiceStatus("Listening — say what happened. \"Push day, bench three by ten, skipped dips…\"",false);
   }catch(e){
     setVoiceStatus("Voice recognition couldn't start here — use your keyboard's dictation mic in the box below, or type it.",true);
   }
@@ -8305,7 +8386,7 @@ function suggestCustomMuscle(name){
     [/shrug|farmer|carry/, "Traps","pull"],
     [/lateral raise|side raise|y raise/, "Side Delts","push"],
     [/front raise/, "Front Delts","push"],
-    [/rear delt|reverse fly|reverse pec/, "Rear Delts","push"],
+    [/rear delt|reverse fly|reverse pec/, "Rear Delts","pull"],
     [/overhead press|shoulder press|military|arnold|delt press/, "Shoulders","push"],
     [/pushdown|pressdown|triceps|skull|kickback.*tricep/, "Triceps","push"],
     [/incline.*(press|bench|fly)/, "Upper Chest","push"],
@@ -9043,7 +9124,7 @@ function personalize(ob){
   if(!line) return;
   if(!ob || ob.skipped || ob.existing){ line.hidden=true; line.textContent=""; return; }
   var bits=[];
-  if(ob.goal==="balanced") bits.push("Built for a balanced physique: every major muscle group twice a week, legs anchoring the climb.");
+  if(ob.goal==="balanced") bits.push("Built for a balanced physique: legs anchor twice a week on the standard cycle, upper body rotates around them.");
   if(ob.goal==="consistent") bits.push("Built for consistency: your place in the rotation is kept, so a missed day never resets you to zero.");
   if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice a week, a third time when recovery allows.");
   if(ob.experience==="new") bits.push("New here? Tap the eye on any exercise for its animated demo and form cues.");
@@ -9148,7 +9229,7 @@ document.addEventListener("keydown",function(ev){
 /* ---------- interactive demo ---------- */
 var DEMOS=[
  {key:"voice",tab:"Say it",title:"Say what happened",
-  input:"“Push day. Bench three by ten. Overhead press done. Skipped shrugs. Cable fly partial.”",
+  input:"“Push day. Bench three by ten. Overhead press done. Skipped dips. Cable fly partial.”",
   arrow:"Sorts into your rung",
   rows:[["Flat Bench Press · 3 × 10","done","Done"],
         ["Seated / Standing Shoulder Press","done","Done"],
