@@ -813,36 +813,39 @@
   /* ---------- Brand intro splash (launch-reel ladder) ----------
      Dark ink in both themes. Rungs drop in bottom to top in day
      colors, settle to sage, then 6 and SPLIT form the lockup.
-     Fixed overlay only: the app loads beneath, no layout shift. */
+     Fixed overlay only: the app loads beneath, no layout shift.
+     Paced to be read: rungs at .15/.55/.95s with labels held beside
+     them, colors settle from 1.6s, lockup from 1.8s, brand message
+     from 2.15s, overlay fades out from 3.05s (gone by ~3.4s). */
   .brand-intro{ position:fixed; inset:0; z-index:200; background:#121814;
     display:grid; place-items:center; padding:24px;
-    animation:introOut .34s ease 1.78s forwards; }
+    animation:introOut .35s ease 3.05s forwards; }
   .brand-intro-inner{ text-align:center; }
   .brand-intro-lockup{ display:flex; align-items:center; justify-content:center;
     font-size:clamp(60px,18vw,112px); font-weight:800; line-height:1;
     letter-spacing:-.02em; color:#f7f6f1; text-transform:uppercase; }
-  .brand-intro-six{ animation:introFromLeft .42s cubic-bezier(.22,.9,.32,1) 1.22s both; }
-  .brand-intro-split{ animation:introFromRight .42s cubic-bezier(.22,.9,.32,1) 1.22s both; }
+  .brand-intro-six{ animation:introFromLeft .5s cubic-bezier(.22,.9,.32,1) 1.8s both; }
+  .brand-intro-split{ animation:introFromRight .5s cubic-bezier(.22,.9,.32,1) 1.8s both; }
   .brand-intro-slash-wrap{ position:relative; flex:0 0 auto;
     width:.36em; height:.72em; margin:0 .015em;
-    animation:introSlashShift .46s cubic-bezier(.22,.9,.32,1) 1.14s both; }
+    animation:introSlashShift .5s cubic-bezier(.22,.9,.32,1) 1.72s both; }
   .brand-intro-slash{ display:block; width:100%; height:100%; overflow:visible; }
   .intro-seg{ fill:var(--c);
-    animation:introDrop .46s cubic-bezier(.22,.9,.32,1) both,
-              introSettle .4s ease 1.08s both; }
-  .seg-legs{ animation-delay:.08s,1.08s; }
-  .seg-pull{ animation-delay:.36s,1.08s; }
-  .seg-push{ animation-delay:.64s,1.08s; }
+    animation:introDrop .5s cubic-bezier(.22,.9,.32,1) both,
+              introSettle .45s ease 1.6s both; }
+  .seg-legs{ animation-delay:.15s,1.6s; }
+  .seg-pull{ animation-delay:.55s,1.6s; }
+  .seg-push{ animation-delay:.95s,1.6s; }
   .intro-label{ position:absolute; left:calc(100% + .2em); color:var(--c);
     font-size:clamp(11px,.18em,16px); font-weight:800; letter-spacing:.14em;
     line-height:1; white-space:nowrap; opacity:0;
     animation:introLabel ease both; }
-  .label-push{ top:13.9%; animation-delay:.64s; animation-duration:.71s; }
-  .label-pull{ top:50%; animation-delay:.36s; animation-duration:.99s; }
-  .label-legs{ top:86.1%; animation-delay:.08s; animation-duration:1.27s; }
+  .label-push{ top:13.9%; animation-delay:.95s; animation-duration:1s; }
+  .label-pull{ top:50%; animation-delay:.55s; animation-duration:1.4s; }
+  .label-legs{ top:86.1%; animation-delay:.15s; animation-duration:1.8s; }
   .brand-intro-tagline{ margin:22px 0 0; color:#a9bfa1; font-weight:600;
     font-size:clamp(16px,4.5vw,20px); letter-spacing:-.005em;
-    animation:introTagline .38s ease 1.42s both; }
+    animation:introTagline .3s ease-out 2.15s both; }
   @keyframes introDrop{
     0%{ opacity:0; transform:translateY(-.85em); }
     45%{ opacity:1; }
@@ -853,8 +856,8 @@
   @keyframes introSettle{ from{ fill:var(--c); } to{ fill:#7d8c74; } }
   @keyframes introLabel{
     0%{ opacity:0; transform:translate(-6px,-50%); }
-    14%{ opacity:1; transform:translate(0,-50%); }
-    78%{ opacity:1; transform:translate(0,-50%); }
+    10%{ opacity:1; transform:translate(0,-50%); }
+    82%{ opacity:1; transform:translate(0,-50%); }
     100%{ opacity:0; transform:translate(0,-50%); }
   }
   /* rungs pile near center, then the slash slides to its lockup spot */
@@ -864,7 +867,7 @@
   @keyframes introTagline{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
   @keyframes introOut{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
   @media (prefers-reduced-motion: reduce){
-    .brand-intro{ animation:introOut .18s ease .6s forwards; }
+    .brand-intro{ animation:introOut .18s ease .9s forwards; }
     .brand-intro-six, .brand-intro-split, .brand-intro-tagline,
     .brand-intro-slash-wrap{ animation:none; }
     .intro-seg{ animation:none; fill:#7d8c74; }
@@ -919,7 +922,7 @@
   if(seen){ intro.remove(); return; }
   try{ sessionStorage.setItem("six.v1.introSeen","1"); }catch(e){}
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var timer=setTimeout(remove, reduced?820:2140);
+  var timer=setTimeout(remove, reduced?1100:3400);
   function remove(){ clearTimeout(timer); if(intro.parentNode) intro.remove(); }
   intro.addEventListener("pointerdown",function(e){ e.preventDefault(); remove(); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape") remove(); },{once:true});
