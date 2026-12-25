@@ -519,6 +519,20 @@
   .logger-extras-toggle .chev{ transition:transform .2s; flex:0 0 auto; }
   .logger-extras-toggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
   .logger-zero-hint{ margin-top:14px; color:var(--push); font-size:14.5px; font-weight:700; line-height:1.5; }
+  /* backdate entry options: one integrated card, hairline divider,
+     no orphan buttons — voice / photo / manual all bank on the date above */
+  .logger-alt-card{ border:1px solid var(--line); background:var(--panel);
+    border-radius:18px; overflow:hidden; }
+  .logger-alt-row{ width:100%; display:flex; align-items:center; gap:12px;
+    background:none; border:0; text-align:left; padding:14px 16px; min-height:56px; }
+  .logger-alt-row + .logger-alt-row{ border-top:1px solid var(--line); }
+  .logger-alt-row:hover{ background:var(--panel2); }
+  .logger-alt-row .alt-text{ flex:1 1 auto; min-width:0; }
+  .logger-alt-row b{ display:block; font-size:15px; font-weight:800; color:var(--text); }
+  .logger-alt-row small{ display:block; margin-top:2px; font-size:13px;
+    line-height:1.45; color:var(--muted); font-weight:600; }
+  .logger-alt-row .alt-chev{ flex:0 0 auto; color:var(--faint); font-size:20px; font-weight:700; }
+  .logger-alt-note{ color:var(--faint); font-size:13px; line-height:1.5; margin:8px 2px 0; font-weight:600; }
   .logger-zero-hint[hidden]{ display:none; }
   .dup-notice .dup-list{ display:block; margin-top:8px; font-size:13.5px; color:var(--muted); line-height:1.6; }
   .hist-day .hd-count{ font-family:"IBM Plex Mono",monospace; font-size:10px; color:var(--faint); line-height:1.1; }
@@ -1262,6 +1276,7 @@
   .attract-actions .btn{ min-height:52px; padding:13px 22px; flex:1 1 auto; }
   .weight-row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px;
     border-top:1px solid var(--line); margin-top:8px; padding:8px 0 0 40px; }
+  .parse-row .weight-row{ flex:1 1 100%; margin-top:2px; }
   .weight-field{ display:inline-flex; align-items:center; gap:10px; }
   .weight-label{ color:var(--faint); font-size:12px; font-weight:800;
     letter-spacing:.09em; text-transform:uppercase; }
@@ -1699,6 +1714,22 @@
       </div>
     </div>
     <div class="logger-field">
+      <span class="logger-label" id="loggerAltLabel">Or log it another way</span>
+      <div class="logger-alt-card" role="group" aria-labelledby="loggerAltLabel">
+        <button class="logger-alt-row" id="loggerVoiceBtn" type="button">
+          <span class="alt-text"><b>Say what happened</b>
+          <small>Dictate or type it — keyboard mic on iPhone. The date above carries over.</small></span>
+          <span class="alt-chev" aria-hidden="true">›</span>
+        </button>
+        <button class="logger-alt-row" id="loggerShotBtn" type="button">
+          <span class="alt-text"><b>Screenshot or notes photo</b>
+          <small>Read on this device, never stored or uploaded. You confirm before anything saves.</small></span>
+          <span class="alt-chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <p class="logger-alt-note" id="loggerAltNote">Manual picker below works too — same date, partial still counts.</p>
+    </div>
+    <div class="logger-field">
       <span class="logger-label" id="loggerTypeLabel">Workout</span>
       <div class="logger-chips" role="group" aria-labelledby="loggerTypeLabel">
         <button class="chip" type="button" data-log-session="push" aria-pressed="false">Push</button>
@@ -1714,7 +1745,7 @@
         <span class="logger-label" id="loggerExLabel">Exercises completed</span>
         <span class="logger-ex-count" id="loggerExCount" aria-live="polite"></span>
       </div>
-      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped, and tap an exercise's sets × reps if you did more or less than the plan; a partial workout still counts, it just logs honestly.</p>
+      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped, tap sets × reps if you did more or less than the plan, and add optional weights where you remember them — last time is prefilled. A partial workout still counts, it just logs honestly.</p>
       <div class="logger-ex-quick">
         <button type="button" id="loggerSelectAll">Select all</button>
         <button type="button" id="loggerClearAll">Clear</button>
@@ -1881,7 +1912,7 @@
   <div class="celebrate-card v24-card">
     <p class="cel-kicker" id="parseKicker">Check the rung</p>
     <h2 id="parseTitle" tabindex="-1">Does this look right?</h2>
-    <p class="cel-sub">Nothing is saved yet. Toggle anything off, fix sets × reps, change the day or date — a partial workout still counts.</p>
+    <p class="cel-sub">Nothing is saved yet. Toggle anything off, fix sets × reps or optional weights, change the day or date — a partial workout still counts.</p>
     <span class="v24-label" id="parseDayLabel">Workout</span>
     <div class="parse-day-chips" role="group" aria-labelledby="parseDayLabel">
       <button class="chip" type="button" data-parse-day="push" aria-pressed="false">Push</button>
@@ -2083,7 +2114,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v32";
+    p.app_version="v33";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3482,6 +3513,12 @@ var soundOn=storeGet("six.v1.sound",true)!==false;
 var audioCtx=null, masterGain=null, masterFilter=null;
 function ensureAudio(){
   if(!soundOn) return null;
+  /* iOS: ask for the playback audio session so an enabled chime is not
+     silenced by the ring/silent switch; harmless where unsupported */
+  try{
+    if(navigator.audioSession && navigator.audioSession.type!=="playback")
+      navigator.audioSession.type="playback";
+  }catch(e){}
   try{
     if(!audioCtx){
       var AC=window.AudioContext||window.webkitAudioContext;
@@ -3500,18 +3537,39 @@ function ensureAudio(){
     return audioCtx;
   }catch(e){ return null; }
 }
-/* One fixed-pitch sine note: ~25ms soft attack, exponential decay over dur. */
+/* Create/resume the context inside the tap itself (Complete, Save,
+   check-off). iOS only unlocks audio from a user gesture, and a context
+   left suspended by the mute toggle or an interruption must be resumed
+   before notes are scheduled or they sit on a frozen clock, silent. */
+function unlockAudio(){
+  var ctx=ensureAudio();
+  if(ctx && ctx.state==="suspended" && ctx.resume){
+    var pr=ctx.resume();
+    if(pr && pr.catch) pr.catch(function(){});
+  }
+  return ctx;
+}
+/* One fixed-pitch sine note: ~25ms soft attack, exponential decay over dur.
+   If the context is still suspended, wait for resume, then schedule —
+   scheduling first on a suspended iOS context was the silent-confetti bug. */
 function tone(freq,delay,dur,vol){
   var ctx=ensureAudio(); if(!ctx) return;
-  var t=ctx.currentTime+delay;
-  var osc=ctx.createOscillator(), g=ctx.createGain();
-  osc.type="sine";
-  osc.frequency.setValueAtTime(freq,t);
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(vol,t+0.025);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  osc.connect(g); g.connect(masterGain);
-  osc.start(t); osc.stop(t+dur+0.05);
+  var schedule=function(){
+    var t=ctx.currentTime+delay;
+    var osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t); osc.stop(t+dur+0.05);
+  };
+  if(ctx.state==="suspended" && ctx.resume){
+    var pr=ctx.resume();
+    if(pr && pr.then) pr.then(schedule,schedule);
+    else schedule();
+  } else schedule();
 }
 /* Mallet note: sine fundamental plus one soft 2x harmonic at 20% volume
    with a shorter decay, for a felt-piano body without brightness. */
@@ -3530,15 +3588,16 @@ function playSound(name){
     tone(220,0,0.09,0.018);
   } else if(name==="step"){    /* same tap, slightly higher */
     tone(262,0,0.09,0.016);
-  } else if(name==="finish"){  /* three slow mallet notes: F4 A4 C5 */
-    [349.23,440,523.25].forEach(function(f,i){
-      mallet(f,i*0.15,1.0,0.05);
-    });
+  } else if(name==="finish"){  /* confetti chime: two mallet notes C5 -> F5,
+                                  loud enough for a phone speaker, still calm */
+    mallet(523.25,0,0.9,0.11);
+    mallet(698.46,0.16,1.1,0.09);
+  } else if(name==="partial"){ /* partial banked: one softer note, still counts */
+    mallet(523.25,0,0.8,0.075);
   } else if(name==="award"){   /* one soft F5 pluck, no sparkle */
-    mallet(698.46,0,0.8,0.035);
-  } else if(name==="logged"){  /* past workout banked: F4 then C5 */
-    mallet(349.23,0,0.7,0.045);
-    mallet(523.25,0.13,0.7,0.045);
+    mallet(698.46,0,0.8,0.06);
+  } else if(name==="logged"){  /* past workout banked: one soft C5 */
+    mallet(523.25,0,0.8,0.07);
   }
 }
 function syncSoundUI(){
@@ -4702,6 +4761,7 @@ document.getElementById("sessionDiscard").addEventListener("click",discardWorkou
 /* ---------- complete today's workout (partial allowed) ---------- */
 var completeSheet=document.getElementById("completeSheet");
 function requestCompleteWorkout(){
+  unlockAudio(); /* the Complete tap is the iOS audio-unlock gesture */
   if(workoutMismatch()){ startWorkout(); return; }
   if(!state.editing && todayCompleted()){ startEditToday(); return; }
   var p=sessionCounts();
@@ -4811,7 +4871,9 @@ document.getElementById("completeBarBtn").addEventListener("click",function(){
   if(!state.editing && todayCompleted()) startEditToday();
   else requestCompleteWorkout();
 });
-document.getElementById("completeConfirm").addEventListener("click",doCompleteWorkout);
+document.getElementById("completeConfirm").addEventListener("click",function(){
+  unlockAudio(); doCompleteWorkout();
+});
 document.getElementById("completeKeepGoing").addEventListener("click",function(){
   playSound("click"); closeCompleteSheet();
 });
@@ -4909,8 +4971,7 @@ function celebrate(entry,st,newAwards,isPast){
   document.body.style.overflow="hidden";
   /* always reached from a tap (finish / final check-off / log confirm),
      so the chime never auto-plays; mute silences it via playSound */
-  playSound(isPast?"logged":"finish");
-  if(newAwards.length) setTimeout(function(){ playSound("award"); },520);
+  playSound(isPast?"logged":(ec.done<ec.total?"partial":"finish"));
   launchConfetti();
   document.getElementById("celClose").focus();
 }
@@ -5072,7 +5133,19 @@ function renderHistoryStrip(){
 }
 
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
-                  selected:new Set(), extrasOpen:false, adjustments:{} };
+                  selected:new Set(), extrasOpen:false, adjustments:{},
+                  weights:{}, weightCleared:{} };
+/* new backdate: prefill each exercise with its last logged weight before
+   that date (editable, clearable, only saved for checked exercises).
+   Editing an existing day restores its exact saved weights instead. */
+function loggerPrefillWeights(){
+  if(!window.sixLastWeightFor) return;
+  EXERCISES.concat(allExtras()).forEach(function(ex){
+    if(loggerState.weights[ex.id] || loggerState.weightCleared[ex.id]) return;
+    var w=window.sixLastWeightFor(ex,loggerState.date);
+    if(w) loggerState.weights[ex.id]=w;
+  });
+}
 var loggerSheet=document.getElementById("loggerSheet");
 function loggerMainList(){ return EXERCISES.filter(function(e){return e.day===loggerState.day;}); }
 function loggerCoreList(){
@@ -5105,9 +5178,12 @@ function loadLoggerFromExisting(existing){
     existing.some(function(h){return h.day==="core"||h.core;});
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
   loggerState.adjustments={};
+  loggerState.weights={}; loggerState.weightCleared={};
   existing.forEach(function(h){
     var saved=adjustmentsFromEntry(h);
     Object.keys(saved).forEach(function(id){ loggerState.adjustments[id]=saved[id]; });
+    var savedW=weightsFromEntry(h);
+    Object.keys(savedW).forEach(function(id){ loggerState.weights[id]=savedW[id]; });
   });
   if(detail.length){
     loggerState.selected=new Set();
@@ -5143,14 +5219,23 @@ function loggerSameAsExisting(list){
   if(!same) return false;
   /* actual sets/reps count too: adjusting a logged day is a change */
   var saved=adjustmentsFromEntry(list[0]);
+  var savedW={};
+  list.forEach(function(h){
+    var w=weightsFromEntry(h);
+    Object.keys(w).forEach(function(id){ savedW[id]=w[id]; });
+  });
   loggerState.selected.forEach(function(id){
     var a=loggerState.adjustments[id], b=saved[id];
-    if(!a && !b) return;
-    if(!a || !b || a.sets!==b.sets || a.reps!==b.reps) same=false;
+    if(!a && !b) {}
+    else if(!a || !b || a.sets!==b.sets || a.reps!==b.reps) same=false;
+    var wa=validWeight(loggerState.weights[id]), wb=validWeight(savedW[id]);
+    if(!wa && !wb) return;
+    if(!wa || !wb || wa.value!==wb.value || wa.unit!==wb.unit) same=false;
   });
   return same;
 }
 function loggerExerciseRow(ex){
+  var wrap=el("div","session-row-wrap logger-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
   var selected=loggerState.selected.has(ex.id);
@@ -5173,6 +5258,7 @@ function loggerExerciseRow(ex){
     }
     var now=loggerState.selected.has(ex.id);
     row.classList.toggle("is-checked",now);
+    wrap.classList.toggle("is-checked",now);
     toggle.setAttribute("aria-pressed",now?"true":"false");
     toggle.setAttribute("aria-label",
       (now?"Mark not completed: ":"Mark as completed: ")+ex.name);
@@ -5181,7 +5267,18 @@ function loggerExerciseRow(ex){
   });
   row.appendChild(toggle);
   row.appendChild(setsChip(ex,"logger"));
-  return row;
+  wrap.classList.toggle("is-checked",selected);
+  wrap.appendChild(row);
+  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(ex,ex,{
+    beforeDate:loggerState.date, showHint:false,
+    get:function(){ return loggerState.weights[ex.id]; },
+    set:function(w){
+      if(w){ loggerState.weights[ex.id]=w; delete loggerState.weightCleared[ex.id]; }
+      else { delete loggerState.weights[ex.id]; loggerState.weightCleared[ex.id]=true; }
+      updateLoggerSummary();
+    }
+  }));
+  return wrap;
 }
 function loggerExerciseSection(dayKey,title,list){
   var section=el("div","logger-ex-section");
@@ -5298,6 +5395,10 @@ function syncLogger(){
   coreBtn.hidden=loggerState.day==="core";
   coreBtn.setAttribute("aria-pressed",loggerState.core?"true":"false");
   coreBtn.textContent=loggerState.core?"✓ Core finisher added":"+ Add core finisher";
+  var altNote=document.getElementById("loggerAltNote");
+  if(altNote) altNote.textContent="Voice, photo, or the manual picker below — all bank on "+
+    relativeDateLabel(loggerState.date)+" ("+fmtDate(loggerState.date)+
+    "), partial still counts, and you confirm before anything saves.";
   renderLoggerExercises();
   updateLoggerSummary();
   document.getElementById("loggerError").hidden=true;
@@ -5313,7 +5414,9 @@ function openLogger(key){
     loggerState.core=false;
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
+    loggerState.weights={}; loggerState.weightCleared={};
     setLoggerFullSelection();
+    loggerPrefillWeights();
   }
   loggerState.removeArmed=false;
   syncLogger();
@@ -5328,6 +5431,7 @@ function loggerDateChanged(){
      an empty day keeps whatever is currently picked */
   var existing=entriesOn(loggerState.date);
   if(existing.length) loadLoggerFromExisting(existing);
+  else loggerPrefillWeights();
   loggerState.removeArmed=false;
   syncLogger();
 }
@@ -5359,6 +5463,7 @@ document.querySelectorAll("[data-log-session]").forEach(function(chip){
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
     setLoggerFullSelection();
+    loggerPrefillWeights();
     loggerState.removeArmed=false;
     syncLogger();
   });
@@ -5401,6 +5506,7 @@ document.addEventListener("keydown",function(ev){
      !adjustSheet.classList.contains("open")) closeLogger();
 });
 document.getElementById("loggerConfirm").addEventListener("click",function(){
+  unlockAudio(); /* Save tap unlocks the logged chime on iOS */
   var ago=dayDiff(loggerState.date,todayKey());
   var counts=loggerCounts();
   if(!(ago>=1 && ago<=30) || counts.mainDone===0){
@@ -5423,6 +5529,9 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
       var item={id:e.id,name:e.name,day:e.day,sets:e.sets};
       var actual=loggerState.adjustments[e.id];
       if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
+      var wgt=validWeight(loggerState.weights[e.id]);
+      if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
+      if(loggerState.weightCleared[e.id]) return item; /* cleared on purpose */
       return carryEntryWeight(item,existing);
     });
   var entry={ date:loggerState.date, day:loggerState.day,
@@ -5439,8 +5548,11 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   saveHistory();
   if(window.sixTrack) sixTrack("backdated_log",{day:entry.day,core:!!entry.core,
     completion:counts.done>=counts.total?"full":"partial",backdated:true,replaced:existing.length>0});
+  var loggerWeights=entry.exercises.filter(function(i){return i.weight!=null;}).length;
+  if(loggerWeights && window.sixTrack)
+    sixTrack("weight_logged",{exercise_count:loggerWeights});
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
-  loggerState.adjustments={};
+  loggerState.adjustments={}; loggerState.weights={}; loggerState.weightCleared={};
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
   syncSessionToRotation();
@@ -6534,11 +6646,27 @@ document.getElementById("rerouteCancel").addEventListener("click",function(){
 
 /* ----- shared confirm-before-save checklist ----- */
 var parseState={ source:"voice", day:"push", date:todayKey(), rows:[], unmatched:[] };
+/* set only when voice/screenshot is opened from the backdate sheet:
+   the explicitly chosen date wins over parser date detection, and
+   stays editable in the confirm sheet. Cleared on cancel/save and
+   whenever voice/screenshot is opened normally from home. */
+var sixBackdateDate=null;
+function parseRowWeight(ex,date){
+  /* replacing a logged day keeps its saved weight; otherwise prefill
+     the last logged weight before that date, editable and clearable */
+  var existing=entriesOn(date);
+  for(var i=0;i<existing.length;i++){
+    var w=weightsFromEntry(existing[i])[ex.id];
+    if(w) return w;
+  }
+  return window.sixLastWeightFor?window.sixLastWeightFor(ex,date):null;
+}
 function openParseConfirm(parsed,source){
   parseState={ source:source, day:parsed.day, date:parsed.date,
     rows:parsed.items.map(function(it){
       return { ex:it.ex, status:it.status, sets:it.sets, reps:it.reps,
-               explicit:it.explicit, included:it.included };
+               explicit:it.explicit, included:it.included,
+               weight:parseRowWeight(it.ex,parsed.date) };
     }),
     unmatched:parsed.unmatched||[] };
   document.getElementById("parseKicker").textContent=
@@ -6637,6 +6765,15 @@ function renderParseConfirm(){
     if(planOf(row.ex).unit==="sec")
       setsWrap.appendChild(document.createTextNode("s"));
     div.appendChild(setsWrap);
+    if(window.sixWeightControl){
+      var wrow=window.sixWeightControl(row.ex,row.ex,{
+        beforeDate:parseState.date, showHint:false,
+        get:function(){ return row.weight; },
+        set:function(w){ row.weight=w; }
+      });
+      wrow.classList.add("parse-weight-row");
+      div.appendChild(wrow);
+    }
     root.appendChild(div);
   });
   /* add-an-exercise picker: planned day + core + extras/customs,
@@ -6695,7 +6832,8 @@ document.getElementById("parseAddBtn").addEventListener("click",function(){
   if(!ex) return;
   var plan=planOf(ex);
   parseState.rows.push({ ex:ex, status:"done", sets:plan.sets,
-    reps:plan.defaultReps, explicit:false, included:true });
+    reps:plan.defaultReps, explicit:false, included:true,
+    weight:parseRowWeight(ex,parseState.date) });
   playSound("check");
   renderParseConfirm();
 });
@@ -6704,9 +6842,11 @@ document.getElementById("parseBack").addEventListener("click",function(){
   sixOpenSheet(parseState.source==="voice"?"voiceSheet":"shotSheet");
 });
 document.getElementById("parseCancel").addEventListener("click",function(){
+  sixBackdateDate=null;
   sixCloseSheet("parseSheet");
 });
 document.getElementById("parseSave").addEventListener("click",function(){
+  unlockAudio(); /* Save tap unlocks the chime on iOS */
   var err=document.getElementById("parseError");
   function fail(msg){
     err.textContent=msg; err.hidden=false; playSound("uncheck");
@@ -6727,6 +6867,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var coreIncluded=parseState.day!=="core" &&
     selected.some(function(r){ return r.ex.day==="core"; });
   var order={push:0,pull:1,legs:2,core:3,extras:4};
+  var replacedEntries=entriesOn(parseState.date);
   var completed=selected.slice().sort(function(a,b){
       return (order[a.ex.day]-order[b.ex.day])||(a.ex.id-b.ex.id);
     }).map(function(r){
@@ -6736,7 +6877,9 @@ document.getElementById("parseSave").addEventListener("click",function(){
                   isDeviation(r.ex,actual))){
         item.actualSets=actual.sets; item.actualReps=actual.reps;
       }
-      return carryEntryWeight(item,replacedEntries);
+      var wgt=validWeight(r.weight);
+      if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
+      return item; /* cleared in the sheet stays cleared */
     });
   var doneCount=selected.filter(function(r){
     return r.ex.day!=="extras" || r.ex.assocDay===parseState.day; }).length;
@@ -6745,7 +6888,6 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var total=Math.max(plannedExercises(parseState.day,coreIncluded).length,
                      doneCount);
   var before=awardState(workoutHistory).earned;
-  var replacedEntries=entriesOn(parseState.date);
   var replaced=replacedEntries.length>0;
   var entry={ date:parseState.date, day:parseState.day,
               core:parseState.day==="core"?true:coreIncluded,
@@ -6771,6 +6913,8 @@ document.getElementById("parseSave").addEventListener("click",function(){
     {day:entry.day,core:!!entry.core,
      completion:doneCount>=total?"full":"partial",
      backdated:ago>0,source:parseState.source});
+  var parseWeights=entry.exercises.filter(function(i){return i.weight!=null;}).length;
+  if(parseWeights) sixTrackV24("weight_logged",{exercise_count:parseWeights});
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   if(ago===0){
     state.workout=null;
@@ -6786,6 +6930,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){
     return after.earned[a.id]&&!before[a.id]; });
+  sixBackdateDate=null;
   sixCloseSheet("parseSheet");
   sixCloseSheet("voiceSheet");
   sixCloseSheet("shotSheet");
@@ -6803,6 +6948,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
 });
 function sixParseAndConfirm(text,source,statusEl){
   var parsed=sixParseWorkoutText(text);
+  if(sixBackdateDate) parsed.date=sixBackdateDate;
   if(!parsed.items.length){
     statusEl.hidden=false;
     statusEl.className="v24-status err";
@@ -6843,15 +6989,19 @@ function stopVoice(){
   btn.classList.remove("listening");
   document.getElementById("voiceMicLabel").textContent="Tap and talk";
 }
-function openVoice(){
+function openVoice(fromBackdate){
+  if(fromBackdate!==true) sixBackdateDate=null;
   playSound("click");
   var micBtn=document.getElementById("voiceMicBtn");
   micBtn.hidden=!sixSR;
   document.getElementById("voiceHint").textContent=sixSR
     ? "Say the day, the exercises, sets like \"three by ten\", and anything you skipped or cut short. You can also type or fix the words before sorting — nothing saves until you confirm the checklist."
     : "This browser doesn't offer in-page voice recognition, so there's no dead end: tap the box and use your keyboard's dictation mic, or type it. Either way you confirm the checklist before anything saves.";
-  setVoiceStatus("",false);
-  sixTrackV24("voice_log_opened",{mic_available:!!sixSR});
+  setVoiceStatus(sixBackdateDate
+    ? "Logging for "+relativeDateLabel(sixBackdateDate)+" ("+fmtDate(sixBackdateDate)+
+      "). That date carries into the checklist whatever day words you use — edit it there if needed."
+    : "",false);
+  sixTrackV24("voice_log_opened",{mic_available:!!sixSR,backdated:!!sixBackdateDate});
   sixOpenSheet("voiceSheet");
 }
 document.getElementById("voiceMicBtn").addEventListener("click",function(){
@@ -6917,6 +7067,7 @@ document.getElementById("voiceParseBtn").addEventListener("click",function(){
 });
 document.getElementById("voiceCancel").addEventListener("click",function(){
   stopVoice();
+  sixBackdateDate=null;
   sixCloseSheet("voiceSheet");
 });
 
@@ -6946,12 +7097,28 @@ function clearShotPreview(){
   document.getElementById("shotImg").removeAttribute("src");
   document.getElementById("shotFile").value="";
 }
-function openShot(){
+function openShot(fromBackdate){
+  if(fromBackdate!==true) sixBackdateDate=null;
   playSound("click");
-  setShotStatus("",false);
-  sixTrackV24("screenshot_import_opened",{});
+  setShotStatus(sixBackdateDate
+    ? "Logging for "+relativeDateLabel(sixBackdateDate)+" ("+fmtDate(sixBackdateDate)+
+      "). That date carries into the checklist — edit it there if needed. The image is read on this device and never stored or uploaded."
+    : "",false);
+  sixTrackV24("screenshot_import_opened",{backdated:!!sixBackdateDate});
   sixOpenSheet("shotSheet");
 }
+/* backdate sheet entry points: same voice/screenshot sheets, chosen
+   date carried through parser/OCR into the confirm checklist */
+document.getElementById("loggerVoiceBtn").addEventListener("click",function(){
+  sixBackdateDate=loggerState.date;
+  closeLogger();
+  openVoice(true);
+});
+document.getElementById("loggerShotBtn").addEventListener("click",function(){
+  sixBackdateDate=loggerState.date;
+  closeLogger();
+  openShot(true);
+});
 function loadTesseract(){
   if(window.Tesseract) return Promise.resolve(window.Tesseract);
   if(sixTesseractLoading) return sixTesseractLoading;
@@ -7223,6 +7390,7 @@ document.getElementById("shotParseBtn").addEventListener("click",function(){
 });
 document.getElementById("shotCancel").addEventListener("click",function(){
   clearShotPreview();
+  sixBackdateDate=null;
   sixCloseSheet("shotSheet");
 });
 
@@ -7330,7 +7498,8 @@ function refreshAfterCustomChange(savedEx,context){
      !parseState.rows.some(function(r){ return r.ex.id===savedEx.id; })){
     var plan=planOf(savedEx);
     parseState.rows.push({ ex:savedEx, status:"done", sets:plan.sets,
-      reps:plan.defaultReps, explicit:false, included:true });
+      reps:plan.defaultReps, explicit:false, included:true,
+      weight:parseRowWeight(savedEx,parseState.date) });
   }
   if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
   if(loggerSheet.classList.contains("open")) syncLogger();
@@ -7802,6 +7971,10 @@ function setWeightUnit(u){
   storeSet("six.v1.weightUnit",u==="kg"?"kg":"lb");
   document.querySelectorAll("[data-weight-unit-label]").forEach(function(n){ n.textContent=weightUnit(); });
   if(state.sessionOpen && typeof renderSessionList==="function") renderSessionList();
+  else if(typeof loggerSheet!=="undefined" && loggerSheet.classList.contains("open")
+          && typeof syncLogger==="function") syncLogger();
+  else if(document.getElementById("parseSheet").classList.contains("open")
+          && typeof renderParseConfirm==="function") renderParseConfirm();
 }
 function convertWeight(v,from,to){
   if(from===to) return v;
@@ -7809,8 +7982,9 @@ function convertWeight(v,from,to){
   return Math.round(out*2)/2;
 }
 function fmtWeight(v){ return (Math.round(v*2)/2).toString().replace(/\.0$/,""); }
-function lastTimeFor(displayEx,planEx){
-  var entries=workoutHistory.filter(function(h){ return h.date<todayKey(); })
+function lastTimeFor(displayEx,planEx,beforeDate){
+  var cutoff=beforeDate||todayKey();
+  var entries=workoutHistory.filter(function(h){ return h.date<cutoff; })
     .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0); });
   for(var i=0;i<entries.length;i++){
     var list=entryExerciseList(entries[i])||[];
@@ -7827,10 +8001,24 @@ function lastTimeFor(displayEx,planEx){
   }
   return null;
 }
-window.sixWeightControl=function(displayEx,planEx){
+window.sixLastWeightFor=function(ex,beforeDate){
+  var last=lastTimeFor(ex,ex,beforeDate);
+  return last?{value:last.value,unit:last.unit}:null;
+};
+/* Shared optional-weight row: session, backdate logger and the voice /
+   screenshot confirm sheet all use it. opts.get/set swap the storage
+   (session state, loggerState, parse row); beforeDate keeps last-time
+   honest for backdated entries; showHint off in long picker lists. */
+window.sixWeightControl=function(displayEx,planEx,opts){
+  opts=opts||{};
+  var getW=opts.get||function(){ return state.weights[planEx.id]; };
+  var setW=opts.set||function(w){
+    if(w) state.weights[planEx.id]=w; else delete state.weights[planEx.id];
+    saveSession();
+  };
   var row=el("div","weight-row");
   var unit=weightUnit();
-  var stored=validWeight(state.weights[planEx.id]);
+  var stored=validWeight(getW());
   var field=el("label","weight-field");
   var wlabel=el("span","weight-label","Weight");
   field.appendChild(wlabel);
@@ -7839,15 +8027,21 @@ window.sixWeightControl=function(displayEx,planEx){
   input.min="0"; input.max="1000"; input.step="0.5"; input.placeholder="Add";
   input.setAttribute("aria-label","Optional weight for "+displayEx.name+" in "+unit);
   if(stored) input.value=fmtWeight(convertWeight(stored.value,stored.unit,unit));
+  /* store on input too, so unchecking or re-rendering the sheet never
+     loses a typed value; format only on change (blur) */
+  input.addEventListener("input",function(){
+    var v=parseFloat(input.value);
+    if(!input.value || !(v>0)) setW(null);
+    else setW(validWeight({value:v,unit:weightUnit()}));
+  });
   input.addEventListener("change",function(){
     var v=parseFloat(input.value);
-    if(!input.value || !(v>0)){ delete state.weights[planEx.id]; input.value=""; }
+    if(!input.value || !(v>0)){ setW(null); input.value=""; }
     else{
       var w=validWeight({value:v,unit:weightUnit()});
-      if(w){ state.weights[planEx.id]=w; input.value=fmtWeight(w.value); }
-      else { delete state.weights[planEx.id]; input.value=""; }
+      if(w){ setW(w); input.value=fmtWeight(w.value); }
+      else { setW(null); input.value=""; }
     }
-    saveSession();
   });
   field.appendChild(input);
   var unitBtn=el("button","weight-unit"); unitBtn.type="button";
@@ -7856,13 +8050,13 @@ window.sixWeightControl=function(displayEx,planEx){
   unitBtn.addEventListener("click",function(){ setWeightUnit(weightUnit()==="lb"?"kg":"lb"); });
   field.appendChild(unitBtn);
   row.appendChild(field);
-  var last=lastTimeFor(displayEx,planEx);
+  var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
   if(last){
     var shown=convertWeight(last.value,last.unit,unit);
     var chip=el("span","last-time","Last time: "+fmtWeight(shown)+" "+unit+
       (last.reps?" × "+last.reps:""));
     row.appendChild(chip);
-    if(last.full){
+    if(last.full && opts.showHint!==false){
       row.appendChild(el("span","progress-hint",
         "Matched last time? Add a rep or a small weight when form is clean. Partial still counts."));
     }
