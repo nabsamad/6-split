@@ -2236,7 +2236,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v36";
+    p.app_version="v37";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2726,10 +2726,15 @@ var PATTERNS={
                  b:P({head:[120,50],neck:[120,65],sh:[104,70],sh2:[136,70],el:[148,90],wr:[164,112],el2:[120,94],wr2:[152,114],hip:[120,120],knee:[97,126],ank:[95,152],knee2:[143,126],ank2:[145,152]})},
  pushup:{props:[],a:P({head:[180,104],neck:[163,111],sh:[158,115],el:[159,136],wr:[160,155],hip:[104,122],knee:[72,133],ank:[42,144],toe:[32,152],knee2:[70,138],ank2:[40,149],toe2:[30,155]}),
                  b:P({head:[180,124],neck:[163,130],sh:[158,134],el:[139,145],wr:[160,155],hip:[104,137],knee:[72,144],ank:[42,150],toe:[32,155],knee2:[70,148],ank2:[40,154],toe2:[30,156]})},
+ /* Bench bottom: bar over mid-chest, elbow below the shoulder beside
+    the bench, forearm near vertical, wrist stacked over elbow. The old
+    elbow sat far toward the head, so the forearm read reverse-bent. */
  bench:{props:["benchFlat","plateHands"],a:P({head:[56,102],neck:[74,107],sh:[82,107],el:[82,86],wr:[82,64],hip:[128,111],knee:[160,120],ank:[166,154]}),
-                 b:P({head:[56,102],neck:[74,107],sh:[82,107],el:[64,112],wr:[84,92],hip:[128,111],knee:[160,120],ank:[166,154]})},
+                 b:P({head:[56,102],neck:[74,107],sh:[82,107],el:[78,121],wr:[86,91],hip:[128,111],knee:[160,120],ank:[166,154]})},
+ /* Incline bottom: same correction, elbow under the shoulder line,
+    forearm near vertical to the bar over the upper chest. */
  incline:{props:["benchIncline","plateHands"],a:P({head:[52,72],neck:[68,83],sh:[75,86],el:[82,64],wr:[90,42],hip:[126,114],knee:[158,124],ank:[164,154]}),
-                 b:P({head:[52,72],neck:[68,83],sh:[75,86],el:[58,88],wr:[88,72],hip:[126,114],knee:[158,124],ank:[164,154]})},
+                 b:P({head:[52,72],neck:[68,83],sh:[75,86],el:[68,101],wr:[85,72],hip:[126,114],knee:[158,124],ank:[164,154]})},
  overhead:{props:["plateHandsSmall"],a:mix(ST,{el:[137,79],wr:[133,56]}),b:mix(ST,{head:[118,38],el:[121,36],wr:[121,16]})},
  crossover:{props:["cableSides","handles"],a:mix(FR,{el:[74,64],wr:[54,54],el2:[166,64],wr2:[186,54]}),
                  b:mix(FR,{el:[94,82],wr:[118,94],el2:[146,82],wr2:[122,94]})},
@@ -2862,48 +2867,46 @@ function seg(ctx,a,b,w,color){
   ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round";
   ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
 }
-/* One-color body: every part of the person is the same solid color
-   (P.body), so the pulsing muscle highlight is the only color on the
-   body and reads clearly. A thin stage-colored outline (P.sep) is drawn
+/* Style B Soft Silhouette (v37): rounded tonal ink-sage body, far
+   limbs one tonal step lighter for depth, solid day-colour target
+   muscle only. A thin stage-colored outline (P.sep) is drawn
    behind each chain first, so where same-color limbs overlap the torso
    or each other a fine separation line keeps the pose readable; against
    the stage itself the outline all but disappears. Outlines for a whole
    chain go down before its body segments, so elbows and knees do not
    get notched. */
-function bodyChain(ctx,P,segs,balls){
-  segs.forEach(function(s){ seg(ctx,s[0],s[1],s[2]+3.4,P.sep); });
-  (balls||[]).forEach(function(b){ ball(ctx,b[0],b[1]+1.7,P.sep); });
-  segs.forEach(function(s){ seg(ctx,s[0],s[1],s[2],P.body); });
-  (balls||[]).forEach(function(b){ ball(ctx,b[0],b[1],P.body); });
+function bodyChain(ctx,P,segs,balls,color){
+  var body=color||P.body;
+  segs.forEach(function(s){ seg(ctx,s[0],s[1],s[2]+3,P.sep); });
+  (balls||[]).forEach(function(b){ ball(ctx,b[0],b[1]+1.5,P.sep); });
+  segs.forEach(function(s){ seg(ctx,s[0],s[1],s[2],body); });
+  (balls||[]).forEach(function(b){ ball(ctx,b[0],b[1],body); });
 }
 function ball(ctx,p,r,color){
   ctx.fillStyle=color; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,Math.PI*2); ctx.fill();
 }
 var PALETTES={
-  light:{ stage0:"#f4f3ec", stage1:"#e2e5d8", dots:"rgba(28,36,32,.10)",
-    floor:"rgba(28,36,32,.30)", shadow:"rgba(28,36,32,.16)",
-    body:"#1c2420", sep:"#e9ebe0",
-    bench:"#aeb79f", benchTop:"#c9d0bb", frame:"#8a9684", equip:"#5a665c",
-    plate:"#4a554d", plateRing:"#6d7a6e", plateCore:"#333d36", plateHi:"#d8dccf",
-    plateArc:"rgba(247,246,241,.5)", dbBar:"#5a665c", dbHead:"#39443c",
-    cable:"rgba(70,82,74,.6)" },
-  dark:{ stage0:"#232c25", stage1:"#161d18", dots:"rgba(232,234,227,.12)",
-    floor:"rgba(232,234,227,.35)", shadow:"rgba(0,0,0,.4)",
-    body:"#e8eae3", sep:"#1a211c",
-    bench:"#46554a", benchTop:"#5a6d5e", frame:"#6d7f6e", equip:"#93a693",
-    plate:"#6b7a6e", plateRing:"#93a693", plateCore:"#39443c", plateHi:"#e8eae3",
-    plateArc:"rgba(247,246,241,.55)", dbBar:"#93a693", dbHead:"#4c5a4e",
-    cable:"rgba(200,210,195,.55)" }
+  /* Style B: bone stage, tonal ink-sage silhouette, hairline tonal
+     equipment borrowed from Editorial Line, soft ground shadow. */
+  light:{ stage0:"#f7f5ef", stage1:"#efece1", dots:"rgba(28,36,32,0)",
+    floor:"rgba(107,117,104,.45)", shadow:"rgba(28,36,32,.10)",
+    body:"#344038", bodyFar:"#607062", sep:"#f1eee3",
+    bench:"#607062", benchTop:"#93a489", frame:"#8a9684", equip:"#6b7568",
+    plate:"#4a584e", plateRing:"#4a584e", plateCore:"#f0ede4", plateHi:"#f0ede4",
+    plateArc:"rgba(240,237,228,0)", dbBar:"#6b7568", dbHead:"#4a584e",
+    cable:"rgba(107,117,104,.55)" },
+  dark:{ stage0:"#202922", stage1:"#151d17", dots:"rgba(232,234,227,0)",
+    floor:"rgba(168,179,159,.4)", shadow:"rgba(0,0,0,.32)",
+    body:"#e6e2d4", bodyFar:"#a8b39f", sep:"#1a231c",
+    bench:"#46554a", benchTop:"#6d7f6e", frame:"#6d7f6e", equip:"#93a693",
+    plate:"#71806f", plateRing:"#71806f", plateCore:"#1c2420", plateHi:"#1c2420",
+    plateArc:"rgba(240,237,228,0)", dbBar:"#93a693", dbHead:"#71806f",
+    cable:"rgba(168,179,159,.5)" }
 };
 function pal(){ return PALETTES[isDarkTheme()?"dark":"light"]; }
 function plate(ctx,p,r){
   ball(ctx,p,r,pal().plate);
-  ctx.strokeStyle=pal().plateRing; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(p[0],p[1],r-1,0,Math.PI*2); ctx.stroke();
-  ball(ctx,p,r*0.55,pal().plateCore);
-  ball(ctx,p,3.2,pal().plateHi);
-  ctx.strokeStyle=pal().plateArc; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(p[0],p[1],r-3.5,Math.PI*1.05,Math.PI*1.55); ctx.stroke();
+  ball(ctx,p,r*0.42,pal().plateCore);
 }
 function dumbbell(ctx,p,vertical){
   ctx.save(); ctx.translate(p[0],p[1]);
@@ -2911,16 +2914,16 @@ function dumbbell(ctx,p,vertical){
   if(vertical) ctx.rotate(Math.PI/2);
   ctx.fillStyle=pal().dbBar; ctx.fillRect(-11,-2.4,22,4.8);
   ctx.fillStyle=pal().dbHead;
-  [-13,-8,5,10].forEach(function(x,i){ var h=i%2?17:21; ctx.beginPath(); ctx.roundRect(x,-h/2,4.6,h,2); ctx.fill(); });
+  [-12,-7.5,4,8.5].forEach(function(x,i){ var h=i%2?15:19; ctx.beginPath(); ctx.roundRect(x,-h/2,4.2,h,2.1); ctx.fill(); });
   ctx.restore();
 }
 function cableLine(ctx,a,b){
-  ctx.strokeStyle=pal().cable; ctx.lineWidth=1.6;
+  ctx.strokeStyle=pal().cable; ctx.lineWidth=1.3;
   ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
 }
 function benchBlock(ctx,x,y,w,h){
-  ctx.fillStyle=pal().bench; ctx.beginPath(); ctx.roundRect(x,y,w,h,5); ctx.fill();
-  ctx.fillStyle=pal().benchTop; ctx.beginPath(); ctx.roundRect(x,y,w,7,3.5); ctx.fill();
+  ctx.fillStyle=pal().bench; ctx.beginPath(); ctx.roundRect(x,y,w,h,Math.min(5,h/2)); ctx.fill();
+  if(h>=8){ ctx.fillStyle=pal().benchTop; ctx.beginPath(); ctx.roundRect(x,y,w,2.4,1.2); ctx.fill(); }
 }
 
 function drawProps(ctx,j,props,layer,accent,meta){
@@ -2935,7 +2938,7 @@ function drawProps(ctx,j,props,layer,accent,meta){
         ctx.fillStyle=pal().benchTop; ctx.beginPath(); ctx.roundRect(-72,-5,132,6,3); ctx.fill();
         ctx.restore(); benchBlock(ctx,140,128,10,28);
       } break;
-      case "hipBench": if(layer==="back"){ benchBlock(ctx,24,92,56,64);} break;
+      case "hipBench": if(layer==="back"){ benchBlock(ctx,24,92,56,10); benchBlock(ctx,36,102,10,54);} break;
       case "seat": if(layer==="back"){ benchBlock(ctx,58,112,58,9); benchBlock(ctx,66,121,9,35); benchBlock(ctx,100,121,9,35);} break;
       case "seatFront": if(layer==="back"){ benchBlock(ctx,82,110,76,9); benchBlock(ctx,90,119,9,37); benchBlock(ctx,141,119,9,37);} break;
       case "backPad": if(layer==="back"){
@@ -2979,9 +2982,9 @@ function drawProps(ctx,j,props,layer,accent,meta){
         seg(ctx,[hw[0]-9,hw[1]-3],[hw[0]+9,hw[1]+3],5,pal().equip);
         ball(ctx,hw,4.5,accent);
       } break;
-      case "plateHands": if(layer==="front") plate(ctx,j.wr,17); break;
-      case "plateHandsSmall": if(layer==="front") plate(ctx,j.wr,13); break;
-      case "plateNeck": if(layer==="front") plate(ctx,[j.neck[0]-9,j.neck[1]+6],15); break; /* bar on the upper back, behind the neck */
+      case "plateHands": if(layer==="front") plate(ctx,j.wr,14.5); break;
+      case "plateHandsSmall": if(layer==="front") plate(ctx,j.wr,11); break;
+      case "plateNeck": if(layer==="front") plate(ctx,[j.neck[0]-9,j.neck[1]+6],13.5); break; /* bar on the upper back, behind the neck */
       /* bar sits across the FRONT of the hips, clear of the glute highlight behind/below */
       case "plateHip": if(layer==="front") plate(ctx,[j.hip[0]+9,j.hip[1]-9],12); break;
       case "dumbbells": if(layer==="front"){ dumbbell(ctx,j.wr); dumbbell(ctx,j.wr2);} break;
@@ -3003,10 +3006,10 @@ function drawProps(ctx,j,props,layer,accent,meta){
       } break;
       case "barFront": if(layer==="front"){
         seg(ctx,[j.wr[0]-13,j.wr[1]],[j.wr2[0]+13,j.wr2[1]],5,pal().equip);
-        plate(ctx,[j.wr[0]-15,j.wr[1]],12); plate(ctx,[j.wr2[0]+15,j.wr2[1]],12);
+        plate(ctx,[j.wr[0]-15,j.wr[1]],10.5); plate(ctx,[j.wr2[0]+15,j.wr2[1]],10.5);
       } break;
       case "tbarBar": if(layer==="front"){
-        seg(ctx,[46,154],j.wr,5,pal().equip); plate(ctx,[j.wr[0]+4,j.wr[1]-2],15);
+        seg(ctx,[46,154],j.wr,5,pal().equip); plate(ctx,[j.wr[0]+4,j.wr[1]-2],13);
       } break;
       case "anklePad": if(layer==="front"){ var ap=j.pad||j.ank; ball(ctx,ap,7,pal().equip); ball(ctx,ap,3.5,accent);} break;
       case "dipBars": if(layer==="back"){
@@ -3158,7 +3161,7 @@ var PEAK={pushup:0,bench:0,incline:0,dip:0,squat:0,split:0,sumo:0,
 var REDUCED_MOTION=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function drawFigure(ctx,ex,phase){
-  var accent=dayHl(ex.day), P=pal();
+  var accent=(ex.day==="core"?dayHl(ex.day):dayColor(ex.day)), P=pal(); /* core sage needs the brighter hl step to read on the tonal body in light mode */
   if(!PATTERNS[ex.pattern]){
     /* No fake demo for a movement we have not animated: a clean
        "your exercise" card instead. Cues live under the canvas.
@@ -3167,9 +3170,7 @@ function drawFigure(ctx,ex,phase){
     var cg=ctx.createRadialGradient(120,86,10,120,86,150);
     cg.addColorStop(0,P.stage0); cg.addColorStop(1,P.stage1);
     ctx.fillStyle=cg; ctx.fillRect(0,0,240,180);
-    ctx.fillStyle=P.dots;
-    for(var cx=20;cx<240;cx+=20) for(var cy=16;cy<160;cy+=20){
-      ctx.beginPath(); ctx.arc(cx,cy,1.1,0,7); ctx.fill(); }
+    /* calm empty stage, same Style B ground as animated demos */
     ctx.strokeStyle=accent; ctx.lineWidth=5; ctx.lineCap="round";
     [58,82,106].forEach(function(y,i){
       ctx.beginPath(); ctx.moveTo(88-i*10,y); ctx.lineTo(152-i*10,y); ctx.stroke(); });
@@ -3189,16 +3190,11 @@ function drawFigure(ctx,ex,phase){
   var g=ctx.createRadialGradient(120,86,10,120,86,150);
   g.addColorStop(0,P.stage0); g.addColorStop(1,P.stage1);
   ctx.fillStyle=g; ctx.fillRect(0,0,240,180);
-  var glow=ctx.createRadialGradient(120,90,4,120,90,86);
-  glow.addColorStop(0,accent+"26"); glow.addColorStop(1,accent+"00");
-  ctx.fillStyle=glow; ctx.fillRect(0,0,240,180);
-  ctx.fillStyle=P.dots;
-  for(var x=20;x<240;x+=20) for(var y=16;y<160;y+=20){ ctx.beginPath(); ctx.arc(x,y,1.1,0,7); ctx.fill(); }
-  /* floor */
-  ctx.strokeStyle=P.floor; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.moveTo(14,157); ctx.lineTo(226,157); ctx.stroke();
+  /* hairline floor + soft ground shadow, generous negative space */
+  ctx.strokeStyle=P.floor; ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.moveTo(18,157); ctx.lineTo(222,157); ctx.stroke();
   ctx.fillStyle=P.shadow;
-  ctx.beginPath(); ctx.ellipse((j.ank[0]+j.ank2[0]+j.hip[0])/3,159,52,5,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse((j.ank[0]+j.ank2[0]+j.hip[0])/3,159,54,4.6,0,0,7); ctx.fill();
 
   drawProps(ctx,j,pat.props,"back",accent,posed);
 
@@ -3206,22 +3202,23 @@ function drawFigure(ctx,ex,phase){
      limbs, hands, feet, head — with only the muscle highlight below in
      color. Each chain carries the thin stage-colored separation outline
      (see bodyChain) so overlapping limbs stay readable. */
-  /* far arm + hand, far leg + foot */
-  bodyChain(ctx,P,[[j.sh2,j.el2,10],[j.el2,j.wr2,8.5]],[[j.wr2,4.2]]);
-  bodyChain(ctx,P,[[j.hip,j.knee2,13],[j.knee2,j.ank2,10.5],
-                   [j.ank2,j.toe2||[j.ank2[0]+10,j.ank2[1]+1],5.5]]);
-  /* torso */
-  bodyChain(ctx,P,[[j.neck,j.hip,23]]);
-  /* near leg + foot, near arm + hand */
-  bodyChain(ctx,P,[[j.hip,j.knee,14],[j.knee,j.ank,11],
+  /* far arm + hand, far leg + foot: one tonal step lighter */
+  bodyChain(ctx,P,[[j.sh2,j.el2,9.5],[j.el2,j.wr2,8]],[[j.wr2,4]],P.bodyFar);
+  bodyChain(ctx,P,[[j.hip,j.knee2,12.5],[j.knee2,j.ank2,10],
+                   [j.ank2,j.toe2||[j.ank2[0]+10,j.ank2[1]+1],5.5]],null,P.bodyFar);
+  /* torso: soft silhouette mass */
+  bodyChain(ctx,P,[[j.neck,j.hip,22]]);
+  /* near leg + foot, near arm + hand: capsule limbs */
+  bodyChain(ctx,P,[[j.hip,j.knee,13.5],[j.knee,j.ank,10.5],
                    [j.ank,j.toe||[j.ank[0]+11,j.ank[1]+1],6]]);
-  ball(ctx,j.knee,6,P.body);
-  bodyChain(ctx,P,[[j.sh,j.el,11],[j.el,j.wr,9]],[[j.wr,4.6]]);
-  ball(ctx,j.sh,6.5,P.body); ball(ctx,j.el,5,P.body);
+  ball(ctx,j.knee,5.8,P.body);
+  bodyChain(ctx,P,[[j.sh,j.el,10.5],[j.el,j.wr,8.5]],[[j.wr,4.4]]);
+  ball(ctx,j.sh,6.2,P.body); ball(ctx,j.el,4.8,P.body);
   /* head */
-  bodyChain(ctx,P,[],[[j.head,11.5]]);
+  bodyChain(ctx,P,[],[[j.head,11]]);
 
-  /* muscle highlight: pulses with the rep, brightest at peak contraction */
+  /* muscle highlight: solid day-colour capsule over the muscle belly,
+     calm at rest, a touch fuller at peak contraction. No glow. */
   var peak=(ex.pattern in PEAK)?PEAK[ex.pattern]:1;
   var contraction=posed.contraction!=null ? posed.contraction
     : (peak===0.5 ? 0.55+0.25*phase : (peak===1 ? phase : 1-phase));
@@ -3229,18 +3226,13 @@ function drawFigure(ctx,ex,phase){
   if(REDUCED_MOTION && !(typeof state!=="undefined" && state.playing)) pulse=0.45;
   var segs=highlightSegs(j,ex.hl,ex,posed);
   ctx.save();
-  ctx.shadowColor=accent;
-  /* soft halo that swells as the muscle contracts */
-  ctx.globalAlpha=0.10+0.16*pulse; ctx.shadowBlur=18+14*pulse;
+  ctx.globalAlpha=0.94;
   segs.forEach(function(s){
-    if(s[0]===s[1]) ball(ctx,s[0],12+4*pulse,accent);
-    else seg(ctx,s[0],s[1],15+6*pulse,accent);
-  });
-  /* core highlight: brighter, thicker, stronger glow at peak */
-  ctx.globalAlpha=0.58+0.42*pulse; ctx.shadowBlur=7+17*pulse;
-  segs.forEach(function(s){
-    if(s[0]===s[1]) ball(ctx,s[0],7.5+2.5*pulse,accent);
-    else seg(ctx,s[0],s[1],8.5+3.5*pulse,accent);
+    if(s[0]===s[1]){ ball(ctx,s[0],6.2+1.3*pulse,accent); return; }
+    var len=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]);
+    var a=s[0], b=s[1];
+    if(len>30){ a=mid(s[0],s[1],0.19); b=mid(s[0],s[1],0.81); }
+    seg(ctx,a,b,7.6+1.5*pulse,accent);
   });
   ctx.restore();
 
@@ -6383,7 +6375,7 @@ var animTime=0, lastTs=null;
 function phaseFor(ex,t){
   if(PATTERNS[ex.pattern] && PATTERNS[ex.pattern].frames)
     return (t/4800 + ex.id*0.13)%1;
-  return 0.5-0.5*Math.cos(t/2400*Math.PI*2 + ex.id*0.9);
+  return 0.5-0.5*Math.cos(t/3900*Math.PI*2 + ex.id*0.9);
 }
 function render(ts){
   if(lastTs==null) lastTs=ts;
@@ -8464,7 +8456,7 @@ function drawCustomPreviewFrame(ts){
   var phase=REDUCED_MOTION?0.65:
     (PATTERNS[previewEx.pattern] && PATTERNS[previewEx.pattern].frames
       ? ((ts-customPreviewStart)/4800)%1
-      : 0.5-0.5*Math.cos((ts-customPreviewStart)/2400*Math.PI*2));
+      : 0.5-0.5*Math.cos((ts-customPreviewStart)/3900*Math.PI*2));
   drawFigure(ctx,customPreviewExercise(),phase);
 }
 function startCustomPreview(){
