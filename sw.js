@@ -1,5 +1,5 @@
-const CACHE = "six-split-v50";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "six-split-v51";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
   // Precache bypassing the HTTP cache so a new worker never installs
