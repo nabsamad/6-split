@@ -2665,6 +2665,7 @@ window.SIX_CONFIG = {
     for(k in props){
       if(!Object.prototype.hasOwnProperty.call(props,k)) continue;
       v=props[k];
+      if(/email|name|transcript|image/i.test(k)) continue;
       if(typeof v==="string") out[k]=v.slice(0,120);
       else if(typeof v==="number" || typeof v==="boolean") out[k]=v;
     }
@@ -2707,7 +2708,7 @@ window.SIX_CONFIG = {
           disable_session_recording:true, persistence:"localStorage",
           respect_dnt:true
         });
-        if(anonId) window.posthog.identify(anonId);
+        if(anonId) window.posthog.identify(anonId); /* anonymous ID only, never email */
         phReady=true; flushQueue();
       }catch(e){ phLoading=false; }
     };
@@ -2717,7 +2718,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v47";
+    p.app_version="v48";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2751,25 +2752,47 @@ window.SIX_CONFIG = {
   function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
   function kitSubmit(email, source){
+    /* Source stays in anonymous analytics and local state only. Kit custom
+       fields must already exist in the account, and the source custom field is not
+       defined on this form, so sending it can make Kit reject the signup. */
     var body=new FormData();
     body.append("email_address", email);
-    body.append("fields[source]", source||"app");
     return fetch("https://app.kit.com/forms/"+encodeURIComponent(CFG.kitFormId)+"/subscriptions", {
       method:"POST", body:body, headers:{ "Accept":"application/json" }
     }).then(function(r){
-      if(!r.ok) throw new Error("kit "+r.status);
-      return r.json().catch(function(){ return {}; });
+      return r.text().then(function(text){
+        var data=null;
+        try{ data=text?JSON.parse(text):null; }catch(e){}
+        var status=data && typeof data.status==="string" ? data.status.toLowerCase() : "";
+        var errors=data && (data.errors || data.error);
+        var accepted=r.ok && !errors && (
+          status==="success" || status==="subscribed" || status==="pending" ||
+          status==="unconfirmed" || status==="confirmed" ||
+          !!(data && (data.subscription || data.subscriber || data.id))
+        );
+        if(!accepted){
+          var err=new Error("kit_unverified_"+r.status);
+          err.kitStatus=r.status;
+          err.kitReason=!r.ok ? "http_"+r.status : (errors ? "kit_error" : "unverified_response");
+          throw err;
+        }
+        return {status:status||"accepted", httpStatus:r.status};
+      });
     });
   }
   function flushPendingEmail(){
     if(!CFG.kitFormId) return;
     var pending=lsGet(PENDING_KEY, null);
     if(!pending || !pending.email) return;
-    kitSubmit(pending.email, pending.source).then(function(){
+    kitSubmit(pending.email, pending.source).then(function(result){
+      track("email_signup_submitted", {source:pending.source||"app", configured:true, kit_status:result.status, via:"pending_retry"});
       lsDel(PENDING_KEY);
       setFoundingState({status:"subscribed", source:pending.source||"app", ts:Date.now()});
       syncFoundingUI();
-    }).catch(function(){ /* stays pending, retried next load */ });
+    }).catch(function(err){
+      track("email_signup_failed", {source:pending.source||"app", reason:(err&&err.kitReason)||"network", via:"pending_retry"});
+      /* stays pending, retried next load */
+    });
   }
 
   function cardEls(card){
@@ -2829,25 +2852,27 @@ window.SIX_CONFIG = {
         return;
       }
       e.input.removeAttribute("aria-invalid");
-      track("email_signup_submitted", {source:source, configured:!!CFG.kitFormId});
       if(!CFG.kitFormId){
+        track("email_signup_failed", {source:source, reason:"not_configured"});
         lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
         setFoundingState({status:"pending", source:source, ts:Date.now()});
         syncFoundingUI();
         return;
       }
       e.btn.disabled=true; e.btn.textContent="Joining…";
-      kitSubmit(email, source).then(function(){
+      kitSubmit(email, source).then(function(result){
+        track("email_signup_submitted", {source:source, configured:true, kit_status:result.status});
         lsDel(PENDING_KEY);
         setFoundingState({status:"subscribed", source:source, ts:Date.now()});
         e.btn.disabled=false; e.btn.textContent="Join the list";
         syncFoundingUI();
         showMsg(card, "You're on the founding list. Check your inbox to confirm, then climb at your pace.", "ok");
-      }).catch(function(){
+      }).catch(function(err){
+        track("email_signup_failed", {source:source, reason:(err&&err.kitReason)||"network"});
         lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
         setFoundingState({status:"pending", source:source, ts:Date.now()});
         e.btn.disabled=false; e.btn.textContent="Join the list";
-        showMsg(card, "Couldn't reach the list just now, so your spot is saved on this device and will submit automatically next time you open the app.", "err");
+        showMsg(card, "Kit did not confirm that signup yet, so your spot is saved on this device and will retry automatically next time you open the app.", "err");
       });
     });
   });
