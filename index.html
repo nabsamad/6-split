@@ -438,6 +438,48 @@
   .hist-day.done[data-day="core"] .hd-type{ color:var(--core); }
   .hist-day.done[data-day="mixed"]{ background:rgba(125,140,116,.16); border-color:rgba(125,140,116,.65); }
   .hist-day.done[data-day="mixed"] .hd-type{ color:var(--sage-strong); }
+  .hist-day.done[data-day="pulllegs"]{ background:linear-gradient(135deg,rgba(47,107,98,.16),rgba(143,95,20,.16)); border-color:rgba(47,107,98,.6); }
+  .hist-day.done[data-day="pulllegs"] .hd-type{ color:var(--pull); }
+  .hist-day.done[data-day="rest"]{ background:rgba(125,140,116,.12); border-color:rgba(125,140,116,.5); border-style:dashed; }
+  .hist-day.done[data-day="rest"] .hd-type{ color:var(--sage-strong); }
+  .chip[aria-pressed="true"][data-log-session="rest"]{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
+  .rest-card{ margin-top:18px; border:1px dashed var(--line); border-radius:16px; padding:16px; background:var(--panel2); }
+  .rest-card[hidden]{ display:none; }
+  .rest-card h3{ margin:0 0 4px; font-size:16px; font-weight:900; color:var(--sage-strong); }
+  .rest-card p{ margin:0 0 10px; color:var(--muted); font-size:13.5px; line-height:1.55; }
+  .rest-card .rest-tip{ color:var(--text); font-weight:700; }
+  .rest-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+  .rest-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .rest-tags label{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
+    border-radius:999px; padding:7px 13px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .rest-tags input{ accent-color:var(--sage-dark); width:16px; height:16px; }
+  /* Step 6 flex choice (v40): three quiet options inside the card */
+  .flex-choice{ margin-top:18px; border:1px solid var(--line); border-radius:16px; padding:16px; background:var(--panel2); }
+  .flex-choice[hidden]{ display:none; }
+  .flex-choice h3{ margin:0 0 4px; font-size:16px; font-weight:900; }
+  .flex-choice .flex-sub{ margin:0 0 12px; color:var(--muted); font-size:13.5px; line-height:1.55; }
+  .flex-opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:10px; }
+  .flex-opt{ text-align:left; border:1.5px solid var(--line); background:var(--panel); color:var(--text);
+    border-radius:14px; padding:13px 14px; min-height:64px; display:flex; flex-direction:column; gap:4px; }
+  .flex-opt b{ font-size:15.5px; font-weight:900; }
+  .flex-opt span{ color:var(--muted); font-size:12.5px; line-height:1.45; }
+  .flex-opt[data-flex="pull"] b{ color:var(--pull); }
+  .flex-opt[data-flex="legs"] b{ color:var(--legs); }
+  .flex-opt[data-flex="pulllegs"] b{ color:var(--pull); }
+  .flex-opt[aria-pressed="true"]{ border-color:var(--sage-dark); box-shadow:inset 0 0 0 1px var(--sage-dark); }
+  .flex-remember{ display:flex; align-items:center; gap:9px; margin-top:12px; color:var(--muted);
+    font-size:13px; font-weight:700; cursor:pointer; }
+  .flex-remember input{ width:19px; height:19px; accent-color:var(--sage-dark); }
+  .chip[aria-pressed="true"][data-session="pulllegs"],
+  .chip[aria-pressed="true"][data-log-session="pulllegs"],
+  .parse-day-chips .chip[aria-pressed="true"][data-parse-day="pulllegs"]{
+    background:linear-gradient(120deg,var(--pull),var(--legs)); border-color:transparent; color:#fff; }
+  .sets-chip.adjusted[data-day="pulllegs"]{ color:var(--pull); border-color:var(--pull); }
+  .today[data-day="pulllegs"]{ border-top-color:var(--pull); }
+  .today[data-day="pulllegs"] .rung-kicker{ color:var(--pull); }
+  .week-day[data-focus="pulllegs"] .focus{ color:var(--pull); }
+  .day[data-day="pulllegs"] h2{ color:var(--pull); }
+  .tab[data-day="pulllegs"][aria-selected="true"]{ background:linear-gradient(120deg,var(--pull),var(--legs)); color:#fff; }
   .history-hint{ color:var(--faint); font-size:13.5px; line-height:1.55; margin:12px 0 0; }
 
   /* ---------- Log a past workout sheet ---------- */
@@ -1528,10 +1570,13 @@
         <button class="chip" type="button" data-session="push" aria-pressed="false">Push</button>
         <button class="chip" type="button" data-session="pull" aria-pressed="false">Pull</button>
         <button class="chip" type="button" data-session="legs" aria-pressed="false">Legs</button>
+        <button class="chip" type="button" data-session="pulllegs" aria-pressed="false" hidden>Pull + Legs</button>
         <button class="chip" type="button" data-session="core" aria-pressed="false">Core finisher</button>
         <button class="chip core-toggle" type="button" id="coreToggle" aria-pressed="false">+ Add core finisher</button>
       </div>
     </div>
+    <div class="flex-choice" id="flexChoice" hidden></div>
+    <div class="rest-card" id="restCard" hidden></div>
     <p class="override-note" id="overrideNote" hidden>
       <span>Switched for today — the rotation itself doesn't change.</span>
       <button type="button" id="backToSuggested"></button>
@@ -1562,6 +1607,7 @@
       <button class="btn" id="cancelEditBtn" type="button" hidden>Cancel edit</button>
     </div>
     <div class="today-actions">
+      <button class="reset-checks" id="logRestBtn" type="button">Log rest day</button>
       <button class="reset-checks" id="resetChecks" type="button">Reset today's check-offs</button>
     </div>
   </section>
@@ -1590,7 +1636,7 @@
       <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 3</span><span class="focus">Pull</span><span class="note">Back and biceps</span></button>
       <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Step 4</span><span class="focus">Legs</span><span class="note">Second leg day</span></button>
       <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 5</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
-      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 6</span><span class="focus">Pull / Legs</span><span class="note">Pull, or a third legs day</span></button>
+      <button class="week-day" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="wd">Step 6 · Flex</span><span class="focus">Pull / Legs</span><span class="note">Pull, a third Legs, or the Pull + Legs combo</span></button>
       <div class="week-day rest"><span class="wd">Anytime</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep — the rotation waits for you</span></div>
     </div>
   </section>
@@ -1604,7 +1650,8 @@
     <p class="panel-sub">Push, pull, legs, core finisher and extras. Browse the exercises, tap one for the animated demo and form cues. Browsing never changes today's suggested workout.</p>
   </div>
   <section class="branch-card" aria-label="How the rotation works">
-    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Pull</b> (or a third Legs), then rest whenever you need it. Legs anchor the cycle, twice for certain and a third time when recovery allows, and push and pull alternate around the leg days. Some fatigue is shared across days — rear delts, traps, grip and spinal erectors overlap — so alternate choices and partial days are built in, not failures. <b>Step 6 is the flex step:</b> pull if legs need the break, a third legs session if they don't. Today's Workout above picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week, picking 2–3 core exercises and rotating them — it never changes the rotation.</p>
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push → Legs → Pull → Legs → Push → Flex</b>, then rest whenever you need it, and the rotation carries into the next cycle at Push. Legs anchor the cycle, twice for certain, and push and pull alternate around the leg days. Some fatigue is shared across days — rear delts, traps, grip and spinal erectors overlap — so alternate choices and partial days are built in, not failures. <b>Step 6 is the flex step, three honest choices:</b> <b>Pull</b> (standard — back and biceps twice this cycle), <b>Legs</b> (a third leg day — pull happens once this cycle), or the abbreviated <b>Pull + Legs combo</b> below (both frequencies preserved, neither day at full volume). Whichever you bank, Step 6 completes the cycle and Push is next. Today's Workout picks your next session from what you've actually logged, so a rest day never skips a workout and rest never breaks the chain. Add the core finisher after any session, two to three times a week, picking 2–3 core exercises and rotating them — it never changes the rotation.</p>
+    <p class="week-legend"><b>About the combo:</b> it is abbreviated by design — 8 slots, about 20 sets, no heavy squat and deadlift stacked on the same day, spinal fatigue managed, rest after. It is a legs-priority option for lifters recovering well, not a requirement for an optimal physique: the standard Pull choice already trains every major muscle twice in the cycle. Keep 1–3 reps in reserve, and if performance drops, sleep or food is off, choose Pull or Legs instead. Recovery is the gate, not willpower.</p>
     <p class="week-legend">Tap a step to browse its exercises — browsing never changes today's suggested workout. Exercises marked <b>Alternate — pick one</b> share one slot: choose either, both is bonus, neither choice is punished. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split — they don't count toward the plan, the progress bar, or the copied workout.</p>
   </section>
 
@@ -1623,6 +1670,7 @@
         <button class="tab" role="tab" data-day="push" aria-selected="false">Push</button>
         <button class="tab" role="tab" data-day="pull" aria-selected="false">Pull</button>
         <button class="tab" role="tab" data-day="legs" aria-selected="false">Legs</button>
+        <button class="tab" role="tab" data-day="pulllegs" aria-selected="false">Pull + Legs</button>
         <button class="tab" role="tab" data-day="core" aria-selected="false">Core</button>
         <button class="tab" role="tab" data-day="extras" aria-selected="false">Extras</button>
       </div>
@@ -1735,13 +1783,14 @@
   <section class="branch-card about-card" aria-labelledby="aboutTitle">
     <h3 id="aboutTitle">About the ladder</h3>
     <p class="about-message">Climb at your pace.</p>
-    <p class="lede">Six training days built around legs — push and pull alternating in between, core finisher after any session. Today's rung below follows what you last logged, so there's nothing to remember, rest days never skip a workout, and a partial still counts.</p>
+    <p class="lede">Six training days built around legs — push and pull alternating in between, Step 6 flexes Pull, Legs, or an abbreviated Pull + Legs combo, core finisher after any session. Today's rung below follows what you last logged, so there's nothing to remember, rest days never skip a workout, and a partial still counts.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 days</b> · 1 rest day</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> 2–3× / week</span>
       <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 9 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 slots</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 11 slots</span>
+      <span class="stat"><b>Step 6 flex</b> · Pull / Legs / combo 8 slots</span>
       <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · pick 2–3 of 5</span>
       <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · <span id="extrasStatCount">14 optional add-ons</span></span>
     </div>
@@ -1765,7 +1814,7 @@
   </section>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 2–4 ramp sets on your first compound, one feeder set on later compounds, none needed on isolation. Most working sets should end with about 0–3 reps in reserve — compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice a week is the floor, three times is earned — only take the third leg day when the first two have fully recovered.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser — no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go — today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 2–4 ramp sets on your first compound, one feeder set on later compounds, none needed on isolation. Most working sets should end with about 0–3 reps in reserve — compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice in the cycle is the floor; at Step 6 you can flex to a third leg day or the abbreviated Pull + Legs combo only when recovery, sleep and food support it — the standard Pull choice is never a lesser rung.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Custom exercises you add also stay on this device. Anonymous usage stats (for example, that a workout was completed — never your email, exercise names, or exercise details) help improve 6/SPLIT; until analytics is activated they stay queued on this device only, and Do Not Track is respected.</p>
   </footer>
   </div>
@@ -1890,11 +1939,17 @@
         <button class="chip" type="button" data-log-session="pull" aria-pressed="false">Pull</button>
         <button class="chip" type="button" data-log-session="legs" aria-pressed="false">Legs</button>
         <button class="chip" type="button" data-log-session="core" aria-pressed="false">Core finisher</button>
+        <button class="chip" type="button" data-log-session="pulllegs" aria-pressed="false">Pull + Legs</button>
         <button class="chip" type="button" data-log-session="mixed" aria-pressed="false">Mixed</button>
+        <button class="chip" type="button" data-log-session="rest" aria-pressed="false">Rest day</button>
         <button class="chip core-toggle" type="button" id="loggerCore" aria-pressed="false">+ Add core finisher</button>
       </div>
     </div>
     <div class="dup-notice" id="loggerDup" hidden></div>
+    <div id="loggerRestTags" hidden>
+      <span class="logger-label">Rest, optionally noted — no required tracking</span>
+      <div class="rest-tags" id="loggerRestTagList"></div>
+    </div>
     <div class="logger-field">
       <div class="logger-ex-head">
         <span class="logger-label" id="loggerExLabel">Exercises completed</span>
@@ -2074,6 +2129,7 @@
       <button class="chip" type="button" data-parse-day="pull" aria-pressed="false">Pull</button>
       <button class="chip" type="button" data-parse-day="legs" aria-pressed="false">Legs</button>
       <button class="chip" type="button" data-parse-day="core" aria-pressed="false">Core finisher</button>
+      <button class="chip" type="button" data-parse-day="pulllegs" aria-pressed="false">Pull + Legs</button>
       <button class="chip" type="button" data-parse-day="mixed" aria-pressed="false">Mixed</button>
     </div>
     <div class="parse-summary" id="parseSummary" hidden></div>
@@ -2285,7 +2341,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v39";
+    p.app_version="v40";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2442,6 +2498,9 @@ var DAYS = {
   extras:{ label:"Extras", sub:"Optional add-ons · not part of the 6-day split", color:"#6f6046", hl:"#a08a5f", colorDark:"#cbb287", hlDark:"#dec79e" },
   /* a busy-gym mix of splits: sage/neutral, banks as a rung, and only
      moves the rotation if the lifter says it counts as a split */
+  /* Step 6 flex combo: abbreviated Pull + Legs, teal/ochre split */
+  pulllegs:{ label:"Pull + Legs", sub:"Step 6 flex combo · abbreviated, 8 slots", color:"#2f6b62", hl:"#3d8a7c", colorDark:"#74bca9", hlDark:"#8fd0bd" },
+  rest:{ label:"Rest", sub:"Intentional rest · rotation waits", color:"#6f7f66", hl:"#93a489", colorDark:"#b7c4ae", hlDark:"#c9d6c0" },
   mixed:{ label:"Mixed", sub:"More than one split · log what actually happened", color:"#6f7f66", hl:"#93a489", colorDark:"#b7c4ae", hlDark:"#c9d6c0" }
 };
 function mixedCatsLabel(cats){
@@ -2451,6 +2510,8 @@ function mixedCatsLabel(cats){
 }
 function entryDayLabel(entry,withDay){
   if(entry.day==="core") return "Core finisher";
+  if(entry.day==="pulllegs") return "Pull + Legs"+(withDay?" day":"");
+  if(entry.day==="rest") return "Rest"+(withDay?" day":"");
   if(entry.day==="mixed"){
     var cats=mixedCatsLabel(entry.mixedCategories);
     return "Mixed"+(cats?" "+cats:"")+(withDay?" day":"");
@@ -2553,6 +2614,44 @@ var EXERCISES = [
 ];
 /* Stable IDs: explicit id on every entry, preserved across the
    v38 audit reorder so history, weights and check-offs never remap. */
+/* Step 6 flex combo (v40): abbreviated Pull + Legs, NOT full Pull plus
+   full Legs. 8 slots, 20 sets, existing IDs/animations/weights, doses
+   trimmed, no heavy squat + deadlift stack, one hinge (RDL), spinal
+   fatigue managed, rest next. Evidence frame: frequency is distribution
+   when volume is equated (Schoenfeld 2019); the combo preserves both
+   frequencies at lower per-session volume, it is not proven superior
+   to the standard Pull choice. */
+var COMBO_TEMPLATE=[
+  {id:14, sets:"3 × 6–10"},                                  /* Pull-Up */
+  {id:30, sets:"3 × 8–10"},                                  /* Romanian Deadlift */
+  {id:12, sets:"3 × 8–12"},                                  /* Seated Row */
+  {id:24, sets:"2 × 8–10 / leg"},                            /* Split Squat */
+  {id:13, sets:"2 × 10–12", alt:"combo-vertical"},           /* Lat Pulldown */
+  {id:43, sets:"2 × 10–12", alt:"combo-vertical"},           /* Straight-Arm */
+  {id:31, sets:"2 × 10–15"},                                 /* Hamstring Curl */
+  {id:21, sets:"2 × 10–12", alt:"combo-curl"},               /* Incline Curl */
+  {id:19, sets:"2 × 10–12", alt:"combo-curl"},               /* Hammer Curl */
+  {id:32, sets:"3 × 10–15"}                                  /* Standing Calf */
+];
+function comboExercises(){
+  return COMBO_TEMPLATE.map(function(t){
+    var base=null;
+    for(var i=0;i<EXERCISES.length;i++) if(EXERCISES[i].id===t.id) base=EXERCISES[i];
+    var ex=Object.assign({},base);
+    ex.day="pulllegs"; ex.sets=t.sets;
+    if(t.alt) ex.alt=t.alt; else delete ex.alt;
+    delete ex._plan;
+    ex.option="Step 6 combo · abbreviated dose"+(t.alt?" · alternate, pick one":"");
+    return ex;
+  });
+}
+function comboExerciseById(id){
+  var list=comboExercises();
+  for(var i=0;i<list.length;i++) if(list[i].id===+id) return list[i];
+  return null;
+}
+var FLEX_OPTIONS=["pull","legs","pulllegs"];
+function isFlexOption(day){ return FLEX_OPTIONS.indexOf(day)>-1; }
 /* Optional extras: fill muscle groups the split touches lightly.
    They live outside the plan days and are never counted in day totals,
    the progress bar, check-offs, or the copied split. */
@@ -3338,6 +3437,7 @@ workoutHistory=workoutHistory.filter(function(h){ return h && typeof h.date==="s
 function saveSession(){
   storeSet("six.v1.session",{ date:todayKey(), done:Array.from(state.done),
     session:state.session, includeCore:state.includeCore,
+    flexChoice:state.flexChoice||null,
     extrasDone:Array.from(state.extrasDone||[]),
     adjustments:state.adjustments||{}, weights:state.weights||{},
     orderByDay:state.orderByDay||{}, coreOrder:state.coreOrder||[],
@@ -3375,12 +3475,19 @@ function rotationEntries(beforeKey,includeKey){
   workoutHistory.forEach(function(h){
     /* a Mixed rung moves the rotation only when the lifter chose
        "counts as" a split; "just bank it" keeps their place */
-    var rotDay=isMainDay(h.day)?h.day
+    /* Step 6 flex (Pull, third Legs, or combo) completes the cycle:
+       it reads as Pull for rotation so Push opens the next cycle,
+       whichever flex choice was banked. */
+    var rotDay=h.flexStep6?"pull"
+      :h.day==="pulllegs"?"pull"
+      :isMainDay(h.day)?h.day
       :(h.day==="mixed"&&isMainDay(h.rotationDay)?h.rotationDay:null);
     if(!rotDay) return;
     if(includeKey ? h.date>includeKey : h.date>=beforeKey) return;
-    var entry=rotDay===h.day?h
-      :Object.assign({},h,{day:rotDay,mixedFrom:true});
+    var entry=rotDay===h.day&&!h.flexStep6?h
+      :Object.assign({},h,{day:rotDay,mixedFrom:h.day==="mixed",
+          flexFrom:!!h.flexStep6||h.day==="pulllegs",
+          flexLabel:DAYS[h.day]?DAYS[h.day].label:h.day});
     var prev=byDate[h.date];
     if(!prev || (h.ts||0)>=(prev.ts||0)) byDate[h.date]=entry;
   });
@@ -3388,8 +3495,21 @@ function rotationEntries(beforeKey,includeKey){
 }
 function suggestionFromEntries(entries){
   if(!entries.length)
-    return { day:"push", last:null, legsInWindow:0, otherUpper:null };
+    return { day:"push", last:null, legsInWindow:0, otherUpper:null, flexDue:false };
   var last=entries[entries.length-1];
+  /* a banked Step 6 flex always opens the next cycle at Push,
+     however many rest days stretch the calendar */
+  if(last.flexFrom)
+    return { day:"push", last:last, legsInWindow:0, otherUpper:"pull", flexDue:false };
+  /* Step 6 due by sequence, not calendar: Push Legs Pull Legs Push
+     banked (any spacing, rest never skips) means the flex step is up */
+  if(last.day==="push" && entries.length>=5){
+    var tail=entries.slice(-5), counts={push:0,pull:0,legs:0};
+    tail.forEach(function(h){ if(counts[h.day]!=null) counts[h.day]++; });
+    if(counts.push===2 && counts.pull===1 && counts.legs===2)
+      return { day:"pull", last:last, legsInWindow:2,
+               otherUpper:"push", flexDue:true };
+  }
   if(last.day==="legs"){
     var lastPush=null, lastPull=null;
     entries.forEach(function(h){
@@ -3401,7 +3521,7 @@ function suggestionFromEntries(entries){
     else if(!lastPush) next="push";
     else if(!lastPull) next="pull";
     else next=lastPush<=lastPull ? "push" : "pull"; /* older wins, tie -> Push */
-    return { day:next, last:last, legsInWindow:0,
+    return { day:next, last:last, legsInWindow:0, flexDue:false,
              otherUpper:next==="push"?"pull":"push",
              lastPush:lastPush, lastPull:lastPull };
   }
@@ -3411,7 +3531,8 @@ function suggestionFromEntries(entries){
   }).length;
   var other=last.day==="push" ? "pull" : "push";
   return { day:legsInWindow<2 ? "legs" : other, last:last,
-           legsInWindow:legsInWindow, otherUpper:other };
+           legsInWindow:legsInWindow, otherUpper:other,
+           flexDue:legsInWindow>=2 && last.day==="push" };
 }
 function suggestedToday(){
   return suggestionFromEntries(rotationEntries(todayKey(),null));
@@ -3424,7 +3545,7 @@ function upNextAfterToday(){
 }
 function todayMainEntry(){
   var list=workoutHistory.filter(function(h){
-    return h.date===todayKey() && isMainDay(h.day);
+    return h.date===todayKey() && (isMainDay(h.day)||h.day==="pulllegs");
   }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
   return list.length ? list[list.length-1] : null;
 }
@@ -3438,7 +3559,9 @@ function suggestionReason(sug){
   if(!sug.last)
     return "Starting point — <b>"+label+"</b> begins the rotation. "+
       "Switch below if you'd rather start somewhere else.";
-  var lastLabel=(sug.last.mixedFrom?"Mixed counted as ":"")+DAYS[sug.last.day].label;
+  var lastLabel=sug.last.flexFrom
+    ? (sug.last.flexLabel||DAYS[sug.last.day].label)+" (Step 6 flex)"
+    : (sug.last.mixedFrom?"Mixed counted as ":"")+DAYS[sug.last.day].label;
   var ago=dayDiff(sug.last.date,todayKey()), when;
   if(ago===1) when="Yesterday you did <b>"+lastLabel+"</b>.";
   else if(ago>=2 && ago<=6)
@@ -3453,6 +3576,12 @@ function suggestionReason(sug){
       : "<b>"+label+"</b> is next — it hasn't come up yet in the rotation.";
   } else if(sug.day==="legs"){
     why="<b>Legs</b> is next in the rotation.";
+  } else if(sug.flexDue){
+    why="<b>Step 6 flex</b> is up. <b>Pull</b> is the standard choice; "+
+      "flex to a third <b>Legs</b> day or the abbreviated "+
+      "<b>Pull + Legs</b> combo below if recovery allows. "+
+      "Either way the cycle completes and <b>Push</b> opens the next one — "+
+      "the rotation carries throughout.";
   } else {
     why="Legs is already in twice in this cycle, so <b>"+label+"</b> is "+
       "next. Switch to Legs below for a third leg day if recovery allows.";
@@ -3575,7 +3704,8 @@ function entryTotalSets(entry){
     list.forEach(function(item){
       var ex=sixExerciseByName(item.name)||exerciseById(item.id);
       total+=item.actualSets!=null?item.actualSets
-        :(ex?planOf(ex).sets:(parseSetsString(item.sets)||{sets:0}).sets);
+        :((parseSetsString(item.sets)||{}).sets
+          ||(ex?planOf(ex).sets:0));
     });
     return total;
   }
@@ -3606,10 +3736,11 @@ function setsChip(ex,context,planEx){
   chip.title="Tap to adjust sets \u00D7 reps for this workout";
   chip.dataset.setsChip=context; chip.dataset.setsChipId=ex.id;
   chip.dataset.setsChipPlanId=planEx.id;
+  chip.dataset.setsChipPlanDay=planEx.day;
   syncSetsChip(chip,planEx,adjustmentsFor(context)[ex.id]||null);
   chip.addEventListener("click",function(ev){
     ev.stopPropagation();
-    openAdjustEditor(context,ex.id,chip,planEx.id);
+    openAdjustEditor(context,ex.id,chip,planEx.id,planEx.day);
   });
   return chip;
 }
@@ -3619,19 +3750,26 @@ function adjustmentsFor(context){
 function refreshSetsChips(context){
   document.querySelectorAll('[data-sets-chip="'+context+'"]').forEach(function(chip){
     var ex=exerciseById(chip.dataset.setsChipId);
-    var planEx=exerciseById(chip.dataset.setsChipPlanId)||ex;
+    var planEx=(chip.dataset.setsChipPlanDay==="pulllegs"
+      ? comboExerciseById(chip.dataset.setsChipPlanId) : null)
+      ||exerciseById(chip.dataset.setsChipPlanId)||ex;
     if(ex&&planEx) syncSetsChip(chip,planEx,adjustmentsFor(context)[ex.id]||null);
   });
 }
 
 /* ---------- sets / reps stepper sheet (shared: session + logger) ---------- */
 var adjustState={ context:null, exId:null, planExId:null, sets:3, reps:10, returnFocus:null };
-function adjustPlanEx(){ return exerciseById(adjustState.planExId)||exerciseById(adjustState.exId); }
+function adjustPlanEx(){
+  return (adjustState.planDay==="pulllegs"
+    ? comboExerciseById(adjustState.planExId) : null)
+    ||exerciseById(adjustState.planExId)||exerciseById(adjustState.exId);
+}
 var adjustSheet=document.getElementById("adjustSheet");
-function openAdjustEditor(context,exId,chip,planExId){
-  var ex=exerciseById(planExId||exId); if(!ex) return;
+function openAdjustEditor(context,exId,chip,planExId,planDay){
+  var ex=(planDay==="pulllegs"?comboExerciseById(planExId||exId):null)
+    ||exerciseById(planExId||exId); if(!ex) return;
   var current=adjustmentsFor(context)[exId]||defaultActual(ex);
-  adjustState={ context:context, exId:exId, planExId:ex.id, sets:current.sets,
+  adjustState={ context:context, exId:exId, planExId:ex.id, planDay:planDay||ex.day, sets:current.sets,
                 reps:current.reps, returnFocus:chip||null };
   var p=planOf(ex);
   document.getElementById("adjustTitle").textContent=ex.name;
@@ -3894,6 +4032,7 @@ var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set()
             adjustments:{}, weights:{},
             orderByDay:{}, coreOrder:[], extrasOrder:[],
             current:null, session:"push", includeCore:false, editing:null,
+            flexChoice:null,
             override:null,
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
             sessionExtrasOpen:false,
@@ -3907,6 +4046,7 @@ if(savedSession && savedSession.date===todayKey()){
     if(allExtras().some(function(e){return e.id===id;})) state.extrasDone.add(id);
   });
   if(DAYS[savedSession.session] && savedSession.session!=="extras" && savedSession.session!=="mixed") state.session=savedSession.session;
+  if(isFlexOption(savedSession.flexChoice)) state.flexChoice=savedSession.flexChoice;
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
   state.adjustments=validateAdjustments(savedSession.adjustments);
   state.weights=validateWeights(savedSession.weights);
@@ -3917,7 +4057,8 @@ if(savedSession && savedSession.date===todayKey()){
      intact, offered as Resume on the home screen. No time is tracked. */
   var w=savedSession.workout;
   if(w && DAYS[w.day] && w.day!=="extras" && w.day!=="mixed"){
-    state.workout={ day:w.day, core:!!w.core && w.day!=="core" };
+    state.workout={ day:w.day, core:!!w.core && w.day!=="core",
+                    flex:!!w.flex };
     state.session=w.day;
     state.includeCore=state.workout.core;
   }
@@ -3930,13 +4071,28 @@ if(savedSession && savedSession.override &&
    an in-progress workout first, then today's logged main workout,
    then a manual switch made today, then the rotation suggestion
    from history. Yesterday's saved selection never carries over. */
+var STEP6_PREF_KEY="six.v1.step6Choice";
+function step6Preference(){
+  var pref=storeGet(STEP6_PREF_KEY,null);
+  return (pref && pref.remember && isFlexOption(pref.choice)) ? pref.choice : null;
+}
+function isStep6Due(){
+  if(todayMainEntry() || todayMixedEntry()) return false;
+  return !!suggestedToday().flexDue;
+}
+function flexChoiceToday(){
+  if(isFlexOption(state.flexChoice)) return state.flexChoice;
+  return step6Preference() || "pull";
+}
 function effectiveTodayDay(){
   if(state.workout) return state.workout.day;
   var main=todayMainEntry();
   if(main) return main.day;
   if(state.override && state.override.date===todayKey())
     return state.override.day;
-  return suggestedToday().day;
+  var sug=suggestedToday();
+  if(sug.flexDue) return flexChoiceToday();
+  return sug.day;
 }
 if(!state.workout){
   state.session=effectiveTodayDay();
@@ -3952,7 +4108,7 @@ function syncSessionToRotation(){
   if(state.override && state.override.date===todayKey()){
     state.session=state.override.day;
   } else {
-    state.session=suggestedToday().day;
+    state.session=effectiveTodayDay();
   }
   if(state.session==="core") state.includeCore=false;
   saveSession();
@@ -4014,7 +4170,7 @@ function buildExerciseCard(ex,dayKey){
 function renderTrainDays(){
   daysRoot.innerHTML="";
   canvases=[];
-  ["push","pull","legs","core","extras"].forEach(function(dayKey){
+  ["push","pull","legs","pulllegs","core","extras"].forEach(function(dayKey){
     var day=DAYS[dayKey];
     var section=el("section","day"); section.dataset.day=dayKey; section.id="day-"+dayKey;
     var head=el("div","day-head");
@@ -4047,6 +4203,11 @@ function renderTrainDays(){
       });
       orderNote.appendChild(resetBtn);
       section.appendChild(orderNote);
+    }
+    if(dayKey==="pulllegs"){
+      var flexNote=el("p","extras-note");
+      flexNote.innerHTML="<b>Step 6 flex combo — abbreviated by design.</b> 8 slots, about 20 sets: Pull-Up, Romanian Deadlift, Seated Row, Split Squat, Lat or Straight-Arm Pulldown, Hamstring Curl, Incline or Hammer Curl, Standing Calf Raise. No heavy squat and deadlift stacked together, one hinge, spinal fatigue managed, rest after. Optional core finisher can follow. It preserves Pull and Legs frequency at lower volume — a legs-priority option when recovery, sleep and food are in place, never a requirement. If performance drops, choose standard Pull or a third Legs day instead.";
+      section.appendChild(flexNote);
     }
     if(dayKey==="extras"){
       var note=el("p","extras-note");
@@ -4102,11 +4263,13 @@ function matches(ex){
 }
 function applyFilters(){
   var anyVisible=false;
-  ["push","pull","legs","core","extras"].forEach(function(dayKey){
+  ["push","pull","legs","pulllegs","core","extras"].forEach(function(dayKey){
     var section=document.getElementById("day-"+dayKey), shown=0;
     canvases.forEach(function(c){
       if(c.ex.day!==dayKey) return;
       var show=matches(c.ex);
+      if(dayKey==="pulllegs" && state.day==="all" && !state.query && !state.muscle)
+        show=false; /* combo lives under its own tab, All stays the plan */
       c.card.style.display=show?"":"none";
       if(show) shown++;
     });
@@ -4187,6 +4350,12 @@ function refreshProgress(){
     planTotal+=tot; planDone+=done;
     document.getElementById("count-"+dayKey).textContent=done+" / "+tot+" done";
   });
+  var comboCount=document.getElementById("count-pulllegs");
+  if(comboCount){
+    var comboList=comboExercises();
+    comboCount.textContent=slotDone(comboList,function(e){
+      return state.done.has(e.id); })+" / "+slotTotal(comboList)+" done";
+  }
   document.getElementById("progressFill").style.width=(planDone/planTotal*100)+"%";
   document.getElementById("progressLabel").textContent=
     planDone===planTotal ? "All "+planTotal+" slots done — split complete" : planDone+" / "+planTotal+" slots done";
@@ -4212,25 +4381,35 @@ function icon(name,size){
   return '<svg width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
 }
 function statsFrom(entries){
-  var dates={}, counts={push:0,pull:0,legs:0,core:0}, coreCount=0;
+  /* intentional rest bridges the chain without counting as a workout:
+     multiple rest days never break it and never inflate totals */
+  var dates={}, restDates={}, counts={push:0,pull:0,legs:0,core:0}, coreCount=0;
   entries.forEach(function(h){
+    if(h.day==="rest"){ restDates[h.date]=true; return; }
     dates[h.date]=true;
     if(counts[h.day]!=null) counts[h.day]++;
+    if(h.day==="pulllegs"){ counts.pull++; counts.legs++; }
     if(h.day==="core" || h.core) coreCount++;
   });
   var sorted=Object.keys(dates).sort();
-  /* a chain survives one rest day: gaps of 2 days or less keep it alive */
+  function bridged(a,b){
+    /* gap survives if <=2 days, or every extra day was logged rest */
+    var gap=dayDiff(a,b);
+    if(gap<=2) return true;
+    for(var i=1;i<gap;i++) if(!restDates[addDaysKey(a,i)]) return false;
+    return true;
+  }
   var longest=0, run=0, prev=null;
   sorted.forEach(function(d){
-    run=(prev && dayDiff(prev,d)<=2) ? run+1 : 1;
+    run=(prev && bridged(prev,d)) ? run+1 : 1;
     if(run>longest) longest=run;
     prev=d;
   });
   var current=0;
-  if(sorted.length && dayDiff(sorted[sorted.length-1],todayKey())<=2){
+  if(sorted.length && bridged(sorted[sorted.length-1],todayKey())){
     current=1;
     for(var i=sorted.length-1;i>0;i--){
-      if(dayDiff(sorted[i-1],sorted[i])<=2) current++; else break;
+      if(bridged(sorted[i-1],sorted[i])) current++; else break;
     }
   }
   var bestWindow=0;
@@ -4239,7 +4418,8 @@ function statsFrom(entries){
     for(var j=i;j<sorted.length && dayDiff(d,sorted[j])<=6;j++) n++;
     if(n>bestWindow) bestWindow=n;
   });
-  return { total:entries.length, dates:sorted, counts:counts, coreCount:coreCount,
+  return { total:entries.filter(function(h){return h.day!=="rest";}).length,
+           dates:sorted, counts:counts, coreCount:coreCount,
            longest:longest, current:current, bestWindow:bestWindow };
 }
 var AWARDS=[
@@ -4358,7 +4538,7 @@ function validateOrderKeys(v){
 function validateOrderMap(v){
   var out={};
   if(v && typeof v==="object")
-    ["push","pull","legs","core"].forEach(function(d){
+    ["push","pull","legs","pulllegs","core"].forEach(function(d){
       var keys=validateOrderKeys(v[d]);
       if(keys.length) out[d]=keys;
     });
@@ -4392,6 +4572,7 @@ function sameOrderKeys(a,b){
   return a.length===b.length && a.every(function(k,i){ return k===b[i]; });
 }
 function recommendedKeys(day){
+  if(day==="pulllegs") return orderKeysOf(comboExercises());
   return orderKeysOf(EXERCISES.filter(function(e){ return e.day===day; }));
 }
 function personalOrders(){ return validateOrderMap(storeGet(PERSONAL_ORDER_KEY,{})); }
@@ -4411,7 +4592,8 @@ function resetPersonalOrder(day){
   storeSet(PERSONAL_ORDER_KEY,all);
 }
 function orderedDayList(day,todayKeys){
-  var list=EXERCISES.filter(function(e){ return e.day===day; });
+  var list=day==="pulllegs" ? comboExercises()
+    : EXERCISES.filter(function(e){ return e.day===day; });
   list=applyOrderKeys(list,personalOrderKeys(day));
   if(todayKeys) list=applyOrderKeys(list,todayKeys);
   return list;
@@ -4424,7 +4606,7 @@ function entryOrderKeys(entry,day){
   var detail=entryExerciseList(entry)||[];
   var keys=[], seen={};
   detail.forEach(function(item){
-    var ex=exerciseById(item.id);
+    var ex=day==="pulllegs" ? comboExerciseById(item.id) : exerciseById(item.id);
     if(!ex) return;
     if(day && ex.day!==day) return;
     var key=slotKeyOf(ex);
@@ -4716,6 +4898,8 @@ function canCreditSession(){ return !state.editing && !todayCompleted(); }
    and the completed workout stays the day's rotation entry. */
 function chooseToday(day,syncFilter){
   if(state.editing && day!==state.session) return; /* finish or cancel the edit first */
+  if(isStep6Due() && isFlexOption(day)) state.flexChoice=day;
+  else if(day==="pulllegs") state.flexChoice="pulllegs";
   var main=todayMainEntry();
   if(!main || day===main.day)
     state.override={ date:todayKey(), day:day };
@@ -4734,10 +4918,11 @@ function backToSuggested(){
   if(state.editing || state.workout) return;
   var sug=suggestedToday();
   state.override=null;
-  state.session=sug.day;
+  state.flexChoice=null;
+  state.session=sug.flexDue?flexChoiceToday():sug.day;
   state.undoArmed=false;
   saveSession();
-  setDay(sug.day);
+  setDay(state.session);
   if(state.muscle){ state.muscle=""; muscleSel.value=""; }
   applyFilters();
   renderToday();
@@ -4992,11 +5177,179 @@ function renderRotationHeader(completed){
   var weekCurrent=document.getElementById("weekCurrent");
   if(weekCurrent) weekCurrent.innerHTML=weekHtml;
 }
+/* ---------- intentional rest (v40) ----------
+   Rest is a rung you choose, distinct from no log / life missed.
+   It never advances the rotation, never breaks the chain, and
+   multiple rest days carry no guilt. No fake push: rest reminders
+   are roadmap until a backend exists (opt-in, chosen time, gentle
+   tip, frequency-capped, never streak shame; iPhone PWA push needs
+   home-screen install first). */
+var REST_TAGS=["Sleep","Walk","Mobility","Stretch","Food / protein"];
+var REST_TIPS=[
+  "Sleep is the cheapest recovery tool you own — protect tonight's wind-down.",
+  "Protein and enough food today rebuild what the cycle spent.",
+  "An easy walk moves blood without spending tomorrow's legs.",
+  "Ten quiet minutes of mobility beats forcing a session sore.",
+  "Still flat, sore, or dreading it? That is deload information, not weakness — rest again or go partial next rung."
+];
+function restEntryOn(key){
+  return workoutHistory.filter(function(h){
+    return h.date===key && h.day==="rest"; })[0]||null;
+}
+function lastFlexEntry(){
+  var list=workoutHistory.filter(function(h){ return h.flexStep6; })
+    .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); });
+  return list.length?list[list.length-1]:null;
+}
+function restSuggested(){
+  /* after Step 6 completes the cycle, rest is suggested — autonomy
+     kept: Push is lined up and Start works anyway */
+  var flex=lastFlexEntry();
+  if(!flex || todayMainEntry() || restEntryOn(todayKey())) return null;
+  if(dayDiff(flex.date,todayKey())>1) return null;
+  if(storeGet("six.v1.restSuggestDismissed",null)===flex.date) return null;
+  return flex;
+}
+var restReplaceArmed=false;
+function logRestToday(){
+  playSound("click");
+  var existing=restEntryOn(todayKey());
+  if(existing){
+    workoutHistory=workoutHistory.filter(function(h){ return h!==existing; });
+    saveHistory(); restReplaceArmed=false;
+    refreshProgress(); renderTrophies();
+    toast("Rest day removed — today is open again, rotation unchanged");
+    return;
+  }
+  var main=todayMainEntry()||todayMixedEntry();
+  if(main && !restReplaceArmed){
+    restReplaceArmed=true; renderToday();
+    toast("A workout is already banked today. Tap again to replace it with rest — or keep the rung.");
+    return;
+  }
+  restReplaceArmed=false;
+  workoutHistory=workoutHistory.filter(function(h){ return h.date!==todayKey(); });
+  workoutHistory.push({ date:todayKey(), day:"rest", core:false,
+    exercises:[], exerciseTotal:0, exerciseDone:0, completion:1,
+    restTags:[], ts:Date.now() });
+  saveHistory();
+  if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
+  state.workout=null; state.done.clear(); state.extrasDone.clear();
+  saveSession(); refreshProgress(); renderTrophies();
+  toast("Rest banked. Rotation waits — "+DAYS[suggestedToday().day].label+" is next whenever you're ready.");
+}
+function renderRestCard(){
+  var mount=document.getElementById("restCard");
+  var btn=document.getElementById("logRestBtn");
+  if(!mount) return;
+  var restToday=restEntryOn(todayKey());
+  if(btn) btn.textContent=restToday?"Undo rest day"
+    : restReplaceArmed?"Replace workout with rest?":"Log rest day";
+  var flex=restSuggested();
+  if(restToday){
+    mount.hidden=false; mount.innerHTML="";
+    mount.appendChild(el("h3",null,"Rest day banked"));
+    mount.appendChild(el("p",null,
+      "Intentional rest counts as care, not a miss. Your place is kept — "+
+      DAYS[suggestedToday().day].label+" is next whenever you're ready, and the chain holds."));
+    var tags=el("div","rest-tags");
+    REST_TAGS.forEach(function(t){
+      var label=el("label"); var box=document.createElement("input");
+      box.type="checkbox"; box.checked=(restToday.restTags||[]).indexOf(t)>-1;
+      box.addEventListener("change",function(){
+        var cur=restToday.restTags||[];
+        restToday.restTags=box.checked?cur.concat([t])
+          :cur.filter(function(x){return x!==t;});
+        saveHistory(); renderTrophies(); playSound("click");
+      });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(t));
+      tags.appendChild(label);
+    });
+    mount.appendChild(tags);
+    mount.appendChild(el("p",null,"Optional notes only — nothing here is required tracking."));
+    return;
+  }
+  if(!flex){ mount.hidden=true; mount.innerHTML=""; return; }
+  mount.hidden=false; mount.innerHTML="";
+  mount.appendChild(el("h3",null,"Cycle complete — rest suggested"));
+  mount.appendChild(el("p",null,
+    "Six rungs banked, Step 6 flex included. Rest today if you can; "+
+    "your place is kept and Push opens the next cycle whenever you're ready."));
+  var tip=REST_TIPS[Math.abs(dayDiff(flex.date,todayKey()))%REST_TIPS.length];
+  var tipEl=el("p","rest-tip",tip); mount.appendChild(tipEl);
+  var actions=el("div","rest-actions");
+  var logBtn=el("button","btn primary-attract","Log rest day"); logBtn.type="button";
+  logBtn.addEventListener("click",logRestToday);
+  var startBtn=el("button","btn","Start next cycle anyway"); startBtn.type="button";
+  startBtn.addEventListener("click",function(){
+    storeSet("six.v1.restSuggestDismissed",flex.date);
+    playSound("click"); chooseToday("push",true); startWorkout();
+  });
+  var dismiss=el("button","btn","Dismiss"); dismiss.type="button";
+  dismiss.addEventListener("click",function(){
+    storeSet("six.v1.restSuggestDismissed",flex.date);
+    playSound("click"); renderToday();
+  });
+  actions.appendChild(logBtn); actions.appendChild(startBtn);
+  actions.appendChild(dismiss);
+  mount.appendChild(actions);
+}
+function renderFlexChoice(){
+  var mount=document.getElementById("flexChoice");
+  if(!mount) return;
+  var due=isStep6Due() && !state.editing && !state.workout;
+  mount.hidden=!due;
+  var chip=document.querySelector('.chip[data-session="pulllegs"]');
+  if(chip) chip.hidden=!(due || state.session==="pulllegs");
+  if(!due){ mount.innerHTML=""; return; }
+  var chosen=flexChoiceToday();
+  var pref=storeGet(STEP6_PREF_KEY,null);
+  var remember=!!(pref && pref.remember);
+  mount.innerHTML="";
+  mount.appendChild(el("h3",null,"Step 6 · Flex"));
+  mount.appendChild(el("p","flex-sub",
+    "The rotation carries throughout: whichever you bank completes this cycle and Push opens the next. Pull is the standard choice."));
+  var opts=el("div","flex-opts");
+  [["pull","Pull","Standard. Back and biceps twice this cycle, legs rest."],
+   ["legs","Legs","Third leg day. Legs priority — pull happens once this cycle."],
+   ["pulllegs","Pull + Legs","Abbreviated combo, 8 slots. Both frequencies, neither at full volume."]
+  ].forEach(function(o){
+    var btn=el("button","flex-opt"); btn.type="button";
+    btn.dataset.flex=o[0];
+    btn.setAttribute("aria-pressed",chosen===o[0]?"true":"false");
+    btn.appendChild(el("b",null,o[1]));
+    btn.appendChild(el("span",null,o[2]));
+    btn.addEventListener("click",function(){
+      playSound("click");
+      state.flexChoice=o[0];
+      if(remember) storeSet(STEP6_PREF_KEY,{choice:o[0],remember:true});
+      chooseToday(o[0],true);
+    });
+    opts.appendChild(btn);
+  });
+  mount.appendChild(opts);
+  var label=el("label","flex-remember");
+  var box=document.createElement("input");
+  box.type="checkbox"; box.checked=remember;
+  box.addEventListener("change",function(){
+    if(box.checked)
+      storeSet(STEP6_PREF_KEY,{choice:flexChoiceToday(),remember:true});
+    else storeSet(STEP6_PREF_KEY,null);
+    playSound("click"); renderToday();
+  });
+  label.appendChild(box);
+  label.appendChild(document.createTextNode(
+    "Remember my Step 6 choice (off = Pull standard each cycle)"));
+  mount.appendChild(label);
+}
 function renderToday(){
   var p=sessionCounts();
   var st=awardState(workoutHistory), s=st.stats;
   var completed=state.editing?null:todayCompleted();
   renderRotationHeader(completed);
+  renderFlexChoice();
+  renderRestCard();
   document.querySelectorAll(".chip[data-session]").forEach(function(c){
     c.setAttribute("aria-pressed", c.dataset.session===state.session?"true":"false");
     c.disabled=!!state.editing;
@@ -5132,6 +5485,7 @@ document.getElementById("resetChecks").addEventListener("click",function(){
   saveSession(); refreshProgress();
   toast("Today's check-offs and sets/reps adjustments cleared — streak and awards kept");
 });
+document.getElementById("logRestBtn").addEventListener("click",logRestToday);
 document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
 document.getElementById("undoTodayBtn").addEventListener("click",undoToday);
 document.getElementById("cancelEditBtn").addEventListener("click",cancelEditToday);
@@ -5200,7 +5554,8 @@ function startWorkout(){
       state.session=effectiveTodayDay();
       if(state.session==="core") state.includeCore=false;
     }
-    state.workout={ day:state.session, core:state.includeCore };
+    state.workout={ day:state.session, core:state.includeCore,
+      flex:isStep6Due() && isFlexOption(state.session) };
     sessionScrollTop=0;
   }
   state.discardArmed=false;
@@ -5625,6 +5980,9 @@ function discardWorkout(){
   state.coreOrder=[]; state.extrasOrder=[];
   state.workout=null;
   state.discardArmed=false;
+  state.flexChoice=null;
+  if(state.override && isFlexOption(state.override.day))
+    state.override=null; /* flex discard returns to Pull standard */
   sessionScrollTop=0;
   saveSession();
   syncSessionToRotation();
@@ -5706,6 +6064,8 @@ function doCompleteWorkout(){
   }
   var before=awardState(workoutHistory).earned;
   var wasEditing=!!state.editing;
+  var flexBanked=!wasEditing && isStep6Due() && isFlexOption(state.session)
+    || !!(state.workout && state.workout.flex);
   var entry={ date:todayKey(), day:state.session,
               core:state.session==="core" ? true
                    : (state.includeCore && p.coreDone>0),
@@ -5722,6 +6082,8 @@ function doCompleteWorkout(){
                 if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; }
                 return item; }),
               exerciseTotal:p.total, exerciseDone:p.done,
+              flexStep6:!!flexBanked,
+              rotationDay:flexBanked?"pull":null,
               completion:p.total?p.done/p.total:0, extrasDone:p.extrasDone,
               ts:Date.now() };
   if(wasEditing){
@@ -5732,6 +6094,9 @@ function doCompleteWorkout(){
     if(idx>-1){
       entry.ts=workoutHistory[idx].ts||entry.ts;
       if(workoutHistory[idx].backdated) entry.backdated=true;
+      if(workoutHistory[idx].flexStep6){
+        entry.flexStep6=true; entry.rotationDay="pull";
+      }
       workoutHistory[idx]=entry;
     } else {
       workoutHistory.push(entry);
@@ -5959,6 +6324,8 @@ function plannedExercises(day,core,categories){
   if(day==="mixed"){
     var cats=(categories&&categories.length)?categories:["push","pull","legs"];
     list=EXERCISES.filter(function(e){ return cats.indexOf(e.day)>-1; });
+  } else if(day==="pulllegs"){
+    list=comboExercises();
   } else {
     list=EXERCISES.filter(function(e){return e.day===day;});
   }
@@ -5967,6 +6334,7 @@ function plannedExercises(day,core,categories){
   return list;
 }
 function entryCounts(h){
+  if(h.day==="rest") return { detail:true, done:0, total:0, extras:0, completion:1 };
   var list=entryExerciseList(h);
   var planned=plannedExercises(h.day,h.core,h.mixedCategories);
   var slotPlanned=h.day==="core"?corePickTotal()
@@ -5981,6 +6349,7 @@ function entryCounts(h){
            completion:total?done/total:0 };
 }
 function entryCompletionText(h){
+  if(h.day==="rest") return "Intentional rest";
   var c=entryCounts(h);
   if(!c.detail) return "Full workout";
   return c.done+" of "+c.total+" exercises"+
@@ -6002,6 +6371,8 @@ function describeEntry(h){
   if(h.core && h.day!=="core" &&
      !(h.mixedCategories||[]).includes("core"))
     label+=" + core finisher";
+  if(h.day==="rest" && h.restTags && h.restTags.length)
+    label+=" ("+h.restTags.join(", ")+")";
   var c=entryCounts(h);
   if(c.detail && c.done<c.total) label+=" ("+c.done+" of "+c.total+" exercises)";
   return label;
@@ -6024,7 +6395,8 @@ function renderHistoryStrip(){
         d.toLocaleDateString(undefined,{weekday:"short"})));
       cell.appendChild(el("span","hd-num",String(d.getDate())));
       cell.appendChild(el("span","hd-type", main
-        ? DAYS[main.day].label+(hasCore&&main.day!=="core"?"+":"")
+        ? (main.day==="pulllegs"?"Pull+Legs":DAYS[main.day].label)
+          +(hasCore&&main.day!=="core"?"+":"")
         : (isToday?"Today":"+ Log")));
       if(main){
         var mc=entryCounts(main);
@@ -6051,7 +6423,7 @@ var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   weights:{}, weightCleared:{},
                   orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
-                  rotationDay:null, note:"" };
+                  rotationDay:null, note:"", restTags:[] };
 /* new backdate: prefill each exercise with its last logged weight before
    that date (editable, clearable, only saved for checked exercises).
    Editing an existing day restores its exact saved weights instead. */
@@ -6076,6 +6448,9 @@ function loggerCoreList(){
     ? orderedDayList("core",loggerState.coreOrder) : [];
 }
 function loggerCounts(){
+  if(loggerState.day==="rest")
+    return { mainDone:1, mainDoneRaw:0, mainTotal:0, coreDone:0,
+             coreTotal:corePickTotal(), done:0, total:0, extrasDone:0 };
   var main=loggerMainList(), core=loggerCoreList();
   var isCoreDay=loggerState.day==="core";
   var mainDoneRaw=main.filter(function(e){return loggerState.selected.has(e.id);}).length;
@@ -6104,6 +6479,7 @@ function loggerCounts(){
            extrasDone:extrasDone };
 }
 function loggerEffectiveCore(){
+  if(loggerState.day==="rest") return false;
   /* the finisher only counts if at least one core exercise was done */
   if(loggerState.day==="core") return true;
   if(loggerState.day==="mixed")
@@ -6122,6 +6498,7 @@ function defaultSelection(list){
   return out;
 }
 function setLoggerFullSelection(){
+  if(loggerState.day==="rest"){ loggerState.selected=new Set(); return; }
   if(loggerState.day==="mixed"){ loggerState.selected=new Set(); return; }
   loggerState.selected=new Set(defaultSelection(
     plannedExercises(loggerState.day,loggerState.core)));
@@ -6133,6 +6510,7 @@ function loadLoggerFromExisting(existing){
     ? main.mixedCategories.slice() : ["push","pull","legs"];
   loggerState.rotationDay=main.rotationDay||null;
   loggerState.note=main.note||"";
+  loggerState.restTags=(main.restTags||[]).slice();
   loggerState.core=main.day!=="core" &&
     existing.some(function(h){return h.day==="core"||h.core;});
   loggerState.orderByDay={};
@@ -6178,6 +6556,9 @@ function existingSelectedIds(list){
 }
 function loggerSameAsExisting(list){
   if(list.length!==1 || list[0].day!==loggerState.day) return false;
+  if(loggerState.day==="rest")
+    return JSON.stringify((list[0].restTags||[]).slice().sort())
+      ===JSON.stringify((loggerState.restTags||[]).slice().sort());
   if(loggerState.day!=="core" && !!list[0].core!==loggerEffectiveCore()) return false;
   var existingIds=existingSelectedIds(list);
   if(existingIds.size!==loggerState.selected.size) return false;
@@ -6302,6 +6683,37 @@ function loggerExerciseSection(dayKey,title,list){
 function renderLoggerExercises(){
   var root=document.getElementById("loggerExList");
   root.innerHTML="";
+  var restTagsBox=document.getElementById("loggerRestTags");
+  if(restTagsBox){
+    restTagsBox.hidden=loggerState.day!=="rest";
+    if(loggerState.day==="rest"){
+      var tagList=document.getElementById("loggerRestTagList");
+      tagList.innerHTML="";
+      REST_TAGS.forEach(function(t){
+        var label=el("label"); var box=document.createElement("input");
+        box.type="checkbox";
+        box.checked=(loggerState.restTags||[]).indexOf(t)>-1;
+        box.addEventListener("change",function(){
+          var cur=loggerState.restTags||[];
+          loggerState.restTags=box.checked?cur.concat([t])
+            :cur.filter(function(x){return x!==t;});
+          loggerState.removeArmed=false; updateLoggerSummary();
+        });
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(t));
+        tagList.appendChild(label);
+      });
+    }
+  }
+  if(loggerState.day==="rest"){
+    root.appendChild(el("p","logger-ex-hint",
+      "Intentional rest — distinct from a missed day. It never advances the rotation and never breaks the chain. Multiple rest days are allowed, no guilt."));
+    var extrasRoot0=document.getElementById("loggerExtrasList");
+    extrasRoot0.innerHTML=""; extrasRoot0.hidden=true;
+    document.getElementById("loggerExtrasToggle").hidden=true;
+    return;
+  }
+  document.getElementById("loggerExtrasToggle").hidden=false;
   if(loggerState.day==="mixed"){
     if(!loggerState.mixedPicker) loggerState.mixedPicker={q:"",cat:"all"};
     root.appendChild(sixExercisePicker({
@@ -6371,7 +6783,9 @@ function renderLoggerExercises(){
 function updateLoggerSummary(){
   var c=loggerCounts();
   var countEl=document.getElementById("loggerExCount");
-  countEl.textContent=loggerState.day==="mixed"
+  countEl.textContent=loggerState.day==="rest"
+    ? "Rest day · rotation waits"
+    : loggerState.day==="mixed"
     ? c.mainDone+" exercise"+(c.mainDone===1?"":"s")+" selected"+
       (c.extrasDone?" + "+c.extrasDone+" extra"+(c.extrasDone===1?"":"s"):"")+
       (c.mainDone===0?" · pick at least 1":"")
@@ -6399,7 +6813,8 @@ function updateLoggerSummary(){
     ? "Add extras (optional) · "+c.extrasDone+" selected"
     : "Add extras (optional)";
   var zero=document.getElementById("loggerZeroHint");
-  if(c.mainDone===0){
+  if(loggerState.day==="rest") zero.hidden=true;
+  else if(c.mainDone===0){
     zero.hidden=false;
     zero.textContent="Pick at least one "+
       (loggerState.day==="core"?"core":
@@ -6451,13 +6866,17 @@ function updateLoggerSummary(){
         ? "That's already what's logged — uncheck anything you skipped, pick a different workout to replace it, or remove it below."
         : "Replace it with the selection below, or cancel — a day never counts twice.")+
       detailText;
-    confirm.textContent="Replace workout · "+
+    confirm.textContent=loggerState.day==="rest"
+      ? "Replace with rest day"
+      : "Replace workout · "+
       (loggerState.day==="mixed"?c.mainDone+" selected":c.done+"/"+c.total);
     confirm.disabled=same || c.mainDone===0;
     remove.hidden=false;
   } else {
     dup.hidden=true;
-    confirm.textContent="Log workout · "+
+    confirm.textContent=loggerState.day==="rest"
+      ? "Log rest day"
+      : "Log workout · "+
       (loggerState.day==="mixed"?c.mainDone+" selected":c.done+"/"+c.total);
     confirm.disabled=c.mainDone===0;
     remove.hidden=true;
@@ -6493,8 +6912,10 @@ function openLogger(key){
   if(existing.length){
     loadLoggerFromExisting(existing);
   } else {
-    loggerState.day=suggestionFromEntries(
-      rotationEntries(loggerState.date,null)).day;
+    var loggerSug=suggestionFromEntries(
+      rotationEntries(loggerState.date,null));
+    loggerState.day=loggerSug.flexDue
+      ? (step6Preference()||"pull") : loggerSug.day;
     loggerState.mixedCategories=["push","pull","legs"];
     loggerState.rotationDay=null; loggerState.note="";
     loggerState.core=false;
@@ -6547,7 +6968,7 @@ document.querySelectorAll("[data-log-session]").forEach(function(chip){
     playSound("click");
     if(chip.dataset.logSession===loggerState.day) return;
     loggerState.day=chip.dataset.logSession;
-    if(loggerState.day==="core") loggerState.core=false;
+    if(loggerState.day==="core"||loggerState.day==="rest") loggerState.core=false;
     if(loggerState.day==="mixed"){
       loggerState.mixedCategories=["push","pull","legs"];
       loggerState.rotationDay=null; loggerState.note="";
@@ -6642,13 +7063,25 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
     });
   var loggerTotal=loggerState.day==="mixed"
     ? Math.max(counts.done,1) : counts.total;
+  var loggerFlexSug=suggestionFromEntries(
+    rotationEntries(loggerState.date,null));
+  var loggerFlex=loggerState.day==="pulllegs"
+    || (loggerFlexSug.flexDue && isFlexOption(loggerState.day));
   var entry={ date:loggerState.date, day:loggerState.day,
+              flexStep6:!!loggerFlex,
+              rotationDay:loggerFlex?"pull":null,
               core:loggerEffectiveCore(),
               exercises:completed,
               exerciseTotal:loggerTotal, exerciseDone:counts.done,
               completion:loggerTotal?counts.done/loggerTotal:0,
               extrasDone:counts.extrasDone,
               ts:Date.now(), backdated:true };
+  if(loggerState.day==="rest"){
+    entry.exercises=[]; entry.exerciseTotal=0; entry.exerciseDone=0;
+    entry.completion=1; entry.core=false;
+    entry.restTags=(loggerState.restTags||[]).slice();
+    entry.flexStep6=false; entry.rotationDay=null;
+  }
   if(loggerState.day==="mixed"){
     /* categories from what was actually done, in split order;
        fall back to the entry being edited when only extras picked */
@@ -6800,7 +7233,8 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
 /* ---------- copy ---------- */
 function dayText(dayKey){
   var lines=[DAYS[dayKey].label.toUpperCase()+" ("+DAYS[dayKey].sub+")"];
-  EXERCISES.filter(function(e){return e.day===dayKey;}).forEach(function(e){
+  (dayKey==="pulllegs"?comboExercises()
+    :EXERCISES.filter(function(e){return e.day===dayKey;})).forEach(function(e){
     lines.push("- "+e.name+(e.added?" [added]":"")+(e.option?" ("+e.option+")":"")+": "+e.sets.replace(/×/g,"x"));
   });
   return lines.join("\n");
@@ -6820,9 +7254,9 @@ function copyText(text,msg){
 }
 document.getElementById("copyAll").addEventListener("click",function(){
   copyText(["6/SPLIT — 6-DAY SPLIT","",
-    "THE ROTATION","Push → Legs → Pull → Legs → Push → Pull (or a third Legs day), then rest whenever you need it",
-    "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Legs 2-3x a week, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
-    dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("core")].join("\n"),
+    "THE ROTATION","Push → Legs → Pull → Legs → Push → Flex (Pull standard, third Legs, or abbreviated Pull + Legs combo), then rest whenever you need it. Push opens the next cycle either way.",
+    "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Legs twice in the cycle, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
+    dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("pulllegs"),"",dayText("core")].join("\n"),
            "Full 6-day split copied — paste it anywhere");
 });
 var toastTimer=null;
@@ -7433,6 +7867,11 @@ function sixDetectDate(raw,norm){
    status is done | partial | skipped. Sets/reps default to the plan. */
 function sixParseWorkoutText(raw){
   var norm=sixNormalize(raw);
+  /* Step 6 combo named outright ("pull legs combo", "pull and legs")
+     maps to the flex combo, not a generic busy-gym mix. A stated mix
+     ("mix of legs and pull") stays Mixed, Just bank it unchanged. */
+  var comboNamed=/\bpull\s*(?:\+|&|and)?\s*legs?\b/.test(norm)
+    && !/\b(mix|mixed|busy)\b/.test(norm);
   var matches=sixFindMatches(norm);
   var mentioned=sixDetectCategories(norm,matches);
   var mainMentioned=mentioned.filter(function(c){ return c!=="core"; });
@@ -7492,7 +7931,8 @@ function sixParseWorkoutText(raw){
   mentioned.concat(itemCats).forEach(function(c){
     if(categories.indexOf(c)<0) categories.push(c);
   });
-  if(isMixed) day="mixed";
+  if(comboNamed){ day="pulllegs"; isMixed=false; categories=["pull","legs"]; }
+  else if(isMixed) day="mixed";
   else if(!day && items.length){
     var firstMain=items.filter(function(it){ return it.ex.day!=="extras"; })[0];
     var firstAssoc=items.filter(function(it){
@@ -7519,6 +7959,7 @@ function sixParseWorkoutText(raw){
     });
     if(hasMatch) return;
     if(/^(push|pull|legs?|core)( day| workout| session)?$/.test(c)) return;
+    if(comboNamed && /pull/.test(c) && /legs?/.test(c)) return;
     if(/\b(mix|mixed|combo|busy|gym was|few exercises|some exercises)\b/.test(c) &&
        sixDetectCategories(" "+c+" ",[]).length) return;
     if(/^(yesterday|today|last night|done|finished|workout|training)( (push|pull|legs?|core)( day| workout| session)?)?$/.test(c)) return;
@@ -8157,7 +8598,9 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var mainSelected=selected.filter(function(r){
     return isMixedDay
       ? r.ex.day!=="extras" || isMainDay(r.ex.assocDay)
-      : r.ex.day===parseState.day || r.ex.assocDay===parseState.day; });
+      : parseState.day==="pulllegs"
+        ? (r.ex.day==="pull"||r.ex.day==="legs"||isFlexOption(r.ex.assocDay))
+        : r.ex.day===parseState.day || r.ex.assocDay===parseState.day; });
   if(!mainSelected.length)
     return fail(isMixedDay
       ? "Add at least one exercise from the splits you mixed — extras alone don't bank a rung."
@@ -8201,6 +8644,8 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var before=awardState(workoutHistory).earned;
   var replaced=replacedEntries.length>0;
   var entry={ date:parseState.date, day:parseState.day,
+              flexStep6:parseState.day==="pulllegs",
+              rotationDay:parseState.day==="pulllegs"?"pull":null,
               core:parseState.day==="core"?true:coreIncluded,
               exercises:completed,
               exerciseTotal:total, exerciseDone:doneCount,
@@ -9622,7 +10067,7 @@ function personalize(ob){
   var bits=[];
   if(ob.goal==="balanced") bits.push("Built for a balanced physique: legs anchor twice a week on the standard cycle, upper body rotates around them.");
   if(ob.goal==="consistent") bits.push("Built for consistency: your place in the rotation is kept, so a missed day never resets you to zero.");
-  if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice a week, a third time when recovery allows.");
+  if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice in the cycle, and Step 6 flexes to a third Legs day or the Pull + Legs combo when recovery allows.");
   if(ob.experience==="new") bits.push("New here? Tap the eye on any exercise for its animated demo and form cues.");
   if(ob.experience==="exp") bits.push("Log optional weights in a session and last time shows up next round.");
   line.textContent=bits.join(" ");
@@ -9826,7 +10271,7 @@ function drawShareCard(canvas,entry,includeWeights){
   canvas.width=W; canvas.height=H;
   /* minimalist editorial: bone ground, ink type, one accent, whitespace */
   var ink="#1c2420", muted="#6f7a6e", hair="#d9d6ca", sage="#7d8c74";
-  var light={push:"#a34a36",pull:"#2f6b62",legs:"#8f5f14",core:"#4e5f48",extras:"#8a6d3b",mixed:"#7d8c74"};
+  var light={push:"#a34a36",pull:"#2f6b62",legs:"#8f5f14",core:"#4e5f48",extras:"#8a6d3b",mixed:"#7d8c74",pulllegs:"#2f6b62",rest:"#7d8c74"};
   var accent=light[entry.day]||sage;
   var M=84, R=W-M;
   ctx.fillStyle="#f0ede4"; ctx.fillRect(0,0,W,H);
@@ -9863,15 +10308,18 @@ function drawShareCard(canvas,entry,includeWeights){
   ctx.fillStyle=ink;
   ctx.fillText(label,M,300+heroSize*0.92);
   var heroBase=300+heroSize*0.92;
-  ctx.fillStyle=accent;
-  [[0,0],[-16,44],[-32,88]].forEach(function(o){
+  [[0,0],[-16,44],[-32,88]].forEach(function(o,i){
+    ctx.fillStyle=entry.day==="pulllegs"
+      ? (i===1?"#8f5f14":"#2f6b62") : accent;
     ctx.beginPath();
     var x=R-64+o[0], y=heroBase-128+o[1];
     ctx.moveTo(x+30,y); ctx.lineTo(x+64,y); ctx.lineTo(x+48,y+38); ctx.lineTo(x+14,y+38);
     ctx.closePath(); ctx.fill();
   });
   ctx.font="500 37px Archivo, sans-serif"; ctx.fillStyle=muted;
-  ctx.fillText(c.done+" of "+c.total+" exercises"+(c.extras?"  ·  +"+c.extras+" extra":""),M,heroBase+64);
+  ctx.fillText(entry.day==="rest"
+    ? "Intentional rest · rotation waits"
+    : c.done+" of "+c.total+" exercises"+(c.extras?"  ·  +"+c.extras+" extra":""),M,heroBase+64);
   /* one quiet stats line, no boxes */
   var week=workoutHistory.filter(function(h){
     var gap=dayDiff(h.date,entry.date); return gap>=0&&gap<7;
@@ -9894,7 +10342,9 @@ function drawShareCard(canvas,entry,includeWeights){
   ctx.beginPath(); ctx.moveTo(M,y-44); ctx.lineTo(R,y-44); ctx.stroke();
   if(!list.length){
     ctx.font="500 34px Archivo, sans-serif"; ctx.fillStyle=muted;
-    ctx.fillText("Full workout banked.",M,y); y+=66;
+    ctx.fillText(entry.day==="rest"
+      ? ((entry.restTags||[]).join(" · ")||"Rest is part of the climb.")
+      : "Full workout banked.",M,y); y+=66;
   }
   list.forEach(function(item){
     var sets=item.actualSets!=null?item.actualSets+" × "+item.actualReps:(item.sets||"");
