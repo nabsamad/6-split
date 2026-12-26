@@ -2718,7 +2718,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v48";
+    p.app_version="v49";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2765,15 +2765,13 @@ window.SIX_CONFIG = {
         try{ data=text?JSON.parse(text):null; }catch(e){}
         var status=data && typeof data.status==="string" ? data.status.toLowerCase() : "";
         var errors=data && (data.errors || data.error);
-        var accepted=r.ok && !errors && (
-          status==="success" || status==="subscribed" || status==="pending" ||
-          status==="unconfirmed" || status==="confirmed" ||
-          !!(data && (data.subscription || data.subscriber || data.id))
-        );
+        var accepted=r.ok && !errors && status==="success";
         if(!accepted){
           var err=new Error("kit_unverified_"+r.status);
           err.kitStatus=r.status;
-          err.kitReason=!r.ok ? "http_"+r.status : (errors ? "kit_error" : "unverified_response");
+          err.kitReason=!r.ok ? "http_"+r.status : (status==="quarantined" ? "quarantined" : (errors ? "kit_error" : "unverified_response"));
+          if(status==="quarantined" && data && typeof data.url==="string" &&
+             /^https:\/\/app\.kit\.com\/forms\/guards\//.test(data.url)) err.kitGuardUrl=data.url;
           throw err;
         }
         return {status:status||"accepted", httpStatus:r.status};
@@ -2801,10 +2799,18 @@ window.SIX_CONFIG = {
              btn:card.querySelector(".founding-btn"),
              msg:card.querySelector("[data-founding-msg]") };
   }
-  function showMsg(card, text, kind){
+  function showMsg(card, text, kind, guardUrl){
     var e=cardEls(card); if(!e.msg) return;
     e.msg.textContent=text; e.msg.hidden=false;
     e.msg.className="founding-msg"+(kind?" "+kind:"");
+    if(guardUrl){
+      e.msg.appendChild(document.createTextNode(" "));
+      var a=document.createElement("a");
+      a.href=guardUrl; a.target="_blank"; a.rel="noopener";
+      a.textContent="Finish the quick verification";
+      e.msg.appendChild(a);
+      e.msg.appendChild(document.createTextNode(", then check your inbox to confirm."));
+    }
   }
   function syncFoundingUI(){
     var st=foundingState(), pending=lsGet(PENDING_KEY, null);
@@ -2872,7 +2878,9 @@ window.SIX_CONFIG = {
         lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
         setFoundingState({status:"pending", source:source, ts:Date.now()});
         e.btn.disabled=false; e.btn.textContent="Join the list";
-        showMsg(card, "Kit did not confirm that signup yet, so your spot is saved on this device and will retry automatically next time you open the app.", "err");
+        showMsg(card, err && err.kitGuardUrl
+          ? "Kit needs one quick verification before it accepts that signup."
+          : "Kit did not confirm that signup yet, so your spot is saved on this device and will retry automatically next time you open the app.", "err", err && err.kitGuardUrl);
       });
     });
   });
