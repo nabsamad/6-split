@@ -363,6 +363,50 @@
   .tstat .num svg{ flex:0 0 auto; }
   .tstat .lbl{ color:var(--faint); font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-top:7px; }
 
+
+  /* ---------- drag reorder (v39): quiet handle inside the card,
+     lift/part/drop, scope choice after the drop ---------- */
+  .reorder-unit{ display:grid; gap:10px; position:relative; }
+  .reorder-unit.dragging{ z-index:6; }
+  .reorder-unit.dragging .session-row-wrap{
+    box-shadow:0 18px 38px rgba(var(--shadow-rgb),.28);
+    border-color:var(--sage); }
+  .reorder-unit.move-mode .session-row-wrap{ border-color:var(--sage); }
+  .drag-handle{ flex:0 0 auto; width:34px; min-height:52px; border:0;
+    background:transparent; color:var(--faint); border-radius:12px;
+    display:grid; place-items:center; padding:0; cursor:grab;
+    touch-action:none; -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none; }
+  .drag-handle:hover{ color:var(--sage-strong); background:var(--sage-tint); }
+  .drag-handle:active{ cursor:grabbing; }
+  .drag-handle .grip{ display:grid; grid-template-columns:repeat(2,4px);
+    gap:4px; pointer-events:none; }
+  .drag-handle .grip i{ width:4px; height:4px; border-radius:50%;
+    background:currentColor; display:block; }
+  .reorder-arrows{ display:flex; gap:8px; justify-content:flex-end;
+    margin-top:-2px; }
+  .reorder-arrows button{ border:1px solid var(--line); background:var(--panel);
+    color:var(--text); border-radius:999px; min-height:40px; padding:7px 16px;
+    font-weight:800; font-size:13.5px; }
+  .reorder-arrows button:disabled{ opacity:.35; }
+  .order-scope{ border:1px solid var(--sage); background:var(--added-bg);
+    border-radius:16px; padding:13px 16px; margin:14px 0 4px;
+    font-size:14.5px; line-height:1.5; color:var(--body-soft); }
+  .order-scope b{ color:var(--text); }
+  .order-scope .scope-note{ display:block; margin-top:3px; color:var(--muted); }
+  .order-scope .scope-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+  .order-scope .scope-btns button{ border:1px solid var(--line);
+    background:var(--panel); color:var(--text); border-radius:999px;
+    min-height:44px; padding:9px 18px; font-weight:800; font-size:14px; }
+  .order-scope .scope-btns button[aria-pressed="true"]{
+    background:var(--sage-btn); border-color:var(--sage-btn);
+    color:var(--on-sage-btn); }
+  .train-order-note{ display:flex; flex-wrap:wrap; align-items:center;
+    gap:6px 14px; margin:2px 0 12px; color:var(--muted); font-size:13.5px; }
+  .train-order-note button{ background:none; border:0; padding:4px 0;
+    color:var(--sage-strong); font-weight:800; font-size:13.5px;
+    text-decoration:underline; text-underline-offset:3px; min-height:36px; }
+
   /* ---------- Last 14 days / backdating ---------- */
   .history-wrap{ margin-top:22px; border-top:1px solid var(--line); padding-top:18px; }
   .history-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
@@ -1856,7 +1900,7 @@
         <span class="logger-label" id="loggerExLabel">Exercises completed</span>
         <span class="logger-ex-count" id="loggerExCount" aria-live="polite"></span>
       </div>
-      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped, tap sets × reps if you did more or less than the plan, and add optional weights where you remember them — last time is prefilled. A partial workout still counts, it just logs honestly.</p>
+      <p class="logger-ex-hint">Everything starts checked — a full workout is one tap. Uncheck the exercises you skipped, drag the grip to match the order you actually trained, tap sets × reps if you did more or less than the plan, and add optional weights where you remember them — last time is prefilled. A partial workout still counts, it just logs honestly.</p>
       <div class="logger-ex-quick">
         <button type="button" id="loggerSelectAll">Select all</button>
         <button type="button" id="loggerClearAll">Clear</button>
@@ -2241,7 +2285,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v38";
+    p.app_version="v39";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3296,6 +3340,8 @@ function saveSession(){
     session:state.session, includeCore:state.includeCore,
     extrasDone:Array.from(state.extrasDone||[]),
     adjustments:state.adjustments||{}, weights:state.weights||{},
+    orderByDay:state.orderByDay||{}, coreOrder:state.coreOrder||[],
+    extrasOrder:state.extrasOrder||[],
     /* a manual switch is for today only: it carries its date so
        reopening today keeps it and tomorrow recomputes from history */
     override:(state.override && state.override.date===todayKey())
@@ -3846,6 +3892,7 @@ function syncSoundUI(){
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
             adjustments:{}, weights:{},
+            orderByDay:{}, coreOrder:[], extrasOrder:[],
             current:null, session:"push", includeCore:false, editing:null,
             override:null,
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false,
@@ -3863,6 +3910,9 @@ if(savedSession && savedSession.date===todayKey()){
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
   state.adjustments=validateAdjustments(savedSession.adjustments);
   state.weights=validateWeights(savedSession.weights);
+  state.orderByDay=validateOrderMap(savedSession.orderByDay);
+  state.coreOrder=validateOrderKeys(savedSession.coreOrder);
+  state.extrasOrder=validateOrderKeys(savedSession.extrasOrder);
   /* an in-progress workout survives closing the app: checks and selections
      intact, offered as Resume on the home screen. No time is tracked. */
   var w=savedSession.workout;
@@ -3982,13 +4032,32 @@ function renderTrainDays(){
         (CUSTOM_EXERCISES.length?" · "+CUSTOM_EXERCISES.length+" yours":"");
     }
     section.appendChild(head);
+    if(dayKey!=="extras" && hasPersonalOrder(dayKey)){
+      var orderNote=el("div","train-order-note");
+      orderNote.appendChild(el("span",null,
+        "Your order — saved from a session. Recommended order keeps heavy lifts fresh."));
+      var resetBtn=el("button",null,"Reset to recommended order");
+      resetBtn.type="button";
+      resetBtn.addEventListener("click",function(){
+        resetPersonalOrder(dayKey);
+        playSound("uncheck");
+        renderTrainDays(); applyFilters();
+        if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
+        toast(day.label+" order reset to recommended");
+      });
+      orderNote.appendChild(resetBtn);
+      section.appendChild(orderNote);
+    }
     if(dayKey==="extras"){
       var note=el("p","extras-note");
       note.innerHTML="These fill the muscle groups the split touches lightly — forearms, front and side delts, inner and outer thigh, obliques, plus push-up variants for busy-gym swaps. <b>They are not part of 6/SPLIT:</b> add one or two after a session if you like, or skip them entirely. They don't count toward finishing a workout, the progress bar, or the copied workout. <b>Your custom exercises live here too</b> — add any movement that is not in the list.";
       section.appendChild(note);
     }
     var grid=el("div","grid");
-    ALL_EXERCISES.filter(function(e){return e.day===dayKey;}).forEach(function(ex){
+    var trainList=dayKey==="extras"
+      ? ALL_EXERCISES.filter(function(e){return e.day===dayKey;})
+      : orderedDayList(dayKey,null);
+    trainList.forEach(function(ex){
       grid.appendChild(buildExerciseCard(ex,dayKey));
     });
     section.appendChild(grid);
@@ -4265,11 +4334,320 @@ function slotSkipped(list,isDone){
 }
 function corePickTotal(){ return 3; }
 
+/* ================= Exercise order (v39 drag reorder) =================
+   Recommended order is the default, never a cage. A lifter can drag
+   exercise cards into the sequence they actually train: today only,
+   or saved as their personal order for that split. Alternate slots
+   move as one unit, checked state / weights / sets travel with the
+   card, and history records the final order performed. Reroute is a
+   different axis: it swaps exercise identity in place, reorder moves
+   position; the two compose. Personal order is stable slot keys in
+   localStorage; new exercises append sensibly, deleted customs drop
+   out, alternate groups stay intact. */
+var PERSONAL_ORDER_KEY="six.v1.personalOrder.v1";
+var REORDER_NOTE_KEY="six.v1.reorderNoteSeen";
+function slotKeyOf(ex){ return ex.alt ? "alt:"+ex.alt : "ex:"+ex.id; }
+function validateOrderKeys(v){
+  if(!Array.isArray(v)) return [];
+  var seen={}, out=[];
+  v.forEach(function(k){
+    if(typeof k==="string" && k && !seen[k]){ seen[k]=1; out.push(k); }
+  });
+  return out;
+}
+function validateOrderMap(v){
+  var out={};
+  if(v && typeof v==="object")
+    ["push","pull","legs","core"].forEach(function(d){
+      var keys=validateOrderKeys(v[d]);
+      if(keys.length) out[d]=keys;
+    });
+  return out;
+}
+function orderUnits(list){
+  var units=[], byKey={};
+  list.forEach(function(ex){
+    var key=slotKeyOf(ex);
+    if(!byKey[key]){ byKey[key]={key:key,items:[]}; units.push(byKey[key]); }
+    byKey[key].items.push(ex);
+  });
+  return units;
+}
+function orderKeysOf(list){
+  return orderUnits(list).map(function(u){ return u.key; });
+}
+function applyOrderKeys(list,keys){
+  keys=validateOrderKeys(keys);
+  if(!keys.length) return list.slice();
+  var units=orderUnits(list), rank={};
+  keys.forEach(function(k,i){ rank[k]=i; });
+  return units.slice().sort(function(a,b){
+    var ra=rank[a.key]==null?999+units.indexOf(a):rank[a.key];
+    var rb=rank[b.key]==null?999+units.indexOf(b):rank[b.key];
+    return ra-rb;
+  }).reduce(function(acc,u){ return acc.concat(u.items); },[]);
+}
+function sameOrderKeys(a,b){
+  a=validateOrderKeys(a); b=validateOrderKeys(b);
+  return a.length===b.length && a.every(function(k,i){ return k===b[i]; });
+}
+function recommendedKeys(day){
+  return orderKeysOf(EXERCISES.filter(function(e){ return e.day===day; }));
+}
+function personalOrders(){ return validateOrderMap(storeGet(PERSONAL_ORDER_KEY,{})); }
+function personalOrderKeys(day){ return personalOrders()[day]||[]; }
+function hasPersonalOrder(day){
+  var keys=personalOrderKeys(day);
+  return keys.length>0 && !sameOrderKeys(keys,recommendedKeys(day));
+}
+function setPersonalOrder(day,keys){
+  var all=personalOrders();
+  if(sameOrderKeys(keys,recommendedKeys(day))) delete all[day];
+  else all[day]=validateOrderKeys(keys);
+  storeSet(PERSONAL_ORDER_KEY,all);
+}
+function resetPersonalOrder(day){
+  var all=personalOrders(); delete all[day];
+  storeSet(PERSONAL_ORDER_KEY,all);
+}
+function orderedDayList(day,todayKeys){
+  var list=EXERCISES.filter(function(e){ return e.day===day; });
+  list=applyOrderKeys(list,personalOrderKeys(day));
+  if(todayKeys) list=applyOrderKeys(list,todayKeys);
+  return list;
+}
+function orderedByIds(list,keys){
+  /* extras / mixed selected: keys are ex:<id>, unknown append in place */
+  return applyOrderKeys(list,keys);
+}
+function entryOrderKeys(entry,day){
+  var detail=entryExerciseList(entry)||[];
+  var keys=[], seen={};
+  detail.forEach(function(item){
+    var ex=exerciseById(item.id);
+    if(!ex) return;
+    if(day && ex.day!==day) return;
+    var key=slotKeyOf(ex);
+    if(!seen[key]){ seen[key]=1; keys.push(key); }
+  });
+  return keys;
+}
+function hapticTick(){
+  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){}
+}
+/* Scope choice after a drop: today / this workout only by default,
+   or save as the personal order for the split. First reorder ever
+   carries the calm heavy-lifts-fresh note, then silence. */
+function showOrderScope(opts){
+  /* opts: {mount, day, keys, todayLabel} */
+  var mount=opts.mount; if(!mount) return;
+  var old=mount.querySelector(":scope > .order-scope");
+  if(old) old.remove();
+  var bar=el("div","order-scope");
+  bar.setAttribute("role","status");
+  var dayLabel=DAYS[opts.day]?DAYS[opts.day].label:opts.day;
+  var saved=sameOrderKeys(opts.keys,personalOrderKeys(opts.day)) &&
+            hasPersonalOrder(opts.day);
+  var head=el("b",null,saved
+    ? "Order saved as your "+dayLabel+" order."
+    : "Order changed.");
+  bar.appendChild(head);
+  if(!storeGet(REORDER_NOTE_KEY,false)){
+    bar.appendChild(el("span","scope-note",
+      "Recommended order keeps heavy lifts fresh. Your call — " +
+      "the ladder banks what actually happened, in the order it happened."));
+    storeSet(REORDER_NOTE_KEY,true);
+  }
+  if(!saved){
+    var btns=el("div","scope-btns");
+    var todayBtn=el("button",null,opts.todayLabel||"Today only");
+    todayBtn.type="button";
+    todayBtn.setAttribute("aria-pressed","true");
+    var saveBtn=el("button",null,"Save as my "+dayLabel+" order");
+    saveBtn.type="button";
+    saveBtn.setAttribute("aria-pressed","false");
+    todayBtn.addEventListener("click",function(){
+      playSound("click"); bar.remove();
+    });
+    saveBtn.addEventListener("click",function(){
+      setPersonalOrder(opts.day,opts.keys);
+      playSound("logged"); hapticTick();
+      if(typeof renderTrainDays==="function"){
+        renderTrainDays(); applyFilters();
+      }
+      showOrderScope(opts);
+      toast("Saved as your "+dayLabel+" order — reset anytime in Train");
+    });
+    btns.appendChild(todayBtn); btns.appendChild(saveBtn);
+    bar.appendChild(btns);
+  }
+  mount.insertBefore(bar,mount.firstChild);
+}
+/* Drag engine: long-press (or press-and-move on the handle) lifts the
+   unit, siblings part live, drop commits slot keys from the DOM.
+   Handle tap toggles accessible up/down arrows. Alternate units
+   contain both cards and move together. */
+function makeDragHandle(label){
+  var handle=el("button","drag-handle");
+  handle.type="button";
+  handle.setAttribute("aria-label",
+    "Reorder "+label+". Long-press and drag, or tap for move buttons.");
+  handle.title="Drag to reorder";
+  var grip=el("span","grip"); grip.setAttribute("aria-hidden","true");
+  for(var i=0;i<6;i++) grip.appendChild(el("i"));
+  handle.appendChild(grip);
+  return handle;
+}
+function attachReorder(unit,handle,container,onCommit){
+  if(!unit||!handle||!container) return;
+  unit.classList.add("reorder-unit");
+  function units(){
+    return Array.prototype.filter.call(container.children,function(n){
+      return n.classList && n.classList.contains("reorder-unit");
+    });
+  }
+  function commit(){
+    onCommit(units().map(function(n){ return n.dataset.slotKey; }));
+  }
+  function moveBy(dir){
+    var list=units(), idx=list.indexOf(unit), next=idx+dir;
+    if(next<0||next>=list.length) return;
+    if(dir<0) container.insertBefore(unit,list[next]);
+    else container.insertBefore(list[next],unit);
+    playSound("click"); hapticTick();
+    syncArrows(); commit();
+  }
+  function syncArrows(){
+    var arrows=unit.querySelector(":scope > .reorder-arrows");
+    if(!arrows) return;
+    var list=units(), idx=list.indexOf(unit);
+    arrows.children[0].disabled=idx<=0;
+    arrows.children[1].disabled=idx>=list.length-1;
+  }
+  function toggleArrows(){
+    var arrows=unit.querySelector(":scope > .reorder-arrows");
+    if(arrows){
+      arrows.remove(); unit.classList.remove("move-mode"); return;
+    }
+    container.querySelectorAll(".reorder-arrows").forEach(function(n){
+      n.remove();
+    });
+    container.querySelectorAll(".reorder-unit.move-mode").forEach(function(n){
+      n.classList.remove("move-mode");
+    });
+    arrows=el("div","reorder-arrows");
+    var up=el("button",null,"↑ Move up"); up.type="button";
+    var down=el("button",null,"↓ Move down"); down.type="button";
+    up.addEventListener("click",function(ev){
+      ev.stopPropagation(); moveBy(-1);
+    });
+    down.addEventListener("click",function(ev){
+      ev.stopPropagation(); moveBy(1);
+    });
+    arrows.appendChild(up); arrows.appendChild(down);
+    unit.appendChild(arrows);
+    unit.classList.add("move-mode");
+    syncArrows();
+  }
+  var drag=null;
+  handle.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    if(handle._dragged){ handle._dragged=false; return; }
+    playSound("click"); toggleArrows();
+  });
+  handle.addEventListener("pointerdown",function(ev){
+    if(ev.button!=null && ev.button!==0) return;
+    ev.stopPropagation();
+    var startY=ev.clientY, pointerId=ev.pointerId, active=false;
+    var timer=setTimeout(function(){ activate(ev); },320);
+    function activate(e){
+      if(active) return; active=true;
+      try{ handle.setPointerCapture(pointerId); }catch(err){}
+      var rect=unit.getBoundingClientRect();
+      drag={ startY:startY, height:rect.height, moved:false };
+      unit.classList.add("dragging");
+      unit.style.transform="translateY(0px) scale(1.015)";
+      unit.style.transition="none";
+      hapticTick(); playSound("click");
+      if(e && e.preventDefault) e.preventDefault();
+    }
+    function onMove(e){
+      if(e.pointerId!==pointerId) return;
+      var dy=e.clientY-startY;
+      if(!active){
+        if(Math.abs(dy)>14){ cleanup(); } /* scroll wins before lift */
+        return;
+      }
+      e.preventDefault();
+      drag.moved=true;
+      /* pointer Y against sibling midpoints: siblings keep true layout
+         positions while only the dragged unit carries the transform */
+      var list=units(), idx=list.indexOf(unit);
+      for(var i=0;i<list.length;i++){
+        if(list[i]===unit) continue;
+        var r=list[i].getBoundingClientRect();
+        var otherMid=r.top+r.height/2;
+        if(i<idx && e.clientY<otherMid){
+          container.insertBefore(unit,list[i]);
+          startY-= (r.height+10); break;
+        }
+        if(i>idx && e.clientY>otherMid){
+          container.insertBefore(list[i],unit);
+          startY+= (r.height+10); break;
+        }
+      }
+      unit.style.transform=
+        "translateY("+(e.clientY-startY)+"px) scale(1.015)";
+    }
+    function onUp(e){
+      if(e.pointerId!==pointerId) return;
+      var wasActive=active, moved=drag&&drag.moved;
+      cleanup();
+      if(wasActive){
+        handle._dragged=true;
+        unit.classList.remove("dragging");
+        unit.style.transform=""; unit.style.transition="";
+        drag=null;
+        hapticTick();
+        if(moved){ playSound("check"); commit(); }
+      }
+    }
+    function cleanup(){
+      clearTimeout(timer);
+      handle.removeEventListener("pointermove",onMove);
+      handle.removeEventListener("pointerup",onUp);
+      handle.removeEventListener("pointercancel",onUp);
+    }
+    handle.addEventListener("pointermove",onMove);
+    handle.addEventListener("pointerup",onUp);
+    handle.addEventListener("pointercancel",onUp);
+  });
+  handle.addEventListener("keydown",function(ev){
+    if(ev.key==="ArrowUp"){ ev.preventDefault(); moveBy(-1); }
+    if(ev.key==="ArrowDown"){ ev.preventDefault(); moveBy(1); }
+  });
+}
+function reorderUnitWrap(cards,key){
+  var unit=el("div","reorder-unit");
+  unit.dataset.slotKey=key;
+  cards.forEach(function(c){ unit.appendChild(c); });
+  return unit;
+}
+
+
 /* ---------- today's session ---------- */
+function sessionMainList(){
+  var list=orderedDayList(state.session,null);
+  if(typeof rerouteOrderedMain==="function") list=rerouteOrderedMain(list);
+  return applyOrderKeys(list,state.orderByDay[state.session]||[]);
+}
+function sessionCoreList(){
+  return orderedDayList("core",state.coreOrder);
+}
 function requiredExercises(){
-  var list=EXERCISES.filter(function(e){return e.day===state.session;});
+  var list=sessionMainList();
   if(state.includeCore && state.session!=="core")
-    list=list.concat(EXERCISES.filter(function(e){return e.day==="core";}));
+    list=list.concat(sessionCoreList());
   return list;
 }
 function sessionProgress(){
@@ -4283,9 +4661,9 @@ function sessionProgress(){
   return { list:list, done:done, total:total, complete:done>=total };
 }
 function sessionCounts(){
-  var main=EXERCISES.filter(function(e){return e.day===state.session;});
+  var main=sessionMainList();
   var core=(state.includeCore && state.session!=="core")
-    ? EXERCISES.filter(function(e){return e.day==="core";}) : [];
+    ? sessionCoreList() : [];
   var list=main.concat(core);
   var isCoreDay=state.session==="core";
   var mainDoneRaw=main.filter(function(e){return state.done.has(e.id);}).length;
@@ -4293,7 +4671,9 @@ function sessionCounts(){
     :slotDone(main,function(e){return state.done.has(e.id);});
   var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
   var coreDone=core.filter(function(e){return state.done.has(e.id);}).length;
-  var extrasList=allExtras().filter(function(e){return state.extrasDone.has(e.id);});
+  var extrasList=orderedByIds(
+    allExtras().filter(function(e){return state.extrasDone.has(e.id);}),
+    state.extrasOrder);
   var skipped=isCoreDay?[]
     :slotSkipped(main,function(e){return state.done.has(e.id);});
   return { main:main, core:core, list:list,
@@ -4381,6 +4761,11 @@ function todayMixedEntry(){
 function loadEntryIntoCheckoffs(entry){
   /* restore the entry's selections and actual sets/reps,
      keeping check-offs from other days */
+  state.orderByDay[entry.day]=entryOrderKeys(entry,entry.day);
+  state.coreOrder=entryOrderKeys(entry,"core");
+  state.extrasOrder=(entryExerciseList(entry)||[])
+    .filter(function(i){ return i.day==="extras"; })
+    .map(function(i){ return "ex:"+i.id; });
   state.adjustments=adjustmentsFromEntry(entry);
   state.weights=weightsFromEntry(entry);
   var planned=plannedExercises(entry.day,true);
@@ -4768,6 +5153,7 @@ function checkDateRollover(){
   if(state.workout || state.editing || state.sessionOpen) return;
   appDate=todayKey();
   state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={};
+  state.orderByDay={}; state.coreOrder=[]; state.extrasOrder=[];
   state.includeCore=false; state.override=null; state.undoArmed=false;
   state.session=effectiveTodayDay();
   syncTodayDate();
@@ -4929,9 +5315,11 @@ function sixExercisePicker(opts){
     var selected=opts.candidates().filter(function(ex){
       return opts.isSelected(ex);
     });
+    if(opts.selectedOrder) selected=orderedByIds(selected,opts.selectedOrder());
     if(!selected.length) return;
     selectedWrap.appendChild(el("span","ex-picker-sel-label",
-      "Selected · "+selected.length));
+      "Selected · "+selected.length+
+      (opts.onReorderSelected?" · drag the grip to reorder":"")));
     selected.forEach(function(ex){
       var card=opts.selectedCard(ex);
       /* unchecking from the full card refreshes the picker too */
@@ -4940,7 +5328,20 @@ function sixExercisePicker(opts){
         renderSelected(); renderList();
         if(opts.afterToggle) opts.afterToggle();
       });
-      selectedWrap.appendChild(card);
+      if(opts.onReorderSelected){
+        var unit=reorderUnitWrap([card],slotKeyOf(ex));
+        var row=card.querySelector(".logger-ex")||card;
+        var handle=makeDragHandle(ex.name);
+        row.insertBefore(handle,row.firstChild);
+        selectedWrap.appendChild(unit);
+        attachReorder(unit,handle,selectedWrap,function(keys){
+          opts.onReorderSelected(keys.filter(function(k){
+            return k.indexOf("ex:")===0||k.indexOf("alt:")===0;
+          }));
+        });
+      } else {
+        selectedWrap.appendChild(card);
+      }
     });
   }
   function renderList(){
@@ -5020,7 +5421,7 @@ function customEditButton(ex,context){
   });
   return btn;
 }
-function sessionExerciseRow(ex){
+function sessionExerciseRow(ex,reorder){
   var wrap=el("div","session-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.sessionExId=ex.id;
@@ -5058,6 +5459,7 @@ function sessionExerciseRow(ex){
   });
   toggle.setAttribute("aria-label",
     (checked?"Mark not done: ":"Mark as done: ")+(swapLabel||ex.name));
+  if(reorder && reorder.handle) row.appendChild(reorder.handle);
   row.appendChild(toggle);
   row.appendChild(setsChip(ex,"session",displayEx));
   var demo=el("button","session-demo-btn"); demo.type="button";
@@ -5082,7 +5484,24 @@ function sessionSection(dayKey,title,list){
   head.appendChild(count);
   section.appendChild(head);
   var rows=el("div","logger-ex-list");
-  list.forEach(function(ex){ rows.appendChild(sessionExerciseRow(ex)); });
+  orderUnits(list).forEach(function(unitData){
+    var first=unitData.items[0];
+    var handle=makeDragHandle(unitData.items.length>1
+      ? unitData.items.map(function(e){return e.name;}).join(" or ")
+      : first.name);
+    var cards=unitData.items.map(function(ex,i){
+      return sessionExerciseRow(ex,i===0?{handle:handle}:null);
+    });
+    var unit=reorderUnitWrap(cards,unitData.key);
+    rows.appendChild(unit);
+    attachReorder(unit,handle,rows,function(keys){
+      if(dayKey==="core") state.coreOrder=keys;
+      else state.orderByDay[dayKey]=keys;
+      saveSession();
+      showOrderScope({ mount:document.getElementById("sessionExList"),
+        day:dayKey, keys:keys, todayLabel:"Today only" });
+    });
+  });
   section.appendChild(rows);
   return section;
 }
@@ -5092,7 +5511,7 @@ function renderSessionList(){
   root.innerHTML="";
   root.appendChild(sessionSection(state.session,
     state.session==="core"?"Core finisher":DAYS[state.session].label,
-    (typeof rerouteOrderedMain==="function")?rerouteOrderedMain(p.main):p.main));
+    p.main));
   if(state.includeCore && state.session!=="core")
     root.appendChild(sessionSection("core","Core finisher",p.core));
   var extrasRoot=document.getElementById("sessionExtrasList");
@@ -5108,6 +5527,10 @@ function renderSessionList(){
       saveSession();
     },
     selectedCard:function(ex){ return sessionExerciseRow(ex); },
+    selectedOrder:function(){ return state.extrasOrder; },
+    onReorderSelected:function(keys){
+      state.extrasOrder=keys; saveSession();
+    },
     state:state.sessionExtrasPicker,
     open:state.sessionExtrasOpen,
     placeholder:"Search extras — name or muscle",
@@ -5128,7 +5551,7 @@ function syncSessionUI(){
   document.getElementById("sessionSub").textContent=
     new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+
     " · "+p.total+" exercises"+(p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"")+
-    " · tap an exercise to check it off, tap its sets × reps to log what you actually did, tap the eye for its animated demo"+
+    " · tap an exercise to check it off, drag the grip to reorder, tap its sets × reps to log what you actually did, tap the eye for its animated demo"+
     (state.editing?". Saving updates today's entry — no double-counting.":".");
   document.getElementById("sessionFill").style.width=
     (p.total?p.done/p.total*100:0)+"%";
@@ -5198,6 +5621,8 @@ function discardWorkout(){
   plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
   state.extrasDone.clear();
   state.adjustments={}; state.weights={};
+  delete state.orderByDay[state.session];
+  state.coreOrder=[]; state.extrasOrder=[];
   state.workout=null;
   state.discardArmed=false;
   sessionScrollTop=0;
@@ -5624,6 +6049,7 @@ function renderHistoryStrip(){
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   selected:new Set(), extrasOpen:false, adjustments:{},
                   weights:{}, weightCleared:{},
+                  orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
                   rotationDay:null, note:"" };
 /* new backdate: prefill each exercise with its last logged weight before
@@ -5642,11 +6068,12 @@ function loggerMainList(){
   if(loggerState.day==="mixed")
     return EXERCISES.filter(function(e){
       return loggerState.mixedCategories.indexOf(e.day)>-1; });
-  return EXERCISES.filter(function(e){return e.day===loggerState.day;});
+  return orderedDayList(loggerState.day,
+    loggerState.orderByDay[loggerState.day]||[]);
 }
 function loggerCoreList(){
   return (loggerState.core && loggerState.day!=="core")
-    ? EXERCISES.filter(function(e){return e.day==="core";}) : [];
+    ? orderedDayList("core",loggerState.coreOrder) : [];
 }
 function loggerCounts(){
   var main=loggerMainList(), core=loggerCoreList();
@@ -5708,6 +6135,14 @@ function loadLoggerFromExisting(existing){
   loggerState.note=main.note||"";
   loggerState.core=main.day!=="core" &&
     existing.some(function(h){return h.day==="core"||h.core;});
+  loggerState.orderByDay={};
+  loggerState.orderByDay[main.day]=entryOrderKeys(main,main.day);
+  loggerState.coreOrder=entryOrderKeys(main,"core");
+  loggerState.extrasOrder=(entryExerciseList(main)||[])
+    .filter(function(i){ return i.day==="extras"; })
+    .map(function(i){ return "ex:"+i.id; });
+  loggerState.mixedOrder=(entryExerciseList(main)||[])
+    .map(function(i){ return "ex:"+i.id; });
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
   loggerState.adjustments={};
   loggerState.weights={}; loggerState.weightCleared={};
@@ -5756,6 +6191,24 @@ function loggerSameAsExisting(list){
     var w=weightsFromEntry(h);
     Object.keys(w).forEach(function(id){ savedW[id]=w[id]; });
   });
+  /* reorder-only edits count as a change worth replacing for */
+  var existingOrder=entryOrderKeys(list[0],list[0].day);
+  var currentOrder=loggerState.day==="mixed"
+    ? loggerState.mixedOrder.filter(function(k){
+        return loggerState.selected.has(+k.slice(3)); })
+    : (loggerState.orderByDay[loggerState.day]||[])
+        .filter(function(k){
+          return loggerMainList().some(function(e){
+            return slotKeyOf(e)===k && loggerState.selected.has(e.id);
+          });
+        });
+  var existingSelectedOrder=existingOrder.filter(function(k){
+    return existingIds.size && Array.from(existingIds).some(function(id){
+      var ex=exerciseById(id); return ex && slotKeyOf(ex)===k;
+    });
+  });
+  if(currentOrder.length && existingSelectedOrder.length &&
+     !sameOrderKeys(currentOrder,existingSelectedOrder)) same=false;
   loggerState.selected.forEach(function(id){
     var a=loggerState.adjustments[id], b=saved[id];
     if(!a && !b) {}
@@ -5766,7 +6219,7 @@ function loggerSameAsExisting(list){
   });
   return same;
 }
-function loggerExerciseRow(ex){
+function loggerExerciseRow(ex,reorder){
   var wrap=el("div","session-row-wrap logger-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
@@ -5797,6 +6250,7 @@ function loggerExerciseRow(ex){
     loggerState.removeArmed=false;
     updateLoggerSummary();
   });
+  if(reorder && reorder.handle) row.appendChild(reorder.handle);
   row.appendChild(toggle);
   row.appendChild(setsChip(ex,"logger"));
   if(ex.custom) row.appendChild(customEditButton(ex,"logger"));
@@ -5823,7 +6277,25 @@ function loggerExerciseSection(dayKey,title,list){
   head.appendChild(count);
   section.appendChild(head);
   var rows=el("div","logger-ex-list");
-  list.forEach(function(ex){ rows.appendChild(loggerExerciseRow(ex)); });
+  orderUnits(list).forEach(function(unitData){
+    var first=unitData.items[0];
+    var handle=makeDragHandle(unitData.items.length>1
+      ? unitData.items.map(function(e){return e.name;}).join(" or ")
+      : first.name);
+    var cards=unitData.items.map(function(ex,i){
+      return loggerExerciseRow(ex,i===0?{handle:handle}:null);
+    });
+    var unit=reorderUnitWrap(cards,unitData.key);
+    rows.appendChild(unit);
+    attachReorder(unit,handle,rows,function(keys){
+      if(dayKey==="core") loggerState.coreOrder=keys;
+      else loggerState.orderByDay[dayKey]=keys;
+      loggerState.removeArmed=false;
+      updateLoggerSummary();
+      showOrderScope({ mount:document.getElementById("loggerExList"),
+        day:dayKey, keys:keys, todayLabel:"This workout only" });
+    });
+  });
   section.appendChild(rows);
   return section;
 }
@@ -5846,6 +6318,11 @@ function renderLoggerExercises(){
         loggerState.removeArmed=false;
       },
       selectedCard:function(ex){ return loggerExerciseRow(ex); },
+      selectedOrder:function(){ return loggerState.mixedOrder; },
+      onReorderSelected:function(keys){
+        loggerState.mixedOrder=keys;
+        loggerState.removeArmed=false; updateLoggerSummary();
+      },
       state:loggerState.mixedPicker,
       open:true,
       placeholder:"Search the splits you mixed",
@@ -5874,6 +6351,11 @@ function renderLoggerExercises(){
       loggerState.removeArmed=false;
     },
     selectedCard:function(ex){ return loggerExerciseRow(ex); },
+    selectedOrder:function(){ return loggerState.extrasOrder; },
+    onReorderSelected:function(keys){
+      loggerState.extrasOrder=keys;
+      loggerState.removeArmed=false; updateLoggerSummary();
+    },
     state:loggerState.extrasPicker,
     open:loggerState.extrasOpen,
     placeholder:"Search extras — name or muscle",
@@ -6019,6 +6501,8 @@ function openLogger(key){
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
     loggerState.weights={}; loggerState.weightCleared={};
+    loggerState.orderByDay={}; loggerState.coreOrder=[];
+    loggerState.extrasOrder=[]; loggerState.mixedOrder=[];
     setLoggerFullSelection();
     loggerPrefillWeights();
   }
@@ -6138,8 +6622,9 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   var before=awardState(workoutHistory).earned;
   /* completed exercises in plan order: main day, core finisher, extras */
   var completedPool=loggerState.day==="mixed"
-    ? EXERCISES.concat(allExtras())
-    : loggerMainList().concat(loggerCoreList(),allExtras());
+    ? orderedByIds(EXERCISES.concat(allExtras()),loggerState.mixedOrder)
+    : loggerMainList().concat(loggerCoreList(),
+        orderedByIds(allExtras(),loggerState.extrasOrder));
   var seenCompleted={};
   var completed=completedPool
     .filter(function(e){
@@ -7199,7 +7684,8 @@ function sixSwapFor(name,taken){
    A swap banks under its original slot — the rung still counts, and
    the history entry names the movement you actually did. */
 function sixComputeReroute(day,taken){
-  var list=EXERCISES.filter(function(e){ return e.day===day; });
+  var list=orderedDayList(day,
+    day===state.session ? (state.orderByDay[day]||[]) : []);
   var items=list.map(function(ex){
     return { ex:ex, swap:taken.length?sixSwapFor(ex.name,taken):null };
   });
@@ -7260,10 +7746,12 @@ function rerouteOrderedMain(list){
   if(!r || r.day!==state.session || !Array.isArray(r.order)) return list;
   var byId={};
   list.forEach(function(e){ byId[e.id]=e; });
-  var ordered=r.order.map(function(id){ return byId[id]; })
-                     .filter(function(e){ return !!e; });
-  list.forEach(function(e){ if(ordered.indexOf(e)<0) ordered.push(e); });
-  return ordered;
+  var keys=[];
+  r.order.forEach(function(id){
+    if(byId[id]){ var k=slotKeyOf(byId[id]);
+      if(keys.indexOf(k)<0) keys.push(k); }
+  });
+  return applyOrderKeys(list,keys);
 }
 var rerouteDraft={ taken:[], day:"push" };
 function sixRerouteDay(){
@@ -7342,7 +7830,12 @@ document.getElementById("rerouteApply").addEventListener("click",function(){
   sixReroute={ date:todayKey(), day:rerouteDraft.day,
                taken:rerouteDraft.taken.slice(),
                order:items.map(function(it){ return it.ex.id; }),
+               prevOrder:(state.orderByDay[rerouteDraft.day]||[]).slice(),
                swaps:swaps };
+  /* reroute free-first order becomes the visible order; a later drag
+     overrides it, and undoing reroute restores the manual order */
+  delete state.orderByDay[rerouteDraft.day];
+  saveSession();
   storeSet("six.v1.reroute",sixReroute);
   sixTrackV24("reroute_applied",{day:rerouteDraft.day,
     taken_count:rerouteDraft.taken.length,
@@ -7355,7 +7848,10 @@ document.getElementById("rerouteApply").addEventListener("click",function(){
         ", free equipment first. Plan unchanged.");
 });
 document.getElementById("rerouteReset").addEventListener("click",function(){
+  if(sixReroute && sixReroute.prevOrder && sixReroute.prevOrder.length)
+    state.orderByDay[sixReroute.day]=sixReroute.prevOrder.slice();
   sixReroute=null;
+  saveSession();
   storeSet("six.v1.reroute",null);
   playSound("uncheck");
   sixCloseSheet("rerouteSheet");
