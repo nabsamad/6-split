@@ -2759,7 +2759,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v52";
+    p.app_version="v53";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -4431,13 +4431,33 @@ document.addEventListener("keydown",function(ev){
    (iOS rule), so nothing ever plays unprompted. Muting silences instantly. */
 var soundOn=storeGet("six.v1.sound",true)!==false;
 var audioCtx=null, masterGain=null, masterFilter=null;
+var audioIdleTimer=null, audioIdleDeadline=0;
+/* Release the audio engine shortly after the last note ends, so the app
+   never holds an audio session open while the user trains to music.
+   Overlapping notes extend the deadline, never shorten it. */
+function scheduleAudioSuspend(ms){
+  try{
+    var deadline=Date.now()+ms;
+    if(deadline<=audioIdleDeadline && audioIdleTimer) return;
+    audioIdleDeadline=deadline;
+    if(audioIdleTimer) clearTimeout(audioIdleTimer);
+    audioIdleTimer=setTimeout(function(){
+      audioIdleTimer=null; audioIdleDeadline=0;
+      try{
+        if(audioCtx && audioCtx.state==="running") audioCtx.suspend();
+      }catch(e){}
+    },ms);
+  }catch(e){}
+}
 function ensureAudio(){
   if(!soundOn) return null;
-  /* iOS: ask for the playback audio session so an enabled chime is not
-     silenced by the ring/silent switch; harmless where unsupported */
+  /* iOS: use the ambient audio session, which mixes with other apps, so
+     ticks and the chime play over the user's music instead of pausing it.
+     The old "playback" session was non-mixable and paused music on the
+     first tap. Trade-off: ambient respects the ring/silent switch. */
   try{
-    if(navigator.audioSession && navigator.audioSession.type!=="playback")
-      navigator.audioSession.type="playback";
+    if(navigator.audioSession && navigator.audioSession.type!=="ambient")
+      navigator.audioSession.type="ambient";
   }catch(e){}
   try{
     if(!audioCtx){
@@ -4486,6 +4506,7 @@ function tone(freq,delay,dur,vol){
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     osc.connect(g); g.connect(masterGain);
     osc.start(t); osc.stop(t+dur+0.05);
+    scheduleAudioSuspend((delay+dur+0.5)*1000);
   }catch(e){} };
   if(ctx.state==="suspended" && ctx.resume){
     var pr=ctx.resume();
