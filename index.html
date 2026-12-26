@@ -1607,6 +1607,21 @@
     .today-install{ align-items:flex-start; padding:15px; }
     .today-install-icon{ width:44px; height:44px; }
   }
+  .today-founding{ margin-top:10px; padding:16px; border-radius:18px; }
+  .today-founding .founding-rungs{ margin-bottom:10px; }
+  .today-founding .founding-kicker{ margin:0 0 4px; }
+  .today-founding h2{ font-size:21px; line-height:1.15; letter-spacing:-.01em; }
+  .today-founding .founding-sub{ margin-top:5px; font-size:14px; line-height:1.45; }
+  .today-founding .founding-form{ margin-top:12px; gap:8px; flex-wrap:nowrap; }
+  .today-founding .founding-input{ flex:1 1 auto; min-width:0; min-height:48px; padding:12px 14px; font-size:15px; }
+  .today-founding .founding-btn{ flex:0 0 auto; min-height:48px; padding:12px 16px; font-size:15px; white-space:nowrap; }
+  .today-founding .founding-msg{ margin-top:10px; font-size:14px; }
+  .today-founding .founding-dismiss{ width:44px; height:44px; top:6px; right:6px; }
+  @media (max-width:420px){
+    .today-founding .founding-form{ flex-wrap:wrap; }
+    .today-founding .founding-input{ flex:1 1 100%; }
+    .today-founding .founding-btn{ flex:1 1 100%; }
+  }
   .today .group-label{ margin:24px 0 10px; }
   .adjust-card{ border:1px solid var(--line); border-radius:18px;
     background:var(--panel); padding:16px; }
@@ -1923,6 +1938,20 @@
           <button class="today-install-dismiss" id="todayInstallDismiss" type="button">Not now</button>
         </div>
       </div>
+    </section>
+    <section class="founding-card today-founding" id="foundingToday" data-founding-card data-source="today" aria-labelledby="foundingTodayTitle">
+      <button class="founding-dismiss" type="button" data-founding-snooze aria-label="Not now, remind me later"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="founding-rungs" aria-hidden="true"><span class="r-legs"></span><span class="r-pull"></span><span class="r-push"></span></div>
+      <p class="founding-kicker">Founding list</p>
+      <h2 id="foundingTodayTitle">Join the founding list</h2>
+      <p class="founding-sub">iOS launch, beta invites, and training notes. No spam, climb at your pace.</p>
+      <form class="founding-form" data-founding-form novalidate>
+        <label for="foundingTodayEmail">Email address</label>
+        <input class="founding-input" id="foundingTodayEmail" name="email" type="email" inputmode="email"
+               autocomplete="email" placeholder="Email address" required>
+        <button class="founding-btn" type="submit">Join</button>
+      </form>
+      <p class="founding-msg" data-founding-msg role="status" aria-live="polite" hidden></p>
     </section>
     <p class="group-label" id="adjustTodayLabel">Adjust today</p>
     <div class="adjust-card">
@@ -2718,7 +2747,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v49";
+    p.app_version="v50";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -2749,6 +2778,39 @@ window.SIX_CONFIG = {
   var STATE_KEY="six.v1.foundingState", PENDING_KEY="six.v1.foundingPending";
   function foundingState(){ return lsGet(STATE_KEY, null) || {}; }
   function setFoundingState(st){ lsSet(STATE_KEY, st); }
+  var PROMPT_KEY="six.v1.foundingPrompt";
+  var foundingHiddenLogged=false;
+  function foundingPromptState(){ return lsGet(PROMPT_KEY, null) || {days:[], opens:0, snoozeUntil:0}; }
+  function recordFoundingOpen(){
+    var p=foundingPromptState();
+    var d=new Date();
+    var day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(!Array.isArray(p.days)) p.days=[];
+    if(p.days.indexOf(day)===-1) p.days.push(day);
+    p.opens=(p.opens||0)+1;
+    lsSet(PROMPT_KEY,p);
+    return p;
+  }
+  var foundingPrompt=recordFoundingOpen();
+  function foundingTodayReason(){
+    var st=foundingState();
+    if(st.status==="subscribed") return "joined";
+    if(st.status==="guard_pending") return "guard_pending";
+    if(foundingPrompt.days.length>=3) return "three_distinct_days";
+    if(foundingPrompt.snoozeUntil && Date.now()<foundingPrompt.snoozeUntil) return "snoozed";
+    return "";
+  }
+  function syncFoundingTodayVisibility(){
+    var card=document.getElementById("foundingToday");
+    if(!card) return "";
+    var reason=foundingTodayReason();
+    card.hidden=!!reason;
+    if(reason && !foundingHiddenLogged){
+      foundingHiddenLogged=true;
+      track("founding_prompt_hidden", {source:"today", hidden_reason:reason, distinct_days:foundingPrompt.days.length, opens:foundingPrompt.opens});
+    }
+    return reason;
+  }
   function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
   function kitSubmit(email, source){
@@ -2784,6 +2846,7 @@ window.SIX_CONFIG = {
     if(!pending || !pending.email) return;
     kitSubmit(pending.email, pending.source).then(function(result){
       track("email_signup_submitted", {source:pending.source||"app", configured:true, kit_status:result.status, via:"pending_retry"});
+      track("founding_prompt_joined", {source:pending.source||"app", via:"pending_retry"});
       lsDel(PENDING_KEY);
       setFoundingState({status:"subscribed", source:pending.source||"app", ts:Date.now()});
       syncFoundingUI();
@@ -2808,6 +2871,11 @@ window.SIX_CONFIG = {
       var a=document.createElement("a");
       a.href=guardUrl; a.target="_blank"; a.rel="noopener";
       a.textContent="Finish the quick verification";
+      a.addEventListener("click", function(){
+        setFoundingState({status:"guard_pending", source:card.getAttribute("data-source")||"app", ts:Date.now()});
+        foundingHiddenLogged=false;
+        syncFoundingTodayVisibility();
+      });
       e.msg.appendChild(a);
       e.msg.appendChild(document.createTextNode(", then check your inbox to confirm."));
     }
@@ -2820,6 +2888,10 @@ window.SIX_CONFIG = {
         if(source==="after_workout"){ card.hidden=true; return; }
         if(e.form) e.form.hidden=true;
         showMsg(card, "You're on the founding list. Climb at your pace.", "ok");
+      } else if(st.status==="guard_pending"){
+        if(source==="after_workout"){ card.hidden=true; return; }
+        if(e.form) e.form.hidden=true;
+        showMsg(card, "Almost there. Finish the quick verification, then check your inbox to confirm.", "ok");
       } else if(pending && pending.email){
         if(e.input && !e.input.value) e.input.value=pending.email;
         showMsg(card, CFG.kitFormId
@@ -2827,6 +2899,7 @@ window.SIX_CONFIG = {
           : "Saved on this device. The founding list opens soon, and this app will submit your spot automatically next time you open it after launch, no need to re-enter it.", "ok");
       }
     });
+    syncFoundingTodayVisibility();
     maybeShowAfterWorkout();
   }
   function maybeShowAfterWorkout(){
@@ -2842,6 +2915,14 @@ window.SIX_CONFIG = {
   document.querySelectorAll("[data-founding-card]").forEach(function(card){
     var e=cardEls(card), source=card.getAttribute("data-source")||"app";
     var dismiss=card.querySelector("[data-founding-dismiss]");
+    var snooze=card.querySelector("[data-founding-snooze]");
+    if(snooze) snooze.addEventListener("click", function(){
+      foundingPrompt.snoozeUntil=Date.now()+24*60*60*1000;
+      lsSet(PROMPT_KEY, foundingPrompt);
+      foundingHiddenLogged=false;
+      track("founding_prompt_dismissed", {source:source, snooze_hours:24, distinct_days:foundingPrompt.days.length, opens:foundingPrompt.opens});
+      syncFoundingTodayVisibility();
+    });
     if(dismiss) dismiss.addEventListener("click", function(){
       setFoundingState({status:"dismissed", source:source, ts:Date.now()});
       card.hidden=true;
@@ -2865,19 +2946,20 @@ window.SIX_CONFIG = {
         syncFoundingUI();
         return;
       }
-      e.btn.disabled=true; e.btn.textContent="Joining…";
+      var joinLabel=e.btn.textContent; e.btn.disabled=true; e.btn.textContent="Joining…";
       kitSubmit(email, source).then(function(result){
         track("email_signup_submitted", {source:source, configured:true, kit_status:result.status});
+        track("founding_prompt_joined", {source:source});
         lsDel(PENDING_KEY);
         setFoundingState({status:"subscribed", source:source, ts:Date.now()});
-        e.btn.disabled=false; e.btn.textContent="Join the list";
+        e.btn.disabled=false; e.btn.textContent=joinLabel;
         syncFoundingUI();
         showMsg(card, "You're on the founding list. Check your inbox to confirm, then climb at your pace.", "ok");
       }).catch(function(err){
         track("email_signup_failed", {source:source, reason:(err&&err.kitReason)||"network"});
         lsSet(PENDING_KEY, {email:email, source:source, ts:Date.now()});
         setFoundingState({status:"pending", source:source, ts:Date.now()});
-        e.btn.disabled=false; e.btn.textContent="Join the list";
+        e.btn.disabled=false; e.btn.textContent=joinLabel;
         showMsg(card, err && err.kitGuardUrl
           ? "Kit needs one quick verification before it accepts that signup."
           : "Kit did not confirm that signup yet, so your spot is saved on this device and will retry automatically next time you open the app.", "err", err && err.kitGuardUrl);
@@ -2885,6 +2967,7 @@ window.SIX_CONFIG = {
     });
   });
   syncFoundingUI();
+  if(!foundingTodayReason()) track("founding_prompt_shown", {source:"today", distinct_days:foundingPrompt.days.length, opens:foundingPrompt.opens});
   flushPendingEmail();
 
   /* debug hook: SIX_DEBUG.queue() / .pendingEmail() / .configured() */
