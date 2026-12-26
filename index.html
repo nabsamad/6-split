@@ -1981,7 +1981,7 @@
     </div>
     <div class="flex-choice" id="flexChoice" hidden></div>
     <p class="override-note" id="overrideNote" hidden>
-      <span>Switched for today, the rotation itself doesn't change.</span>
+      <span>Switched. This stays your next rung until you log it, the rotation itself doesn't change.</span>
       <button type="button" id="backToSuggested"></button>
     </p>
     <div class="up-next" id="upNext" hidden></div>
@@ -2759,7 +2759,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v53";
+    p.app_version="v54";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -4079,6 +4079,64 @@ function todayMainEntry(){
   }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
   return list.length ? list[list.length-1] : null;
 }
+/* Pending rung: the split shown as Today stays up until it is logged.
+   A missed or unlogged day never advances the rotation, however many
+   days pass. The pending day is stored with a fingerprint of history;
+   any history change (log, backdate, rest, undo) invalidates it and
+   the suggestion recomputes from what was actually logged. A manual
+   switch sets the pending rung too, so returning later still finds
+   the split that was left off. Core is a finisher, never pending. */
+var PENDING_KEY="six.v1.pendingToday";
+function historyFingerprint(){
+  var raw=workoutHistory.map(function(h){
+    return [h.date,h.day,h.ts||0,h.rotationDay||"",h.flexStep6?1:0].join("|");
+  }).sort().join(";");
+  var hash=0;
+  for(var i=0;i<raw.length;i++) hash=((hash<<5)-hash+raw.charCodeAt(i))|0;
+  return workoutHistory.length+":"+hash;
+}
+function isPendingDay(day){ return isMainDay(day)||day==="pulllegs"; }
+function pendingDay(){
+  var stored=storeGet(PENDING_KEY,null);
+  if(stored && isPendingDay(stored.day) &&
+     stored.hist===historyFingerprint()) return stored.day;
+  /* Upgrade path: before v54 a switched or started workout expired at
+     midnight. If the last saved session was a main split on an earlier
+     date and nothing was logged on or after that date, that split was
+     left unlogged and is still the pending rung. */
+  if(savedSession && typeof savedSession.date==="string" &&
+     savedSession.date<todayKey()){
+    var legacy=(savedSession.workout&&savedSession.workout.day)||
+      (savedSession.override&&savedSession.override.day)||
+      savedSession.session;
+    var loggedSince=workoutHistory.some(function(h){
+      return h.date>savedSession.date ||
+        (h.date===savedSession.date && h.day!=="core");
+    });
+    if(isPendingDay(legacy) && !loggedSince) return legacy;
+  }
+  return null;
+}
+function rememberPending(day){
+  if(!isPendingDay(day)) return;
+  storeSet(PENDING_KEY,{ day:day, date:todayKey(),
+    hist:historyFingerprint() });
+}
+function clearPending(){
+  try{ localStorage.removeItem(PENDING_KEY); }catch(e){}
+}
+/* Keep the stored pending rung in step with what Today shows. Called
+   on every Today render: a banked main, mixed-counted, or rest day
+   clears it, an unlogged main split (suggested, switched, or in
+   progress) becomes or stays the pending rung. */
+function syncPendingToday(){
+  if(state.editing) return;
+  var mixed=todayMixedEntry();
+  if(todayMainEntry() || restEntryOn(todayKey()) ||
+     (mixed && mixed.rotationDay)){ clearPending(); return; }
+  if(state.workout) rememberPending(state.workout.day);
+  else if(isPendingDay(state.session)) rememberPending(state.session);
+}
 function shortDate(key){
   var d=parseKey(key), opts={month:"short",day:"numeric"};
   if(d.getFullYear()!==new Date().getFullYear()) opts.year="numeric";
@@ -4643,6 +4701,8 @@ function effectiveTodayDay(){
   if(main) return main.day;
   if(state.override && state.override.date===todayKey())
     return state.override.day;
+  var pending=pendingDay();
+  if(pending) return pending;
   var sug=suggestedToday();
   if(sug.flexDue) return flexChoiceToday();
   return sug.day;
@@ -5462,6 +5522,7 @@ function backToSuggested(){
   if(state.editing || state.workout) return;
   var sug=suggestedToday();
   state.override=null;
+  clearPending();
   state.flexChoice=null;
   state.session=sug.flexDue?flexChoiceToday():sug.day;
   state.undoArmed=false;
@@ -5634,9 +5695,11 @@ function renderRotationHeader(completed){
   var sug=suggestedToday(), main=todayMainEntry();
   var step6Today=!!(sug.flexDue && !main && !state.workout && !state.editing &&
     (state.session==="pull"||state.session==="pulllegs"));
-  var overrideActive=!!(state.override &&
-    state.override.date===todayKey() && state.override.day!==sug.day && !main &&
-    !step6Today);
+  var pending=pendingDay();
+  var overrideActive=!!(!main && !step6Today && state.session!==sug.day &&
+    isPendingDay(state.session) &&
+    ((state.override && state.override.date===todayKey() &&
+      state.override.day===state.session) || pending===state.session));
   var displayDay, reasonHtml, upNextHtml=null, weekHtml;
   function upNextLine(up,afterLabel){
     return "<b>Up next: "+DAYS[up.day].label+"</b><span>"+
@@ -5702,15 +5765,18 @@ function renderRotationHeader(completed){
     weekHtml="Right now: <b>Step 6 "+
       (displayDay==="pulllegs"?"Flex Combo (Pull + Legs)":"Pull")+
       "</b> is up today.";
-  } else if(overrideActive && state.session===state.override.day){
+  } else if(overrideActive){
     displayDay=state.session;
-    reasonHtml="Switched for today. "+suggestionReason(sug);
+    reasonHtml="Your place is kept. <b>"+DAYS[displayDay].label+"</b> stays up until you log it, a missed day never skips it. "+suggestionReason(sug);
     weekHtml="Right now: <b>"+
       (displayDay==="core"?"Core finisher":DAYS[displayDay].label)+
       "</b> today, switched from suggested <b>"+DAYS[sug.day].label+"</b>.";
   } else {
-    displayDay=sug.day;
+    displayDay=(pending && state.session===pending) ? pending : sug.day;
     reasonHtml=suggestionReason(sug);
+    if(displayDay===pending && pending!==sug.day)
+      reasonHtml="Your place is kept. <b>"+DAYS[pending].label+
+        "</b> stays up until you log it, a missed day never skips it. "+reasonHtml;
     if(coreCreditedToday() && !main)
       reasonHtml+=" Core finisher is already banked today.";
     weekHtml="Right now: <b>"+DAYS[sug.day].label+"</b> is up today.";
@@ -5938,6 +6004,7 @@ function renderFlexChoice(){
     "Pull stays in either way. Push starts next cycle."));
 }
 function renderToday(){
+  syncPendingToday();
   var p=sessionCounts();
   var st=awardState(workoutHistory), s=st.stats;
   var completed=state.editing?null:todayCompleted();
@@ -6095,8 +6162,9 @@ function syncTodayDate(){
 syncTodayDate();
 /* A home-screen app left open overnight still wakes up on the right
    workout: when the date rolls over and nothing is mid-workout,
-   yesterday's check-offs and switch expire and the suggestion
-   recomputes from history, exactly like a fresh open. */
+   yesterday's check-offs expire, but the pending rung does not: an
+   unlogged split stays up until it is logged, exactly like a fresh
+   open. Only logged history moves the rotation. */
 var appDate=todayKey();
 function checkDateRollover(){
   if(todayKey()===appDate) return;
