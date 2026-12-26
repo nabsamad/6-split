@@ -1445,24 +1445,65 @@
   .attract-sub{ color:var(--muted); font-size:15px; line-height:1.55; margin:10px 0 0; }
   .attract-close{ position:absolute; top:14px; right:14px; width:44px; height:44px; border-radius:50%;
     border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-size:18px; line-height:1; }
-  .demo-tabs{ display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
-  .demo-tabs .chip{ min-height:46px; padding:10px 16px; font-size:14px; }
-  .demo-tabs .chip[aria-pressed="true"]{ background:var(--text); border-color:var(--text); color:var(--toast-text); }
-  .demo-panel{ margin-top:16px; border:1px solid var(--line); background:var(--panel2);
-    border-radius:16px; padding:16px; }
-  .demo-input{ font-size:15px; line-height:1.55; color:var(--body-soft); background:var(--panel);
-    border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0; }
-  .demo-arrow{ text-align:center; color:var(--sage-strong); font-weight:900; margin:10px 0; font-size:14px;
-    letter-spacing:.08em; text-transform:uppercase; }
-  .demo-checks{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-  .demo-checks li{ display:flex; align-items:center; gap:10px; background:var(--panel);
-    border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-size:15px; font-weight:600; }
-  .demo-checks .st{ margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11px;
-    letter-spacing:.12em; text-transform:uppercase; padding:4px 9px; border-radius:999px; flex:0 0 auto; }
-  .demo-checks .st.done{ background:var(--credited-bg); color:var(--credited-text); }
-  .demo-checks .st.skipped{ background:var(--extra-bg); color:var(--extra-text); }
-  .demo-checks .st.partial{ background:var(--streak-bg); color:var(--streak-text); }
-  .demo-checks .st.swap{ background:var(--sage-tint); color:var(--sage-strong); }
+  /* Simple demo (v42): one idea per screen, big taps, quiet options. */
+  .demo-progress{ display:flex; align-items:center; gap:10px; margin-top:18px; }
+  .demo-dots{ display:flex; gap:7px; }
+  .demo-dots i{ width:26px; height:6px; border-radius:99px; background:var(--track);
+    transform:skewX(-24deg); display:block; }
+  .demo-dots i.on{ background:var(--sage); }
+  .demo-step-label{ font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+  .demo-stage{ margin-top:16px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:18px; padding:20px; min-height:196px; }
+  .demo-today-label{ font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin:0; }
+  .demo-big{ font-size:44px; font-weight:900; letter-spacing:-.02em; line-height:1.05;
+    margin:8px 0 0; }
+  .demo-big.push{ color:var(--push); } .demo-big.legs{ color:var(--legs); }
+  .demo-stage-sub{ color:var(--muted); font-size:15px; line-height:1.5; margin:8px 0 0; }
+  .demo-rungs{ display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .demo-rung{ border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    border-radius:999px; padding:8px 14px; font-size:13.5px; font-weight:800; }
+  .demo-rung.push{ color:var(--push); border-color:var(--push); }
+  .demo-rung.pull{ color:var(--pull); } .demo-rung.legs{ color:var(--legs); }
+  .demo-rung.rest{ color:var(--sage-strong); border-color:var(--sage); }
+  .demo-try{ margin-top:18px; min-height:54px; width:100%; border:0; border-radius:14px;
+    background:var(--sage-btn); color:var(--on-sage-btn); font:inherit; font-size:16px;
+    font-weight:800; cursor:pointer; padding:14px 20px; }
+  .demo-try[aria-pressed="true"]{ background:var(--sage-tint); color:var(--sage-strong);
+    box-shadow:inset 0 0 0 1.5px var(--sage); }
+  .demo-rows{ display:grid; gap:10px; }
+  .demo-ex-row{ display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit;
+    border-radius:14px; padding:14px 16px; min-height:64px; cursor:pointer; }
+  .demo-ex-check{ flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+    border:2px solid var(--check-border); display:grid; place-items:center;
+    font-size:18px; font-weight:900; color:var(--on-sage-btn); }
+  .demo-ex-row[aria-pressed="true"] .demo-ex-check{ background:var(--sage-btn);
+    border-color:var(--sage-btn); }
+  .demo-ex-name{ font-size:16.5px; font-weight:800; }
+  .demo-ex-state{ margin-left:auto; font-size:13px; font-weight:800; color:var(--faint);
+    flex:0 0 auto; }
+  .demo-ex-row[aria-pressed="true"] .demo-ex-state{ color:var(--sage-strong); }
+  .demo-quiet{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .demo-quiet button{ min-height:48px; border:1px solid var(--line); background:transparent;
+    color:var(--muted); font:inherit; font-size:14px; font-weight:700; border-radius:999px;
+    padding:10px 16px; cursor:pointer; }
+  .demo-quiet button[aria-pressed="true"]{ background:var(--sage-tint);
+    color:var(--sage-strong); border-color:var(--sage); }
+  .demo-feedback{ min-height:24px; margin:16px 2px 0; font-size:15px; line-height:1.5;
+    font-weight:700; color:var(--sage-strong); }
+  .demo-nav{ display:flex; align-items:center; gap:10px; margin-top:18px; }
+  .demo-nav .btn{ min-height:54px; padding:13px 22px; font-size:15.5px; }
+  .demo-next{ flex:1 1 auto; }
+  .demo-skip{ border:0; background:transparent; color:var(--faint); font:inherit;
+    font-size:14.5px; font-weight:700; min-height:48px; padding:10px 8px; cursor:pointer;
+    text-decoration:underline; text-underline-offset:3px; }
+  .demo-end-actions{ display:grid; gap:10px; margin-top:20px; }
+  .demo-end-actions .btn{ min-height:56px; padding:14px 22px; font-size:16px; width:100%; }
+  @media (prefers-reduced-motion: reduce){
+    .demo-stage,.demo-try,.demo-ex-row,.demo-quiet button{ transition:none; animation:none; }
+  }
   .attract-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
   .attract-actions .btn{ min-height:52px; padding:13px 22px; flex:1 1 auto; }
   .weight-row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px;
@@ -1550,7 +1591,7 @@
     </div>
     <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
     <p class="byline"><span class="w-push">Push.</span> <span class="w-pull">Pull.</span> <span class="w-legs">Legs.</span> Know today&rsquo;s rung.</p>
-    <p class="ladder-line">The slash is a ladder. Every workout is a rung &mdash; log what actually happened. Partial counts, rest never breaks the chain, no timer.</p>
+    <p class="ladder-line">The slash is a ladder. Every workout is a rung. Log what actually happened. Partial counts, rest never breaks the chain, no timer.</p>
     <p class="hero-personal" id="heroPersonal" hidden></p>
   </header>
   <div id="onboardingMount"></div>
@@ -1595,8 +1636,8 @@
       <button class="import-link" id="importLinkBtn" type="button">Screenshot the mess. We sort the split.</button>
     </div>
     <div class="demo-row">
-      <button class="demo-btn" id="demoBtn" type="button">Try a 10-second demo</button>
-      <span class="demo-note">No account. Nothing saves. See voice, reroute and screenshot sorting work.</span>
+      <button class="demo-btn" id="demoBtn" type="button">See how it works</button>
+      <span class="demo-note">Three short steps. Nothing saves.</span>
     </div>
     <div id="installCoachMount"></div>
     <button class="finish-btn" id="finishBtn" type="button"></button>
@@ -2341,7 +2382,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v41";
+    p.app_version="v42";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -10125,7 +10166,9 @@ function renderOnboarding(force){
     track("onboarding_skipped",{});
     mount.innerHTML=""; personalize({skipped:true});
   });
-  actions.appendChild(save); actions.appendChild(skip);
+  var how=el("button","btn","See how it works"); how.type="button";
+  how.addEventListener("click",openDemo);
+  actions.appendChild(save); actions.appendChild(skip); actions.appendChild(how);
   card.appendChild(actions);
   mount.innerHTML=""; mount.appendChild(card);
 }
@@ -10142,12 +10185,13 @@ function makeSheet(id,kicker,title,sub){
   card.appendChild(close);
   card.appendChild(el("p","attract-kicker",kicker));
   var h=el("h2",null,title); h.id=id+"Title"; h.tabIndex=-1; card.appendChild(h);
-  if(sub) card.appendChild(el("p","attract-sub",sub));
+  var subEl=null;
+  if(sub){ subEl=el("p","attract-sub",sub); card.appendChild(subEl); }
   var body=el("div"); body.id=id+"Body"; card.appendChild(body);
   sheet.appendChild(card);
   sheet.addEventListener("click",function(ev){ if(ev.target===sheet) closeSheet(sheet); });
   document.body.appendChild(sheet);
-  return {sheet:sheet,body:body,title:h};
+  return {sheet:sheet,body:body,title:h,sub:subEl};
 }
 var lastFocus=null;
 function openSheetObj(o){
@@ -10166,90 +10210,233 @@ document.addEventListener("keydown",function(ev){
   document.querySelectorAll(".attract-sheet.open").forEach(closeSheet);
 });
 
-/* ---------- interactive demo ---------- */
-var DEMOS=[
- {key:"voice",tab:"Say it",title:"Say what happened",
-  input:"“Push day. Bench three by ten. Overhead press done. Skipped dips. Cable fly partial.”",
-  arrow:"Sorts into your rung",
-  rows:[["Flat Bench Press · 3 × 10","done","Done"],
-        ["Seated / Standing Shoulder Press","done","Done"],
-        ["Shrugs","skipped","Skipped"],
-        ["Cable Crossover","partial","Partial"]],
-  note:"Demo only, nothing saved. In the real log you confirm the list before anything banks, and partial counts."},
- {key:"reroute",tab:"Bench taken?",title:"Taken? Reroute.",
-  input:"Bench is taken. Cables are taken. It's 6pm and the gym is packed.",
-  arrow:"Today rebuilds around it",
-  rows:[["Flat Bench Press → Diamond Push-Up","swap","Swap today"],
-        ["Cable Crossover → Feet-Elevated Push-Up","swap","Swap today"],
-        ["Side Lateral Raise · dumbbells are free","done","Moves up"]],
-  note:"Demo only, nothing saved. Reroute is today only, undo anytime, and your plan itself never changes."},
- {key:"screenshot",tab:"Screenshot it",title:"Screenshot the mess",
-  input:"Legs: squat 4x8, hip thrust 4x10, leg press 3x10, hamstring curl done, skipped leg extension",
-  arrow:"We sort the split",
-  rows:[["Barbell Squats · 4 × 8","done","Done"],
-        ["Hip Thrust · 4 × 10","done","Done"],
-        ["Leg Press · 3 × 10","done","Done"],
-        ["Hamstring Curls","done","Done"],
-        ["Leg Extensions","skipped","Skipped"]],
-  note:"Demo only, nothing saved. Real imports read the image on your device, never store it, and you confirm every exercise."}
+/* ---------- simple demo (v42): three steps, one idea each ---------- */
+var demoObj=null, demoStep=0, demoDoneTracked=false, demoTried={};
+var DEMO_STEPS=[
+ {key:"today", title:"Know today's rung",
+  sub:"One workout for today. No guessing."},
+ {key:"log", title:"Log what actually happened",
+  sub:"Tap what you did. Part of a workout still counts."},
+ {key:"rest", title:"Rest counts. Your place stays.",
+  sub:"Take a rest day. Your next workout waits for you."}
 ];
-var demoObj=null, demoSeen={}, demoDoneTracked=false;
 function demoCompleted(source){
   if(demoDoneTracked) return;
   demoDoneTracked=true;
   track("demo_completed",{via:source});
   maybeInstallCoach("demo");
 }
+function demoFeedback(text){
+  var f=document.getElementById("demoFeedback");
+  if(f) f.textContent=text;
+}
+function demoTry(key,feedback){
+  if(!demoTried[key]){
+    demoTried[key]=true;
+    track("demo_step_tried",{step:demoStep+1,choice:key});
+  }
+  demoFeedback(feedback);
+}
 function openDemo(){
   if(!demoObj){
-    demoObj=makeSheet("demoSheet","10-second demo","See it work. Nothing saves.",
-      "Three proofs, no account, no fake history. This is the whole pitch: other apps make you type. 6/SPLIT sorts what actually happened.");
-    var tabs=el("div","demo-tabs"); tabs.setAttribute("role","group");
-    tabs.setAttribute("aria-label","Demo proofs");
-    var panel=el("div","demo-panel"); panel.id="demoPanel";
-    DEMOS.forEach(function(d,i){
-      var b=el("button","chip",d.tab); b.type="button";
-      b.dataset.demoKey=d.key;
-      b.setAttribute("aria-pressed",i===0?"true":"false");
-      b.addEventListener("click",function(){ showDemo(d.key); });
-      tabs.appendChild(b);
+    demoObj=makeSheet("demoSheet","See how it works","Know today's rung",
+      "One workout for today. No guessing.");
+    var body=el("div"); body.id="demoBody";
+    demoObj.body.appendChild(body);
+  }
+  demoStep=0; demoTried={}; demoDoneTracked=false;
+  track("demo_opened",{});
+  track("demo_started",{});
+  openSheetObj(demoObj);
+  renderDemoStep();
+}
+function demoProgress(step){
+  var wrap=el("div","demo-progress");
+  var dots=el("span","demo-dots"); dots.setAttribute("aria-hidden","true");
+  for(var i=0;i<3;i++){
+    var d=el("i", i<=step ? "on" : null);
+    dots.appendChild(d);
+  }
+  wrap.appendChild(dots);
+  wrap.appendChild(el("span","demo-step-label",
+    step<3 ? "Step "+(step+1)+" of 3" : "Done"));
+  return wrap;
+}
+function demoNav(body,opts){
+  var nav=el("div","demo-nav");
+  if(demoStep>0){
+    var back=el("button","btn","Back"); back.type="button";
+    back.addEventListener("click",function(){
+      demoStep--; renderDemoStep();
     });
-    demoObj.body.appendChild(tabs);
-    demoObj.body.appendChild(panel);
-    var actions=el("div","attract-actions");
-    var start=el("button","btn primary-attract","Start today's rung"); start.type="button";
+    nav.appendChild(back);
+  }
+  if(opts.next){
+    var next=el("button","btn primary-attract demo-next",opts.next);
+    next.type="button";
+    next.addEventListener("click",function(){
+      demoStep++; renderDemoStep();
+    });
+    nav.appendChild(next);
+  }
+  if(opts.skip){
+    var skip=el("button","demo-skip","Skip"); skip.type="button";
+    skip.addEventListener("click",function(){
+      track("demo_skipped",{step:demoStep+1});
+      closeSheet(demoObj.sheet);
+    });
+    nav.appendChild(skip);
+  }
+  body.appendChild(nav);
+}
+function renderDemoStep(){
+  var body=document.getElementById("demoBody");
+  if(!body) return;
+  body.innerHTML="";
+  body.appendChild(demoProgress(demoStep));
+  var stage=el("div","demo-stage");
+  var feedback=el("p","demo-feedback"); feedback.id="demoFeedback";
+  feedback.setAttribute("role","status"); feedback.setAttribute("aria-live","polite");
+
+  if(demoStep<3){
+    var step=DEMO_STEPS[demoStep];
+    demoObj.title.textContent=step.title;
+    if(demoObj.sub) demoObj.sub.textContent=step.sub;
+    track("demo_step_viewed",{step:demoStep+1,key:step.key});
+  }
+
+  if(demoStep===0){
+    stage.innerHTML='<p class="demo-today-label">Today</p>'+
+      '<p class="demo-big push">Push</p>'+
+      '<p class="demo-stage-sub">Chest, shoulders and triceps.</p>'+
+      '<div class="demo-rungs" aria-hidden="true">'+
+      '<span class="demo-rung push">Push</span>'+
+      '<span class="demo-rung legs">Legs</span>'+
+      '<span class="demo-rung pull">Pull</span></div>';
+    var start=el("button","demo-try",
+      demoTried.start ? "Started. That is it." : "Start Push");
+    start.type="button";
+    start.setAttribute("aria-pressed",demoTried.start?"true":"false");
     start.addEventListener("click",function(){
-      demoCompleted("cta_start"); closeSheet(demoObj.sheet);
+      start.setAttribute("aria-pressed","true");
+      start.textContent="Started. That is it.";
+      demoTry("start","Your workout opens. Nothing else to set up.");
+    });
+    stage.appendChild(start);
+    feedback.textContent=demoTried.start
+      ? "Your workout opens. Nothing else to set up." : "";
+    body.appendChild(stage); body.appendChild(feedback);
+    demoNav(body,{next:"Next",skip:true});
+  }
+  else if(demoStep===1){
+    var rows=el("div","demo-rows");
+    function exRow(name,state,key,msg){
+      var row=el("button","demo-ex-row"); row.type="button";
+      row.setAttribute("aria-pressed",demoTried[key]?"true":"false");
+      row.setAttribute("aria-label",name+", "+state+". Tap to log it.");
+      row.innerHTML='<span class="demo-ex-check" aria-hidden="true">'+
+        (demoTried[key]?"✓":"")+'</span>'+
+        '<span class="demo-ex-name">'+esc(name)+'</span>'+
+        '<span class="demo-ex-state">'+esc(demoTried[key]?"Logged":state)+'</span>';
+      row.addEventListener("click",function(){
+        row.setAttribute("aria-pressed","true");
+        row.querySelector(".demo-ex-check").textContent="✓";
+        row.querySelector(".demo-ex-state").textContent="Logged";
+        demoTry(key,msg);
+      });
+      return row;
+    }
+    rows.appendChild(exRow("Bench Press","Tap to log","bench",
+      "Logged. That is all it takes."));
+    rows.appendChild(exRow("Cable Fly","Part done","partial",
+      "Part done still counts. Log it as it happened."));
+    stage.appendChild(rows);
+    var quiet=el("div","demo-quiet");
+    quiet.setAttribute("role","group");
+    quiet.setAttribute("aria-label","Other ways to log");
+    [["Say it","say","Use your keyboard mic to dictate, or type. You check the list before it saves."],
+     ["Screenshot notes","screenshot","Add a screenshot of typed notes. You check every exercise before it saves."],
+     ["Bench taken?","reroute","Swap for today only. Your plan stays the same."]
+    ].forEach(function(opt){
+      var b=el("button",null,opt[0]); b.type="button";
+      b.setAttribute("aria-pressed","false");
+      b.addEventListener("click",function(){
+        quiet.querySelectorAll("button").forEach(function(x){
+          x.setAttribute("aria-pressed","false");
+        });
+        b.setAttribute("aria-pressed","true");
+        demoTry(opt[1],opt[2]);
+      });
+      quiet.appendChild(b);
+    });
+    stage.appendChild(quiet);
+    feedback.textContent="Tap a check to try it.";
+    body.appendChild(stage); body.appendChild(feedback);
+    demoNav(body,{next:"Next",skip:true});
+  }
+  else if(demoStep===2){
+    stage.innerHTML='<p class="demo-today-label">Tomorrow</p>'+
+      '<p class="demo-big">Rest</p>'+
+      '<p class="demo-stage-sub">No workout. No penalty.</p>'+
+      '<div class="demo-rungs" aria-hidden="true">'+
+      '<span class="demo-rung push">Push done</span>'+
+      '<span class="demo-rung rest">Rest</span>'+
+      '<span class="demo-rung legs">Legs next</span></div>';
+    var rest=el("button","demo-try",
+      demoTried.rest ? "Rest logged. Legs waits." : "Log rest day");
+    rest.type="button";
+    rest.setAttribute("aria-pressed",demoTried.rest?"true":"false");
+    rest.addEventListener("click",function(){
+      rest.setAttribute("aria-pressed","true");
+      rest.textContent="Rest logged. Legs waits.";
+      demoTry("rest","Your chain stays. Legs is next when you are ready.");
+    });
+    stage.appendChild(rest);
+    feedback.textContent=demoTried.rest
+      ? "Your chain stays. Legs is next when you are ready." : "";
+    body.appendChild(stage); body.appendChild(feedback);
+    demoNav(body,{next:"Finish",skip:true});
+  }
+  else{
+    demoObj.title.textContent="That is the whole idea.";
+    if(demoObj.sub) demoObj.sub.textContent=
+      "Know today. Log what happened. Rest without losing your place.";
+    demoCompleted("finished_steps");
+    stage.innerHTML='<p class="demo-today-label">Climb at your pace.</p>'+
+      '<p class="demo-stage-sub">No account. No timer. Partial counts, '+
+      'and rest never breaks the chain. Try it out, feedback welcomed.</p>';
+    body.appendChild(stage);
+    var actions=el("div","demo-end-actions");
+    var first=el("button","btn primary-attract","Try your first rung");
+    first.type="button";
+    first.addEventListener("click",function(){
+      track("demo_cta",{choice:"first_rung"});
+      closeSheet(demoObj.sheet);
+      if(window.sixShowTab) sixShowTab("today");
       var sb=document.getElementById("startBtn");
       if(sb && !sb.hidden) sb.click();
-      else document.getElementById("todaySection").scrollIntoView({behavior:"smooth",block:"start"});
+      else {
+        var t=document.getElementById("todaySection");
+        if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
+      }
     });
-    var yours=el("button","btn","Try with your workout"); yours.type="button";
-    yours.addEventListener("click",function(){
-      demoCompleted("cta_voice"); closeSheet(demoObj.sheet);
-      var vb=document.getElementById("voiceBtn"); if(vb) vb.click();
+    var join=el("button","btn","Join founding list"); join.type="button";
+    join.addEventListener("click",function(){
+      track("demo_cta",{choice:"founding_list"});
+      closeSheet(demoObj.sheet);
+      if(window.sixShowTab) sixShowTab("more");
+      var card=document.getElementById("foundingFooter");
+      if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+      var email=document.getElementById("foundingFooterEmail");
+      if(email && !email.hidden) setTimeout(function(){
+        email.focus({preventScroll:true});
+      },450);
     });
-    actions.appendChild(start); actions.appendChild(yours);
-    demoObj.body.appendChild(actions);
+    actions.appendChild(first); actions.appendChild(join);
+    body.appendChild(actions);
+    demoNav(body,{});
   }
-  track("demo_opened",{});
-  openSheetObj(demoObj);
-  showDemo("voice");
-}
-function showDemo(key){
-  var d=DEMOS.filter(function(x){return x.key===key;})[0]||DEMOS[0];
-  demoSeen[d.key]=true;
-  document.querySelectorAll("[data-demo-key]").forEach(function(b){
-    b.setAttribute("aria-pressed",b.dataset.demoKey===d.key?"true":"false");
-  });
-  var panel=document.getElementById("demoPanel");
-  panel.innerHTML='<p class="demo-input">'+esc(d.input)+'</p>'+
-    '<p class="demo-arrow">↓ '+esc(d.arrow)+'</p>'+
-    '<ul class="demo-checks">'+d.rows.map(function(r){
-      return '<li><span>'+esc(r[0])+'</span><span class="st '+r[1]+'">'+esc(r[2])+'</span></li>';
-    }).join("")+'</ul>'+
-    '<p class="attract-sub">'+esc(d.note)+'</p>';
-  if(Object.keys(demoSeen).length>=3) demoCompleted("all_three");
+  demoObj.title.focus({preventScroll:true});
 }
 
 /* ---------- shareable rung card ---------- */
@@ -10546,7 +10733,7 @@ function injectMoreControls(){
     var mount=document.getElementById("onboardingMount");
     if(mount) mount.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  var demoBtn=el("button","btn","Watch the 10-second demo"); demoBtn.type="button";
+  var demoBtn=el("button","btn","See how it works"); demoBtn.type="button";
   demoBtn.addEventListener("click",openDemo);
   row.appendChild(unitBtn); row.appendChild(obBtn); row.appendChild(demoBtn);
   settings.appendChild(row);
