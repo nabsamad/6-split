@@ -2233,7 +2233,7 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Main">
   <button class="bottom-nav-btn" type="button" data-nav-tab="today" aria-current="page">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20h9M8 14h9M11 8h9M14 2.5 10 21.5" stroke-linejoin="round"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.9 2.8h3.6l-1.6 5.4h-3.6zM11.8 9.8h3.6l-1.6 5.4h-3.6zM10.7 16.8h3.6l-1.6 5.4H9.1z"/></svg>
     <span>Today</span>
   </button>
   <button class="bottom-nav-btn" type="button" data-nav-tab="train">
@@ -2759,7 +2759,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v51";
+    p.app_version="v52";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
