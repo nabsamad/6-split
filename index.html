@@ -1559,6 +1559,25 @@
     min-height:40px; padding:6px 4px; margin-left:-6px; font-weight:700; font-size:13px;
     text-decoration:underline; text-underline-offset:3px; }
   .weight-unit:hover{ color:var(--sage-strong); }
+  /* per-set weight (v58): rows inside the exercise card, large targets */
+  .setlog{ flex:1 1 100%; display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .setlog-head{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .setlog-head .sl-title{ font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--faint); margin-right:auto; }
+  .sl-btn{ border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:999px; min-height:44px; padding:8px 13px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+  .sl-btn[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; }
+  .set-row{ display:grid; grid-template-columns:44px 44px minmax(64px,1fr) 44px minmax(52px,.7fr) 52px; gap:6px; align-items:center; }
+  .set-row .sl-num{ font-size:13px; font-weight:800; color:var(--muted); text-align:center; }
+  .set-row input{ width:100%; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; padding:0 4px; box-sizing:border-box; }
+  .sl-step,.sl-check{ min-height:48px; min-width:44px; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:12px; font:inherit; font-size:20px; font-weight:800; cursor:pointer; }
+  .sl-check[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; }
+  .set-row.is-done input{ border-color:var(--sage); }
+  .sl-note{ font-size:13px; color:var(--faint); font-weight:600; line-height:1.45; }
+  .bar-calc{ border:1px solid var(--line); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--panel); }
+  .bar-calc h4{ margin:0; font-size:15px; font-weight:900; }
+  .bar-calc .sl-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .bar-calc input{ width:84px; min-height:44px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; }
+  .bar-total{ font-size:17px; font-weight:900; }
+  @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .weight-row{ padding-left:0 !important; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
   .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:16px; }
@@ -2792,7 +2811,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v57";
+    p.app_version="v58";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -4129,7 +4148,7 @@ function saveSession(){
     session:state.session, includeCore:state.includeCore,
     flexChoice:state.flexChoice||null,
     extrasDone:Array.from(state.extrasDone||[]),
-    adjustments:state.adjustments||{}, weights:state.weights||{},
+    adjustments:state.adjustments||{}, weights:state.weights||{}, setLogs:state.setLogs||{},
     orderByDay:state.orderByDay||{}, coreOrder:state.coreOrder||[],
     extrasOrder:state.extrasOrder||[],
     /* a manual switch is for today only: it carries its date so
@@ -4452,6 +4471,91 @@ function weightsFromEntry(entry){
   });
   return out;
 }
+
+/* Per-set weight (v58): setLog rows ride the history item; legacy
+   weight/weightUnit stays as best completed set for old History,
+   share card, last-time and rollback. Empty weight still counts. */
+var SETLOG_MODES=["barbell","dumbbell","machine","cable","bodyweight"];
+function validSetRow(raw){
+  if(!raw || typeof raw!=="object") return null;
+  var w=raw.weight==null||raw.weight===""?null:validWeight({value:raw.weight,unit:raw.weightUnit||raw.unit});
+  var reps=Math.round(+raw.reps);
+  if(!(reps>=0&&reps<=300)) reps=0;
+  var plates=Array.isArray(raw.platesPerSide)?raw.platesPerSide.map(Number).filter(function(x){return x>0&&x<=200;}).slice(0,12):[];
+  var bar=+raw.barWeight;
+  return { weight:w?w.value:null, weightUnit:w?w.unit:(raw.weightUnit==="kg"?"kg":"lb"),
+    reps:reps, done:!!raw.done,
+    mode:SETLOG_MODES.indexOf(raw.mode)>-1?raw.mode:null,
+    barWeight:(bar>=0&&bar<=200)?Math.round(bar*2)/2:null,
+    platesPerSide:plates };
+}
+function validSetLog(raw){
+  if(!Array.isArray(raw)) return null;
+  var out=raw.slice(0,10).map(validSetRow).filter(Boolean);
+  return out.length?out:null;
+}
+function validateSetLogs(raw){
+  var out={};
+  if(raw && typeof raw==="object") Object.keys(raw).forEach(function(k){
+    var ex=exerciseById(String(k).split(":")[0]), log=validSetLog(raw[k]);
+    if(ex && log) out[(ex.id===31 && /:(lying|seated)$/.test(k)) ||
+      (ex.id===3 && /:(high|mid|low)$/.test(k)) ? k : ex.id]=log;
+  });
+  if(out[31] && !out["31:lying"]) out["31:lying"]=out[31]; delete out[31];
+  if(out[3] && !out["3:high"]) out["3:high"]=out[3]; delete out[3];
+  if(out[39] && !out["3:low"]) out["3:low"]=out[39]; delete out[39];
+  return out;
+}
+function setLogKeyFor(ex,variant){
+  return ex.id===31?hamWeightKey(variant||hamVariantPref())
+    :ex.id===39?crossWeightKey("low")
+    :ex.id===3?crossWeightKey(variant||crossVariantPref()):ex.id;
+}
+function setLogsFromEntry(entry){
+  var out={}, list=entryExerciseList(entry);
+  if(list) list.forEach(function(item){
+    var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+    var log=validSetLog(item.setLog);
+    if(ex && log) out[setLogKeyFor(ex,item.variant)]=log;
+  });
+  return out;
+}
+function bestSetWeight(setLog){
+  var best=null;
+  (validSetLog(setLog)||[]).forEach(function(r){
+    if(!r.done || r.weight==null) return;
+    var lb=r.weightUnit==="kg"?r.weight/0.45359237:r.weight;
+    if(!best || lb>best._lb+0.001 || (Math.abs(lb-best._lb)<=0.001 && r.reps>best.reps))
+      best={value:r.weight,unit:r.weightUnit,reps:r.reps,_lb:lb};
+  });
+  if(best) delete best._lb;
+  return best;
+}
+function attachSetLog(item,setLog,fallbackWeight){
+  var log=validSetLog(setLog);
+  if(log && log.some(function(r){return r.done;})){
+    item.setLog=log;
+    var done=log.filter(function(r){return r.done;});
+    item.actualSets=done.length;
+    var best=bestSetWeight(log);
+    item.actualReps=best?best.reps:(done[0].reps||item.actualReps||1);
+    if(best){ item.weight=best.value; item.weightUnit=best.unit; }
+    else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
+  } else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
+  return item;
+}
+function plateTotal(bar,plates){ return Math.round(( (+bar||0) + 2*(plates||[]).reduce(function(a,b){return a+(+b||0);},0) )*2)/2; }
+function platesForTarget(target,bar,unit){
+  var avail=unit==="kg"?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5,1.25];
+  var perSide=(+target-(+bar||0))/2;
+  if(!(perSide>=0)) return {plates:[],total:+bar||0,exact:false};
+  var plates=[], rem=Math.round(perSide*4)/4;
+  avail.forEach(function(pl){ while(rem>=pl-0.001){ plates.push(pl); rem=Math.round((rem-pl)*4)/4; } });
+  var total=plateTotal(bar,plates);
+  return {plates:plates,total:total,exact:Math.abs(total-(+target))<0.01};
+}
+window.sixPlateTotal=plateTotal; window.sixPlatesForTarget=platesForTarget;
+window.sixValidSetLog=validSetLog; window.sixBestSetWeight=bestSetWeight;
 /* backdate / voice / screenshot replace flows carry a previously
    recorded weight forward instead of silently dropping it */
 function carryEntryWeight(item, existingEntries){
@@ -4461,13 +4565,15 @@ function carryEntryWeight(item, existingEntries){
     for(var j=0;j<list.length;j++){
       var crossIds=(list[j].id===3||list[j].id===39) &&
                    (item.id===3||item.id===39);
-      if((list[j].id===item.id||crossIds) && list[j].weight!=null &&
+      if((list[j].id===item.id||crossIds) &&
          (item.id!==31 || hamVariant(list[j].variant||(/seated/i.test(list[j].name)?"seated":"lying"))===hamVariant(item.variant)) &&
+         (list[j].weight!=null || list[j].setLog) &&
          (!crossIds ||
           (list[j].id===39?"low":crossVariant(list[j].variant||crossVariantFromName(list[j].name)))===
           (item.id===39?"low":crossVariant(item.variant||crossVariantFromName(item.name))))){
         var w=validWeight({value:list[j].weight,unit:list[j].weightUnit});
         if(w){ item.weight=w.value; item.weightUnit=w.unit; }
+        var sl=validSetLog(list[j].setLog); if(sl && !item.setLog) item.setLog=sl;
         return item;
       }
     }
@@ -4830,7 +4936,7 @@ function syncSoundUI(){
 
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
-            adjustments:{}, weights:{},
+            adjustments:{}, weights:{}, setLogs:{},
             orderByDay:{}, coreOrder:[], extrasOrder:[],
             current:null, session:"push", includeCore:false, editing:null,
             flexChoice:null,
@@ -4851,6 +4957,7 @@ if(savedSession && savedSession.date===todayKey()){
   state.includeCore=!!savedSession.includeCore && state.session!=="core";
   state.adjustments=validateAdjustments(savedSession.adjustments);
   state.weights=validateWeights(savedSession.weights);
+  state.setLogs=validateSetLogs(savedSession.setLogs);
   state.hamVariant=savedSession.hamVariant?hamVariant(savedSession.hamVariant):null;
   state.crossVariant=savedSession.crossVariant?crossVariant(savedSession.crossVariant):null;
   state.orderByDay=validateOrderMap(savedSession.orderByDay);
@@ -5773,6 +5880,7 @@ function loadEntryIntoCheckoffs(entry){
     .map(function(i){ return "ex:"+i.id; });
   state.adjustments=adjustmentsFromEntry(entry);
   state.weights=weightsFromEntry(entry);
+  state.setLogs=setLogsFromEntry(entry);
   (entryExerciseList(entry)||[]).forEach(function(item){
     if(item.id===39){ state.crossVariant="low"; setCrossVariantPref("low"); }
     else if(item.id===3){
@@ -6365,7 +6473,7 @@ document.getElementById("coreToggle").addEventListener("click",function(){
 document.getElementById("resetChecks").addEventListener("click",function(){
   if(!state.done.size && !state.extrasDone.size &&
      !Object.keys(state.adjustments).length){ toast("No check-offs to reset"); return; }
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={};
   saveSession(); refreshProgress();
   toast("Today's check-offs and sets/reps adjustments cleared, streak and awards kept");
 });
@@ -6391,7 +6499,7 @@ function checkDateRollover(){
   if(todayKey()===appDate) return;
   if(state.workout || state.editing || state.sessionOpen) return;
   appDate=todayKey();
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={};
   state.orderByDay={}; state.coreOrder=[]; state.extrasOrder=[];
   state.includeCore=false; state.override=null; state.undoArmed=false;
   state.session=effectiveTodayDay();
@@ -7089,7 +7197,7 @@ function discardWorkout(){
     ? workoutDayLabel(state.workout.day,state.workout.core) : sessionLabel();
   plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
   state.extrasDone.clear();
-  state.adjustments={}; state.weights={};
+  state.adjustments={}; state.weights={}; state.setLogs={};
   delete state.orderByDay[state.session];
   state.coreOrder=[]; state.extrasOrder=[];
   state.workout=null;
@@ -7203,10 +7311,10 @@ function doCompleteWorkout(){
                 if(swapLabel) item.swapFor=e.name;
                 var actual=state.adjustments[e.id];
                 if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
-                var wgt=validWeight(state.weights[
-                  hamV&&!swapLabel?hamWeightKey(hamV)
-                  :crossV&&!swapLabel?crossWeightKey(crossV):e.id]);
-                if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; }
+                var wkey2=hamV&&!swapLabel?hamWeightKey(hamV)
+                  :crossV&&!swapLabel?crossWeightKey(crossV):e.id;
+                var wgt=validWeight(state.weights[wkey2]);
+                attachSetLog(item,state.setLogs[wkey2],wgt);
                 return item; }),
               exerciseTotal:p.total, exerciseDone:p.done,
               flexStep6:!!flexBanked,
@@ -7242,7 +7350,7 @@ function doCompleteWorkout(){
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   state.undoArmed=false;
   state.workout=null;
-  state.adjustments={}; state.weights={}; /* banked on the entry; editing restores them */
+  state.adjustments={}; state.weights={}; state.setLogs={}; /* banked on the entry; editing restores them */
   sessionScrollTop=0;
   saveSession();
   var after=awardState(workoutHistory);
@@ -7444,6 +7552,7 @@ function entryExerciseList(h){
       }
       var wgt=validWeight({value:item.weight,unit:item.weightUnit});
       if(wgt){ out.weight=wgt.value; out.weightUnit=wgt.unit; }
+      var sl=validSetLog(item.setLog); if(sl) out.setLog=sl;
       return out;
     }
     ex=ALL_EXERCISES.filter(function(e){return e.id===item;})[0];
@@ -7490,6 +7599,12 @@ function entryCompletionText(h){
    recorded, with the plan named when it was a deviation */
 function describeEntryItem(item){
   var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+  var doneSets=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
+  if(doneSets.length && doneSets.some(function(r){return r.weight!=null;})){
+    return item.name+" "+doneSets.map(function(r){
+      return (r.weight!=null?r.weight+" "+r.weightUnit+" × ":"")+r.reps;
+    }).join(", ");
+  }
   var wtxt=item.weight!=null?" · "+item.weight+" "+(item.weightUnit==="kg"?"kg":"lb"):"";
   if(item.actualSets==null) return item.name+" "+(item.sets||"")+wtxt;
   if(!ex) return item.name+" "+item.actualSets+" × "+item.actualReps+wtxt;
@@ -7551,7 +7666,7 @@ function renderHistoryStrip(){
 
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   selected:new Set(), extrasOpen:false, adjustments:{},
-                  weights:{}, weightCleared:{}, hamVariant:null, crossVariant:null,
+                  weights:{}, setLogs:{}, weightCleared:{}, hamVariant:null, crossVariant:null,
                   orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
                   rotationDay:null, note:"", restTags:[] };
@@ -7665,7 +7780,7 @@ function loadLoggerFromExisting(existing){
     .map(function(i){ return "ex:"+i.id; });
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
   loggerState.adjustments={};
-  loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=null; loggerState.crossVariant=null;
+  loggerState.weights={}; loggerState.setLogs={}; loggerState.weightCleared={}; loggerState.hamVariant=null; loggerState.crossVariant=null;
   existing.forEach(function(h){
     (entryExerciseList(h)||[]).forEach(function(item){
       if(item.id===31) loggerState.hamVariant=hamVariant(item.variant);
@@ -7676,6 +7791,8 @@ function loadLoggerFromExisting(existing){
     Object.keys(saved).forEach(function(id){ loggerState.adjustments[id]=saved[id]; });
     var savedW=weightsFromEntry(h);
     Object.keys(savedW).forEach(function(id){ loggerState.weights[id]=savedW[id]; });
+    var savedSL=setLogsFromEntry(h);
+    Object.keys(savedSL).forEach(function(id){ loggerState.setLogs[id]=savedSL[id]; });
   });
   if(detail.length){
     loggerState.selected=new Set();
@@ -7718,11 +7835,14 @@ function loggerSameAsExisting(list){
   if(!same) return false;
   /* actual sets/reps count too: adjusting a logged day is a change */
   var saved=adjustmentsFromEntry(list[0]);
-  var savedW={};
+  var savedW={}, savedSL={};
   list.forEach(function(h){
     var w=weightsFromEntry(h);
     Object.keys(w).forEach(function(id){ savedW[id]=w[id]; });
+    var sl=setLogsFromEntry(h);
+    Object.keys(sl).forEach(function(id){ savedSL[id]=sl[id]; });
   });
+  if(JSON.stringify(loggerState.setLogs||{})!==JSON.stringify(savedSL)) same=false;
   /* reorder-only edits count as a change worth replacing for */
   var existingOrder=entryOrderKeys(list[0],list[0].day);
   var currentOrder=loggerState.day==="mixed"
@@ -7827,6 +7947,14 @@ function loggerExerciseRow(ex,reorder){
       var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
       if(w){ loggerState.weights[key]=w; delete loggerState.weightCleared[key]; }
       else { delete loggerState.weights[key]; loggerState.weightCleared[key]=true; }
+      updateLoggerSummary();
+    },
+    actual:function(){ return loggerState.adjustments[ex.id]||null; },
+    getSetLog:function(){ return loggerState.setLogs[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
+    setSetLog:function(log){
+      var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
+      if(log){ loggerState.setLogs[key]=log; delete loggerState.weightCleared[key]; }
+      else delete loggerState.setLogs[key];
       updateLoggerSummary();
     }
   }));
@@ -8144,7 +8272,7 @@ function openLogger(key){
     loggerState.core=false;
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
-    loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=hamVariantPref(); loggerState.crossVariant=crossVariantPref();
+    loggerState.weights={}; loggerState.setLogs={}; loggerState.weightCleared={}; loggerState.hamVariant=hamVariantPref(); loggerState.crossVariant=crossVariantPref();
     loggerState.orderByDay={}; loggerState.coreOrder=[];
     loggerState.extrasOrder=[]; loggerState.mixedOrder=[];
     setLoggerFullSelection();
@@ -8290,7 +8418,7 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
       if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
       var wkey=hamV?hamWeightKey(hamV):crossV?crossWeightKey(crossV):e.id;
       var wgt=validWeight(loggerState.weights[wkey]);
-      if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
+      if(loggerState.setLogs[wkey] || wgt){ attachSetLog(item,loggerState.setLogs[wkey],wgt); return item; }
       if(loggerState.weightCleared[wkey]) return item; /* cleared on purpose */
       return carryEntryWeight(item,existing);
     });
@@ -8338,7 +8466,7 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   if(loggerWeights && window.sixTrack)
     sixTrack("weight_logged",{exercise_count:loggerWeights});
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
-  loggerState.adjustments={}; loggerState.weights={}; loggerState.weightCleared={};
+  loggerState.adjustments={}; loggerState.weights={}; loggerState.setLogs={}; loggerState.weightCleared={};
   var after=awardState(workoutHistory);
   var newAwards=AWARDS.filter(function(a){ return after.earned[a.id] && !before[a.id]; });
   syncSessionToRotation();
@@ -9106,6 +9234,18 @@ function sixParseSetsIn(windowText,adjacentToEnd){
   }
   return null;
 }
+
+function sixParseSetLogIn(text){
+  var out=[], re=/(\d+(?:\.\d+)?)\s*(lb|lbs|pounds?|kg|kilos?)?\s*(?:x|by|for)\s*(\d{1,3})\s*(?:reps?)?\b/g, m;
+  while((m=re.exec(text||""))!==null){
+    var w=+m[1], reps=+m[3];
+    if(!(w>10&&w<=1000&&reps>=1&&reps<=300)) continue;
+    if(w<=50 && !m[2]) continue; /* sets x reps, not weight */
+    out.push({weight:w,weightUnit:/kg|kilo/.test(m[2]||"")?"kg":"lb",reps:reps,done:true,mode:null,barWeight:null,platesPerSide:[]});
+    if(out.length>=10) break;
+  }
+  return out.length?out:null;
+}
 /* Split categories the lifter actually named ("a mix of legs and
    pull", "push + legs"), ignoring category words inside exercise
    names (leg press, push up, pull down). Order = order mentioned. */
@@ -9240,8 +9380,12 @@ function sixParseWorkoutText(raw){
     var reps=sr&&sr.reps!=null?sr.reps:plan.defaultReps;
     if(plan.unit!=="sec"&&reps>50) reps=plan.defaultReps;
     if(sets<Math.min(3,plan.sets)||sets>10) sets=plan.sets;
+    var statedLog=sixParseSetLogIn(w.post)||sixParseSetLogIn(w.pre);
+    if(statedLog){ sets=statedLog.length; reps=statedLog[0].reps; }
     var item={ ex:mt.ex, status:status, sets:sets, reps:reps,
-                 explicit:!!(sr&&sr.explicit), included:status!=="skipped" };
+                 explicit:!!(sr&&sr.explicit)||!!statedLog, included:status!=="skipped",
+                 setLog:statedLog,
+                 weight:statedLog?bestSetWeight(statedLog):null };
     if(mt.ex.id===31) item.variant=/seated/.test(mt.alias)?"seated":
       /lying/.test(mt.alias)?"lying":hamVariantPref();
     if(mt.ex.id===3) item.variant=crossVariantFromText(mt.alias)||crossVariantPref();
@@ -9698,7 +9842,8 @@ function openParseConfirm(parsed,source){
                variant:it.ex.id===31?hamVariant(it.variant||hamVariantPref())
                  :it.ex.id===39?"low"
                  :it.ex.id===3?crossVariant(it.variant||crossVariantPref()):null,
-               weight:parseRowWeight(it.ex,parsed.date,it.variant) };
+               setLog:it.setLog||null,
+               weight:it.weight||parseRowWeight(it.ex,parsed.date,it.variant) };
     }),
     unmatched:parsed.unmatched||[],
     categories:(parsed.categories||[]).slice(),
@@ -9902,7 +10047,14 @@ function renderParseConfirm(){
       var wrow=window.sixWeightControl(displayEx,row.ex,{
         beforeDate:parseState.date, showHint:false,
         get:function(){ return row.weight; },
-        set:function(w){ row.weight=w; }
+        set:function(w){ row.weight=w; },
+        actual:function(){ return {sets:row.sets,reps:row.reps}; },
+        getSetLog:function(){ return row.setLog; },
+        setSetLog:function(log){ row.setLog=log; },
+        onSetLog:function(log){
+          if(log){ var d=log.filter(function(r){return r.done;});
+            if(d.length){ row.sets=d.length; row.reps=d[0].reps||row.reps; row.explicit=true; } }
+        }
       });
       wrow.classList.add("parse-weight-row");
       div.appendChild(wrow);
@@ -10053,7 +10205,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
         item.actualSets=actual.sets; item.actualReps=actual.reps;
       }
       var wgt=validWeight(r.weight);
-      if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
+      attachSetLog(item,r.setLog,wgt);
       return item; /* cleared in the sheet stays cleared */
     });
   var doneRows=selected.filter(function(r){
@@ -11445,6 +11597,7 @@ window.sixLastWeightFor=function(ex,beforeDate){
    screenshot confirm sheet all use it. opts.get/set swap the storage
    (session state, loggerState, parse row); beforeDate keeps last-time
    honest for backdated entries; showHint off in long picker lists. */
+
 window.sixWeightControl=function(displayEx,planEx,opts){
   opts=opts||{};
   var weightKey=planEx.id===31?hamWeightKey(displayEx.variant||state.hamVariant||hamVariantPref())
@@ -11456,36 +11609,47 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(w) state.weights[weightKey]=w; else delete state.weights[weightKey];
     saveSession();
   };
+  var getLog=opts.getSetLog||function(){ return state.setLogs[weightKey]; };
+  var setLogStore=opts.setSetLog||function(log){
+    if(log) state.setLogs[weightKey]=log; else delete state.setLogs[weightKey];
+    saveSession();
+  };
+  var plan=planOf(planEx);
+  var actual=(opts.actual&&opts.actual())||state.adjustments[planEx.id]||null;
+  var setCount=actual?actual.sets:plan.sets;
+  var defReps=actual?actual.reps:plan.defaultReps;
+  var stored=validWeight(getW());
+  var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
+  var modePref=storeGet("six.v1.weightModes",{});
+  function inferMode(){
+    var eq=(displayEx.equip||"").toLowerCase();
+    if(eq.indexOf("barbell")>-1) return "barbell";
+    if(eq.indexOf("dumbbell")>-1) return "dumbbell";
+    if(eq.indexOf("cable")>-1) return "cable";
+    if(eq.indexOf("machine")>-1) return "machine";
+    return "bodyweight";
+  }
+  var existing=validSetLog(getLog());
+  var mode=(existing&&existing[0]&&existing[0].mode)||modePref[weightKey]||inferMode();
+  var barPref=storeGet("six.v1.barWeights",{});
+  var barWeight=(existing&&existing[0]&&existing[0].barWeight!=null)?existing[0].barWeight
+    :(barPref[weightKey]!=null?barPref[weightKey]:(weightUnit()==="kg"?20:45));
+  var rows=[];
+  for(var i=0;i<setCount;i++){
+    var r=existing&&existing[i]?Object.assign({},existing[i]):null;
+    rows.push(r||{weight:stored?stored.value:(last?last.value:null),
+      weightUnit:stored?stored.unit:(last?last.unit:weightUnit()),
+      reps:defReps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]});
+    rows[i].mode=mode; if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
+    if(!rows[i].reps) rows[i].reps=defReps;
+  }
   var row=el("div","weight-row");
   var unit=weightUnit();
-  var stored=validWeight(getW());
   var field=el("label","weight-field");
   var wlabel=el("span","weight-label");
-  wlabel.appendChild(el("b",null,"Add weight"));
+  wlabel.appendChild(el("b",null,"Weight by set"));
   wlabel.appendChild(el("small",null,"Optional"));
   field.appendChild(wlabel);
-  var input=document.createElement("input");
-  input.className="weight-input"; input.type="number"; input.inputMode="decimal";
-  input.min="0"; input.max="1000"; input.step="0.5"; input.placeholder="Add"; input.setAttribute("aria-label","Add weight, optional, for "+displayEx.name);
-  input.setAttribute("aria-label","Add weight, optional, for "+displayEx.name+" in "+unit);
-  if(stored) input.value=fmtWeight(convertWeight(stored.value,stored.unit,unit));
-  /* store on input too, so unchecking or re-rendering the sheet never
-     loses a typed value; format only on change (blur) */
-  input.addEventListener("input",function(){
-    var v=parseFloat(input.value);
-    if(!input.value || !(v>0)) setW(null);
-    else setW(validWeight({value:v,unit:weightUnit()}));
-  });
-  input.addEventListener("change",function(){
-    var v=parseFloat(input.value);
-    if(!input.value || !(v>0)){ setW(null); input.value=""; }
-    else{
-      var w=validWeight({value:v,unit:weightUnit()});
-      if(w){ setW(w); input.value=fmtWeight(w.value); }
-      else { setW(null); input.value=""; }
-    }
-  });
-  field.appendChild(input);
   var unitSeg=el("span","weight-unit-seg");
   unitSeg.setAttribute("role","group");
   unitSeg.setAttribute("aria-label","Weight unit, pounds or kilograms");
@@ -11493,26 +11657,184 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var unitBtn=el("button","weight-unit"+(u===unit?" is-on":""),u);
     unitBtn.type="button";
     unitBtn.setAttribute("aria-pressed",u===unit?"true":"false");
-    unitBtn.setAttribute("aria-label","Show weight in "+(u==="lb"?"pounds (lb)":"kilograms (kg)"));
     unitBtn.addEventListener("click",function(ev){
-      ev.preventDefault();
-      if(weightUnit()!==u) setWeightUnit(u);
+      ev.preventDefault(); if(weightUnit()!==u) setWeightUnit(u);
     });
     unitSeg.appendChild(unitBtn);
   });
   field.appendChild(unitSeg);
   row.appendChild(field);
-  var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
   if(last){
-    var shown=convertWeight(last.value,last.unit,unit);
-    var chip=el("span","last-time","Last time: "+fmtWeight(shown)+" "+unit+
-      (last.reps?" × "+last.reps:""));
-    row.appendChild(chip);
-    if(last.full && opts.showHint!==false){
-      row.appendChild(el("span","progress-hint",
-        "Matched last time? Add a rep or a small weight when form is clean. Partial still counts."));
+    row.appendChild(el("span","last-time","Last time: "+
+      fmtWeight(convertWeight(last.value,last.unit,unit))+" "+unit+
+      (last.reps?" × "+last.reps:"")));
+  }
+  var wrap=el("div","setlog");
+  row.appendChild(wrap);
+  var calcOpen=false, calcSet=0, calcPlates=[], calcTarget="", calcNote="";
+  function persist(){
+    rows.forEach(function(r){ r.mode=mode; r.barWeight=barWeight; });
+    var anyDone=rows.some(function(r){return r.done;});
+    var anyWeight=rows.some(function(r){return r.weight!=null;});
+    setLogStore((anyDone||anyWeight||existing)?validSetLog(rows):null);
+    var best=bestSetWeight(rows);
+    if(best) setW({value:best.value,unit:best.unit});
+    else if(anyWeight){
+      var first=rows.filter(function(r){return r.weight!=null;})[0];
+      setW({value:first.weight,unit:first.weightUnit});
+    }
+    if(opts.onSetLog) opts.onSetLog(validSetLog(rows));
+  }
+  function shown(r){ return r.weight==null?"":fmtWeight(convertWeight(r.weight,r.weightUnit,unit)); }
+  function setRowWeight(r,v){
+    if(v==null||!(v>0)){ r.weight=null; r.platesPerSide=[]; }
+    else { var w=validWeight({value:v,unit:unit}); r.weight=w?w.value:null; r.weightUnit=unit; }
+  }
+  function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
+  function render(){
+    wrap.innerHTML="";
+    var head=el("div","setlog-head");
+    head.appendChild(el("span","sl-title","Sets · weight × reps"));
+    [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
+      var b=el("button","sl-btn",m[1]); b.type="button";
+      b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
+      b.addEventListener("click",function(){
+        mode=m[0]; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
+        persist(); render();
+      });
+      head.appendChild(b);
+    });
+    wrap.appendChild(head);
+    if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
+    if(mode==="bodyweight") wrap.appendChild(el("div","sl-note","Added weight is optional. Empty still counts."));
+    rows.forEach(function(r,idx){
+      var line=el("div","set-row"+(r.done?" is-done":""));
+      line.appendChild(el("span","sl-num","Set "+(idx+1)));
+      var minus=el("button","sl-step","−"); minus.type="button";
+      minus.setAttribute("aria-label","Lower set "+(idx+1)+" weight");
+      minus.addEventListener("click",function(){
+        var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
+        setRowWeight(r,Math.max(0,cur-(unit==="kg"?2.5:5))); persist(); render();
+      });
+      line.appendChild(minus);
+      var wi=document.createElement("input");
+      wi.type="number"; wi.inputMode="decimal"; wi.min="0"; wi.max="1000"; wi.step="0.5";
+      wi.placeholder="Add"; wi.value=shown(r);
+      wi.setAttribute("aria-label","Set "+(idx+1)+" weight in "+unit+" for "+displayEx.name);
+      wi.addEventListener("input",function(){ setRowWeight(r,parseFloat(wi.value)); persist(); });
+      wi.addEventListener("change",function(){ render(); });
+      line.appendChild(wi);
+      var plus=el("button","sl-step","+"); plus.type="button";
+      plus.setAttribute("aria-label","Raise set "+(idx+1)+" weight");
+      plus.addEventListener("click",function(){
+        var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
+        setRowWeight(r,cur+(unit==="kg"?2.5:5)); persist(); render();
+      });
+      line.appendChild(plus);
+      var ri=document.createElement("input");
+      ri.type="number"; ri.inputMode="numeric"; ri.min="0"; ri.max="300"; ri.value=r.reps||"";
+      ri.setAttribute("aria-label","Set "+(idx+1)+" "+(plan.unit==="sec"?"seconds":"reps"));
+      ri.addEventListener("input",function(){ r.reps=Math.max(0,Math.min(300,Math.round(+ri.value)||0)); persist(); });
+      line.appendChild(ri);
+      var check=el("button","sl-check",r.done?"✓":"○"); check.type="button";
+      check.setAttribute("aria-pressed",r.done?"true":"false");
+      check.setAttribute("aria-label",(r.done?"Mark set ":"Check set ")+(idx+1)+(r.done?" not done":" done"));
+      check.addEventListener("click",function(){ r.done=!r.done; persist(); render(); });
+      line.appendChild(check);
+      wrap.appendChild(line);
+    });
+    var actions=el("div","setlog-head");
+    function act(label,fn){
+      var b=el("button","sl-btn",label); b.type="button";
+      b.addEventListener("click",function(){ fn(); persist(); render(); });
+      actions.appendChild(b);
+    }
+    act("Copy previous",function(){
+      var j=nextUnchecked(); if(j>0){ rows[j].weight=rows[j-1].weight; rows[j].weightUnit=rows[j-1].weightUnit; rows[j].reps=rows[j-1].reps; }
+    });
+    act("Ramp +"+(unit==="kg"?"2.5":"10"),function(){
+      var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
+        :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
+      setRowWeight(rows[j],base+(unit==="kg"?2.5:10));
+    });
+    act("Drop −"+(unit==="kg"?"5":"20"),function(){
+      var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
+        :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
+      setRowWeight(rows[j],Math.max(0,base-(unit==="kg"?5:20)));
+    });
+    act("Add set",function(){ if(rows.length<10){ var l=rows[rows.length-1]; rows.push({weight:l.weight,weightUnit:l.weightUnit,reps:l.reps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]}); } });
+    if(rows.length>1) act("Remove set",function(){ rows.pop(); });
+    if(mode==="barbell"){
+      var cb=el("button","sl-btn",calcOpen?"Hide bar calculator":"Bar calculator"); cb.type="button";
+      cb.setAttribute("aria-expanded",calcOpen?"true":"false");
+      cb.addEventListener("click",function(){ calcOpen=!calcOpen; calcSet=nextUnchecked(); calcPlates=(rows[calcSet].platesPerSide||[]).slice(); render(); });
+      actions.appendChild(cb);
+    }
+    wrap.appendChild(actions);
+    if(calcOpen && mode==="barbell"){
+      var calc=el("div","bar-calc");
+      calc.appendChild(el("h4",null,"Bar calculator · set "+(calcSet+1)));
+      var barRow=el("div","sl-row");
+      barRow.appendChild(el("span","sl-note","Bar:"));
+      [[45,"45 lb"],[35,"35 lb"],[15,"15 kg"],[0,"No bar"]].forEach(function(bv){
+        var b=el("button","sl-btn",bv[1]); b.type="button";
+        var val=bv[1]==="15 kg"&&unit==="lb"?33:bv[0];
+        b.setAttribute("aria-pressed",Math.abs(barWeight-val)<0.6?"true":"false");
+        b.addEventListener("click",function(){ barWeight=val; barPref[weightKey]=val; storeSet("six.v1.barWeights",barPref); persist(); render(); });
+        barRow.appendChild(b);
+      });
+      var custom=document.createElement("input");
+      custom.type="number"; custom.inputMode="decimal"; custom.min="0"; custom.max="200"; custom.value=barWeight;
+      custom.setAttribute("aria-label","Custom bar weight in "+unit);
+      custom.addEventListener("change",function(){ barWeight=Math.max(0,Math.min(200,+custom.value||0)); barPref[weightKey]=barWeight; storeSet("six.v1.barWeights",barPref); persist(); render(); });
+      barRow.appendChild(custom);
+      barRow.appendChild(el("span","sl-note",unit));
+      calc.appendChild(barRow);
+      var plateRow=el("div","sl-row");
+      plateRow.appendChild(el("span","sl-note","Add plate, one side:"));
+      (unit==="kg"?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5,1.25]).forEach(function(pl){
+        var b=el("button","sl-btn","+"+pl); b.type="button";
+        b.addEventListener("click",function(){ calcPlates.push(pl); render(); });
+        plateRow.appendChild(b);
+      });
+      calc.appendChild(plateRow);
+      var total=plateTotal(barWeight,calcPlates);
+      calc.appendChild(el("div","bar-total",barWeight+" bar + "+
+        (calcPlates.length?calcPlates.join(" + "):"0")+" per side × 2 = "+total+" "+unit));
+      var calcActs=el("div","sl-row");
+      [["Undo plate",function(){ calcPlates.pop(); }],
+       ["Clear plates",function(){ calcPlates=[]; }],
+       ["Use "+total+" "+unit+" for set "+(calcSet+1),function(){
+          setRowWeight(rows[calcSet],total); rows[calcSet].platesPerSide=calcPlates.slice(); calcOpen=false;
+        }]].forEach(function(a){
+        var b=el("button","sl-btn",a[0]); b.type="button";
+        b.addEventListener("click",function(){ a[1](); persist(); render(); });
+        calcActs.appendChild(b);
+      });
+      calc.appendChild(calcActs);
+      var rev=el("div","sl-row");
+      rev.appendChild(el("span","sl-note","Or enter target total:"));
+      var ti=document.createElement("input");
+      ti.type="number"; ti.inputMode="decimal"; ti.min="0"; ti.max="1000"; ti.value=calcTarget;
+      ti.setAttribute("aria-label","Target total weight in "+unit);
+      ti.addEventListener("input",function(){ calcTarget=ti.value; });
+      rev.appendChild(ti);
+      var rb=el("button","sl-btn","Show plates"); rb.type="button";
+      var revOut=el("span","sl-note",calcNote);
+      rb.addEventListener("click",function(){
+        var res=platesForTarget(+calcTarget,barWeight,unit);
+        calcPlates=res.plates.slice();
+        calcNote=res.exact
+          ? res.plates.join(" + ")+" per side"
+          : "Closest load is "+res.total+" "+unit+": "+(res.plates.join(" + ")||"bar only")+" per side";
+        render();
+      });
+      rev.appendChild(rb); rev.appendChild(revOut);
+      calc.appendChild(rev);
+      wrap.appendChild(calc);
     }
   }
+  render();
   return row;
 };
 
