@@ -1594,6 +1594,8 @@
   .inline-calc .ic-acts{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .inline-calc .ic-use{ background:var(--sage); color:#14201a; border-color:transparent; }
   .inline-calc .ic-use[disabled]{ opacity:.45; }
+  .inline-calc .ic-field{ position:relative; }
+  .inline-calc .ic-remove{ position:absolute; top:14px; right:-4px; width:28px; height:28px; min-height:28px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:15px; font-weight:900; line-height:1; cursor:pointer; }
   @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .weight-row{ padding-left:0 !important; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
@@ -2828,7 +2830,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v62";
+    p.app_version="v63";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -4427,8 +4429,10 @@ function parseSetsString(str){
   var m=/^\s*(\d+)\s*×\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(s)?\s*(\/\s*(?:leg|side))?\s*$/.exec(str||"");
   if(!m) return null;
   var low=+m[2], high=m[3]?+m[3]:low, unit=m[4]?"sec":"reps";
-  var def=high>low?Math.round((low+high)/2):low;
-  if(unit==="sec") def=Math.max(15,Math.round(def/15)*15);
+  /* Range default is the lowest number (8-10 starts at 8,
+     12-15 starts at 12), never the middle. User-edited and
+     last actual reps are preserved by callers. */
+  var def=low;
   return { sets:+m[1], low:low, high:high, unit:unit,
            suffix:m[5]?m[5].replace(/\s+/g," "):"", defaultReps:def };
 }
@@ -4757,7 +4761,7 @@ function openAdjustEditor(context,exId,chip,planExId,planDay){
   document.getElementById("adjustRepsHint").textContent=p.high>p.low
     ? "Plan is "+p.low+"–"+p.high+(p.unit==="sec"?" seconds":" reps")+
       (p.suffix?" "+p.suffix:"")+", so this starts at "+p.defaultReps+
-      (p.unit==="sec"?" seconds. Steps of 15.":", the middle of the range.")
+      (p.unit==="sec"?" seconds. Steps of 15.":", the lowest in the range.")
     : "Plan is "+p.low+(p.unit==="sec"?" seconds":" reps")+
       (p.suffix?" "+p.suffix:"")+"."+
       (p.unit==="sec"?" Steps of 15 seconds.":" 1 to 50.");
@@ -11708,9 +11712,11 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var plan=planOf(planEx);
   var actual=(opts.actual&&opts.actual())||state.adjustments[planEx.id]||null;
   var setCount=actual?actual.sets:plan.sets;
-  var defReps=actual?actual.reps:plan.defaultReps;
   var stored=validWeight(getW());
   var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
+  var defReps=actual?actual.reps:
+    (last&&last.reps!=null&&validActual(planEx,plan.sets,last.reps)
+      ?last.reps:plan.defaultReps);
   var modePref=storeGet("six.v1.weightModes",{});
   function inferMode(){
     var eq=(displayEx.equip||"").toLowerCase();
@@ -11765,7 +11771,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcA="", calcB="", calcBarOn=false, calcBarVal="";
+  var calcOpen=false, calcSet=0, calcVals=["",""], calcBarOn=false, calcBarVal="";
   function persist(){
     rows.forEach(function(r){ r.mode=mode; r.barWeight=barWeight; });
     var anyDone=rows.some(function(r){return r.done;});
@@ -11798,19 +11804,19 @@ window.sixWeightControl=function(displayEx,planEx,opts){
 
   function calcNums(){
     function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
-    var a=n(calcA), b=n(calcB), bar=calcBarOn?n(calcBarVal):0;
-    if(a===null||b===null||bar===null) return null;
-    return {a:a,b:b,bar:bar,total:Math.round((a+b+bar)*100)/100};
+    var vals=calcVals.map(n), bar=calcBarOn?n(calcBarVal):0;
+    if(vals.indexOf(null)>-1||bar===null) return null;
+    var sum=vals.reduce(function(a,b){return a+b;},0);
+    return {vals:vals,bar:bar,total:Math.round((sum+bar)*100)/100};
   }
   function openCalc(idx){
     calcSet=idx; calcOpen=true; calcBarOn=false; calcBarVal=unit==="kg"?"20":"45";
     var r=rows[idx], f=r.weightFormula||"";
     var parts=f?f.split("+").map(function(x){return x.trim();}):[];
     var plain=parts.length>=2&&parts.every(function(x){return /^\d+(\.\d+)?$/.test(x);});
-    if(plain){ calcA=parts[0]; calcB=parts[1];
-      if(parts.length>=3){ calcBarOn=true; calcBarVal=parts[2]; } }
-    else if(r.weight!=null){ calcA=shown(r); calcB=""; }
-    else { calcA=""; calcB=""; }
+    if(plain){ calcVals=parts.slice(); }
+    else if(r.weight!=null){ calcVals=[shown(r),""]; }
+    else { calcVals=["",""]; }
     render();
     var first=wrap.querySelector(".ic-first");
     if(first){ first.focus(); first.select(); }
@@ -11835,7 +11841,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     function apply(){
       var res=calcNums(); if(!res||res.total>1000) return;
-      var bits=[fmtWeight(res.a),fmtWeight(res.b)];
+      var bits=res.vals.map(fmtWeight);
       if(calcBarOn) bits.push(fmtWeight(res.bar));
       setRowWeight(rows[idx],res.total,bits.join(" + "));
       rows[idx].platesPerSide=[]; delete rowText[idx]; delete rowErrors[idx];
@@ -11854,18 +11860,33 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         if(ev.key==="Enter"){ ev.preventDefault(); onEnter(); } });
       return {wrap:f,input:inp};
     }
-    var secondRef=null, barRef=null;
-    var first=field("First weight","ic-first",calcA,"First weight in "+unitName,"next",
-      function(v){ calcA=v; },
-      function(){ if(secondRef){ secondRef.input.focus(); secondRef.input.select(); } });
-    boxes.appendChild(first.wrap);
-    boxes.appendChild(el("span","ic-op","+"));
-    secondRef=field("Second weight","ic-second",calcB,"Second weight in "+unitName,"done",
-      function(v){ calcB=v; },apply);
-    boxes.appendChild(secondRef.wrap);
+    var refs=[];
+    calcVals.forEach(function(val,i){
+      if(i>0) boxes.appendChild(el("span","ic-op","+"));
+      var isLast=i===calcVals.length-1 && !calcBarOn;
+      var ref=field("Weight "+(i+1),i===0?"ic-first":"ic-weight",val,
+        "Weight "+(i+1)+" in "+unitName,isLast?"done":"next",
+        function(v){ calcVals[i]=v; },
+        function(){
+          var next=refs[i+1]||barRef;
+          if(next){ next.input.focus(); next.input.select(); } else apply();
+        });
+      refs.push(ref);
+      if(i>=2){
+        var rm=el("button","ic-remove","×"); rm.type="button";
+        rm.setAttribute("aria-label","Remove Weight "+(i+1));
+        rm.addEventListener("click",function(){
+          calcVals.splice(i,1); render();
+          var f=wrap.querySelector(".ic-first"); if(f) f.focus();
+        });
+        ref.wrap.appendChild(rm);
+      }
+      boxes.appendChild(ref.wrap);
+    });
+    var barRef=null;
     if(calcBarOn){
       boxes.appendChild(el("span","ic-op","+"));
-      barRef=field("Bar weight, optional","ic-bar",calcBarVal,
+      barRef=field("Bar weight","ic-bar",calcBarVal,
         "Bar weight in "+unitName+", optional","done",
         function(v){ calcBarVal=v; },apply);
       boxes.appendChild(barRef.wrap);
@@ -11878,6 +11899,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     panel.appendChild(boxes);
     panel.appendChild(errEl);
     var acts=el("div","ic-acts");
+    var addW=el("button","sl-btn","+ Add weight"); addW.type="button";
+    addW.addEventListener("click",function(){
+      calcVals.push(""); render();
+      var inputs=wrap.querySelectorAll(".ic-weight");
+      var lastIn=inputs[inputs.length-1];
+      if(lastIn){ lastIn.focus(); lastIn.select(); }
+    });
+    acts.appendChild(addW);
     if(!calcBarOn){
       var addBar=el("button","sl-btn","+ Add bar"); addBar.type="button";
       addBar.addEventListener("click",function(){ calcBarOn=true; render();
