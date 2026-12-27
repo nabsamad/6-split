@@ -2828,7 +2828,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v61";
+    p.app_version="v62";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3569,7 +3569,7 @@ function P(o){
   return d;
 }
 var ST={head:[118,36],neck:[118,51],sh:[118,56],hip:[116,95],knee:[119,125],ank:[119,155],knee2:[108,125],ank2:[107,155]};
-var FR={head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[133,123],ank2:[135,154]};
+var FR={head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],hip:[120,93],knee:[102,123],ank:[100,154],knee2:[138,123],ank2:[140,154]};
 function mix(base,over){ var o={},k; for(k in base)o[k]=base[k]; for(k in over)o[k]=over[k]; return P(o); }
 
 var PATTERNS={
@@ -3582,9 +3582,9 @@ var PATTERNS={
  kickback:{props:["cableAnkle"],a:P({head:[148,52],neck:[133,61],sh:[128,65],el:[124,88],wr:[126,110],hip:[108,92],knee:[112,123],ank:[110,154],knee2:[106,122],ank2:[112,140]}),
                  b:P({head:[148,52],neck:[133,61],sh:[128,65],el:[124,88],wr:[126,110],hip:[108,92],knee:[112,123],ank:[110,154],knee2:[80,104],ank2:[52,96]})},
  hipabd:{props:["cableAnkleLeft"],a:mix(FR,{el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104]}),
-                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[160,112],ank2:[188,128]})},
- hipadd:{props:["cableAnkle"],a:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[160,112],ank2:[188,128]}),
-                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[107,123],ank:[105,154],knee2:[116,124],ank2:[94,150]})},
+                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[102,123],ank:[100,154],knee2:[160,112],ank2:[188,128]})},
+ hipadd:{props:["cableAnkle"],a:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[102,123],ank:[100,154],knee2:[160,112],ank2:[188,128]}),
+                 b:P({head:[120,34],neck:[120,49],sh:[103,55],sh2:[137,55],el:[95,80],wr:[90,104],el2:[145,80],wr2:[150,104],hip:[120,93],knee:[102,123],ank:[100,154],knee2:[116,124],ank2:[94,150]})},
  twist:{props:["dumbbellCenter"],a:P({head:[120,50],neck:[120,65],sh:[104,70],sh2:[136,70],el:[92,90],wr:[76,112],el2:[120,94],wr2:[88,114],hip:[120,120],knee:[97,126],ank:[95,152],knee2:[143,126],ank2:[145,152]}),
                  b:P({head:[120,50],neck:[120,65],sh:[104,70],sh2:[136,70],el:[148,90],wr:[164,112],el2:[120,94],wr2:[152,114],hip:[120,120],knee:[97,126],ank:[95,152],knee2:[143,126],ank2:[145,152]})},
  pushup:{props:[],a:P({head:[180,104],neck:[163,111],sh:[158,115],el:[159,136],wr:[160,155],hip:[104,122],knee:[72,133],ank:[42,144],toe:[32,152],knee2:[70,138],ank2:[40,149],toe2:[30,155]}),
@@ -3639,8 +3639,8 @@ var PATTERNS={
   ],
   a:P({head:[120,56],neck:[120,71],sh:[102,76],sh2:[138,76],el:[82,48],wr:[74,20],el2:[150,98],wr2:[142,122],hip:[120,110],knee:[95,126],ank:[93,153],knee2:[145,126],ank2:[147,153]}),
   b:P({head:[120,56],neck:[120,71],sh:[102,76],sh2:[138,76],el:[84,94],wr:[98,70],el2:[150,98],wr2:[142,122],hip:[120,110],knee:[95,126],ank:[93,153],knee2:[145,126],ank2:[147,153]})},
- pullup:{props:["pullupBar"],a:P({head:[120,64],neck:[120,79],sh:[102,83],sh2:[138,83],el:[87,52],wr:[82,24],el2:[153,52],wr2:[158,24],hip:[120,117],knee:[109,138],ank:[126,151],knee2:[131,138],ank2:[114,151]}),
-                 b:P({head:[120,33],neck:[120,48],sh:[102,52],sh2:[138,52],el:[79,42],wr:[82,24],el2:[161,42],wr2:[158,24],hip:[120,87],knee:[109,110],ank:[126,124],knee2:[131,110],ank2:[114,124]})},
+ pullup:{props:["pullupBar"],a:P({head:[120,64],neck:[120,79],sh:[102,83],sh2:[138,83],el:[87,52],wr:[82,24],el2:[153,52],wr2:[158,24],hip:[120,117],knee:[104,138],ank:[102,151],knee2:[136,138],ank2:[138,151]}),
+                 b:P({head:[120,33],neck:[120,48],sh:[102,52],sh2:[138,52],el:[79,42],wr:[82,24],el2:[161,42],wr2:[158,24],hip:[120,87],knee:[104,110],ank:[102,124],knee2:[136,110],ank2:[138,124]})},
  hinge:{props:["plateHands"],a:mix(ST,{el:[125,80],wr:[129,103]}),
                  b:P({head:[158,64],neck:[141,71],sh:[136,75],el:[138,99],wr:[140,123],hip:[101,91],knee:[111,122],ank:[109,154]})},
  rdl:{props:["plateHands"],a:mix(ST,{el:[125,80],wr:[129,103]}),
@@ -3659,10 +3659,10 @@ var PATTERNS={
                  b:P({head:[58,82],neck:[73,88],sh:[78,90],el:[98,96],wr:[116,96],hip:[117,99],knee:[152,104],ank:[154,154]})},
  split:{props:["dumbbellOneVertical"],a:P({head:[112,34],neck:[112,49],sh:[112,54],el:[121,78],wr:[124,102],hip:[111,91],knee:[137,117],ank:[139,154],toe:[150,155],knee2:[87,119],ank2:[50,138],toe2:[64,155]}),
                  b:P({head:[108,54],neck:[108,69],sh:[108,74],el:[117,98],wr:[120,122],hip:[107,111],knee:[143,123],ank:[139,154],toe:[150,155],knee2:[91,139],ank2:[50,140],toe2:[64,156]})},
- abductor:{props:["seatFront","kneePadsOut","arrowsOut"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[105,122],ank:[103,152],knee2:[135,122],ank2:[137,152]}),
+ abductor:{props:["seatFront","kneePadsOut","arrowsOut"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[102,122],ank:[100,152],knee2:[138,122],ank2:[140,152]}),
                  b:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[70,120],ank:[68,150],knee2:[170,120],ank2:[172,150]})},
  adductor:{props:["seatFront","kneePadsIn","arrowsIn"],a:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[70,120],ank:[68,150],knee2:[170,120],ank2:[172,150]}),
-                 b:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[105,122],ank:[103,152],knee2:[135,122],ank2:[137,152]})},
+                 b:P({head:[120,42],neck:[120,57],sh:[103,62],sh2:[137,62],el:[95,84],wr:[102,104],el2:[145,84],wr2:[138,104],hip:[120,104],knee:[102,122],ank:[100,152],knee2:[138,122],ank2:[140,152]})},
  legext:{props:["seat","anklePad"],a:P({head:[92,48],neck:[91,64],sh:[92,69],el:[104,90],wr:[112,108],hip:[90,106],knee:[127,108],ank:[129,146],pad:[137,140]}),
                  b:P({head:[92,48],neck:[91,64],sh:[92,69],el:[104,90],wr:[112,108],hip:[90,106],knee:[127,108],ank:[163,102],pad:[168,96]})},
  legpress:{props:["legPressSeat","platform"],a:P({head:[54,72],neck:[69,82],sh:[74,85],el:[88,98],wr:[96,110],hip:[102,110],knee:[130,88],ank:[163,104]}),
@@ -3685,20 +3685,20 @@ var PATTERNS={
                  b:P({head:[96,42],neck:[95,58],sh:[96,63],el:[112,84],wr:[128,96],hip:[94,104],knee:[132,100],ank:[140,138],toe:[148,154],knee2:[122,100],ank2:[129,138],toe2:[137,154]})},
  cablecrunch:{props:["cableKneel","handleOne"],a:P({head:[108,42],neck:[110,58],sh:[110,63],el:[130,54],wr:[118,38],hip:[106,102],knee:[110,140],ank:[82,150]}),
                  b:P({head:[132,80],neck:[121,88],sh:[118,92],el:[142,86],wr:[134,70],hip:[106,102],knee:[110,140],ank:[82,150]})},
- hangingraise:{props:["pullupBar"],a:P({head:[120,58],neck:[120,73],sh:[103,77],sh2:[137,77],el:[102,50],wr:[103,24],el2:[138,50],wr2:[137,24],hip:[120,110],knee:[110,133],ank:[108,153],knee2:[130,133],ank2:[132,153]}),
+ hangingraise:{props:["pullupBar"],a:P({head:[120,58],neck:[120,73],sh:[103,77],sh2:[137,77],el:[102,50],wr:[103,24],el2:[138,50],wr2:[137,24],hip:[120,110],knee:[104,133],ank:[102,153],knee2:[136,133],ank2:[138,153]}),
                  b:P({head:[120,58],neck:[120,73],sh:[103,77],sh2:[137,77],el:[102,50],wr:[103,24],el2:[138,50],wr2:[137,24],hip:[120,110],knee:[92,112],ank:[108,132],knee2:[148,112],ank2:[132,132]})},
  plank:{props:[],a:P({head:[180,108],neck:[163,114],sh:[157,117],el:[157,144],wr:[178,148],hip:[106,122],knee:[73,133],ank:[43,146],toe:[33,152],knee2:[71,137],ank2:[41,150],toe2:[31,155]}),
                  b:P({head:[180,112],neck:[163,118],sh:[157,121],el:[157,144],wr:[178,148],hip:[106,128],knee:[73,137],ank:[43,146],toe:[33,152],knee2:[71,140],ank2:[41,150],toe2:[31,155]})},
- woodchopper:{props:["cableChop","handleOne"],a:P({head:[116,34],neck:[116,49],sh:[115,54],el:[142,44],wr:[168,30],hip:[114,93],knee:[104,123],ank:[100,154],knee2:[128,123],ank2:[132,154]}),
-                 b:P({head:[122,40],neck:[121,55],sh:[120,60],el:[96,88],wr:[70,112],hip:[116,93],knee:[104,123],ank:[100,154],knee2:[128,123],ank2:[132,154]})},
+ woodchopper:{props:["cableChop","handleOne"],a:P({head:[116,34],neck:[116,49],sh:[115,54],el:[142,44],wr:[168,30],hip:[114,93],knee:[102,123],ank:[100,154],knee2:[138,123],ank2:[140,154]}),
+                 b:P({head:[122,40],neck:[121,55],sh:[120,60],el:[96,88],wr:[70,112],hip:[116,93],knee:[102,123],ank:[100,154],knee2:[138,123],ank2:[140,154]})},
  deadbug:{props:["mat"],a:P({head:[50,130],neck:[66,133],sh:[73,131],el:[74,114],wr:[76,96],el2:[82,114],wr2:[84,96],hip:[122,134],knee:[147,114],ank:[147,140],knee2:[139,112],ank2:[139,138]}),
                  b:P({head:[50,130],neck:[66,133],sh:[73,131],el:[58,112],wr:[40,102],el2:[82,114],wr2:[84,96],hip:[122,134],knee:[158,126],ank:[192,134],knee2:[139,112],ank2:[139,138]})},
  lowfly:{props:["cableSidesLow","handles"],a:mix(FR,{el:[76,86],wr:[58,108],el2:[164,86],wr2:[182,108]}),
                  b:mix(FR,{el:[94,76],wr:[116,62],el2:[146,76],wr2:[124,62]})},
  cablelateral:{props:["cableLowCross","handleOne"],a:mix(FR,{el:[96,84],wr:[112,108],el2:[144,82],wr2:[146,107]}),
                  b:mix(FR,{el:[80,56],wr:[56,54],el2:[144,82],wr2:[146,107]})},
- bentfly:{props:["dumbbellsVertical"],a:P({head:[120,66],neck:[120,78],sh:[100,80],sh2:[140,80],el:[98,98],wr:[100,120],el2:[142,98],wr2:[140,120],hip:[120,96],knee:[106,122],ank:[104,154],knee2:[134,122],ank2:[136,154]}),
-                 b:P({head:[120,66],neck:[120,78],sh:[100,80],sh2:[140,80],el:[76,78],wr:[52,76],el2:[164,78],wr2:[188,76],hip:[120,96],knee:[106,122],ank:[104,154],knee2:[134,122],ank2:[136,154]})},
+ bentfly:{props:["dumbbellsVertical"],a:P({head:[120,66],neck:[120,78],sh:[100,80],sh2:[140,80],el:[98,98],wr:[100,120],el2:[142,98],wr2:[140,120],hip:[120,96],knee:[102,122],ank:[100,154],knee2:[138,122],ank2:[140,154]}),
+                 b:P({head:[120,66],neck:[120,78],sh:[100,80],sh2:[140,80],el:[76,78],wr:[52,76],el2:[164,78],wr2:[188,76],hip:[120,96],knee:[102,122],ank:[100,154],knee2:[138,122],ank2:[140,154]})},
  farmer:{props:["dumbbellsVertical"],a:mix(FR,{el:[98,82],wr:[96,107],el2:[142,82],wr2:[144,107],knee:[102,122],ank:[98,154],knee2:[138,120],ank2:[148,146]}),
                  b:mix(FR,{el:[98,82],wr:[96,107],el2:[142,82],wr2:[144,107],knee:[102,120],ank:[92,146],knee2:[138,122],ank2:[142,154]})},
  goodmorning:{props:["plateNeck"],a:mix(ST,{el:[134,82],wr:[127,60]}),
@@ -3942,15 +3942,17 @@ function highlightSegs(j,hl,ex,meta){
      back) side in side view: offset along the torso normal, which
      points out of the chest for every side pose. Front view: centered. */
   var tv=[j.hip[0]-j.neck[0],j.hip[1]-j.neck[1]], tl=Math.hypot(tv[0],tv[1])||1;
-  var front0=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
+  var front0=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer","singlepulldown","woodchopper"].indexOf(ex.pattern)>-1;
   var nrm=front0?[0,0]:[tv[1]/tl*5,-tv[0]/tl*5];
   function torsoSeg(f0,f1,sign){
     var a=mid(j.neck,j.hip,f0), b=mid(j.neck,j.hip,f1);
     return [[a[0]+nrm[0]*sign,a[1]+nrm[1]*sign],[b[0]+nrm[0]*sign,b[1]+nrm[1]*sign]];
   }
   var chest=torsoSeg(.08,.48,1);
-  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
-  function thigh(dx){ return [[[j.hip[0]+dx,j.hip[1]+2],[j.knee[0]+dx,j.knee[1]]],
+  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer","singlepulldown","woodchopper"].indexOf(ex.pattern)>-1;
+  function thigh(dx){ if(front) return [[[j.hip[0]-13,j.hip[1]+2],[j.knee[0],j.knee[1]]],
+                               [[j.hip[0]+13,j.hip[1]+2],[j.knee2[0],j.knee2[1]]]];
+    return [[[j.hip[0]+dx,j.hip[1]+2],[j.knee[0]+dx,j.knee[1]]],
                                [[j.hip[0]+dx,j.hip[1]+2],[j.knee2[0]+dx,j.knee2[1]]]]; }
   function upperArm(dx){ return [[[j.sh[0]+dx,j.sh[1]],[j.el[0]+dx,j.el[1]]],
                                   [[j.sh2[0]+dx,j.sh2[1]],[j.el2[0]+dx,j.el2[1]]]]; }
@@ -4062,27 +4064,29 @@ function drawFigure(ctx,ex,phase){
   var pat=PATTERNS[ex.pattern];
   var posed=poseAtPhase(pat,phase);
   var j=posed.j;
-  /* Feet (v60): explicit toe direction for every pattern, no
-     screen-right default. Front-view patterns use the three-quarter
-     parallel base: both shoes point front-left, elongated, the same
-     way the body faces. The staggered stance itself is taught in the
-     form cues, not forced into the figure. Side view faces right, so
-     toes point right. Machine and hanging feet follow the equipment. */
+  /* Feet (v62): explicit toe direction for every pattern, no
+     screen-right default. Front view means the torso faces the viewer
+     directly, so legs sit on either side of the person: separate left
+     and right hips, knees and ankles on their own side, feet mirrored
+     with a slight outward turn, never both pointing one way. The
+     staggered stance itself is taught in the form cues, not forced
+     into the figure. Side view faces right, so toes point right.
+     Machine and hanging feet follow the equipment. */
   var FRONT_FEET={crossover:1,midfly:1,lowfly:1,lateral:1,revfly:1,
     shrug:1,curl:1,hammer:1,cablelateral:1,bentfly:1,farmer:1,
     woodchopper:1,hipabd:1,hipadd:1,twist:1,pulldown:1,
     singlepulldown:1,abductor:1,adductor:1,sumo:1,pullup:1,
     hangingraise:1};
   var FOOT_DIR={
-    sumo:[-14,3,14,3], pullup:[-2,11,2,11],
-    hangingraise:[-4,10,-4,10],
-    hipabd:[-14,3,-10,5], hipadd:[-14,3,-10,5],
+    sumo:[-14,3,14,3], pullup:[-3,11,3,11],
+    hangingraise:[-3,10,3,10],
+    hipabd:[-8,3,10,5], hipadd:[-8,3,10,5],
     kickback:[11,1,-6,9], backext:[-7,8,-7,8],
     seatedrow:[6,-9,6,-9], legpress:[7,-8,7,-8],
     dip:[2,11,2,11], cablecrunch:[-11,3,-11,3]
   };
   var fd=FOOT_DIR[ex.pattern] ||
-    (FRONT_FEET[ex.pattern] ? [-14,3,-14,3] : [11,1,10,1]);
+    (FRONT_FEET[ex.pattern] ? [-8,3,8,3] : [11,1,10,1]);
   if(ex.pattern==="legext") /* toe hangs down, toes up when extended */
     fd=j.ank[1]>130 ? [2,10,2,10] : [8,-6,8,-6];
   if(ex.pattern==="deadbug") /* bent leg toe up, extended toe away */
@@ -4091,8 +4095,8 @@ function drawFigure(ctx,ex,phase){
   if(!j.toe2) j.toe2=[j.ank2[0]+fd[2], j.ank2[1]+fd[3]];
   /* Pelvis width in front view: thighs start from left and right
      hips, not one center point, so legs read parallel, not crossed. */
-  var hipNear=FRONT_FEET[ex.pattern] ? [j.hip[0]-8,j.hip[1]] : j.hip;
-  var hipFar =FRONT_FEET[ex.pattern] ? [j.hip[0]+8,j.hip[1]] : j.hip;
+  var hipNear=FRONT_FEET[ex.pattern] ? [j.hip[0]-13,j.hip[1]] : j.hip;
+  var hipFar =FRONT_FEET[ex.pattern] ? [j.hip[0]+13,j.hip[1]] : j.hip;
   /* stage */
   var g=ctx.createRadialGradient(120,86,10,120,86,150);
   g.addColorStop(0,P.stage0); g.addColorStop(1,P.stage1);
@@ -4110,9 +4114,10 @@ function drawFigure(ctx,ex,phase){
      color. Each chain carries the thin stage-colored separation outline
      (see bodyChain) so overlapping limbs stay readable. */
   /* far arm + hand, far leg + foot: one tonal step lighter */
-  bodyChain(ctx,P,[[j.sh2,j.el2,9.5],[j.el2,j.wr2,8]],[[j.wr2,4]],P.bodyFar);
+  var farTone=FRONT_FEET[ex.pattern] ? P.body : P.bodyFar;
+  bodyChain(ctx,P,[[j.sh2,j.el2,9.5],[j.el2,j.wr2,8]],[[j.wr2,4]],farTone);
   bodyChain(ctx,P,[[hipFar,j.knee2,12.5],[j.knee2,j.ank2,10],
-                   [j.ank2,j.toe2,5.5]],null,P.bodyFar);
+                   [j.ank2,j.toe2,5.5]],null,farTone);
   /* torso: soft silhouette mass */
   bodyChain(ctx,P,[[j.neck,j.hip,22]]);
   /* near leg + foot, near arm + hand: capsule limbs */
