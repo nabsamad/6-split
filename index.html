@@ -1866,6 +1866,8 @@
   #sheetVariant{ margin:16px 0 4px; }
   #sheetVariant .ham-variant-wrap{ padding:0; }
   .ham-variant-note{ color:var(--muted); font-size:13px; line-height:1.45; margin:8px 2px 0; }
+  .cross-variant{ grid-template-columns:1.25fr .7fr 1.25fr; }
+  .cross-variant button{ font-size:13.5px; line-height:1.15; padding:4px 2px; }
   .demo-ex-eye{ flex:0 0 auto; color:var(--muted); display:grid; place-items:center;
     width:44px; height:44px; }
 
@@ -2790,7 +2792,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v56";
+    p.app_version="v57";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3080,8 +3082,8 @@ var EXERCISES = [
   cues:["Lean slightly forward for chest, stay upright for triceps.","Lower until your upper arms are about parallel to the floor, stop sooner if your shoulders complain.","Lock out fully at the top without shrugging."]},
  {day:"push", id:5, name:"Side Lateral Raise", option:"Cable or dumbbell: your preference", sets:"4 × 12–15", muscle:"Side Delts", equip:"Cable / Dumbbell", pattern:"lateral", hl:"shoulders",
   cues:["Slight bend in the elbows; lead with your elbows in the scapular plane, slightly in front of your body.","Raise to about shoulder height and pause, no shrugging the weight up.","Lower slowly; the controlled way down builds the cap."]},
- {day:"push", id:3, name:"Cable Crossover", option:"High pulleys, as shown · lower-chest bias", sets:"3 × 12–15", muscle:"Chest", equip:"Cable", pattern:"crossover", hl:"chest",
-  cues:["High pulleys bias the lower chest. Slight forward hinge, soft elbows locked in for the whole set.","Sweep your hands together in a wide arc, like hugging a barrel, meeting in front of your lower chest.","Squeeze where the handles meet, then stretch slowly."]},
+ {day:"push", id:3, name:"Cable Crossover", option:"Pick your pulley height: high to low, mid, or low to high", sets:"3 × 12–15", muscle:"Chest", equip:"Cable", pattern:"crossover", hl:"chest",
+  cues:["Staggered stance, ribs down, soft elbows locked in for the whole set.","Sweep your hands together in a wide arc, like hugging a barrel.","Squeeze where the handles meet, then stretch slowly."]},
  {day:"push", id:7, name:"Overhead Triceps Extension", option:"Cable preferred for constant tension · dumbbell works too", sets:"3 × 10–12", muscle:"Triceps", equip:"Dumbbell / Cable", pattern:"triext", hl:"triceps",
   cues:["Elbows point forward, upper arms still beside your head, only as close to your ears as your shoulders comfortably allow.","Lower behind your head for a deep stretch in the long head, without shoulder pain.","Extend fully without flaring your elbows out."]},
  {day:"push", id:6, name:"Triceps Pushdown", option:"Rope or straight bar · after overhead extension", sets:"3 × 10–15", muscle:"Triceps", equip:"Cable", pattern:"pushdown", hl:"triceps",
@@ -3213,8 +3215,8 @@ function isFlexOption(day){ return FLEX_OPTIONS.indexOf(day)>-1; }
    the progress bar, check-offs, or the copied split. */
 var EXTRAS = [
  /* ---- EXTRAS, optional, never counted ---- */
- {day:"extras", id:39, name:"Low-to-High Cable Fly", option:"Low pulleys, sweep up and together", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"lowfly", hl:"chest", extra:true,
-  cues:["Set both pulleys low and step forward into a staggered stance.","Sweep your hands up and together until they meet in front of your upper chest.","Squeeze for a beat, then lower slowly into the stretch."]},
+ {day:"extras", id:39, name:"Low-to-High Cable Fly", option:"Low pulleys · same as Low to High on the Push Cable Crossover slot", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"lowfly", hl:"chest", extra:true,
+  cues:["Set both pulleys low and step forward into a staggered stance, ribs down.","Sweep your hands up and together in a wide arc, like hugging a barrel, until they meet in front of your upper chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
  {day:"extras", id:40, name:"Dumbbell Front Raise", option:"One arm at a time or both together", sets:"3 × 10–12", muscle:"Front Delts", equip:"Dumbbell", pattern:"frontraise", hl:"shoulders", extra:true,
   cues:["Slight bend in the elbows, palms facing down.","Raise to shoulder height only, no swinging from the hips.","Lower slowly; front delts already work hard on every press."]},
  {day:"extras", id:41, name:"Single-Arm Cable Lateral Raise", option:"Cable behind your back for a longer stretch", sets:"3 × 12–15 / side", muscle:"Side Delts", equip:"Cable", pattern:"cablelateral", hl:"shoulders", extra:true,
@@ -3266,7 +3268,8 @@ var CUSTOM_EQUIPMENT=["Bodyweight","Dumbbell","Barbell","Cable","Machine",
 var CUSTOM_TEMPLATES=[
  ["Push",[["pushup","Push-up"],["bench","Bench press (flat)"],
    ["incline","Incline press"],["overhead","Overhead press"],["dip","Dip"],
-   ["crossover","Cable crossover / fly"],["lowfly","Low-to-high fly"],
+   ["crossover","High-to-low cable crossover"],["midfly","Mid-height cable fly"],
+   ["lowfly","Low-to-high cable fly"],
    ["lateral","Lateral raise"],["cablelateral","Cable lateral raise"],
    ["frontraise","Front raise"],["revfly","Reverse fly (machine)"],
    ["bentfly","Bent-over rear delt fly"],["pushdown","Triceps pushdown"],
@@ -3429,6 +3432,81 @@ function hamVariantControl(variant,onChange,note){
  if(note) wrap.appendChild(el("p","ham-variant-note",note));
  return wrap;
 }
+/* Cable Crossover variants (v57): one Push slot, three pulley heights.
+   The Extras Low-to-High Cable Fly (id 39) is the low choice on this
+   same slot, never a second slot. */
+var CROSS_VARIANTS={
+ high:{name:"High-to-Low Cable Crossover",pattern:"crossover",
+  option:"High pulleys · lower-chest bias",
+  cues:["Set both pulleys high and step forward into a staggered stance, ribs down.","Hands start wide near shoulder height. Sweep down and together in a wide arc, like hugging a barrel, meeting in front of your lower chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
+ mid:{name:"Mid-Height Cable Crossover",pattern:"midfly",
+  option:"Pulleys at chest height · mid-chest bias",
+  cues:["Set both pulleys at chest height and step forward into a staggered stance, ribs down.","Hands start wide at chest height. Sweep straight together in a wide arc, like hugging a barrel, meeting in front of your mid chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
+ low:{name:"Low-to-High Cable Crossover",pattern:"lowfly",
+  option:"Low pulleys · upper-chest bias",
+  cues:["Set both pulleys low and step forward into a staggered stance, ribs down.","Hands start wide low. Sweep up and together in a wide arc, like hugging a barrel, meeting in front of your upper chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]}
+};
+function crossVariant(v){ return v==="mid"||v==="low"?v:"high"; }
+/* Named height in search, voice or screenshot text. Plain crossover
+   or fly wording returns null, so the last variant used stays. */
+function crossVariantFromText(text){
+ var t=" "+String(text||"").toLowerCase().replace(/[-_/]+/g," ")+" ";
+ if(/\blow to high\b/.test(t)) return "low";
+ if(/\bhigh to low\b/.test(t)) return "high";
+ if(/\blow (cable|pulley)\b|\bincline cable fly\b|\bupper chest cable fly\b/.test(t)) return "low";
+ if(/\bhigh (cable|pulley)\b|\bdecline cable fly\b|\blower chest cable fly\b/.test(t)) return "high";
+ if(/\bmid\b|\bchest height\b|\bstanding cable fly\b/.test(t)) return "mid";
+ return null;
+}
+/* Old history names: plain Cable Crossover was high pulleys, the
+   Low-to-High Extra was low. */
+function crossVariantFromName(name){
+ return crossVariantFromText(name)||"high";
+}
+function crossVariantPref(){
+ var v=storeGet("six.v1.cableCrossoverVariant",null);
+ if(v==="high"||v==="mid"||v==="low") return v;
+ for(var i=workoutHistory.length-1;i>=0;i--){
+   var list=entryExerciseList(workoutHistory[i])||[];
+   for(var j=list.length-1;j>=0;j--){
+     if(list[j].id===39) return "low";
+     if(list[j].id===3)
+       return crossVariant(list[j].variant||crossVariantFromName(list[j].name));
+   }
+ }
+ return "high";
+}
+function setCrossVariantPref(v){ storeSet("six.v1.cableCrossoverVariant",crossVariant(v)); }
+function crossDisplayEx(ex,variant,planEx){
+ if(!ex || (ex.id!==3 && ex.id!==39)) return ex;
+ var v=ex.id===39?"low":crossVariant(variant), d=CROSS_VARIANTS[v],
+     out=Object.assign({},ex);
+ out.name=d.name; out.pattern=d.pattern; out.cues=d.cues.slice();
+ out.muscle="Chest";
+ out.option=ex.id===39
+   ? d.option+" · same slot as the Push Cable Crossover" : d.option;
+ if(planEx) out.sets=planEx.sets;
+ out.variant=v; return out;
+}
+function crossWeightKey(variant){ return "3:"+crossVariant(variant); }
+function crossVariantControl(variant,onChange,note){
+ var wrap=el("div","ham-variant-wrap"),
+     seg=el("div","ham-variant cross-variant");
+ seg.setAttribute("role","group");
+ seg.setAttribute("aria-label","Cable crossover pulley height");
+ [["high","High to Low"],["mid","Mid"],["low","Low to High"]]
+ .forEach(function(o){
+   var b=el("button",null,o[1]); b.type="button";
+   b.dataset.crossVariant=o[0];
+   b.setAttribute("aria-pressed",crossVariant(variant)===o[0]?"true":"false");
+   b.addEventListener("click",function(ev){
+     ev.stopPropagation(); playSound("click"); onChange(o[0]); });
+   seg.appendChild(b);
+ });
+ wrap.appendChild(seg);
+ if(note) wrap.appendChild(el("p","ham-variant-note",note));
+ return wrap;
+}
 function saveCustomStore(){
   customStore.items=CUSTOM_EXERCISES;
   try{ localStorage.setItem(CUSTOM_KEY,JSON.stringify(customStore)); }catch(e){}
@@ -3487,6 +3565,10 @@ var PATTERNS={
  overhead:{props:["plateHandsSmall"],a:mix(ST,{el:[137,79],wr:[133,56]}),b:mix(ST,{head:[118,38],el:[121,36],wr:[121,16]})},
  crossover:{props:["cableSides","handles"],a:mix(FR,{el:[74,64],wr:[54,54],el2:[166,64],wr2:[186,54]}),
                  b:mix(FR,{el:[94,82],wr:[118,94],el2:[146,82],wr2:[122,94]})},
+ /* Mid height: pulleys and hands at chest height, straight sweep
+    together to meet in front of the mid chest. */
+ midfly:{props:["cableSidesMid","handles"],a:mix(FR,{el:[74,72],wr:[52,78],el2:[166,72],wr2:[188,78]}),
+                 b:mix(FR,{el:[94,80],wr:[118,80],el2:[146,80],wr2:[122,80]})},
  lateral:{props:["dumbbellsVertical"],a:mix(FR,{el:[97,80],wr:[94,105],el2:[143,80],wr2:[146,105]}),
                  b:mix(FR,{el:[82,54],wr:[58,52],el2:[158,54],wr2:[182,52]})},
  pushdown:{props:["cableTop","barGrip"],a:mix(ST,{sh:[112,56],el:[123,82],wr:[145,82]}),
@@ -3718,6 +3800,10 @@ function drawProps(ctx,j,props,layer,accent,meta){
         cableLine(ctx,[16,16],j.wr); cableLine(ctx,[224,16],j.wr2);
         ball(ctx,[16,16],5,pal().equip); ball(ctx,[224,16],5,pal().equip);
       } break;
+      case "cableSidesMid": if(layer==="back"){
+        cableLine(ctx,[16,78],j.wr); cableLine(ctx,[224,78],j.wr2);
+        ball(ctx,[16,78],5,pal().equip); ball(ctx,[224,78],5,pal().equip);
+      } break;
       case "cableTop": if(layer==="back"){ cableLine(ctx,[150,10],j.wr); ball(ctx,[150,10],5,pal().equip); } break;
       case "cableFront": if(layer==="back"){ cableLine(ctx,[214,88],j.wr); ball(ctx,[214,88],5,pal().equip); } break;
       case "cableCenter": if(layer==="back"){ cableLine(ctx,[120,8],mid(j.wr,j.wr2,.5)); ball(ctx,[120,8],5,pal().equip); } break;
@@ -3820,14 +3906,14 @@ function highlightSegs(j,hl,ex,meta){
      back) side in side view: offset along the torso normal, which
      points out of the chest for every side pose. Front view: centered. */
   var tv=[j.hip[0]-j.neck[0],j.hip[1]-j.neck[1]], tl=Math.hypot(tv[0],tv[1])||1;
-  var front0=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
+  var front0=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
   var nrm=front0?[0,0]:[tv[1]/tl*5,-tv[0]/tl*5];
   function torsoSeg(f0,f1,sign){
     var a=mid(j.neck,j.hip,f0), b=mid(j.neck,j.hip,f1);
     return [[a[0]+nrm[0]*sign,a[1]+nrm[1]*sign],[b[0]+nrm[0]*sign,b[1]+nrm[1]*sign]];
   }
   var chest=torsoSeg(.08,.48,1);
-  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
+  var front=["crossover","lateral","revfly","shrug","pulldown","pullup","curl","hammer","sumo","abductor","adductor","hangingraise","hipabd","hipadd","twist","lowfly","midfly","cablelateral","bentfly","farmer"].indexOf(ex.pattern)>-1;
   function thigh(dx){ return [[[j.hip[0]+dx,j.hip[1]+2],[j.knee[0]+dx,j.knee[1]]],
                                [[j.hip[0]+dx,j.hip[1]+2],[j.knee2[0]+dx,j.knee2[1]]]]; }
   function upperArm(dx){ return [[[j.sh[0]+dx,j.sh[1]],[j.el[0]+dx,j.el[1]]],
@@ -4050,7 +4136,8 @@ function saveSession(){
        reopening today keeps it and tomorrow recomputes from history */
     override:(state.override && state.override.date===todayKey())
       ? state.override : null,
-    workout:state.workout||null, hamVariant:state.hamVariant||null });
+    workout:state.workout||null, hamVariant:state.hamVariant||null,
+    crossVariant:state.crossVariant||null });
 }
 function saveHistory(){ storeSet("six.v1.history",workoutHistory); }
 
@@ -4319,7 +4406,8 @@ function adjustmentsFromEntry(entry){
     var ex=sixExerciseByName(item.name)||exerciseById(item.id);
     if(ex && item.actualSets!=null){
       var a=validActual(ex,item.actualSets,item.actualReps);
-      if(a) out[ex.id]=a;
+      /* the old low Extra adjusts the one crossover slot */
+      if(a && !out[ex.id===39?3:ex.id]) out[ex.id===39?3:ex.id]=a;
     }
   });
   return out;
@@ -4337,11 +4425,18 @@ function validateWeights(raw){
   var out={};
   if(raw && typeof raw==="object") Object.keys(raw).forEach(function(k){
     var ex=exerciseById(String(k).split(":")[0]), w=validWeight(raw[k]);
-    if(ex && w) out[ex.id===31 && /:(lying|seated)$/.test(k)?k:ex.id]=w;
+    if(ex && w) out[(ex.id===31 && /:(lying|seated)$/.test(k)) ||
+      (ex.id===3 && /:(high|mid|low)$/.test(k)) ? k : ex.id]=w;
   });
   /* old plain Hamstring Curl weight was the lying machine */
   if(out[31] && !out["31:lying"]) out["31:lying"]=out[31];
   delete out[31];
+  /* old plain Cable Crossover weight was high pulleys, and the old
+     Low-to-High Extra weight was the low choice on the same slot */
+  if(out[3] && !out["3:high"]) out["3:high"]=out[3];
+  delete out[3];
+  if(out[39] && !out["3:low"]) out["3:low"]=out[39];
+  delete out[39];
   return out;
 }
 function weightsFromEntry(entry){
@@ -4349,7 +4444,11 @@ function weightsFromEntry(entry){
   if(list) list.forEach(function(item){
     var ex=sixExerciseByName(item.name)||exerciseById(item.id);
     var w=validWeight({value:item.weight,unit:item.weightUnit});
-    if(ex && w) out[ex.id===31?hamWeightKey(item.variant||(/seated/i.test(item.name)?"seated":"lying")):ex.id]=w;
+    if(ex && w) out[ex.id===31
+      ? hamWeightKey(item.variant||(/seated/i.test(item.name)?"seated":"lying"))
+      : ex.id===39 ? crossWeightKey("low")
+      : ex.id===3 ? crossWeightKey(item.variant||crossVariantFromName(item.name))
+      : ex.id]=w;
   });
   return out;
 }
@@ -4360,8 +4459,13 @@ function carryEntryWeight(item, existingEntries){
   for(var i=0;i<existingEntries.length;i++){
     var list=entryExerciseList(existingEntries[i])||[];
     for(var j=0;j<list.length;j++){
-      if(list[j].id===item.id && list[j].weight!=null &&
-         (item.id!==31 || hamVariant(list[j].variant||(/seated/i.test(list[j].name)?"seated":"lying"))===hamVariant(item.variant))){
+      var crossIds=(list[j].id===3||list[j].id===39) &&
+                   (item.id===3||item.id===39);
+      if((list[j].id===item.id||crossIds) && list[j].weight!=null &&
+         (item.id!==31 || hamVariant(list[j].variant||(/seated/i.test(list[j].name)?"seated":"lying"))===hamVariant(item.variant)) &&
+         (!crossIds ||
+          (list[j].id===39?"low":crossVariant(list[j].variant||crossVariantFromName(list[j].name)))===
+          (item.id===39?"low":crossVariant(item.variant||crossVariantFromName(item.name))))){
         var w=validWeight({value:list[j].weight,unit:list[j].weightUnit});
         if(w){ item.weight=w.value; item.weightUnit=w.unit; }
         return item;
@@ -4731,7 +4835,7 @@ var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set()
             current:null, session:"push", includeCore:false, editing:null,
             flexChoice:null,
             override:null,
-            undoArmed:false, workout:null, sessionOpen:false, discardArmed:false, hamVariant:null,
+            undoArmed:false, workout:null, sessionOpen:false, discardArmed:false, hamVariant:null, crossVariant:null,
             sessionExtrasOpen:false,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
 if(savedSession && savedSession.date===todayKey()){
@@ -4748,6 +4852,7 @@ if(savedSession && savedSession.date===todayKey()){
   state.adjustments=validateAdjustments(savedSession.adjustments);
   state.weights=validateWeights(savedSession.weights);
   state.hamVariant=savedSession.hamVariant?hamVariant(savedSession.hamVariant):null;
+  state.crossVariant=savedSession.crossVariant?crossVariant(savedSession.crossVariant):null;
   state.orderByDay=validateOrderMap(savedSession.orderByDay);
   state.coreOrder=validateOrderKeys(savedSession.coreOrder);
   state.extrasOrder=validateOrderKeys(savedSession.extrasOrder);
@@ -4760,6 +4865,13 @@ if(savedSession && savedSession.date===todayKey()){
     state.session=w.day;
     state.includeCore=state.workout.core;
   }
+}
+if(savedSession && savedSession.date===todayKey() &&
+   state.extrasDone.has(39)){
+  state.extrasDone.delete(39);
+  state.crossVariant="low"; setCrossVariantPref("low");
+  if(state.session==="push") state.done.add(3);
+  else state.extrasDone.add(3);
 }
 if(savedSession && savedSession.override &&
    savedSession.override.date===todayKey() &&
@@ -4826,7 +4938,8 @@ function buildExerciseCard(ex,dayKey){
      for the animated demo, form cues and detail. */
   var card=el("article","card train-row"); card.dataset.day=dayKey; card.dataset.id=ex.id;
   var main=el("button","train-row-main"); main.type="button";
-  var displayEx=ex.id===31?hamDisplayEx(ex,hamVariantPref(),ex):ex;
+  var displayEx=ex.id===31?hamDisplayEx(ex,hamVariantPref(),ex)
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,crossVariantPref(),ex):ex;
   main.setAttribute("aria-label","Open "+displayEx.name+(PATTERNS[displayEx.pattern]?" demo and form cues":" cues"));
   var text=el("span","train-row-text");
   text.appendChild(el("span","train-row-name",displayEx.name));
@@ -4839,7 +4952,14 @@ function buildExerciseCard(ex,dayKey){
   if(displayEx.option) text.appendChild(el("span","train-row-option",displayEx.option));
   main.appendChild(text);
   main.appendChild(el("span","train-row-sets",ex.sets));
-  main.addEventListener("click",function(){ openSheet(ex.id); });
+  main.addEventListener("click",function(){
+    if(ex.id===3){
+      var named=crossVariantFromText(state.query);
+      if(named){ state.crossVariant=named; setCrossVariantPref(named); }
+    }
+    if(ex.id===39){ state.crossVariant="low"; setCrossVariantPref("low"); }
+    openSheet(ex.id);
+  });
   card.appendChild(main);
   var eye=el("button","session-demo-btn train-eye"); eye.type="button";
   eye.setAttribute("aria-label",ex.custom
@@ -4848,7 +4968,13 @@ function buildExerciseCard(ex,dayKey){
   eye.title="Watch movement";
   eye.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
   eye.addEventListener("click",function(ev){
-    ev.stopPropagation(); playSound("click"); openSheet(ex.id);
+    ev.stopPropagation(); playSound("click");
+    if(ex.id===3){
+      var named=crossVariantFromText(state.query);
+      if(named){ state.crossVariant=named; setCrossVariantPref(named); }
+    }
+    if(ex.id===39){ state.crossVariant="low"; setCrossVariantPref("low"); }
+    openSheet(ex.id);
   });
   card.appendChild(eye);
   if(ex.custom) card.appendChild(customEditButton(ex,"train"));
@@ -5295,7 +5421,8 @@ function entryOrderKeys(entry,day){
   var detail=entryExerciseList(entry)||[];
   var keys=[], seen={};
   detail.forEach(function(item){
-    var ex=day==="pulllegs" ? comboExerciseById(item.id) : exerciseById(item.id);
+    var ex=day==="pulllegs" ? comboExerciseById(item.id)
+      : exerciseById(item.id===39?3:item.id);
     if(!ex) return;
     if(day && ex.day!==day) return;
     var key=slotKeyOf(ex);
@@ -5646,6 +5773,13 @@ function loadEntryIntoCheckoffs(entry){
     .map(function(i){ return "ex:"+i.id; });
   state.adjustments=adjustmentsFromEntry(entry);
   state.weights=weightsFromEntry(entry);
+  (entryExerciseList(entry)||[]).forEach(function(item){
+    if(item.id===39){ state.crossVariant="low"; setCrossVariantPref("low"); }
+    else if(item.id===3){
+      state.crossVariant=crossVariant(item.variant||crossVariantFromName(item.name));
+      setCrossVariantPref(state.crossVariant);
+    }
+  });
   var planned=plannedExercises(entry.day,true);
   planned.forEach(function(e){ state.done.delete(e.id); });
   var detail=entryExerciseList(entry);
@@ -5653,7 +5787,7 @@ function loadEntryIntoCheckoffs(entry){
   if(detail){
     detail.forEach(function(item){
       if(item.day==="extras" || (item.day && item.day!==entry.day && item.day!=="core"))
-        state.extrasDone.add(item.id);
+        state.extrasDone.add(item.id===39?3:item.id);
       else if(EXERCISES.some(function(e){return e.id===item.id;})) state.done.add(item.id);
     });
   } else {
@@ -6545,25 +6679,43 @@ function sixExercisePicker(opts){
     if(state.cat==="extras") return ex.day==="extras";
     return sixPickerCat(ex)===state.cat;
   }
+  function pickerPick(ex){
+    /* Extras Low-to-High is the low choice on the one Push slot.
+       A named pulley height in the search picks that variant, a
+       plain crossover search keeps the last variant used. */
+    if(ex.id===39 || ex.id===3){
+      var v=ex.id===39?"low":crossVariantFromText(state.q);
+      if(v){
+        setCrossVariantPref(v);
+        if(window.state) window.state.crossVariant=v;
+        if(window.loggerState) window.loggerState.crossVariant=v;
+      }
+      if(ex.id===39) return exerciseById(3)||ex;
+    }
+    return ex;
+  }
   function appendPickRow(ex,note){
     var selected=opts.isSelected(ex);
+    var pickName=ex.id===39?CROSS_VARIANTS.low.name
+      :ex.id===3?CROSS_VARIANTS[crossVariantFromText(state.q)||crossVariantPref()].name
+      :ex.name;
     var row=el("button","ex-pick-row"+(selected?" is-selected":""));
     row.type="button";
     row.dataset.pickExId=ex.id;
     row.setAttribute("aria-pressed",selected?"true":"false");
-    row.setAttribute("aria-label",(selected?"Remove ":"Add ")+ex.name);
+    row.setAttribute("aria-label",(selected?"Remove ":"Add ")+pickName);
     var check=el("span","ex-pick-check");
     if(selected) check.innerHTML=checkSvg(); else check.textContent="+";
     check.setAttribute("aria-hidden","true");
     var text=el("span","ex-pick-text");
-    text.appendChild(el("b",null,ex.name));
-    text.appendChild(el("small",null,ex.muscle+" · "+
+    text.appendChild(el("b",null,pickName));
+    text.appendChild(el("small",null,(ex.id===3||ex.id===39?"Chest":ex.muscle)+" · "+
       (ex.custom?"Custom":ex.day==="core"?"Core":DAYS[ex.day].label)+
       (note?" · "+note:"")));
     row.appendChild(check); row.appendChild(text);
     row.appendChild(el("span","ex-pick-sets",ex.sets));
     row.addEventListener("click",function(){
-      opts.onToggle(ex);
+      opts.onToggle(pickerPick(ex));
       renderSelected(); renderList();
       if(opts.afterToggle) opts.afterToggle();
     });
@@ -6633,7 +6785,7 @@ function sixExercisePicker(opts){
           btn.appendChild(check); btn.appendChild(text);
           btn.appendChild(el("span","ex-pick-sets",r.ex.sets));
           btn.addEventListener("click",function(){
-            opts.onToggle(r.ex); renderSelected(); renderList();
+            opts.onToggle(pickerPick(r.ex)); renderSelected(); renderList();
             if(opts.afterToggle) opts.afterToggle();
           });
           box.appendChild(btn);
@@ -6732,7 +6884,9 @@ function sessionExerciseRow(ex,reorder){
   var swapEx=swapLabel&&typeof sixSwapExercise==="function"
     ? sixSwapExercise(swapLabel) : null;
   if(!state.hamVariant) state.hamVariant=hamVariantPref();
-  var displayEx=swapEx||(ex.id===31?hamDisplayEx(ex,state.hamVariant,ex):ex);
+  if(!state.crossVariant) state.crossVariant=crossVariantPref();
+  var displayEx=swapEx||(ex.id===31?hamDisplayEx(ex,state.hamVariant,ex)
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant,ex):ex);
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||displayEx.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+
@@ -6769,6 +6923,9 @@ function sessionExerciseRow(ex,reorder){
   if(ex.id===31 && !swapLabel) wrap.appendChild(hamVariantControl(state.hamVariant,function(v){
     state.hamVariant=v; setHamVariantPref(v); saveSession(); renderSessionList(); syncSessionUI();
   },"One slot. Switching keeps your checked sets. Weight is saved separately for each machine."));
+  if(ex.id===3 && !swapLabel) wrap.appendChild(crossVariantControl(state.crossVariant,function(v){
+    state.crossVariant=v; setCrossVariantPref(v); saveSession(); renderSessionList(); syncSessionUI();
+  },"One slot. Switching keeps your checked sets. Weight is saved separately for each pulley height."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex));
   return wrap;
 }
@@ -6822,7 +6979,9 @@ function renderSessionList(){
     globalCandidates:function(){ return ALL_EXERCISES; },
     isSelected:function(ex){ return state.extrasDone.has(ex.id); },
     onToggle:function(ex){
-      if(state.extrasDone.has(ex.id)){
+      if(ex.id===3 && sessionMainList().some(function(e){return e.id===3;})){
+        state.done.add(3); state.extrasDone.delete(3); playSound("check");
+      } else if(state.extrasDone.has(ex.id)){
         state.extrasDone.delete(ex.id); playSound("uncheck");
       } else { state.extrasDone.add(ex.id); playSound("check"); }
       saveSession();
@@ -6896,7 +7055,7 @@ function syncSessionUI(){
       toggle.setAttribute("aria-pressed",checked?"true":"false");
       toggle.setAttribute("aria-label",
         (checked?"Mark not done: ":"Mark as done: ")+
-        ((typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:ex.name)));
+        ((typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:ex.name)));
     }
   });
   refreshSetsChips("session");
@@ -7024,18 +7183,29 @@ function doCompleteWorkout(){
   var entry={ date:todayKey(), day:state.session,
               core:state.session==="core" ? true
                    : (state.includeCore && p.coreDone>0),
-              exercises:p.doneList.concat(p.extrasList).map(function(e){
+              exercises:p.doneList.concat(p.extrasList).filter(function(e,i,all){
+                /* the low Extra and the Push slot are one slot */
+                return e.id!==39 || !all.some(function(x){return x.id===3;});
+              }).map(function(e){
                 var swapLabel=(typeof sixSwapLabel==="function")?sixSwapLabel(e):null;
                 var swapEx=swapLabel&&typeof sixSwapExercise==="function"
                   ? sixSwapExercise(swapLabel) : null;
                 var hamV=e.id===31?hamVariant(state.hamVariant||hamVariantPref()):null;
-                var item={id:e.id,name:swapLabel||(hamV?HAM_VARIANTS[hamV].name:e.name),day:e.day,
+                var crossV=e.id===39?"low":e.id===3
+                  ? crossVariant(state.crossVariant||crossVariantPref()) : null;
+                var item={id:crossV?3:e.id,
+                          name:swapLabel||(hamV?HAM_VARIANTS[hamV].name
+                            :crossV?CROSS_VARIANTS[crossV].name:e.name),
+                          day:crossV?"push":e.day,
                           sets:swapEx?swapEx.sets:e.sets};
                 if(hamV && !swapLabel) item.variant=hamV;
+                if(crossV && !swapLabel) item.variant=crossV;
                 if(swapLabel) item.swapFor=e.name;
                 var actual=state.adjustments[e.id];
                 if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
-                var wgt=validWeight(state.weights[hamV&&!swapLabel?hamWeightKey(hamV):e.id]);
+                var wgt=validWeight(state.weights[
+                  hamV&&!swapLabel?hamWeightKey(hamV)
+                  :crossV&&!swapLabel?crossWeightKey(crossV):e.id]);
                 if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; }
                 return item; }),
               exerciseTotal:p.total, exerciseDone:p.done,
@@ -7261,6 +7431,8 @@ function entryExerciseList(h){
       var out={ id:item.id, name:item.name||(ex?ex.name:"Exercise"),
                day:item.day||(ex?ex.day:h.day), sets:item.sets||(ex?ex.sets:"") };
       if(item.id===31) out.variant=hamVariant(item.variant||(/seated/i.test(out.name)?"seated":"lying"));
+      if(item.id===3) out.variant=crossVariant(item.variant||crossVariantFromName(out.name));
+      if(item.id===39) out.variant="low";
       if(item.swapFor) out.swapFor=item.swapFor;
       if(item.actualSets!=null){
         var named=sixExerciseByName(out.name)||ex;
@@ -7379,7 +7551,7 @@ function renderHistoryStrip(){
 
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   selected:new Set(), extrasOpen:false, adjustments:{},
-                  weights:{}, weightCleared:{}, hamVariant:null,
+                  weights:{}, weightCleared:{}, hamVariant:null, crossVariant:null,
                   orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
                   rotationDay:null, note:"", restTags:[] };
@@ -7389,10 +7561,14 @@ var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
 function loggerPrefillWeights(){
   if(!window.sixLastWeightFor) return;
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
+  if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
   EXERCISES.concat(allExtras()).forEach(function(ex){
-    var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id;
+    var key=ex.id===31?hamWeightKey(loggerState.hamVariant)
+      :ex.id===39?crossWeightKey("low")
+      :ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
     if(loggerState.weights[key] || loggerState.weightCleared[key]) return;
-    var disp=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex):ex;
+    var disp=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
+      :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex):ex;
     var w=window.sixLastWeightFor(disp,loggerState.date);
     if(w) loggerState.weights[key]=w;
   });
@@ -7489,10 +7665,12 @@ function loadLoggerFromExisting(existing){
     .map(function(i){ return "ex:"+i.id; });
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
   loggerState.adjustments={};
-  loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=null;
+  loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=null; loggerState.crossVariant=null;
   existing.forEach(function(h){
     (entryExerciseList(h)||[]).forEach(function(item){
       if(item.id===31) loggerState.hamVariant=hamVariant(item.variant);
+      if(item.id===39) loggerState.crossVariant="low";
+      if(item.id===3) loggerState.crossVariant=crossVariant(item.variant);
     });
     var saved=adjustmentsFromEntry(h);
     Object.keys(saved).forEach(function(id){ loggerState.adjustments[id]=saved[id]; });
@@ -7502,7 +7680,8 @@ function loadLoggerFromExisting(existing){
   if(detail.length){
     loggerState.selected=new Set();
     detail.forEach(function(list){
-      list.forEach(function(item){ loggerState.selected.add(item.id); });
+      list.forEach(function(item){
+        loggerState.selected.add(item.id===39?3:item.id); });
     });
   } else {
     /* logged before exercise detail existed: counts as a full workout */
@@ -7565,11 +7744,19 @@ function loggerSameAsExisting(list){
   var existingHam=(entryExerciseList(list[0])||[]).filter(function(i){return i.id===31;})[0];
   if(existingHam && loggerState.selected.has(31) &&
      hamVariant(loggerState.hamVariant||hamVariantPref())!==hamVariant(existingHam.variant)) same=false;
+  var existingCross=(entryExerciseList(list[0])||[])
+    .filter(function(i){return i.id===3||i.id===39;})[0];
+  if(existingCross && loggerState.selected.has(3) &&
+     crossVariant(loggerState.crossVariant||crossVariantPref())!==
+       (existingCross.id===39?"low":crossVariant(existingCross.variant)))
+    same=false;
   loggerState.selected.forEach(function(id){
     var a=loggerState.adjustments[id], b=saved[id];
     if(!a && !b) {}
     else if(!a || !b || a.sets!==b.sets || a.reps!==b.reps) same=false;
-    var wkey=id===31?hamWeightKey(loggerState.hamVariant||hamVariantPref()):id;
+    var wkey=id===31?hamWeightKey(loggerState.hamVariant||hamVariantPref())
+      :id===39?crossWeightKey("low")
+      :id===3?crossWeightKey(loggerState.crossVariant||crossVariantPref()):id;
     var wa=validWeight(loggerState.weights[wkey]), wb=validWeight(savedW[wkey]);
     if(!wa && !wb) return;
     if(!wa || !wb || wa.value!==wb.value || wa.unit!==wb.unit) same=false;
@@ -7578,7 +7765,9 @@ function loggerSameAsExisting(list){
 }
 function loggerExerciseRow(ex,reorder){
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
-  var displayEx=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex):ex;
+  if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
+  var displayEx=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex):ex;
   var wrap=el("div","session-row-wrap logger-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
@@ -7592,7 +7781,7 @@ function loggerExerciseRow(ex,reorder){
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",displayEx.name));
-  text.appendChild(el("span","ex-meta",ex.muscle+(ex.alt?" · Alternate, pick one":"")));
+  text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt?" · Alternate, pick one":"")));
   toggle.appendChild(check); toggle.appendChild(text);
   toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
@@ -7627,11 +7816,15 @@ function loggerExerciseRow(ex,reorder){
     loggerState.hamVariant=v; setHamVariantPref(v); loggerPrefillWeights();
     loggerState.removeArmed=false; renderLoggerExercises(); updateLoggerSummary();
   },"One slot. Weight is saved separately for each machine."));
+  if(ex.id===3) wrap.appendChild(crossVariantControl(loggerState.crossVariant,function(v){
+    loggerState.crossVariant=v; setCrossVariantPref(v); loggerPrefillWeights();
+    loggerState.removeArmed=false; renderLoggerExercises(); updateLoggerSummary();
+  },"One slot. Weight is saved separately for each pulley height."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex,{
     beforeDate:loggerState.date, showHint:false,
-    get:function(){ return loggerState.weights[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id]; },
+    get:function(){ return loggerState.weights[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
     set:function(w){
-      var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id;
+      var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
       if(w){ loggerState.weights[key]=w; delete loggerState.weightCleared[key]; }
       else { delete loggerState.weights[key]; loggerState.weightCleared[key]=true; }
       updateLoggerSummary();
@@ -7951,7 +8144,7 @@ function openLogger(key){
     loggerState.core=false;
     loggerState.extrasOpen=false;
     loggerState.adjustments={};
-    loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=hamVariantPref();
+    loggerState.weights={}; loggerState.weightCleared={}; loggerState.hamVariant=hamVariantPref(); loggerState.crossVariant=crossVariantPref();
     loggerState.orderByDay={}; loggerState.coreOrder=[];
     loggerState.extrasOrder=[]; loggerState.mixedOrder=[];
     setLoggerFullSelection();
@@ -8080,15 +8273,22 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   var completed=completedPool
     .filter(function(e){
       if(!loggerState.selected.has(e.id) || seenCompleted[e.id]) return false;
+      if(e.id===39 && loggerState.selected.has(3)) return false;
       seenCompleted[e.id]=1; return true;
     })
     .map(function(e){
       var hamV=e.id===31?hamVariant(loggerState.hamVariant||hamVariantPref()):null;
-      var item={id:e.id,name:hamV?HAM_VARIANTS[hamV].name:e.name,day:e.day,sets:e.sets};
+      var crossV=e.id===39?"low":e.id===3
+        ? crossVariant(loggerState.crossVariant||crossVariantPref()) : null;
+      var item={id:crossV?3:e.id,
+                name:hamV?HAM_VARIANTS[hamV].name
+                  :crossV?CROSS_VARIANTS[crossV].name:e.name,
+                day:crossV?"push":e.day,sets:e.sets};
       if(hamV) item.variant=hamV;
+      if(crossV) item.variant=crossV;
       var actual=loggerState.adjustments[e.id];
       if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
-      var wkey=hamV?hamWeightKey(hamV):e.id;
+      var wkey=hamV?hamWeightKey(hamV):crossV?crossWeightKey(crossV):e.id;
       var wgt=validWeight(loggerState.weights[wkey]);
       if(wgt){ item.weight=wgt.value; item.weightUnit=wgt.unit; return item; }
       if(loggerState.weightCleared[wkey]) return item; /* cleared on purpose */
@@ -8364,8 +8564,11 @@ function openSheet(id){
   state.current=id;
   var baseEx=exerciseById(id); if(!baseEx) return;
   if(!state.hamVariant) state.hamVariant=hamVariantPref();
+  if(!state.crossVariant) state.crossVariant=crossVariantPref();
   var ex=baseEx.id===31?hamDisplayEx(baseEx,state.hamVariant,
-    (state.session==="pulllegs"&&comboExerciseById(id))||baseEx):baseEx;
+    (state.session==="pulllegs"&&comboExerciseById(id))||baseEx)
+    :(baseEx.id===3||baseEx.id===39)
+      ? crossDisplayEx(baseEx,state.crossVariant,baseEx) : baseEx;
   var day=DAYS[ex.day];
   document.documentElement.style.setProperty("--accent",dayColor(ex.day));
   var label=document.getElementById("sheetDay");
@@ -8394,6 +8597,14 @@ function openSheet(id){
       if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
       renderTrainDays(); applyFilters();
     },"Taken? Reroute offers the other hamstring curl machine first if it is free. If both are taken, use the sliding leg curl fallback."));
+    if(baseEx.id===3 || baseEx.id===39)
+      variantMount.appendChild(crossVariantControl(
+        baseEx.id===39?"low":state.crossVariant,function(v){
+          state.crossVariant=v; setCrossVariantPref(v); saveSession();
+          openSheet(3);
+          if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
+          renderTrainDays(); applyFilters();
+        },"One Push slot, three pulley heights. Changing height uses the same cable station, so it is not a reroute. Weight is saved separately for each height."));
   }
   var weightMount=document.getElementById("sheetWeight");
   if(weightMount){
@@ -8500,7 +8711,7 @@ function render(ts){
   });
   if(overlay.classList.contains("open") && state.current!=null){
     sheetCtx.setTransform(3,0,0,3,0,0);
-    var sheetBase=exerciseById(state.current); var sheetEx=sheetBase&&sheetBase.id===31?hamDisplayEx(sheetBase,state.hamVariant||hamVariantPref(),sheetBase):sheetBase; if(sheetEx) drawFigure(sheetCtx,sheetEx,phaseFor(sheetEx,animTime));
+    var sheetBase=exerciseById(state.current); var sheetEx=sheetBase&&sheetBase.id===31?hamDisplayEx(sheetBase,state.hamVariant||hamVariantPref(),sheetBase):sheetBase&&(sheetBase.id===3||sheetBase.id===39)?crossDisplayEx(sheetBase,state.crossVariant||crossVariantPref(),sheetBase):sheetBase; if(sheetEx) drawFigure(sheetCtx,sheetEx,phaseFor(sheetEx,animTime));
   }
   requestAnimationFrame(render);
 }
@@ -8565,7 +8776,7 @@ var SIX_ALIASES={
  "Push-Up (Warm-Up)":["push up","pushup","push ups","pushups","warm up push ups"],
  "Flat Bench Press":["flat bench press","bench press","benchpress","flat bench","barbell bench","dumbbell bench","db bench","bench"],
  "Seated / Standing Shoulder Press":["seated shoulder press","standing shoulder press","shoulder press","overhead press","overhead shoulder press","military press","ohp","seated press","standing press"],
- "Cable Crossover":["cable crossover","cable crossovers","crossover","crossovers","cable fly","cable flys","cable flies","flys","flies","fly"],
+ "Cable Crossover":["high to low cable crossover","high to low crossover","high cable fly","high pulley fly","decline cable fly","lower chest cable fly","mid cable crossover","mid height crossover","mid height cable crossover","mid pulley fly","chest height cable fly","standing cable fly","mid chest fly","low to high cable crossover","low to high cable fly","low cable fly","low pulley fly","incline cable fly","upper chest cable fly","low to high fly","cable crossover","cable crossovers","crossover","crossovers","cable fly","cable flys","cable flies","flys","flies","fly"],
  "Incline Barbell Bench Press":["incline barbell bench press","incline bench press","incline bench","incline press","incline barbell"],
  "Side Lateral Raise":["side lateral raise","side lateral raises","lateral raise","lateral raises","side laterals","laterals","side raise","side raises"],
  "Triceps Pushdown":["triceps pushdown","tricep pushdown","tri pushdown","tri pushdowns","triceps pushdowns","cable pushdown","rope pushdown","pushdown","pushdowns"],
@@ -8602,7 +8813,6 @@ var SIX_ALIASES={
  "Plank":["plank","planks"],
  "Cable Woodchopper":["cable woodchopper","cable woodchoppers","woodchopper","woodchoppers","wood chopper"],
  "Dead Bug":["dead bug","dead bugs"],
- "Low-to-High Cable Fly":["low to high cable fly","low cable fly","low to high fly"],
  "Dumbbell Front Raise":["dumbbell front raise","front raise","front raises"],
  "Single-Arm Cable Lateral Raise":["single arm cable lateral raise","one arm cable lateral raise","cable lateral raise","cable lateral raises","single arm lateral raise"],
  "Bent-Over Rear Delt Fly":["bent over rear delt fly","bent over rear delt flys","rear delt fly","rear delt flys","bent over fly"],
@@ -9034,6 +9244,7 @@ function sixParseWorkoutText(raw){
                  explicit:!!(sr&&sr.explicit), included:status!=="skipped" };
     if(mt.ex.id===31) item.variant=/seated/.test(mt.alias)?"seated":
       /lying/.test(mt.alias)?"lying":hamVariantPref();
+    if(mt.ex.id===3) item.variant=crossVariantFromText(mt.alias)||crossVariantPref();
     items.push(item);
     prevStatus=status;
   });
@@ -9350,7 +9561,7 @@ function renderReroutePreview(){
       var swapEx=sixSwapExercise(it.swap);
       li.appendChild(el("span","swap-note",it.swap));
       li.appendChild(document.createTextNode(" instead of "+
-        (it.ex.id===31?hamDisplayEx(it.ex,state.hamVariant||hamVariantPref(),it.ex).name:it.ex.name)+" · "+
+        (it.ex.id===31?hamDisplayEx(it.ex,state.hamVariant||hamVariantPref(),it.ex).name:it.ex.id===3?crossDisplayEx(it.ex,state.crossVariant||crossVariantPref(),it.ex).name:it.ex.name)+" · "+
         (swapEx?swapEx.sets+" · "+swapEx.muscle:it.ex.sets)));
     } else if(it.hamSwitch){
       li.appendChild(el("span","swap-note",HAM_VARIANTS[it.hamSwitch].name));
@@ -9359,7 +9570,7 @@ function renderReroutePreview(){
         " · same slot. If both are taken, tap both curl machines for the sliding leg curl fallback."));
     } else {
       li.appendChild(el("span","unchanged",
-        (it.ex.id===31?hamDisplayEx(it.ex,state.hamVariant||hamVariantPref(),it.ex).name:it.ex.name)+" · "+it.ex.sets));
+        (it.ex.id===31?hamDisplayEx(it.ex,state.hamVariant||hamVariantPref(),it.ex).name:it.ex.id===3?crossDisplayEx(it.ex,state.crossVariant||crossVariantPref(),it.ex).name:it.ex.name)+" · "+it.ex.sets));
     }
     ol.appendChild(li);
   });
@@ -9468,12 +9679,15 @@ var parseState={ source:"voice", day:"push", date:todayKey(), rows:[],
 var sixBackdateDate=null;
 function parseRowWeight(ex,date,variant){
   var existing=entriesOn(date);
-  var key=ex.id===31?hamWeightKey(variant||hamVariantPref()):ex.id;
+  var key=ex.id===31?hamWeightKey(variant||hamVariantPref())
+    :ex.id===39?crossWeightKey("low")
+    :ex.id===3?crossWeightKey(variant||crossVariantPref()):ex.id;
   for(var i=0;i<existing.length;i++){
     var w=weightsFromEntry(existing[i])[key];
     if(w) return w;
   }
-  var disp=ex.id===31?hamDisplayEx(ex,variant||hamVariantPref(),ex):ex;
+  var disp=ex.id===31?hamDisplayEx(ex,variant||hamVariantPref(),ex)
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,variant||crossVariantPref(),ex):ex;
   return window.sixLastWeightFor?window.sixLastWeightFor(disp,date):null;
 }
 function openParseConfirm(parsed,source){
@@ -9481,7 +9695,9 @@ function openParseConfirm(parsed,source){
     rows:parsed.items.map(function(it){
       return { ex:it.ex, status:it.status, sets:it.sets, reps:it.reps,
                explicit:it.explicit, included:it.included,
-               variant:it.ex.id===31?hamVariant(it.variant||hamVariantPref()):null,
+               variant:it.ex.id===31?hamVariant(it.variant||hamVariantPref())
+                 :it.ex.id===39?"low"
+                 :it.ex.id===3?crossVariant(it.variant||crossVariantPref()):null,
                weight:parseRowWeight(it.ex,parsed.date,it.variant) };
     }),
     unmatched:parsed.unmatched||[],
@@ -9589,7 +9805,10 @@ function renderParseConfirm(){
   }
   parseState.rows.forEach(function(row){
     if(row.ex.id===31 && !row.variant) row.variant=hamVariantPref();
-    var displayEx=row.ex.id===31?hamDisplayEx(row.ex,row.variant,row.ex):row.ex;
+    if((row.ex.id===3||row.ex.id===39) && !row.variant)
+      row.variant=row.ex.id===39?"low":crossVariantPref();
+    var displayEx=row.ex.id===31?hamDisplayEx(row.ex,row.variant,row.ex)
+      :(row.ex.id===3||row.ex.id===39)?crossDisplayEx(row.ex,row.variant,row.ex):row.ex;
     var div=el("div","parse-row"+(row.included?"":" is-off"));
     var toggle=el("button","parse-toggle");
     toggle.type="button";
@@ -9660,6 +9879,8 @@ function renderParseConfirm(){
     eye.addEventListener("click",function(){
       playSound("click");
       if(row.ex.id===31){ state.hamVariant=row.variant; setHamVariantPref(row.variant); }
+      if(row.ex.id===3||row.ex.id===39){
+        state.crossVariant=row.variant; setCrossVariantPref(row.variant); }
       openSheet(row.ex.id);
     });
     div.appendChild(eye);
@@ -9668,6 +9889,14 @@ function renderParseConfirm(){
       row.weight=parseRowWeight(row.ex,parseState.date,v);
       renderParseConfirm();
     },"One slot. Weight is saved separately for each machine."));
+    if(row.ex.id===3||row.ex.id===39)
+      div.appendChild(crossVariantControl(row.variant,function(v){
+        if(row.ex.id===39) row.ex=exerciseById(3)||row.ex;
+        row.variant=v; setCrossVariantPref(v);
+        state.crossVariant=v;
+        row.weight=parseRowWeight(row.ex,parseState.date,v);
+        renderParseConfirm();
+      },"One slot. Weight is saved separately for each pulley height."));
     if(row.ex.custom) div.appendChild(customEditButton(row.ex,"parse"));
     if(window.sixWeightControl){
       var wrow=window.sixWeightControl(displayEx,row.ex,{
@@ -9703,16 +9932,25 @@ function renderParseConfirm(){
     onToggle:function(ex){
       var row=null;
       parseState.rows.forEach(function(r){ if(r.ex.id===ex.id) row=r; });
-      if(row){
+      var namedCross=ex.id===3
+        ? crossVariantFromText(parseState.picker.q) : null;
+      if(row && namedCross && row.included &&
+         crossVariant(row.variant)!==namedCross){
+        row.variant=namedCross; setCrossVariantPref(namedCross);
+        row.weight=parseRowWeight(ex,parseState.date,namedCross);
+        playSound("check");
+      } else if(row){
         row.included=!row.included;
         row.status=row.included?"done":"skipped";
         playSound(row.included?"check":"uncheck");
       } else {
         var plan=planOf(ex);
+        var newVariant=ex.id===31?hamVariantPref()
+          :ex.id===3?(namedCross||crossVariantPref()):null;
         parseState.rows.push({ ex:ex, status:"done", sets:plan.sets,
           reps:plan.defaultReps, explicit:false, included:true,
-          variant:ex.id===31?hamVariantPref():null,
-          weight:parseRowWeight(ex,parseState.date) });
+          variant:newVariant,
+          weight:parseRowWeight(ex,parseState.date,newVariant) });
         playSound("check");
       }
       renderParseConfirm();
@@ -9796,10 +10034,19 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var replacedEntries=entriesOn(parseState.date);
   var completed=selected.slice().sort(function(a,b){
       return (order[a.ex.day]-order[b.ex.day])||(a.ex.id-b.ex.id);
+    }).filter(function(r){
+      return r.ex.id!==39 ||
+        !selected.some(function(x){return x.ex.id===3;});
     }).map(function(r){
       var hamV=r.ex.id===31?hamVariant(r.variant||hamVariantPref()):null;
-      var item={id:r.ex.id,name:hamV?HAM_VARIANTS[hamV].name:r.ex.name,day:r.ex.day,sets:r.ex.sets};
+      var crossV=r.ex.id===39?"low":r.ex.id===3
+        ? crossVariant(r.variant||crossVariantPref()) : null;
+      var item={id:crossV?3:r.ex.id,
+                name:hamV?HAM_VARIANTS[hamV].name
+                  :crossV?CROSS_VARIANTS[crossV].name:r.ex.name,
+                day:crossV?"push":r.ex.day,sets:r.ex.sets};
       if(hamV) item.variant=hamV;
+      if(crossV) item.variant=crossV;
       var actual=validActual(r.ex,r.sets,r.reps);
       if(actual&&(r.explicit||r.status==="partial"||
                   isDeviation(r.ex,actual))){
@@ -10588,7 +10835,8 @@ function suggestCustomTemplate(name,muscle,equip){
     [/front raise/,"frontraise"],
     [/rear delt|reverse fly|reverse pec/,
       /bent|dumbbell/.test(n)?"bentfly":"revfly"],
-    [/low[^.]*fly|fly[^.]*low/,"lowfly"],
+    [/(mid|chest height|standing)[^.]*fly|fly[^.]*(mid|chest height)/,"midfly"],
+    [/incline[^.]*fly|low[^.]*fly|fly[^.]*low/,"lowfly"],
     [/fly|flye|crossover|cross ?over|pec deck/,"crossover"],
     [/pushdown|pressdown/,"pushdown"],
     [/triceps extension|overhead extension|skull/,"triext"],
@@ -11169,10 +11417,16 @@ function lastTimeFor(displayEx,planEx,beforeDate){
     var list=entryExerciseList(entries[i])||[];
     for(var j=0;j<list.length;j++){
       var item=list[j];
-      var variantMatch=planEx.id!==31 ||
+      var variantMatch=(planEx.id!==31 ||
         hamVariant(item.variant||(/seated/i.test(item.name)?"seated":"lying"))===
-        hamVariant(displayEx.variant||hamVariantPref());
-      if(variantMatch && (item.id===planEx.id || item.name===displayEx.name) && item.weight!=null){
+        hamVariant(displayEx.variant||hamVariantPref())) &&
+        ((planEx.id!==3 && planEx.id!==39) ||
+         ((item.id===3||item.id===39) &&
+          (item.id===39?"low":crossVariant(item.variant||crossVariantFromName(item.name)))===
+          crossVariant(displayEx.variant||crossVariantPref())));
+      if(variantMatch && (item.id===planEx.id ||
+          ((planEx.id===3||planEx.id===39)&&(item.id===3||item.id===39)) ||
+          item.name===displayEx.name) && item.weight!=null){
         var c=entryCounts(entries[i]);
         return { value:item.weight, unit:item.weightUnit==="kg"?"kg":"lb",
           reps:item.actualReps!=null?item.actualReps:null,
@@ -11193,7 +11447,10 @@ window.sixLastWeightFor=function(ex,beforeDate){
    honest for backdated entries; showHint off in long picker lists. */
 window.sixWeightControl=function(displayEx,planEx,opts){
   opts=opts||{};
-  var weightKey=planEx.id===31?hamWeightKey(displayEx.variant||state.hamVariant||hamVariantPref()):planEx.id;
+  var weightKey=planEx.id===31?hamWeightKey(displayEx.variant||state.hamVariant||hamVariantPref())
+    :planEx.id===39?crossWeightKey("low")
+    :planEx.id===3?crossWeightKey(displayEx.variant||state.crossVariant||crossVariantPref())
+    :planEx.id;
   var getW=opts.get||function(){ return state.weights[weightKey]; };
   var setW=opts.set||function(w){
     if(w) state.weights[weightKey]=w; else delete state.weights[weightKey];
