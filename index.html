@@ -1584,6 +1584,16 @@
   .bar-calc .sl-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .bar-calc input{ width:84px; min-height:44px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; }
   .bar-total{ font-size:17px; font-weight:900; }
+  .inline-calc{ border:1.5px solid var(--dayc,var(--push)); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--panel); }
+  .inline-calc .ic-boxes{ display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  .inline-calc .ic-field{ display:flex; flex-direction:column; gap:4px; flex:1 1 76px; max-width:120px; }
+  .inline-calc .ic-field label{ font-size:12px; font-weight:800; color:var(--muted); }
+  .inline-calc input{ width:100%; min-height:52px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--text); font:inherit; font-size:17px; font-weight:800; text-align:center; box-sizing:border-box; }
+  .inline-calc .ic-op{ font-size:20px; font-weight:900; padding-bottom:12px; }
+  .inline-calc .ic-total{ font-size:22px; font-weight:900; padding-bottom:10px; min-width:64px; }
+  .inline-calc .ic-acts{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .inline-calc .ic-use{ background:var(--sage); color:#14201a; border-color:transparent; }
+  .inline-calc .ic-use[disabled]{ opacity:.45; }
   @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .weight-row{ padding-left:0 !important; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
@@ -2818,7 +2828,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v60";
+    p.app_version="v61";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -11750,7 +11760,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcPlates=[], calcTarget="", calcNote="";
+  var calcOpen=false, calcSet=0, calcA="", calcB="", calcBarOn=false, calcBarVal="";
   function persist(){
     rows.forEach(function(r){ r.mode=mode; r.barWeight=barWeight; });
     var anyDone=rows.some(function(r){return r.done;});
@@ -11780,6 +11790,104 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     setRowWeight(r,res.value,res.formula); return true;
   }
   function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
+
+  function calcNums(){
+    function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
+    var a=n(calcA), b=n(calcB), bar=calcBarOn?n(calcBarVal):0;
+    if(a===null||b===null||bar===null) return null;
+    return {a:a,b:b,bar:bar,total:Math.round((a+b+bar)*100)/100};
+  }
+  function openCalc(idx){
+    calcSet=idx; calcOpen=true; calcBarOn=false; calcBarVal=unit==="kg"?"20":"45";
+    var r=rows[idx], f=r.weightFormula||"";
+    var parts=f?f.split("+").map(function(x){return x.trim();}):[];
+    var plain=parts.length>=2&&parts.every(function(x){return /^\d+(\.\d+)?$/.test(x);});
+    if(plain){ calcA=parts[0]; calcB=parts[1];
+      if(parts.length>=3){ calcBarOn=true; calcBarVal=parts[2]; } }
+    else if(r.weight!=null){ calcA=shown(r); calcB=""; }
+    else { calcA=""; calcB=""; }
+    render();
+    var first=wrap.querySelector(".ic-first");
+    if(first){ first.focus(); first.select(); }
+  }
+  function renderInlineCalc(idx){
+    var unitName=unit==="kg"?"kilograms":"pounds";
+    var panel=el("div","inline-calc");
+    panel.setAttribute("aria-label","Bar calculator for set "+(idx+1));
+    var boxes=el("div","ic-boxes");
+    var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
+    var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
+    var errEl=el("div","sl-error",""); errEl.hidden=true;
+    function refresh(){
+      var res=calcNums();
+      if(!res){ totalEl.textContent="?"; useBtn.disabled=true; useBtn.textContent="Use";
+        errEl.textContent="Numbers only, like 45."; errEl.hidden=false; return; }
+      totalEl.textContent=fmtWeight(res.total)+" "+unit;
+      if(res.total>1000){ useBtn.disabled=true; useBtn.textContent="Use "+fmtWeight(res.total);
+        errEl.textContent="Total must be 1000 or less."; errEl.hidden=false; return; }
+      errEl.hidden=true; useBtn.disabled=false;
+      useBtn.textContent="Use "+fmtWeight(res.total);
+    }
+    function apply(){
+      var res=calcNums(); if(!res||res.total>1000) return;
+      var bits=[fmtWeight(res.a),fmtWeight(res.b)];
+      if(calcBarOn) bits.push(fmtWeight(res.bar));
+      setRowWeight(rows[idx],res.total,bits.join(" + "));
+      rows[idx].platesPerSide=[]; delete rowText[idx]; delete rowErrors[idx];
+      calcOpen=false; persist(); render();
+    }
+    function field(labelText,cls,val,aria,hint,onInput,onEnter){
+      var f=el("div","ic-field");
+      var lab=el("label",null,labelText);
+      var inp=document.createElement("input");
+      inp.type="text"; inp.inputMode="decimal"; inp.autocomplete="off";
+      inp.className=cls; inp.value=val; inp.setAttribute("enterkeyhint",hint);
+      inp.setAttribute("aria-label",aria);
+      lab.htmlFor=""; f.appendChild(lab); f.appendChild(inp);
+      inp.addEventListener("input",function(){ onInput(inp.value); refresh(); });
+      inp.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter"){ ev.preventDefault(); onEnter(); } });
+      return {wrap:f,input:inp};
+    }
+    var secondRef=null, barRef=null;
+    var first=field("First weight","ic-first",calcA,"First weight in "+unitName,"next",
+      function(v){ calcA=v; },
+      function(){ if(secondRef){ secondRef.input.focus(); secondRef.input.select(); } });
+    boxes.appendChild(first.wrap);
+    boxes.appendChild(el("span","ic-op","+"));
+    secondRef=field("Second weight","ic-second",calcB,"Second weight in "+unitName,"done",
+      function(v){ calcB=v; },apply);
+    boxes.appendChild(secondRef.wrap);
+    if(calcBarOn){
+      boxes.appendChild(el("span","ic-op","+"));
+      barRef=field("Bar weight, optional","ic-bar",calcBarVal,
+        "Bar weight in "+unitName+", optional","done",
+        function(v){ calcBarVal=v; },apply);
+      boxes.appendChild(barRef.wrap);
+    }
+    boxes.appendChild(el("span","ic-op","="));
+    var totalWrap=el("div","ic-field");
+    totalWrap.appendChild(el("label",null,"Total ("+unit+")"));
+    totalWrap.appendChild(totalEl);
+    boxes.appendChild(totalWrap);
+    panel.appendChild(boxes);
+    panel.appendChild(errEl);
+    var acts=el("div","ic-acts");
+    if(!calcBarOn){
+      var addBar=el("button","sl-btn","+ Add bar"); addBar.type="button";
+      addBar.addEventListener("click",function(){ calcBarOn=true; render();
+        var bi=wrap.querySelector(".ic-bar"); if(bi){ bi.focus(); bi.select(); } });
+      acts.appendChild(addBar);
+    }
+    var cancel=el("button","sl-btn","Cancel"); cancel.type="button";
+    cancel.addEventListener("click",function(){ calcOpen=false; render(); });
+    acts.appendChild(cancel);
+    useBtn.addEventListener("click",apply);
+    acts.appendChild(useBtn);
+    panel.appendChild(acts);
+    refresh();
+    return panel;
+  }
   function render(){
     wrap.innerHTML="";
     var head=el("div","setlog-head");
@@ -11851,6 +11959,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       if(rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
       else if(r.weightFormula && r.weight!=null)
         wrap.appendChild(el("div","sl-formula",r.weightFormula+" = "+fmtWeight(convertWeight(r.weight,r.weightUnit,unit))+" "+unit));
+      if(calcOpen && mode==="barbell" && idx===calcSet) wrap.appendChild(renderInlineCalc(idx));
     });
     var actions=el("div","setlog-head");
     function act(label,fn){
@@ -11874,75 +11983,12 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     act("Add set",function(){ if(rows.length<10){ var l=rows[rows.length-1]; rows.push({weight:l.weight,weightUnit:l.weightUnit,weightFormula:l.weightFormula||null,reps:l.reps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]}); } });
     if(rows.length>1) act("Remove set",function(){ rows.pop(); });
     if(mode==="barbell"){
-      var cb=el("button","sl-btn bar-calc-link",calcOpen?"Hide bar calculator":"Need plates per side? Bar calculator (optional) ›"); cb.type="button";
+      var cb=el("button","sl-btn bar-calc-link",calcOpen?"Hide bar calculator":"Bar calculator (optional) ›"); cb.type="button";
       cb.setAttribute("aria-expanded",calcOpen?"true":"false");
-      cb.addEventListener("click",function(){ calcOpen=!calcOpen; calcSet=nextUnchecked(); calcPlates=(rows[calcSet].platesPerSide||[]).slice(); render(); });
+      cb.addEventListener("click",function(){ if(calcOpen){ calcOpen=false; render(); } else openCalc(nextUnchecked()); });
       actions.appendChild(cb);
     }
     wrap.appendChild(actions);
-    if(calcOpen && mode==="barbell"){
-      var calc=el("div","bar-calc");
-      calc.appendChild(el("h4",null,"Bar calculator · set "+(calcSet+1)));
-      var barRow=el("div","sl-row");
-      barRow.appendChild(el("span","sl-note","Bar:"));
-      [[45,"45 lb"],[35,"35 lb"],[15,"15 kg"],[0,"No bar"]].forEach(function(bv){
-        var b=el("button","sl-btn",bv[1]); b.type="button";
-        var val=bv[1]==="15 kg"&&unit==="lb"?33:bv[0];
-        b.setAttribute("aria-pressed",Math.abs(barWeight-val)<0.6?"true":"false");
-        b.addEventListener("click",function(){ barWeight=val; barPref[weightKey]=val; storeSet("six.v1.barWeights",barPref); persist(); render(); });
-        barRow.appendChild(b);
-      });
-      var custom=document.createElement("input");
-      custom.type="number"; custom.inputMode="decimal"; custom.min="0"; custom.max="200"; custom.value=barWeight;
-      custom.setAttribute("aria-label","Custom bar weight in "+unit);
-      custom.addEventListener("change",function(){ barWeight=Math.max(0,Math.min(200,+custom.value||0)); barPref[weightKey]=barWeight; storeSet("six.v1.barWeights",barPref); persist(); render(); });
-      barRow.appendChild(custom);
-      barRow.appendChild(el("span","sl-note",unit));
-      calc.appendChild(barRow);
-      var plateRow=el("div","sl-row");
-      plateRow.appendChild(el("span","sl-note","Add plate, one side:"));
-      (unit==="kg"?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5,1.25]).forEach(function(pl){
-        var b=el("button","sl-btn","+"+pl); b.type="button";
-        b.addEventListener("click",function(){ calcPlates.push(pl); render(); });
-        plateRow.appendChild(b);
-      });
-      calc.appendChild(plateRow);
-      var total=plateTotal(barWeight,calcPlates);
-      calc.appendChild(el("div","bar-total",barWeight+" bar + "+
-        (calcPlates.length?calcPlates.join(" + "):"0")+" per side × 2 = "+total+" "+unit));
-      var calcActs=el("div","sl-row");
-      [["Undo plate",function(){ calcPlates.pop(); }],
-       ["Clear plates",function(){ calcPlates=[]; }],
-       ["Use "+total+" "+unit+" for set "+(calcSet+1),function(){
-          setRowWeight(rows[calcSet],total,calcPlates.length?barWeight+" + "+calcPlates.map(function(pl){return pl+" \u00d7 2";}).join(" + "):null);
-          rows[calcSet].platesPerSide=calcPlates.slice(); delete rowText[calcSet]; delete rowErrors[calcSet]; calcOpen=false;
-        }]].forEach(function(a){
-        var b=el("button","sl-btn",a[0]); b.type="button";
-        b.addEventListener("click",function(){ a[1](); persist(); render(); });
-        calcActs.appendChild(b);
-      });
-      calc.appendChild(calcActs);
-      var rev=el("div","sl-row");
-      rev.appendChild(el("span","sl-note","Or enter target total:"));
-      var ti=document.createElement("input");
-      ti.type="number"; ti.inputMode="decimal"; ti.min="0"; ti.max="1000"; ti.value=calcTarget;
-      ti.setAttribute("aria-label","Target total weight in "+unit);
-      ti.addEventListener("input",function(){ calcTarget=ti.value; });
-      rev.appendChild(ti);
-      var rb=el("button","sl-btn","Show plates"); rb.type="button";
-      var revOut=el("span","sl-note",calcNote);
-      rb.addEventListener("click",function(){
-        var res=platesForTarget(+calcTarget,barWeight,unit);
-        calcPlates=res.plates.slice();
-        calcNote=res.exact
-          ? res.plates.join(" + ")+" per side"
-          : "Closest load is "+res.total+" "+unit+": "+(res.plates.join(" + ")||"bar only")+" per side";
-        render();
-      });
-      rev.appendChild(rb); rev.appendChild(revOut);
-      calc.appendChild(rev);
-      wrap.appendChild(calc);
-    }
   }
   render();
   return row;
