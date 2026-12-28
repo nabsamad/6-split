@@ -2872,7 +2872,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v71";
+    p.app_version="v72";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3281,7 +3281,7 @@ function comboExercises(){
     ex.day="pulllegs"; ex.sets=t.sets;
     if(t.alt) ex.alt=t.alt; else delete ex.alt;
     delete ex._plan;
-    ex.option="Flex Combo (Pull + Legs) · shorter dose";
+    ex.option="Flex Combo (Pull + Legs) · shorter dose"+(t.alt?" · alternate, pick one":"");
     return ex;
   });
 }
@@ -3598,15 +3598,16 @@ function crossVariantControl(variant,onChange,note){
  return wrap;
 }
 
-/* Alternate variants (v71): every pick-one group is ONE slot with
-   tabs inside the card, like Cable Crossover. Variants are never
-   listed as separate workout rows, so nobody reads them as all
-   to do. Groups: Pull vertical/row/curl, Legs press, Core crunch/
-   reverse/rotation, and the Flex Combo versions of the Pull groups. */
+/* Core variants (v72): ONLY the three Core finisher slots are ONE
+   slot with tabs inside the card, like Cable Crossover, so nobody
+   reads them as all to do. Pull, Legs and Flex Combo alternates
+   stay separate listed exercises, as before v71: they overlap but
+   target muscles differently. */
 var ALT_LABELS={13:"Lat",43:"Straight-Arm",54:"Single-Arm",
  17:"T-Bar",16:"Barbell / Dumbbell",21:"Incline",19:"Hammer",
  28:"Leg Press",29:"Hack / Sumo",34:"Cable",55:"Weighted",56:"Floor",
  57:"Reverse",35:"Hanging",37:"Woodchopper",58:"Bicycle"};
+function isTabAlt(alt){ return !!alt && alt.indexOf("core-")===0; }
 function canonicalAlt(alt){
  if(!alt) return null;
  return alt.replace(/^combo-/,"pull-");
@@ -3620,7 +3621,7 @@ function setAltPref(alt,id){
  storeSet("six.v1.altVariantPrefs",prefs);
 }
 function altItemsFor(ex,list){
- if(!ex||!ex.alt) return [ex];
+ if(!ex||!isTabAlt(ex.alt)) return [ex];
  var pool=list&&list.length?list:EXERCISES;
  var items=pool.filter(function(e){
    return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt)&&e.day===ex.day;
@@ -3642,7 +3643,7 @@ function selectedAltEx(items,preferredSet){
  return items[0];
 }
 function cleanAltOption(ex){
- if(!ex||!ex.alt||!ex.option) return ex?ex.option:"";
+ if(!ex||!isTabAlt(ex.alt)||!ex.option) return ex?ex.option:"";
  return ex.option.replace(/^Alternate: pick one · /,"")
    .replace(/ · alternate, pick one$/,"")
    .replace(/ · or [^.]+$/,"");
@@ -5316,7 +5317,8 @@ function buildExerciseCard(ex,dayKey,altItems){
     ex.muscle+" · "+ex.equip+
     (ex.custom?" · Custom":"")+
     (ex.added?" · Added":"")+
-    (ex.extra?" · Extra, optional":"")));
+    (ex.extra?" · Extra, optional":"")+
+    (ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
   var optText=cleanAltOption(displayEx); if(optText) text.appendChild(el("span","train-row-option",optText));
   main.appendChild(text);
   main.appendChild(el("span","train-row-sets",ex.sets));
@@ -5409,8 +5411,12 @@ function renderTrainDays(){
       ? ALL_EXERCISES.filter(function(e){return e.day===dayKey;})
       : orderedDayList(dayKey,null);
     orderUnits(trainList).forEach(function(unitData){
-      var chosen=selectedAltEx(unitData.items);
-      grid.appendChild(buildExerciseCard(chosen,dayKey,unitData.items));
+      if(isTabAlt(unitData.items[0].alt)){
+        var chosen=selectedAltEx(unitData.items);
+        grid.appendChild(buildExerciseCard(chosen,dayKey,unitData.items));
+      } else unitData.items.forEach(function(ex){
+        grid.appendChild(buildExerciseCard(ex,dayKey));
+      });
     });
     section.appendChild(grid);
     daysRoot.appendChild(section);
@@ -7273,6 +7279,7 @@ function sessionExerciseRow(ex,reorder,altItems){
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||displayEx.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+
+    (displayEx.alt&&!isTabAlt(displayEx.alt)?" · Alternate, pick one":"")+
     (displayEx.custom?" · Custom":"")));
   if(swapLabel) text.appendChild(el("span","swap-line",
     "Swap today for "+ex.name+" · counts as this rung"));
@@ -7333,8 +7340,11 @@ function sessionSection(dayKey,title,list){
     var handle=makeDragHandle(unitData.items.length>1
       ? unitData.items.map(function(e){return e.name;}).join(" or ")
       : first.name);
-    var chosen=selectedAltEx(unitData.items,state.done);
-    var cards=[sessionExerciseRow(chosen,{handle:handle},unitData.items)];
+    var cards=isTabAlt(first.alt)
+      ? [sessionExerciseRow(selectedAltEx(unitData.items,state.done),{handle:handle},unitData.items)]
+      : unitData.items.map(function(ex,i){
+          return sessionExerciseRow(ex,i===0?{handle:handle}:null);
+        });
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
     attachReorder(unit,handle,rows,function(keys){
@@ -7367,7 +7377,7 @@ function renderSessionList(){
     globalCandidates:function(){ return ALL_EXERCISES; },
     isSelected:function(ex){ return state.extrasDone.has(ex.id); },
     onToggle:function(ex){
-      var altMain=ex.alt?sessionMainList().concat(
+      var altMain=isTabAlt(ex.alt)?sessionMainList().concat(
         state.includeCore?sessionCoreList():[]).filter(function(e){
           return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
         }):[];
@@ -8251,7 +8261,7 @@ function loggerExerciseRow(ex,reorder,altItems){
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",displayEx.name));
-  text.appendChild(el("span","ex-meta",displayEx.muscle));
+  text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
   toggle.appendChild(check); toggle.appendChild(text);
   toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
@@ -8334,8 +8344,11 @@ function loggerExerciseSection(dayKey,title,list){
     var handle=makeDragHandle(unitData.items.length>1
       ? unitData.items.map(function(e){return e.name;}).join(" or ")
       : first.name);
-    var chosen=selectedAltEx(unitData.items,loggerState.selected);
-    var cards=[loggerExerciseRow(chosen,{handle:handle},unitData.items)];
+    var cards=isTabAlt(first.alt)
+      ? [loggerExerciseRow(selectedAltEx(unitData.items,loggerState.selected),{handle:handle},unitData.items)]
+      : unitData.items.map(function(ex,i){
+          return loggerExerciseRow(ex,i===0?{handle:handle}:null);
+        });
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
     attachReorder(unit,handle,rows,function(keys){
@@ -8397,7 +8410,7 @@ function renderLoggerExercises(){
         if(loggerState.selected.has(ex.id)){
           loggerState.selected.delete(ex.id); playSound("uncheck");
         } else {
-          if(ex.alt){ setAltPref(ex.alt,ex.id);
+          if(isTabAlt(ex.alt)){ setAltPref(ex.alt,ex.id);
             altItemsFor(ex).forEach(function(e){
               if(e.id!==ex.id) loggerState.selected.delete(e.id); }); }
           loggerState.selected.add(ex.id); playSound("check");
@@ -8435,7 +8448,7 @@ function renderLoggerExercises(){
     globalCandidates:function(){ return ALL_EXERCISES; },
     isSelected:function(ex){ return loggerState.selected.has(ex.id); },
     onToggle:function(ex){
-      var altMain=ex.alt?loggerMainList().concat(loggerCoreList())
+      var altMain=isTabAlt(ex.alt)?loggerMainList().concat(loggerCoreList())
         .filter(function(e){
           return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
         }):[];
@@ -8709,11 +8722,13 @@ document.querySelectorAll("[data-log-session]").forEach(function(chip){
 document.getElementById("loggerCore").addEventListener("click",function(){
   loggerState.core=!loggerState.core;
   playSound(loggerState.core?"check":"uncheck");
-  EXERCISES.filter(function(e){return e.day==="core";}).forEach(function(e){
-    if(loggerState.core && CORE_DEFAULT_NAMES.indexOf(e.name)>-1)
-      loggerState.selected.add(e.id);
-    else if(!loggerState.core) loggerState.selected.delete(e.id);
-  });
+  if(loggerState.core){
+    defaultSelection(EXERCISES.filter(function(e){return e.day==="core";}))
+      .forEach(function(id){ loggerState.selected.add(id); });
+  } else {
+    EXERCISES.filter(function(e){return e.day==="core";})
+      .forEach(function(e){ loggerState.selected.delete(e.id); });
+  }
   loggerState.removeArmed=false;
   syncLogger();
 });
@@ -9013,6 +9028,12 @@ function dayText(dayKey){
   orderUnits(dayKey==="pulllegs"?comboExercises()
     :EXERCISES.filter(function(e){return e.day===dayKey;})).forEach(function(unitData){
     var e=selectedAltEx(unitData.items);
+    if(unitData.items.length>1&&!isTabAlt(e.alt)){
+      unitData.items.forEach(function(m){
+        lines.push("- "+m.name+(m.added?" [added]":"")+(m.option?" ("+m.option+")":"")+": "+m.sets.replace(/×/g,"x"));
+      });
+      return;
+    }
     var note=unitData.items.length>1
       ? "one slot, pick one: "+unitData.items.map(function(m){
           return ALT_LABELS[m.id]||m.name; }).join(" / ")
@@ -9112,7 +9133,7 @@ function openSheet(id){
           renderTrainDays(); applyFilters();
         },"One Push slot, three pulley heights. Changing height uses the same cable station, so it is not a reroute. Weight is saved separately for each height."));
   }
-  if(variantMount&&baseEx.alt){
+  if(variantMount&&isTabAlt(baseEx.alt)){
     var sheetItems=altItemsFor(
       (state.session==="pulllegs"&&comboExerciseById(id))||baseEx,
       state.session==="pulllegs"?comboExercises():null);
@@ -10492,7 +10513,7 @@ function renderParseConfirm(){
         row.included=!row.included;
         row.status=row.included?"done":"skipped";
         playSound(row.included?"check":"uncheck");
-      } else if(ex.alt&&parseState.rows.some(function(r){
+      } else if(isTabAlt(ex.alt)&&parseState.rows.some(function(r){
           return r.ex.alt&&canonicalAlt(r.ex.alt)===canonicalAlt(ex.alt);
         })){
         parseState.rows.forEach(function(r){
