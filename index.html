@@ -1860,7 +1860,8 @@
   .sets-chip.adjusted{ background:transparent; }
   .drag-handle{ width:28px; }
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
-  .session-row-wrap:not(.is-checked) > .weight-row{ display:none; }
+  .session-row-wrap:not(.is-checked) > .weight-row,
+  .session-row-wrap:not(.is-checked) > .ham-variant-wrap{ display:none; }
   .session-row-wrap.is-collapsed > .weight-row,
   .session-row-wrap.is-collapsed > .ham-variant-wrap{ display:none; }
   .ex-check-btn{ flex:0 0 auto; min-width:44px; justify-content:center; }
@@ -5364,7 +5365,7 @@ function buildExerciseCard(ex,dayKey,altItems){
     :(ex.id===3||ex.id===39)?crossDisplayEx(ex,crossVariantPref(),ex):ex;
   main.setAttribute("aria-label","Open "+displayEx.name+(PATTERNS[displayEx.pattern]?" demo and form cues":" cues"));
   var text=el("span","train-row-text");
-  text.appendChild(el("span","train-row-name",displayEx.name));
+  text.appendChild(el("span","train-row-name",ex.id===31?ex.name:displayEx.name));
   text.appendChild(el("span","train-row-meta",
     ex.muscle+" · "+ex.equip+
     (ex.custom?" · Custom":"")+
@@ -7332,7 +7333,7 @@ function sessionExerciseRow(ex,reorder,altItems){
   var displayEx=swapEx||(ex.id===31?hamDisplayEx(ex,state.hamVariant,ex)
     :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant,ex):ex);
   var text=el("span","ex-text");
-  text.appendChild(el("span","ex-name",swapLabel||displayEx.name));
+  text.appendChild(el("span","ex-name",swapLabel||(ex.id===31&&!checked?ex.name:displayEx.name)));
   text.appendChild(el("span","ex-meta",displayEx.muscle+
     (displayEx.alt&&!isTabAlt(displayEx.alt)?" · Alternate, pick one":"")+
     (displayEx.custom?" · Custom":"")));
@@ -7538,6 +7539,9 @@ function syncSessionUI(){
     var checked=state.extrasDone.has(id)||state.done.has(id);
     row.classList.toggle("is-checked",checked);
     if(row.parentElement) row.parentElement.classList.toggle("is-checked",checked);
+    var nameNode=row.querySelector(".ex-name");
+    if(nameNode && ex && ex.id===31 && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
+      nameNode.textContent=checked?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:ex.name;
     var toggle=row.querySelector("[data-session-toggle-id]");
     if(toggle && ex){
       toggle.setAttribute("aria-pressed",checked?"true":"false");
@@ -8340,7 +8344,7 @@ function loggerExerciseRow(ex,reorder,altItems){
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
-  text.appendChild(el("span","ex-name",displayEx.name));
+  text.appendChild(el("span","ex-name",ex.id===31&&!selected?ex.name:displayEx.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
   toggle.appendChild(check); toggle.classList.add("ex-check-btn");
   var header=el("button","ex-header-btn"); header.type="button";
@@ -8355,6 +8359,7 @@ function loggerExerciseRow(ex,reorder,altItems){
     var now=loggerState.selected.has(ex.id);
     row.classList.toggle("is-checked",now);
     wrap.classList.toggle("is-checked",now);
+    if(ex.id===31){ var nm=row.querySelector(".ex-name"); if(nm) nm.textContent=now?displayEx.name:ex.name; }
     toggle.setAttribute("aria-pressed",now?"true":"false");
     toggle.setAttribute("aria-label",
       (now?"Mark not completed: ":"Mark as completed: ")+displayEx.name);
