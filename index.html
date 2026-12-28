@@ -154,6 +154,15 @@
   .theme-toggle button:hover{ color:var(--text); }
   .theme-toggle button[aria-pressed="true"]{ background:var(--text); color:var(--toast-text); }
   .theme-toggle svg{ flex:0 0 auto; }
+  .level-toggle{ display:flex; gap:4px; background:var(--panel);
+    border:1px solid var(--line); border-radius:999px; padding:4px;
+    box-shadow:0 4px 14px rgba(var(--shadow-rgb),.06); width:100%; }
+  .level-toggle button{ flex:1 1 0; border:0; background:transparent; color:var(--muted);
+    font-weight:700; font-size:13.5px; border-radius:999px; padding:8px 10px;
+    min-height:46px; min-width:44px; }
+  .level-toggle button:hover{ color:var(--text); }
+  .level-toggle button[aria-pressed="true"]{ background:var(--text); color:var(--toast-text); }
+  @media (max-width:560px){ .level-toggle button{ padding:8px 6px; font-size:13px; } }
   @media (max-width:560px){ .header-controls{ margin-left:0; } .theme-toggle button{ padding:8px 10px; } .sound-toggle{ padding:4px 13px; } .sound-toggle .sound-label{ display:none; } }
   .hero h1{
     margin:0; font-size:clamp(44px, 9vw, 92px); line-height:.95; font-weight:900;
@@ -2893,7 +2902,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v84";
+    p.app_version="v85";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -12586,14 +12595,14 @@ function renderOnboarding(force){
   OB_GROUPS.forEach(function(g){
     var group=el("div","onboard-group");
     group.appendChild(el("span","ob-label",g.label));
-    var chips=el("div","onboard-chips");
+    var chips=el("div",g.key==="experience"?"level-toggle":"onboard-chips");
     chips.setAttribute("role","group"); chips.setAttribute("aria-label",g.label);
     g.options.forEach(function(opt){
-      var b=el("button","chip",opt[1]); b.type="button";
+      var b=el("button",g.key==="experience"?"":"chip",opt[1]); b.type="button";
       b.setAttribute("aria-pressed",obSel[g.key]===opt[0]?"true":"false");
       b.addEventListener("click",function(){
         obSel[g.key]=opt[0];
-        chips.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+        chips.querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
         b.setAttribute("aria-pressed","true");
       });
       chips.appendChild(b);
@@ -13233,15 +13242,20 @@ function injectMoreControls(){
   row.appendChild(unitBtn); row.appendChild(obBtn); row.appendChild(demoBtn);
   settings.appendChild(row);
   var lvlWrap=el("div","more-attract-row"); lvlWrap.id="moreLevelRow";
-  lvlWrap.appendChild(el("span","ob-label","Training level"));
+  var lvlLabel=el("span","ob-label","Training level");
+  lvlLabel.style.cssText="flex:1 1 100%;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)";
+  lvlWrap.appendChild(lvlLabel);
+  var lvlToggle=el("div","level-toggle");
+  lvlToggle.setAttribute("role","group"); lvlToggle.setAttribute("aria-label","Training level");
+  lvlWrap.appendChild(lvlToggle);
   [["new","Beginner"],["mid","Some experience"],["exp","Experienced"]].forEach(function(opt){
-    var b=el("button","chip",opt[1]); b.type="button";
+    var b=el("button","",opt[1]); b.type="button";
     b.setAttribute("aria-pressed",trainingLevel()===opt[0]?"true":"false");
     b.addEventListener("click",function(){
       var ob=storeGet(OB_KEY,null)||{};
       ob.experience=opt[0]; delete ob.skipped; delete ob.existing;
       storeSet(OB_KEY,ob);
-      lvlWrap.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      lvlToggle.querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
       b.setAttribute("aria-pressed","true");
       personalize(ob);
       if(typeof renderTrainDays==="function") renderTrainDays();
@@ -13250,7 +13264,7 @@ function injectMoreControls(){
       track("training_level_changed",{experience:opt[0]});
       toast("Training level: "+opt[1]+". Same split, workload updated. History is untouched.");
     });
-    lvlWrap.appendChild(b);
+    lvlToggle.appendChild(b);
   });
   settings.appendChild(lvlWrap);
 }
