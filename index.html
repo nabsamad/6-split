@@ -999,7 +999,7 @@
   .sheet-body .day-label{
     font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.2em; text-transform:uppercase; margin:0 0 8px;
   }
-  .sheet-body h2{ margin:0; font-size:30px; font-weight:900; line-height:1.12; padding-right:48px; }
+  .sheet-body h2{ margin:0; font-size:30px; font-weight:900; line-height:1.12; }
   .sheet-body .option{ color:var(--muted); margin-top:6px; font-size:15px; line-height:1.5; }
   .sheet-sets{
     display:inline-block; margin-top:16px; font-family:"IBM Plex Mono",monospace; font-size:20px; font-weight:600;
@@ -1020,9 +1020,11 @@
   }
   .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   .btn.primary.is-done{ background:#4e6e52; border-color:#4e6e52; color:#f7f6f1; }
-  .close-btn{
-    position:absolute; top:16px; right:16px; width:44px; height:44px; min-height:44px; border-radius:50%;
-    border:1px solid var(--line); background:var(--panel2); display:grid; place-items:center; padding:0; z-index:2;
+  .sheet-demo .close-btn{
+    position:absolute; top:14px; right:14px; width:44px; height:44px; min-height:44px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel2); color:var(--text);
+    display:grid; place-items:center; padding:0; z-index:3;
+    box-shadow:0 4px 14px rgba(var(--shadow-rgb),.18);
   }
   .sheet-nav{ display:flex; justify-content:space-between; gap:10px; padding:0 24px 24px; }
   .sheet-nav button{
@@ -2351,11 +2353,12 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet">
     <div class="sheet-grid">
-      <div class="sheet-demo"><canvas id="sheetCanvas" width="720" height="540"></canvas></div>
-      <div class="sheet-body">
+      <div class="sheet-demo"><canvas id="sheetCanvas" width="720" height="540"></canvas>
         <button class="close-btn" id="closeSheet" type="button" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
+      </div>
+      <div class="sheet-body">
         <p class="day-label" id="sheetDay"></p>
         <h2 id="sheetTitle"></h2>
         <p class="option" id="sheetOption"></p>
@@ -2872,7 +2875,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v75";
+    p.app_version="v76";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
