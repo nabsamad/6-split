@@ -2893,7 +2893,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v82";
+    p.app_version="v83";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5593,7 +5593,7 @@ function refreshProgress(){
   });
   var planTotal=0, planDone=0;
   ["push","pull","legs","core"].forEach(function(dayKey){
-    var list=EXERCISES.filter(function(e){return e.day===dayKey;});
+    var list=orderedDayList(dayKey,null);
     var tot=dayKey==="core"?corePickTotal():slotTotal(list);
     var done=slotDone(list,function(e){return state.done.has(e.id);});
     planTotal+=tot; planDone+=done;
@@ -5840,9 +5840,49 @@ function resetPersonalOrder(day){
   var all=personalOrders(); delete all[day];
   storeSet(PERSONAL_ORDER_KEY,all);
 }
+
+/* Training level: Experienced is the current full plan, unchanged.
+   Some experience and Beginner keep the same split with fewer
+   exercises and sets (mock approved Dec 28). Level lives in the
+   onboarding record; unset or skipped stays Experienced so existing
+   users never get a surprise smaller workout. */
+function trainingLevel(){
+  var ob=storeGet("six.v1.onboarding",null);
+  return ob&&(ob.experience==="new"||ob.experience==="mid")?ob.experience:"exp";
+}
+var LEVEL_PLANS={
+ push:{
+  new:[[0,"3 \u00d7 8\u201312","Push-Up"],[1,"3 \u00d7 8\u201312","Machine / Dumbbell Bench Press"],[2,null,"Seated Shoulder Press"],[5,"3 \u00d7 12\u201315"],[3],[6]],
+  mid:[[0,"3 \u00d7 12\u201315"],[1],[4],[2],[5],[3],[7],[6]]
+ },
+ pull:{
+  new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18],[11]],
+  mid:[[15],[14,null,null,"Assisted or full pull-up, clean reps"],[12],[13],[43],[54],[17],[16],[20],[8],[18],[21],[19]]
+ },
+ legs:{
+  new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[29],[27],[31],[32,"3 \u00d7 10\u201315"]],
+  mid:[[22],[30],[23],[24],[28],[29],[27],[31],[25],[32,"3 \u00d7 10\u201315"]]
+ }
+};
+function applyTrainingLevel(list,day){
+  var plan=LEVEL_PLANS[day]&&LEVEL_PLANS[day][trainingLevel()];
+  if(!plan) return list;
+  var byId={}; list.forEach(function(e){ byId[e.id]=e; });
+  var out=[];
+  plan.forEach(function(row){
+    var base=byId[row[0]]; if(!base) return;
+    var ex=Object.assign({},base);
+    if(row[1]) ex.sets=row[1];
+    if(row[2]) ex.name=row[2];
+    if(row[3]) ex.option=row[3];
+    delete ex._plan;
+    out.push(ex);
+  });
+  return out;
+}
 function orderedDayList(day,todayKeys){
   var list=day==="pulllegs" ? comboExercises()
-    : EXERCISES.filter(function(e){ return e.day===day; });
+    : applyTrainingLevel(EXERCISES.filter(function(e){ return e.day===day; }),day);
   list=applyOrderKeys(list,personalOrderKeys(day));
   if(todayKeys) list=applyOrderKeys(list,todayKeys);
   return list;
@@ -9147,7 +9187,7 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
 function dayText(dayKey){
   var lines=[DAYS[dayKey].label.toUpperCase()+" ("+DAYS[dayKey].sub+")"];
   orderUnits(dayKey==="pulllegs"?comboExercises()
-    :EXERCISES.filter(function(e){return e.day===dayKey;})).forEach(function(unitData){
+    :orderedDayList(dayKey,null)).forEach(function(unitData){
     var e=selectedAltEx(unitData.items);
     if(unitData.items.length>1&&!isTabAlt(e.alt)){
       unitData.items.forEach(function(m){
@@ -12507,8 +12547,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
 var OB_KEY="six.v1.onboarding";
 var obSel={experience:null,goal:null,start:null};
 var OB_GROUPS=[
-  {key:"experience",label:"Training experience",options:[
-    ["new","New to lifting"],["mid","1–3 years"],["exp","3+ years"]]},
+  {key:"experience",label:"Training level",options:[
+    ["new","Beginner"],["mid","Some experience"],["exp","Experienced"]]},
   {key:"goal",label:"What are you here for?",options:[
     ["balanced","Build a balanced physique"],["consistent","Get consistent"],["legs","Legs priority"]]},
   {key:"start",label:"Where should the ladder start?",options:[
@@ -12522,8 +12562,9 @@ function personalize(ob){
   if(ob.goal==="balanced") bits.push("Built for a balanced physique: legs anchor twice per cycle, upper body rotates around them.");
   if(ob.goal==="consistent") bits.push("Built for consistency: your place in the rotation is kept, so a missed day never resets you to zero.");
   if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice per cycle, and Step 6 is Pull with Add legs for the Flex Combo (Pull + Legs) third leg day when recovery allows.");
-  if(ob.experience==="new") bits.push("New here? Tap the eye on any exercise for its animated demo and form cues.");
-  if(ob.experience==="exp") bits.push("Log optional weights in a session and last time shows up next round.");
+  if(ob.experience==="new") bits.push("Beginner level: a lighter workload, same split. Tap the eye on any exercise for its animated demo and form cues, and stop with 2 to 3 good reps left.");
+  if(ob.experience==="mid") bits.push("Some experience level: between Beginner and the full plan. Same split, a little less volume.");
+  if(ob.experience==="exp") bits.push("Experienced level: the full plan. Log optional weights in a session and last time shows up next round.");
   line.textContent=bits.join(" ");
   line.hidden=!bits.length;
 }
@@ -12541,7 +12582,7 @@ function renderOnboarding(force){
   card.setAttribute("aria-labelledby","onboardTitle");
   card.innerHTML='<p class="attract-kicker">30 seconds, skippable</p>'+
     '<h2 id="onboardTitle">Make the ladder yours</h2>'+
-    '<p class="onboard-sub">Three taps. No account, no email. This only tunes your first rung and the words up top, the split itself never locks, and you can change it anytime in More.</p>';
+    '<p class="onboard-sub">Three taps. No account, no email. Your level sets the workload: Beginner is lighter, Experienced is the full plan. Same split either way, nothing locks, and you can change it anytime in More.</p>';
   OB_GROUPS.forEach(function(g){
     var group=el("div","onboard-group");
     group.appendChild(el("span","ob-label",g.label));
@@ -12567,6 +12608,8 @@ function renderOnboarding(force){
     track("onboarding_completed",{experience:ob.experience||"unset",
       goal:ob.goal||"unset",start:ob.start});
     mount.innerHTML=""; personalize(ob);
+    if(typeof renderTrainDays==="function") renderTrainDays();
+    if(typeof renderToday==="function") renderToday();
     if((ob.start==="push"||ob.start==="legs") && !workoutHistory.length && !state.workout){
       chooseToday(ob.start,true);
       toast("First rung set: "+DAYS[ob.start].label+". Switch anytime, the rotation follows what you log.");
@@ -13189,6 +13232,27 @@ function injectMoreControls(){
   demoBtn.addEventListener("click",openDemo);
   row.appendChild(unitBtn); row.appendChild(obBtn); row.appendChild(demoBtn);
   settings.appendChild(row);
+  var lvlWrap=el("div","more-attract-row"); lvlWrap.id="moreLevelRow";
+  lvlWrap.appendChild(el("span","ob-label","Training level"));
+  [["new","Beginner"],["mid","Some experience"],["exp","Experienced"]].forEach(function(opt){
+    var b=el("button","chip",opt[1]); b.type="button";
+    b.setAttribute("aria-pressed",trainingLevel()===opt[0]?"true":"false");
+    b.addEventListener("click",function(){
+      var ob=storeGet(OB_KEY,null)||{};
+      ob.experience=opt[0]; delete ob.skipped; delete ob.existing;
+      storeSet(OB_KEY,ob);
+      lvlWrap.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      personalize(ob);
+      if(typeof renderTrainDays==="function") renderTrainDays();
+      if(typeof renderToday==="function") renderToday();
+      if(state.sessionOpen && typeof renderSessionList==="function"){ renderSessionList(); syncSessionUI(); }
+      track("training_level_changed",{experience:opt[0]});
+      toast("Training level: "+opt[1]+". Same split, workload updated. History is untouched.");
+    });
+    lvlWrap.appendChild(b);
+  });
+  settings.appendChild(lvlWrap);
 }
 
 /* ---------- init ---------- */

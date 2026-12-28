@@ -1,4 +1,4 @@
-const CACHE = "six-split-v82";
+const CACHE = "six-split-v83";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -62,4 +62,4 @@ self.addEventListener("fetch", (e) => {
     )
   );
 });
-/* v82 deploy retry */
+/* v83 training levels */
