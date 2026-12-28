@@ -2783,16 +2783,17 @@
    6/SPLIT growth config, ACTIVATION (Boxing Day):
    1) Kit: create account + form "6/SPLIT founding list", paste the
       numeric form ID from the form URL/embed into kitFormId below.
-   2) PostHog: create project, paste the Project API Key (phc_...)
-      into posthogKey below. Leave posthogHost unless EU cloud.
+   2) Mixpanel: project token below (US data center). Events are
+      sent directly with ip=0: no autocapture, no session replay,
+      no geolocation, anonymous ID only.
    Until both are filled in, nothing leaves the device: emails wait in
    a local pending slot and analytics events queue locally (capped),
    then flush automatically on the first load after activation.
    ===================================================================== */
 window.SIX_CONFIG = {
   kitFormId: "10385336",
-  posthogKey: "phc_khuW6mUdrZo2qGhpZ44wP4AbrnvHjnh9zkyJY6uKKhEy",
-  posthogHost: "https://us.i.posthog.com"
+  mixpanelToken: "f695a3359efe0cd4568eaf32afce4f1c",
+  mixpanelHost: "https://api-js.mixpanel.com"
 };
 
 (function(){
@@ -2806,7 +2807,7 @@ window.SIX_CONFIG = {
   var dnt = (navigator.doNotTrack==="1" || window.doNotTrack==="1" ||
              navigator.msDoNotTrack==="1");
   var QUEUE_KEY="six.v1.analyticsQueue", ID_KEY="six.v1.anonId", FIRST_KEY="six.v1.firstSeen";
-  var anonId=null, firstSeen=null, phReady=false, phLoading=false;
+  var anonId=null, firstSeen=null, mpFlushing=false;
 
   function newId(){
     try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
@@ -2824,65 +2825,68 @@ window.SIX_CONFIG = {
     for(k in props){
       if(!Object.prototype.hasOwnProperty.call(props,k)) continue;
       v=props[k];
-      if(/email|name|transcript|image/i.test(k)) continue;
+      if(/email|name|transcript|image|weight|token|distinct/i.test(k)) continue;
       if(typeof v==="string") out[k]=v.slice(0,120);
       else if(typeof v==="number" || typeof v==="boolean") out[k]=v;
     }
     return out;
   }
-  function queueEvent(name, props, ts){
+  function queueEvent(name, props, ts, insertId){
     var q=lsGet(QUEUE_KEY, []);
     if(!Array.isArray(q)) q=[];
-    q.push({event:name, properties:props, timestamp:ts});
+    q.push({event:name, properties:props, timestamp:ts, insert_id:insertId});
     while(q.length>200) q.shift();
     lsSet(QUEUE_KEY, q);
   }
-  function phCapture(name, props, ts){
-    try{
-      window.posthog.capture(name, props, ts?{timestamp:new Date(ts)}:undefined);
+  function mpSend(item){
+    var props={}, k;
+    for(k in item.properties) props[k]=item.properties[k];
+    props.token=CFG.mixpanelToken;
+    props.distinct_id=anonId; /* anonymous ID only, never email */
+    props.$device_id=anonId;
+    props.ip="0"; /* no geolocation */
+    props.time=Math.floor(Date.parse(item.timestamp)/1000) || Math.floor(Date.now()/1000);
+    props.$insert_id=item.insert_id || (item.event+"-"+item.timestamp+"-"+anonId);
+    var payload=[{event:item.event, properties:props}];
+    var encoded=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/track?ip=0&verbose=1", {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:"data="+encodeURIComponent(encoded),
+      keepalive:true, credentials:"omit"
+    }).then(function(r){
+      if(!r.ok) throw new Error("mixpanel "+r.status);
+      return r.text();
+    }).then(function(t){
+      var ok=false;
+      try{ ok=JSON.parse(t).status===1; }catch(e){ ok=(t.trim()==="1"); }
+      if(!ok) throw new Error("mixpanel rejected");
       return true;
-    }catch(e){ return false; }
+    });
   }
   function flushQueue(){
-    if(!phReady) return;
+    if(mpFlushing || dnt || !CFG.mixpanelToken || !anonId) return;
     var q=lsGet(QUEUE_KEY, []);
     if(!Array.isArray(q) || !q.length) return;
-    var remaining=[];
-    q.forEach(function(item){
-      if(!phCapture(item.event, item.properties, item.timestamp)) remaining.push(item);
-    });
-    if(remaining.length) lsSet(QUEUE_KEY, remaining); else lsDel(QUEUE_KEY);
-  }
-  function loadPostHog(){
-    if(phLoading || phReady || !CFG.posthogKey || dnt) return;
-    phLoading=true;
-    var s=document.createElement("script");
-    s.async=true;
-    s.src=CFG.posthogHost.replace(/\/$/,"")+"/static/array.js";
-    s.onload=function(){
-      try{
-        window.posthog.init(CFG.posthogKey, {
-          api_host: CFG.posthogHost,
-          autocapture:false, capture_pageview:false, capture_pageleave:false,
-          disable_session_recording:true, persistence:"localStorage",
-          respect_dnt:true
-        });
-        if(anonId) window.posthog.identify(anonId); /* anonymous ID only, never email */
-        phReady=true; flushQueue();
-      }catch(e){ phLoading=false; }
-    };
-    s.onerror=function(){ phLoading=false; /* queue stays for next load */ };
-    document.head.appendChild(s);
+    mpFlushing=true;
+    var item=q[0];
+    mpSend(item).then(function(){
+      var cur=lsGet(QUEUE_KEY, []);
+      if(Array.isArray(cur)){
+        cur=cur.filter(function(x){ return !(x.event===item.event && x.timestamp===item.timestamp && x.insert_id===item.insert_id); });
+        if(cur.length) lsSet(QUEUE_KEY, cur); else lsDel(QUEUE_KEY);
+      }
+      mpFlushing=false; flushQueue();
+    }).catch(function(){ mpFlushing=false; /* queue stays for next load */ });
   }
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v77";
+    p.app_version="v78";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
-    if(phReady && phCapture(name, p, ts)) return;
-    queueEvent(name, p, ts);
-    loadPostHog();
+    queueEvent(name, p, ts, newId());
+    flushQueue();
   }
   window.sixTrack = track;
 
@@ -2902,7 +2906,7 @@ window.SIX_CONFIG = {
     track("page_view", props);
     if(window.__sixIntroShown) track("intro_seen", {});
   })();
-  loadPostHog();
+  flushQueue();
 
   /* ---------- founding list (email capture) ---------- */
   var STATE_KEY="six.v1.foundingState", PENDING_KEY="six.v1.foundingPending";
@@ -3106,7 +3110,7 @@ window.SIX_CONFIG = {
 
   /* debug hook: SIX_DEBUG.queue() / .pendingEmail() / .configured() */
   window.SIX_DEBUG={
-    configured:function(){ return {kit:!!CFG.kitFormId, posthog:!!CFG.posthogKey, dnt:dnt}; },
+    configured:function(){ return {kit:!!CFG.kitFormId, mixpanel:!!CFG.mixpanelToken, dnt:dnt}; },
     queue:function(){ return lsGet(QUEUE_KEY, []); },
     pendingEmail:function(){ var p=lsGet(PENDING_KEY,null); return p?{source:p.source,ts:p.ts}:null; },
     track:track
