@@ -1,4 +1,4 @@
-const CACHE = "six-split-v89";
+const CACHE = "six-split-v90";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -69,3 +69,5 @@ self.addEventListener("fetch", (e) => {
 /* v88 complete always day color */
 
 /* v89 font consistency audit */
+
+/* v90 complete day color only when started */

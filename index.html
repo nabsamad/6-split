@@ -265,13 +265,14 @@
     font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; transition:all .2s; }
-  /* Complete always carries the day color, ready or not: Resume is
-     emerald go, Complete is the day. Ready only adds shadow and pulse.
-     Credited (already completed) and go (Resume) states keep their own. */
-  .finish-btn:not(.credited),.complete-bar-btn:not(.credited):not(.go),
+  /* Complete carries the day color only once the workout has started:
+     before Start it stays muted, Resume is emerald go. Ready only adds
+     shadow and pulse. Session and confirm are only reached after
+     starting, so they keep the day color. Credited and go keep their own. */
+  .finish-btn.started:not(.credited),.complete-bar-btn.started:not(.credited):not(.go),
   .session-complete-btn{
     background:var(--complete-day,var(--sage-btn)); color:var(--on-accent); border-color:transparent; }
-  .finish-btn:not(.credited):disabled,.complete-bar-btn:not(.credited):not(.go):disabled,
+  .finish-btn.started:not(.credited):disabled,.complete-bar-btn.started:not(.credited):not(.go):disabled,
   .session-complete-btn:disabled{ opacity:1; }
   .finish-btn.ready,.complete-bar-btn.ready,.session-complete-btn.ready{
     box-shadow:0 10px 30px rgba(var(--shadow-rgb),.28); }
@@ -2925,7 +2926,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v89";
+    p.app_version="v90";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6389,6 +6390,7 @@ function renderCompleteBar(p,completed,s){
   var btn=document.getElementById("completeBarBtn");
   var hint=document.getElementById("completeBarHint");
   btn.classList.remove("ready","credited","go");
+  btn.classList.toggle("started",!!(state.editing||(state.workout&&!workoutMismatch())));
   btn.dataset.day=state.session;
   btn.disabled=false;
   if(workoutMismatch()){
@@ -6791,6 +6793,7 @@ function renderToday(){
   var undoBtn=document.getElementById("undoTodayBtn");
   var cancelBtn=document.getElementById("cancelEditBtn");
   btn.classList.remove("ready","credited");
+  btn.classList.toggle("started",!!(state.editing||(state.workout&&!workoutMismatch())));
   btn.dataset.day=state.session;
   btn.disabled=false; btn.hidden=false;
   actions.hidden=true; editBtn.hidden=true; undoBtn.hidden=true; cancelBtn.hidden=true;
