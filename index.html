@@ -2902,7 +2902,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v85";
+    p.app_version="v86";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6136,12 +6136,8 @@ function requiredExercises(){
   return list;
 }
 function sessionProgress(){
-  var list=requiredExercises();
-  var main=list.filter(function(e){return e.day===state.session;});
-  var isCoreDay=state.session==="core";
-  var done=slotDone(main,function(e){return state.done.has(e.id);});
-  var total=isCoreDay?corePickTotal():slotTotal(main);
-  return { list:list, done:done, total:total, complete:done>=total };
+  var c=sessionCounts();
+  return { list:c.list, done:c.done, total:c.total, complete:c.complete };
 }
 function sessionCounts(){
   var main=sessionMainList();
@@ -6153,19 +6149,33 @@ function sessionCounts(){
   var mainDone=slotDone(main,function(e){return state.done.has(e.id);});
   var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
   var coreDone=slotDone(core,function(e){return state.done.has(e.id);});
+  var coreTotal=core.length?corePickTotal():0;
+  /* one representative per unpicked core slot for the skipped list,
+     never every variant tab */
+  var coreSkipped=[], coreSeen={};
+  core.forEach(function(e){
+    if(!e.alt || coreSeen[e.alt]) return;
+    coreSeen[e.alt]=1;
+    var items=core.filter(function(x){return x.alt===e.alt;});
+    if(!items.some(function(x){return state.done.has(x.id);}))
+      coreSkipped.push(selectedAltEx(items));
+  });
   var extrasList=orderedByIds(
     ALL_EXERCISES.filter(function(e){return state.extrasDone.has(e.id);}),
     state.extrasOrder);
   var skipped=isCoreDay?[]
-    :slotSkipped(main,function(e){return state.done.has(e.id);});
+    :slotSkipped(main,function(e){return state.done.has(e.id);})
+      .concat(coreSkipped);
   return { main:main, core:core, list:list,
     doneList:list.filter(function(e){return state.done.has(e.id);}),
     skipped:skipped,
     mainDone:mainDone, mainDoneRaw:mainDoneRaw, mainTotal:mainTotal,
-    coreDone:coreDone,
+    coreDone:coreDone, coreTotal:coreTotal,
     extrasList:extrasList, extrasDone:extrasList.length,
-    done:mainDone, total:mainTotal,
-    complete:mainDone>=mainTotal };
+    /* headline count includes the core finisher when it is added:
+       Legs 11 slots + core 3 slots = 14, checked core counts */
+    done:mainDone+coreDone, total:mainTotal+coreTotal,
+    complete:(mainDone+coreDone)>=(mainTotal+coreTotal) };
 }
 function creditedToday(day){
   return workoutHistory.some(function(h){ return h.date===todayKey() && h.day===day; });
@@ -6369,7 +6379,9 @@ function renderCompleteBar(p,completed,s){
     btn.innerHTML=icon("check",20)+" Save changes · "+p.done+" of "+p.total;
     btn.classList.toggle("ready",p.mainDone>0);
     btn.disabled=p.mainDone===0;
-    if(p.mainDone===0) hint.textContent="Check off an exercise to save";
+    if(p.mainDone===0) hint.textContent=p.coreDone>0
+      ? "Core checked. Check off a "+sessionLabel()+" exercise to save"
+      : "Check off an exercise to save";
   } else if(completed){
     var c=entryCounts(completed.entry);
     hint.hidden=false;
@@ -6379,7 +6391,9 @@ function renderCompleteBar(p,completed,s){
     btn.classList.add("credited");
   } else if(p.mainDone===0){
     hint.hidden=false;
-    hint.textContent="Check off an exercise to complete";
+    hint.textContent=p.coreDone>0
+      ? "Core checked. Check off a "+sessionLabel()+" exercise to complete"
+      : "Check off an exercise to complete";
     btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
     btn.disabled=true;
   } else {
@@ -7617,7 +7631,9 @@ function syncSessionUI(){
     (state.editing?"Save changes":"Complete workout")+" · "+p.done+" of "+p.total;
   hint.hidden=false;
   hint.textContent=p.mainDone===0
-    ? "Check off an exercise to complete"
+    ? (p.coreDone>0
+        ? "Core checked. Check off a "+sessionLabel()+" exercise to complete"
+        : "Check off an exercise to complete")
     : sessionLabel()+" · "+p.done+" of "+p.total+" checked"+
       (p.skipped.length?" · "+p.skipped.length+" skipped":" · every exercise done")+
       (p.extrasDone?" · +"+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"");
@@ -8082,12 +8098,18 @@ function entryCounts(h){
   var list=entryExerciseList(h);
   var planned=plannedExercises(h.day,h.core,h.mixedCategories);
   var slotPlanned=h.day==="core"?corePickTotal()
-    :slotTotal(planned.filter(function(e){return e.day!=="core";}));
+    :slotTotal(planned.filter(function(e){return e.day!=="core";}))
+      +(h.core&&h.day!=="mixed"?corePickTotal():0);
   var total=(typeof h.exerciseTotal==="number" && h.exerciseTotal>0)
     ? h.exerciseTotal : slotPlanned;
   if(!list) return { detail:false, done:total, total:total, extras:0, completion:1 };
-  var done=Math.min(total,
-    list.filter(function(item){return item.day!=="extras" && item.day!=="core";}).length);
+  /* core finisher exercises count toward done; slot-dedupe variants.
+     Older entries stored a main-only total, so never show done>total. */
+  var doneEx=list.filter(function(item){return item.day!=="extras";})
+    .map(function(item){ return exerciseById(item.id===39?3:item.id)||item; });
+  var done=slotDone(doneEx,function(){return true;});
+  if(h.day==="core") done=Math.min(corePickTotal(),done);
+  total=Math.max(total,done);
   var extras=list.filter(function(item){return item.day==="extras";}).length;
   return { detail:true, done:done, total:total, extras:extras,
            completion:total?done/total:0 };
@@ -8215,7 +8237,8 @@ function loggerCounts(){
   var mainDone=isCoreDay?Math.min(corePickTotal(),mainDoneRaw)
     :slotDone(main,function(e){return loggerState.selected.has(e.id);});
   var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
-  var coreDone=core.filter(function(e){return loggerState.selected.has(e.id);}).length;
+  var coreDone=slotDone(core,function(e){return loggerState.selected.has(e.id);});
+  var coreTotal=core.length?corePickTotal():0;
   var mainIds={}; main.concat(core).forEach(function(e){mainIds[e.id]=1;});
   var extrasDone=ALL_EXERCISES.filter(function(e){
     return loggerState.selected.has(e.id) && !mainIds[e.id];
@@ -8235,8 +8258,8 @@ function loggerCounts(){
              extrasDone:mixedExtras };
   }
   return { mainDone:mainDone, mainDoneRaw:mainDoneRaw, mainTotal:mainTotal,
-           coreDone:coreDone, coreTotal:corePickTotal(),
-           done:mainDone, total:mainTotal,
+           coreDone:coreDone, coreTotal:coreTotal,
+           done:mainDone+coreDone, total:mainTotal+coreTotal,
            extrasDone:extrasDone };
 }
 function loggerEffectiveCore(){
@@ -10811,8 +10834,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
   var doneRows=selected.filter(function(r){
     return isMixedDay
       ? r.ex.day!=="extras" || isMainDay(r.ex.assocDay)
-      : (r.ex.day!=="extras" && r.ex.day!=="core") ||
-        r.ex.assocDay===parseState.day; });
+      : r.ex.day!=="extras" || r.ex.assocDay===parseState.day; });
   var doneCount=isMixedDay?doneRows.length
     :slotDone(doneRows.map(function(r){return r.ex;}),function(){return true;});
   var extrasCount=selected.length-doneCount;
@@ -10823,7 +10845,9 @@ document.getElementById("parseSave").addEventListener("click",function(){
         return r.ex.day!=="extras" || isMainDay(r.ex.assocDay);
       }).length)
     : Math.max(parseState.day==="core"?corePickTotal()
-        :slotTotal(plannedExercises(parseState.day,false)),
+        :slotTotal(plannedExercises(parseState.day,false)
+            .filter(function(e){return e.day!=="core";}))
+          +(coreIncluded?corePickTotal():0),
                doneCount);
   var before=awardState(workoutHistory).earned;
   var replaced=replacedEntries.length>0;
