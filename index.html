@@ -69,6 +69,7 @@
     --text:#1c2420; --muted:#46524a; --faint:#55645a; --body-soft:#33413a;
     --sage:#7d8c74; --sage-dark:#4e5f48; --sage-tint:#dde3d2; --sage-strong:#3f5238;
     --sage-btn:#4e5f48; --on-sage-btn:#f7f6f1; --on-accent:#f7f6f1;
+    --go:#147a4d; --on-go:#f7f6f1;
     --push:#a34a36; --pull:#2f6b62; --legs:#8f5f14; --core:#4e5f48; --extras:#6f6046;
     --gold:#8a6408; --gold-bright:#c9a227;
     --gold-border:rgba(154,116,20,.5); --gold-bg:rgba(217,182,74,.16);
@@ -94,6 +95,7 @@
     --text:#e8eae3; --muted:#c3ccbc; --faint:#a9b8a4; --body-soft:#d3dacb;
     --sage:#a9bfa1; --sage-dark:#bcd0b4; --sage-tint:#2c382d; --sage-strong:#bcd0b4;
     --sage-btn:#a9bfa1; --on-sage-btn:#141a16; --on-accent:#141a16;
+    --go:#35c47c; --on-go:#141a16;
     --push:#e59a7e; --pull:#74bca9; --legs:#e0b15c; --core:#aec7a2; --extras:#cbb287;
     --gold:#e3c15e; --gold-bright:#d9b84a;
     --gold-border:rgba(217,184,74,.5); --gold-bg:rgba(217,184,74,.13);
@@ -263,8 +265,15 @@
     font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; transition:all .2s; }
-  .finish-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00; border-color:transparent;
-    box-shadow:0 10px 30px rgba(154,116,20,.30); animation:finishPulse 1.6s ease-in-out infinite; }
+  .finish-btn.ready,.complete-bar-btn.ready,.session-complete-btn.ready{
+    background:var(--complete-day,var(--sage-btn)); color:var(--on-accent); border-color:transparent;
+    box-shadow:0 10px 30px rgba(var(--shadow-rgb),.28); }
+  .finish-btn.ready{ animation:finishPulse 1.6s ease-in-out infinite; }
+  [data-day="push"].ready{ --complete-day:var(--push); }
+  [data-day="pull"].ready{ --complete-day:var(--pull); }
+  [data-day="legs"].ready{ --complete-day:var(--legs); }
+  [data-day="core"].ready{ --complete-day:var(--core); }
+  [data-day="pulllegs"].ready{ --complete-day:linear-gradient(120deg,var(--pull),var(--legs)); }
   .finish-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); animation:none; box-shadow:none; }
   .finish-btn:disabled{ cursor:default; }
   .finish-btn.ready:disabled{ opacity:.55; animation:none; }
@@ -294,8 +303,8 @@
     font-size:17px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:13px 18px; }
-  .complete-bar-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
-    border-color:transparent; box-shadow:0 10px 30px rgba(154,116,20,.30); }
+  .complete-bar-btn.go{ background:var(--go); color:var(--on-go); border-color:transparent;
+    box-shadow:0 10px 30px rgba(20,122,77,.30); }
   .complete-bar-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); }
   .complete-bar-btn:disabled{ cursor:default; opacity:.75; }
   .complete-card{ text-align:left; }
@@ -308,15 +317,18 @@
   .skipped-list li .skip-x{ color:var(--push); font-weight:900; flex:0 0 auto; }
   .complete-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
   .complete-actions .btn{ min-height:54px; padding:12px 24px; font-size:15.5px; }
-  .complete-actions .btn.gold{ background:linear-gradient(90deg,#dcbc55,#c08a2d);
-    border-color:transparent; color:#2a1e00; font-weight:900; flex:1 1 auto; justify-content:center; }
+  .complete-actions .btn.day-complete{ background:var(--complete-day,var(--sage-btn));
+    border-color:transparent; color:var(--on-accent); font-weight:900; flex:1 1 auto; justify-content:center; }
+  .complete-actions .btn.day-complete[data-day="push"]{ --complete-day:var(--push); }
+  .complete-actions .btn.day-complete[data-day="pull"]{ --complete-day:var(--pull); }
+  .complete-actions .btn.day-complete[data-day="legs"]{ --complete-day:var(--legs); }
+  .complete-actions .btn.day-complete[data-day="core"]{ --complete-day:var(--core); }
+  .complete-actions .btn.day-complete[data-day="pulllegs"]{ --complete-day:linear-gradient(120deg,var(--pull),var(--legs)); }
   .start-btn{ width:100%; margin-top:18px; border:0; border-radius:16px; min-height:62px;
     font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
-    background:var(--sage-btn); color:var(--on-sage-btn);
+    background:var(--go); color:var(--on-go);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px;
-    box-shadow:0 12px 28px rgba(var(--shadow-rgb),.18); }
-  .start-btn.resume{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
-    box-shadow:0 10px 30px rgba(154,116,20,.30); }
+    box-shadow:0 12px 28px rgba(20,122,77,.28); }
   .start-btn[hidden]{ display:none; }
   .start-btn + .finish-btn{ margin-top:10px; }
   /* ---------- dedicated workout session page ---------- */
@@ -370,8 +382,7 @@
     font-size:18px; font-weight:900; text-transform:uppercase; letter-spacing:.01em;
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; }
-  .session-complete-btn.ready{ background:linear-gradient(90deg,#dcbc55,#c08a2d); color:#2a1e00;
-    border-color:transparent; box-shadow:0 10px 30px rgba(154,116,20,.30); }
+  
   .session-complete-btn:disabled{ cursor:default; opacity:.75; }
   .session-discard{ display:block; margin:10px auto 0; background:none; border:0;
     color:var(--push); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
@@ -2581,7 +2592,7 @@
     <p class="cel-sub" id="completeSub"></p>
     <ul class="skipped-list" id="completeSkipped"></ul>
     <div class="complete-actions">
-      <button class="btn gold" id="completeConfirm" type="button">Complete workout</button>
+      <button class="btn day-complete" id="completeConfirm" type="button">Complete workout</button>
       <button class="btn" id="completeKeepGoing" type="button">Keep going</button>
     </div>
   </div>
@@ -2902,7 +2913,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v86";
+    p.app_version="v87";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6365,14 +6376,15 @@ function renderCompleteBar(p,completed,s){
   var bar=document.getElementById("completeBar");
   var btn=document.getElementById("completeBarBtn");
   var hint=document.getElementById("completeBarHint");
-  btn.classList.remove("ready","credited");
+  btn.classList.remove("ready","credited","go");
+  btn.dataset.day=state.session;
   btn.disabled=false;
   if(workoutMismatch()){
     hint.hidden=false;
     hint.textContent=workoutDayLabel(state.workout.day,state.workout.core)+
       " workout in progress";
     btn.innerHTML=icon("zap",20)+" Resume workout";
-    btn.classList.add("ready");
+    btn.classList.add("go");
   } else if(state.editing){
     hint.hidden=false;
     hint.textContent="Editing today's "+sessionLabel()+", saving updates it, no double-counting";
@@ -6767,6 +6779,7 @@ function renderToday(){
   var undoBtn=document.getElementById("undoTodayBtn");
   var cancelBtn=document.getElementById("cancelEditBtn");
   btn.classList.remove("ready","credited");
+  btn.dataset.day=state.session;
   btn.disabled=false; btn.hidden=false;
   actions.hidden=true; editBtn.hidden=true; undoBtn.hidden=true; cancelBtn.hidden=true;
   var startBtn=document.getElementById("startBtn");
@@ -7625,6 +7638,7 @@ function syncSessionUI(){
   refreshSetsChips("session");
   var btn=document.getElementById("sessionCompleteBtn");
   var hint=document.getElementById("sessionFootHint");
+  btn.dataset.day=state.session;
   btn.classList.toggle("ready",p.mainDone>0);
   btn.disabled=p.mainDone===0;
   btn.innerHTML=icon(state.editing?"check":"trophy",20)+" "+
@@ -7725,6 +7739,7 @@ function requestCompleteWorkout(){
       (ex.day==="core"&&state.session!=="core"?" (core finisher)":"")));
     list.appendChild(li);
   });
+  document.getElementById("completeConfirm").dataset.day=state.session;
   document.getElementById("completeConfirm").textContent=
     state.editing?"Save changes":"Complete workout";
   completeSheet.classList.add("open");

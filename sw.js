@@ -1,4 +1,4 @@
-const CACHE = "six-split-v86";
+const CACHE = "six-split-v87";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -64,4 +64,4 @@ self.addEventListener("fetch", (e) => {
 });
 /* v84 fix training level load order */
 
-/* v86 core finisher counts in headline totals */
+/* v87 emerald go, complete day color */
