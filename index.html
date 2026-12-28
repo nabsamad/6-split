@@ -2893,7 +2893,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v83";
+    p.app_version="v84";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5356,6 +5356,45 @@ function el(tag,cls,text){ var n=document.createElement(tag); if(cls)n.className
 function checkSvg(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>'; }
 function copySvg(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'; }
 
+/* Training level: Experienced is the current full plan, unchanged.
+   Some experience and Beginner keep the same split with fewer
+   exercises and sets (mock approved Dec 28). Level lives in the
+   onboarding record; unset or skipped stays Experienced so existing
+   users never get a surprise smaller workout. */
+function trainingLevel(){
+  var ob=storeGet("six.v1.onboarding",null);
+  return ob&&(ob.experience==="new"||ob.experience==="mid")?ob.experience:"exp";
+}
+var LEVEL_PLANS={
+ push:{
+  new:[[0,"3 \u00d7 8\u201312","Push-Up"],[1,"3 \u00d7 8\u201312","Machine / Dumbbell Bench Press"],[2,null,"Seated Shoulder Press"],[5,"3 \u00d7 12\u201315"],[3],[6]],
+  mid:[[0,"3 \u00d7 12\u201315"],[1],[4],[2],[5],[3],[7],[6]]
+ },
+ pull:{
+  new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18],[11]],
+  mid:[[15],[14,null,null,"Assisted or full pull-up, clean reps"],[12],[13],[43],[54],[17],[16],[20],[8],[18],[21],[19]]
+ },
+ legs:{
+  new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[29],[27],[31],[32,"3 \u00d7 10\u201315"]],
+  mid:[[22],[30],[23],[24],[28],[29],[27],[31],[25],[32,"3 \u00d7 10\u201315"]]
+ }
+};
+function applyTrainingLevel(list,day){
+  var plan=(typeof LEVEL_PLANS!=="undefined"&&LEVEL_PLANS[day])?LEVEL_PLANS[day][trainingLevel()]:null;
+  if(!plan) return list;
+  var byId={}; list.forEach(function(e){ byId[e.id]=e; });
+  var out=[];
+  plan.forEach(function(row){
+    var base=byId[row[0]]; if(!base) return;
+    var ex=Object.assign({},base);
+    if(row[1]) ex.sets=row[1];
+    if(row[2]) ex.name=row[2];
+    if(row[3]) ex.option=row[3];
+    delete ex._plan;
+    out.push(ex);
+  });
+  return out;
+}
 var daysRoot=document.getElementById("days");
 function buildExerciseCard(ex,dayKey,altItems){
   /* Option A browse row: name, muscle, sets, eye icon only. Browsing
@@ -5841,45 +5880,6 @@ function resetPersonalOrder(day){
   storeSet(PERSONAL_ORDER_KEY,all);
 }
 
-/* Training level: Experienced is the current full plan, unchanged.
-   Some experience and Beginner keep the same split with fewer
-   exercises and sets (mock approved Dec 28). Level lives in the
-   onboarding record; unset or skipped stays Experienced so existing
-   users never get a surprise smaller workout. */
-function trainingLevel(){
-  var ob=storeGet("six.v1.onboarding",null);
-  return ob&&(ob.experience==="new"||ob.experience==="mid")?ob.experience:"exp";
-}
-var LEVEL_PLANS={
- push:{
-  new:[[0,"3 \u00d7 8\u201312","Push-Up"],[1,"3 \u00d7 8\u201312","Machine / Dumbbell Bench Press"],[2,null,"Seated Shoulder Press"],[5,"3 \u00d7 12\u201315"],[3],[6]],
-  mid:[[0,"3 \u00d7 12\u201315"],[1],[4],[2],[5],[3],[7],[6]]
- },
- pull:{
-  new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18],[11]],
-  mid:[[15],[14,null,null,"Assisted or full pull-up, clean reps"],[12],[13],[43],[54],[17],[16],[20],[8],[18],[21],[19]]
- },
- legs:{
-  new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[29],[27],[31],[32,"3 \u00d7 10\u201315"]],
-  mid:[[22],[30],[23],[24],[28],[29],[27],[31],[25],[32,"3 \u00d7 10\u201315"]]
- }
-};
-function applyTrainingLevel(list,day){
-  var plan=LEVEL_PLANS[day]&&LEVEL_PLANS[day][trainingLevel()];
-  if(!plan) return list;
-  var byId={}; list.forEach(function(e){ byId[e.id]=e; });
-  var out=[];
-  plan.forEach(function(row){
-    var base=byId[row[0]]; if(!base) return;
-    var ex=Object.assign({},base);
-    if(row[1]) ex.sets=row[1];
-    if(row[2]) ex.name=row[2];
-    if(row[3]) ex.option=row[3];
-    delete ex._plan;
-    out.push(ex);
-  });
-  return out;
-}
 function orderedDayList(day,todayKeys){
   var list=day==="pulllegs" ? comboExercises()
     : applyTrainingLevel(EXERCISES.filter(function(e){ return e.day===day; }),day);
