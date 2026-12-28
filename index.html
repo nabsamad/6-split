@@ -1859,6 +1859,9 @@
     font-size:15px; font-weight:800; color:var(--muted); padding:10px 4px; }
   .sets-chip.adjusted{ background:transparent; }
   .drag-handle{ width:28px; }
+  /* alternate rows after the first carry no grip (the group moves as
+     one unit); keep a grip-width spacer so check + name align */
+  .drag-spacer{ flex:0 0 auto; width:28px; }
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
   .session-row-wrap:not(.is-checked) > .weight-row,
   .session-row-wrap:not(.is-checked) > .ham-variant-wrap{ display:none; }
@@ -2891,7 +2894,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v79";
+    p.app_version="v81";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -7377,6 +7380,10 @@ function sessionExerciseRow(ex,reorder,altItems){
   });
   syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
+  else if(reorder && reorder.spacer){
+    var spacer=el("span","drag-spacer");
+    spacer.setAttribute("aria-hidden","true"); row.appendChild(spacer);
+  }
   row.appendChild(toggle); row.appendChild(header);
   row.appendChild(setsChip(ex,"session",displayEx));
   var demo=el("button","session-demo-btn"); demo.type="button";
@@ -7424,7 +7431,7 @@ function sessionSection(dayKey,title,list){
     var cards=isTabAlt(first.alt)
       ? [sessionExerciseRow(selectedAltEx(unitData.items,state.done),{handle:handle},unitData.items)]
       : unitData.items.map(function(ex,i){
-          return sessionExerciseRow(ex,i===0?{handle:handle}:null);
+          return sessionExerciseRow(ex,i===0?{handle:handle}:{spacer:true});
         });
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
@@ -8388,6 +8395,10 @@ function loggerExerciseRow(ex,reorder,altItems){
   });
   syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
+  else if(reorder && reorder.spacer){
+    var spacer=el("span","drag-spacer");
+    spacer.setAttribute("aria-hidden","true"); row.appendChild(spacer);
+  }
   row.appendChild(toggle); row.appendChild(header);
   row.appendChild(setsChip(ex,"logger"));
   var eye=el("button","session-demo-btn"); eye.type="button";
@@ -8456,7 +8467,7 @@ function loggerExerciseSection(dayKey,title,list){
     var cards=isTabAlt(first.alt)
       ? [loggerExerciseRow(selectedAltEx(unitData.items,loggerState.selected),{handle:handle},unitData.items)]
       : unitData.items.map(function(ex,i){
-          return loggerExerciseRow(ex,i===0?{handle:handle}:null);
+          return loggerExerciseRow(ex,i===0?{handle:handle}:{spacer:true});
         });
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
