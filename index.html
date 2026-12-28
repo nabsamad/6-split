@@ -2872,7 +2872,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v74";
+    p.app_version="v75";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3237,8 +3237,8 @@ var EXERCISES = [
   cues:["Hang still first, kill any swing before you start.","Curl your pelvis up as your knees rise, tailbone tucking under. Do not just lift your legs.","Lower slowly without letting your body sway. Straight legs when knees get easy."]},
  {day:"core", id:59, name:"Mountain Climbers", alt:"core-reverse", option:"Alternate: pick one · no equipment · drive knees in fast, hips level", sets:"3 × 20–30 total", muscle:"Abs", equip:"Bodyweight", pattern:"mountainclimbers", hl:"core",
   cues:["Start in a high plank, straight arms, hands under your shoulders, body in one straight line.","Drive one knee toward your chest, then switch legs quickly like running in place.","Keep your hips level and low. Fast feet, quiet upper body, do not bounce."]},
- {day:"core", id:60, name:"V-Ups", alt:"core-reverse", option:"Alternate: pick one · no equipment · fold up, hands reach to feet", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"vups", hl:"core",
-  cues:["Lie on your back, arms extended overhead, legs straight.","Lift your torso and legs together, folding at the hips into a V shape, hands reaching toward your feet.","Lower back down slowly with control. Bend your knees slightly if your lower back arches."]},
+ {day:"core", id:60, name:"Seated Knee Tucks", alt:"core-reverse", option:"Alternate: pick one · no equipment · seated, knees tuck to chest", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"seatedkneetucks", hl:"core",
+  cues:["Sit on the floor, lean back slightly, hands planted behind you for support, chest lifted.","Start with your legs extended in front of you, feet hovering off the floor.","Pull both knees in toward your chest, then extend your legs back out with control. Feet stay off the floor."]},
  {day:"core", id:37, name:"Cable Woodchopper", alt:"core-rotation", option:"Alternate: pick one · rotation, both sides · or bicycle crunch", sets:"3 × 10–15 / side", muscle:"Obliques", equip:"Cable", pattern:"woodchopper", hl:"obliques",
   cues:["Set up in a staggered stance, one foot forward and one foot back. Rotate through your ribcage, hips and shoulders turning together.","Arms stay long, your trunk does the work.","Control the cable back; do not let it yank you. Do both sides."]},
  {day:"core", id:58, name:"Bicycle Crunch", alt:"core-rotation", option:"Alternate: pick one · no equipment · slow, both sides · or woodchopper", sets:"3 × 10–15 / side", muscle:"Obliques", equip:"Bodyweight", pattern:"bicyclecrunch", hl:"obliques",
@@ -3385,7 +3385,7 @@ var CUSTOM_TEMPLATES=[
  ["Core",[["cablecrunch","Cable crunch"],["weightedcrunch","Weighted crunch"],
    ["floorcrunch","Floor crunch"],["reversecrunch","Reverse crunch"],
    ["hangingraise","Hanging knee raise"],["mountainclimbers","Mountain climbers"],
-   ["vups","V-ups"],["woodchopper","Woodchopper"],
+   ["seatedkneetucks","Seated knee tucks"],["woodchopper","Woodchopper"],
    ["bicyclecrunch","Bicycle crunch"],["plank","Plank"],["deadbug","Dead bug"],
    ["twist","Russian twist"]]]
 ];
@@ -3603,7 +3603,7 @@ function crossVariantControl(variant,onChange,note){
  return wrap;
 }
 
-/* Core variants (v74): ONLY the three Core finisher slots are ONE
+/* Core variants (v75): ONLY the three Core finisher slots are ONE
    slot with tabs inside the card, like Cable Crossover, so nobody
    reads them as all to do. Pull, Legs and Flex Combo alternates
    stay separate listed exercises, as before v71: they overlap but
@@ -3611,7 +3611,7 @@ function crossVariantControl(variant,onChange,note){
 var ALT_LABELS={13:"Lat",43:"Straight-Arm",54:"Single-Arm",
  17:"T-Bar",16:"Barbell / Dumbbell",21:"Incline",19:"Hammer",
  28:"Leg Press",29:"Hack / Sumo",34:"Cable",55:"Weighted",56:"Floor",
- 57:"Reverse",35:"Hanging",59:"Mountain Climbers",60:"V-Ups",37:"Woodchopper",58:"Bicycle"};
+ 57:"Reverse",35:"Hanging",59:"Mountain Climbers",60:"Seated Tucks",37:"Woodchopper",58:"Bicycle"};
 function isTabAlt(alt){ return !!alt && alt.indexOf("core-")===0; }
 function canonicalAlt(alt){
  if(!alt) return null;
@@ -3890,12 +3890,13 @@ var PATTERNS={
   ],
   a:P({head:[182,96],neck:[165,103],sh:[160,107],el:[160,132],wr:[160,155],hip:[106,114],knee:[72,128],ank:[40,142],toe:[30,150],knee2:[70,134],ank2:[38,148],toe2:[28,155]}),
   b:P({head:[182,96],neck:[165,103],sh:[160,107],el:[160,132],wr:[160,155],hip:[106,114],knee:[132,124],ank:[104,150],toe:[94,155],knee2:[70,134],ank2:[38,148],toe2:[28,155]})},
- /* V-ups (v74, Nabhila correction): lie flat, arms overhead,
-    legs straight. Torso and legs lift together, folding at the
-    hips into a V, hands reaching toward the feet. */
- vups:{props:["mat"],
-  a:P({head:[52,132],neck:[66,136],sh:[72,135],el:[50,140],wr:[28,144],sh2:[70,138],el2:[48,143],wr2:[26,147],hip:[120,138],knee:[162,140],ank:[202,142],toe:[213,140],knee2:[160,144],ank2:[200,146],toe2:[211,144]}),
-  b:P({head:[82,66],neck:[94,80],sh:[99,86],el:[122,74],wr:[146,62],sh2:[97,89],el2:[120,78],wr2:[144,66],hip:[118,136],knee:[150,98],ank:[180,62],toe:[190,54],knee2:[146,102],ank2:[176,68],toe2:[186,60]})},
+ /* Seated knee tucks (v75, Nabhila correction): seated on the
+    floor, leaning back with hands planted behind for support,
+    chest lifted. Legs extend in front with feet hovering, then
+    both knees pull in toward the chest. Seat stays down. */
+ seatedkneetucks:{props:["mat"],
+  a:P({head:[66,76],neck:[78,90],sh:[84,96],el:[72,124],wr:[64,152],sh2:[82,99],el2:[69,127],wr2:[60,154],hip:[108,138],knee:[152,130],ank:[194,124],toe:[206,120],knee2:[149,136],ank2:[190,131],toe2:[202,128]}),
+  b:P({head:[72,80],neck:[84,93],sh:[90,99],el:[76,125],wr:[66,152],sh2:[88,102],el2:[73,128],wr2:[62,154],hip:[108,138],knee:[130,102],ank:[146,132],toe:[158,134],knee2:[124,106],ank2:[140,137],toe2:[152,139]})},
  goodmorning:{props:["plateNeck"],a:mix(ST,{el:[134,82],wr:[127,60]}),
                  b:P({head:[156,58],neck:[139,65],sh:[134,69],el:[142,88],wr:[132,72],hip:[100,89],knee:[109,121],ank:[108,154]})}
 };
@@ -9389,7 +9390,7 @@ var SIX_ALIASES={
  "Reverse Crunch":["reverse crunch","reverse crunches"],
  "Bicycle Crunch":["bicycle crunch","bicycle crunches","bicycle kicks","bicycle kick"],
  "Mountain Climbers":["mountain climbers","mountain climber","mountain climbers exercise"],
- "V-Ups":["v ups","v-ups","v up","v-up","vups","jackknife sit ups","jackknife sit-ups"],
+ "Seated Knee Tucks":["seated knee tucks","seated knee tuck","seated knee pull ins","seated knee pull-ins","knee tucks","knee tuck"],
  "Hanging Knee Raise":["hanging knee raise","hanging knee raises","hanging leg raise","hanging leg raises","knee raise","knee raises","leg raise","leg raises"],
  "Plank":["plank","planks"],
  "Cable Woodchopper":["cable woodchopper","cable woodchoppers","woodchopper","woodchoppers","wood chopper"],
@@ -11461,7 +11462,7 @@ function suggestCustomTemplate(name,muscle,equip){
     [/bench|chest press|floor press/,"bench"],
     [/press/,(muscle==="Shoulders"||/delt/.test(muscle||""))?"overhead":"bench"],
     [/mountain climber/,"mountainclimbers"],
-    [/v[- ]?ups?\b|jackknife/,"vups"],
+    [/seated knee|knee tucks?/,"seatedkneetucks"],
     [/crunch/,"cablecrunch"],
     [/knee raise|leg raise|toes to bar/,"hangingraise"],
     [/plank/,"plank"],[/woodchopper|\bchop\b/,"woodchopper"],
