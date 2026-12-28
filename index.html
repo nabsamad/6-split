@@ -1861,6 +1861,14 @@
   .drag-handle{ width:28px; }
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
   .session-row-wrap:not(.is-checked) > .weight-row{ display:none; }
+  .session-row-wrap.is-collapsed > .weight-row,
+  .session-row-wrap.is-collapsed > .ham-variant-wrap{ display:none; }
+  .ex-check-btn{ flex:0 0 auto; min-width:44px; justify-content:center; }
+  .ex-header-btn{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px;
+    background:none; border:0; padding:4px 2px; text-align:left; min-height:52px; cursor:pointer; }
+  .ex-collapse-chev{ flex:0 0 auto; color:var(--muted); font-size:18px; line-height:1;
+    transition:transform .15s; }
+  .session-row-wrap.is-collapsed .ex-collapse-chev{ transform:rotate(-90deg); }
   .parse-row.is-off .weight-row{ display:none; }
   .weight-row{ border-top:0; margin-top:2px; padding:4px 0 2px 72px; gap:8px 14px; }
   .parse-row .weight-row{ padding-left:42px; }
@@ -2882,7 +2890,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v78";
+    p.app_version="v79";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -7298,6 +7306,9 @@ function customEditButton(ex,context){
   });
   return btn;
 }
+var collapsedExMenus={};
+function exMenuCollapsed(key){ return !!collapsedExMenus[key]; }
+function setExMenuCollapsed(key,on){ if(on) collapsedExMenus[key]=1; else delete collapsedExMenus[key]; }
 function sessionExerciseRow(ex,reorder,altItems){
   var wrap=el("div","session-row-wrap");
   var row=el("div","logger-ex");
@@ -7327,7 +7338,10 @@ function sessionExerciseRow(ex,reorder,altItems){
     (displayEx.custom?" · Custom":"")));
   if(swapLabel) text.appendChild(el("span","swap-line",
     "Swap today for "+ex.name+" · counts as this rung"));
-  toggle.appendChild(check); toggle.appendChild(text);
+  toggle.appendChild(check); toggle.classList.add("ex-check-btn");
+  var header=el("button","ex-header-btn"); header.type="button";
+  header.appendChild(text);
+  header.appendChild(el("span","ex-collapse-chev","\u2304"));
   toggle.addEventListener("click",function(){
     if(isExtra){
       if(state.extrasDone.has(ex.id)){ state.extrasDone.delete(ex.id); playSound("uncheck"); }
@@ -7339,8 +7353,30 @@ function sessionExerciseRow(ex,reorder,altItems){
   });
   toggle.setAttribute("aria-label",
     (checked?"Mark not done: ":"Mark as done: ")+(swapLabel||displayEx.name));
+  var menuKey="session:"+ex.id;
+  if(exMenuCollapsed(menuKey)) wrap.classList.add("is-collapsed");
+  function syncHeader(){
+    var nowChecked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
+    var collapsed=exMenuCollapsed(menuKey);
+    header.setAttribute("aria-expanded",nowChecked&&!collapsed?"true":"false");
+    header.setAttribute("aria-label",!nowChecked
+      ? "Mark as done and show sets: "+(swapLabel||displayEx.name)
+      : (collapsed?"Show sets for ":"Hide sets for ")+(swapLabel||displayEx.name));
+  }
+  header.addEventListener("click",function(){
+    var nowChecked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
+    if(!nowChecked){
+      setExMenuCollapsed(menuKey,false); wrap.classList.remove("is-collapsed");
+      toggle.click(); syncHeader(); return;
+    }
+    var collapsed=!exMenuCollapsed(menuKey);
+    setExMenuCollapsed(menuKey,collapsed);
+    wrap.classList.toggle("is-collapsed",collapsed);
+    playSound("click"); syncHeader();
+  });
+  syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
-  row.appendChild(toggle);
+  row.appendChild(toggle); row.appendChild(header);
   row.appendChild(setsChip(ex,"session",displayEx));
   var demo=el("button","session-demo-btn"); demo.type="button";
   demo.setAttribute("aria-label",displayEx.custom
@@ -7471,7 +7507,7 @@ function syncSessionUI(){
   }
   document.getElementById("sessionSub").textContent=
     p.done+" of "+p.total+" checked. Partial counts, no timer. "+
-    "Check rows, tap sets to adjust, drag the grip to reorder."+
+    "Check rows, tap a name to hide or show sets, drag the grip to reorder."+
     (p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s")+".":"")+
     (state.editing?" Saving updates today's entry, no double-counting.":"");
   document.getElementById("sessionFill").style.width=
@@ -8306,7 +8342,10 @@ function loggerExerciseRow(ex,reorder,altItems){
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",displayEx.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
-  toggle.appendChild(check); toggle.appendChild(text);
+  toggle.appendChild(check); toggle.classList.add("ex-check-btn");
+  var header=el("button","ex-header-btn"); header.type="button";
+  header.appendChild(text);
+  header.appendChild(el("span","ex-collapse-chev","\u2304"));
   toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
       loggerState.selected.delete(ex.id); playSound("uncheck");
@@ -8322,8 +8361,29 @@ function loggerExerciseRow(ex,reorder,altItems){
     loggerState.removeArmed=false;
     updateLoggerSummary();
   });
+  var menuKey="logger:"+ex.id;
+  if(exMenuCollapsed(menuKey)) wrap.classList.add("is-collapsed");
+  function syncHeader(){
+    var now=loggerState.selected.has(ex.id);
+    var collapsed=exMenuCollapsed(menuKey);
+    header.setAttribute("aria-expanded",now&&!collapsed?"true":"false");
+    header.setAttribute("aria-label",!now
+      ? "Mark as completed and show sets: "+displayEx.name
+      : (collapsed?"Show sets for ":"Hide sets for ")+displayEx.name);
+  }
+  header.addEventListener("click",function(){
+    if(!loggerState.selected.has(ex.id)){
+      setExMenuCollapsed(menuKey,false); wrap.classList.remove("is-collapsed");
+      toggle.click(); syncHeader(); return;
+    }
+    var collapsed=!exMenuCollapsed(menuKey);
+    setExMenuCollapsed(menuKey,collapsed);
+    wrap.classList.toggle("is-collapsed",collapsed);
+    playSound("click"); syncHeader();
+  });
+  syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
-  row.appendChild(toggle);
+  row.appendChild(toggle); row.appendChild(header);
   row.appendChild(setsChip(ex,"logger"));
   var eye=el("button","session-demo-btn"); eye.type="button";
   eye.setAttribute("aria-label",ex.custom
