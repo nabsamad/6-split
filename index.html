@@ -797,6 +797,22 @@
   .cel-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; }
   .cel-actions .btn{ min-height:52px; padding:12px 26px; font-size:15.5px; }
   .cel-actions .btn.gold{ background:linear-gradient(90deg,#dcbc55,#c08a2d); border-color:transparent; color:#2a1e00; font-weight:900; }
+
+  .cel-page[hidden]{display:none}
+  .cel-cycle{text-align:left}
+  .cel-cycle .cyc-top{display:flex;justify-content:space-between;font-weight:900}
+  .cel-cycle .cyc-top span{color:var(--muted);font-weight:600}
+  .cyc-kicker{margin:28px 0 6px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  .cyc-title{font-size:clamp(30px,7vw,42px);font-weight:900;line-height:1.05}
+  .cyc-day{font-size:clamp(38px,9vw,54px);font-weight:900;line-height:1.05}
+  .cyc-sub{color:var(--muted);font-size:16px;line-height:1.55;margin:14px 0 22px}
+  .cyc-rungs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;border:1px solid var(--line);border-radius:18px;padding:14px 8px;background:var(--cel-stat-bg)}
+  .cyc-rung{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+  .cyc-dot{width:38px;height:38px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:900;border:2px solid currentColor}
+  .cyc-rung.done .cyc-dot{color:#fff}
+  .cyc-primary{width:100%;min-height:58px;border:0;border-radius:16px;margin-top:22px;font:900 16px Archivo,sans-serif;color:#fff;cursor:pointer}
+  .cyc-secondary{width:100%;min-height:48px;border:0;background:none;color:var(--muted);font:700 15px Archivo,sans-serif;cursor:pointer}
+  .cel-next-arrow{margin-top:18px}
   .install-card .cel-kicker{ color:var(--sage-dark); }
   .install-card{ border-color:var(--line); }
   .install-card .btn.gold{ background:var(--sage-btn); color:var(--on-sage-btn); }
@@ -2366,6 +2382,7 @@
 
 <div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle">
   <div class="celebrate-card" id="celebrateCard">
+   <div class="cel-page" id="celPage1">
     <div class="trophy-wrap" aria-hidden="true">
       <svg class="trophy-svg" width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H4.2c0 2.8 1.4 4.3 3.3 4.6M17 5.5h2.8c0 2.8-1.4 4.3-3.3 4.6"/><path d="M12 14v3.5M8.5 21h7M12 17.5c-1.4 0-2 .8-2 3.5h4c0-2.7-.6-3.5-2-3.5z"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3L12 6.2z" fill="currentColor" stroke="none"/></svg>
     </div>
@@ -2379,6 +2396,19 @@
       <button class="btn gold" id="celTrophies" type="button">View trophy case</button>
       <button class="btn" id="celClose" type="button">Done</button>
     </div>
+    <button class="btn cel-next-arrow" id="celToCycle" type="button">See your cycle &#8594;</button>
+   </div>
+   <div class="cel-page cel-cycle" id="celPage2" hidden>
+    <div class="cyc-top">6/SPLIT <span>Your cycle</span></div>
+    <p class="cyc-kicker" id="cycKicker"></p>
+    <div class="cyc-title" id="cycTitle"></div>
+    <div class="cyc-day" id="cycDay"></div>
+    <p class="cyc-sub" id="cycSub"></p>
+    <div class="cyc-rungs" id="cycRungs"></div>
+    <button class="cyc-primary" id="cycPrimary" type="button"></button>
+    <button class="cyc-secondary" id="cycSecondary" type="button"></button>
+    <button class="cyc-secondary" id="cycBack" type="button">&#8592; Back</button>
+   </div>
   </div>
 </div>
 
@@ -2836,7 +2866,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v67";
+    p.app_version="v68";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -7537,6 +7567,47 @@ function renderTrophies(){
 
 /* ---------- celebrate ---------- */
 var celebrateEl=document.getElementById("celebrate");
+
+var CYCLE_SEQ=["push","legs","pull","legs","push","pull"];
+var celCycleState=null;
+function cyclePosition(entry){
+  var entries=rotationEntries(null,entry.date);
+  var pos=0, complete=false;
+  entries.forEach(function(h){ pos++; if(h.flexFrom||pos>=6){complete=(h===entries[entries.length-1]); pos=0;} else complete=false; });
+  var next=complete?"push":upNextAfterToday().day;
+  if(!complete && pos===0) pos=entries.length? ((entries.length-1)%6)+1 : 0;
+  return {done:complete?6:pos, complete:complete, next:next, nextRung:complete?1:Math.min(6,pos+1)};
+}
+function renderCyclePage(entry){
+  var c=cyclePosition(entry); celCycleState=c;
+  var dayKey=c.complete?"core":c.next;
+  var color=getComputedStyle(document.documentElement).getPropertyValue("--"+dayKey).trim()||"#4e5f48";
+  document.getElementById("cycKicker").textContent=c.complete?"After rung 6":"Mid-cycle";
+  document.getElementById("cycKicker").style.color=color;
+  document.getElementById("cycTitle").textContent=c.complete?"Cycle complete":"Rung "+c.nextRung+" of 6";
+  var dayEl=document.getElementById("cycDay");
+  dayEl.textContent=c.complete?"Rest suggested":DAYS[c.next].label; dayEl.style.color=color;
+  document.getElementById("cycSub").textContent=c.complete?"You finished all 6 rungs. Rest when you need it.":c.done+" rung"+(c.done===1?"":"s")+" done. "+DAYS[c.next].label+" is next.";
+  var box=document.getElementById("cycRungs"); box.innerHTML="";
+  CYCLE_SEQ.forEach(function(d,i){
+    var done=c.complete||i<c.done, cur=!c.complete&&i===c.done;
+    var r=el("div","cyc-rung"+(done?" done":""));
+    var dot=el("div","cyc-dot",done?"✓":String(i+1));
+    var col=getComputedStyle(document.documentElement).getPropertyValue("--"+(c.complete?"core":d)).trim();
+    dot.style.color=done?"#fff":col; if(done)dot.style.background=col; if(cur)dot.style.borderColor=col;
+    r.appendChild(dot); r.appendChild(el("div",null,DAYS[d].label)); box.appendChild(r);
+  });
+  var prim=document.getElementById("cycPrimary"), sec=document.getElementById("cycSecondary");
+  prim.textContent=c.complete?"Log rest day":"Start "+DAYS[c.next].label;
+  prim.style.background=color;
+  sec.textContent=c.complete?"Start Push anyway":"Log rest instead";
+}
+function showCyclePage(show){
+  document.getElementById("celPage1").hidden=show;
+  document.getElementById("celPage2").hidden=!show;
+  document.getElementById("celebrateCard").scrollTop=0;
+}
+
 function celebrate(entry,st,newAwards,isPast){
   if(overlay.classList.contains("open")) closeSheet();
   var s=st.stats;
@@ -7569,6 +7640,7 @@ function celebrate(entry,st,newAwards,isPast){
   document.getElementById("celNext").innerHTML=(na
     ? "Next award: <b>"+na.award.name+"</b>, "+na.progress+" of "+na.award.target+". Rest tomorrow if you need it; one rest day never breaks the streak."
     : "Every award in the case is earned. Keep the chain alive.")+upNextText;
+  renderCyclePage(entry); showCyclePage(false);
   celebrateEl.classList.add("open");
   document.body.style.overflow="hidden";
   /* always reached from a tap (finish / final check-off / log confirm),
@@ -7582,6 +7654,24 @@ function closeCelebrate(){
   document.body.style.overflow="";
   document.querySelectorAll(".confetti").forEach(function(c){ c.remove(); });
 }
+
+document.getElementById("celToCycle").addEventListener("click",function(){showCyclePage(true);});
+document.getElementById("cycBack").addEventListener("click",function(){showCyclePage(false);});
+function planRest(){ storeSet("six.v1.restPlanned",todayKey()); closeCelebrate(); toast("Rest planned. Your place is kept, "+DAYS[celCycleState.next].label+" waits."); }
+document.getElementById("cycPrimary").addEventListener("click",function(){
+  if(celCycleState.complete){planRest();return;}
+  closeCelebrate(); chooseToday(celCycleState.next,true); toast(DAYS[celCycleState.next].label+" is your next rung whenever you are ready.");
+});
+document.getElementById("cycSecondary").addEventListener("click",function(){
+  if(celCycleState.complete){closeCelebrate();chooseToday("push",true);toast("Push opens the next cycle whenever you are ready.");return;}
+  planRest();
+});
+var celTouchX=null;
+celebrateEl.addEventListener("touchstart",function(e){celTouchX=e.changedTouches[0].clientX;},{passive:true});
+celebrateEl.addEventListener("touchend",function(e){ if(celTouchX==null)return; var dx=e.changedTouches[0].clientX-celTouchX; celTouchX=null;
+  if(dx<-50 && !document.getElementById("celPage1").hidden) showCyclePage(true);
+  if(dx>50 && !document.getElementById("celPage2").hidden) showCyclePage(false);
+},{passive:true});
 document.getElementById("celClose").addEventListener("click",closeCelebrate);
 document.getElementById("celTrophies").addEventListener("click",function(){
   closeCelebrate();
