@@ -1930,6 +1930,10 @@
   .ham-variant-note{ color:var(--muted); font-size:13px; line-height:1.45; margin:8px 2px 0; }
   .cross-variant{ grid-template-columns:1.25fr .7fr 1.25fr; }
   .cross-variant button{ font-size:13.5px; line-height:1.15; padding:4px 2px; }
+  .alt-variant{ grid-template-columns:repeat(3,1fr); }
+  .alt-variant button{ font-size:13.5px; line-height:1.15; padding:4px 2px; }
+  .card.train-row{ flex-wrap:wrap; }
+  .card.train-row .ham-variant-wrap{ flex:1 1 100%; padding:0 0 10px; }
   .demo-ex-eye{ flex:0 0 auto; color:var(--muted); display:grid; place-items:center;
     width:44px; height:44px; }
 
@@ -2868,7 +2872,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v70";
+    p.app_version="v71";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -3277,7 +3281,7 @@ function comboExercises(){
     ex.day="pulllegs"; ex.sets=t.sets;
     if(t.alt) ex.alt=t.alt; else delete ex.alt;
     delete ex._plan;
-    ex.option="Flex Combo (Pull + Legs) · shorter dose"+(t.alt?" · alternate, pick one":"");
+    ex.option="Flex Combo (Pull + Legs) · shorter dose";
     return ex;
   });
 }
@@ -3592,6 +3596,98 @@ function crossVariantControl(variant,onChange,note){
  wrap.appendChild(seg);
  if(note) wrap.appendChild(el("p","ham-variant-note",note));
  return wrap;
+}
+
+/* Alternate variants (v71): every pick-one group is ONE slot with
+   tabs inside the card, like Cable Crossover. Variants are never
+   listed as separate workout rows, so nobody reads them as all
+   to do. Groups: Pull vertical/row/curl, Legs press, Core crunch/
+   reverse/rotation, and the Flex Combo versions of the Pull groups. */
+var ALT_LABELS={13:"Lat",43:"Straight-Arm",54:"Single-Arm",
+ 17:"T-Bar",16:"Barbell / Dumbbell",21:"Incline",19:"Hammer",
+ 28:"Leg Press",29:"Hack / Sumo",34:"Cable",55:"Weighted",56:"Floor",
+ 57:"Reverse",35:"Hanging",37:"Woodchopper",58:"Bicycle"};
+function canonicalAlt(alt){
+ if(!alt) return null;
+ return alt.replace(/^combo-/,"pull-");
+}
+function altPrefs(){
+ var v=storeGet("six.v1.altVariantPrefs",{});
+ return (v&&typeof v==="object")?v:{};
+}
+function setAltPref(alt,id){
+ var prefs=altPrefs(); prefs[canonicalAlt(alt)]=+id;
+ storeSet("six.v1.altVariantPrefs",prefs);
+}
+function altItemsFor(ex,list){
+ if(!ex||!ex.alt) return [ex];
+ var pool=list&&list.length?list:EXERCISES;
+ var items=pool.filter(function(e){
+   return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt)&&e.day===ex.day;
+ });
+ if(items.length<2)
+   items=EXERCISES.filter(function(e){
+     return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
+   });
+ return items.length?items:[ex];
+}
+function selectedAltEx(items,preferredSet){
+ if(!items||!items.length) return null;
+ if(preferredSet){
+   for(var i=0;i<items.length;i++)
+     if(preferredSet.has&&preferredSet.has(items[i].id)) return items[i];
+ }
+ var pref=altPrefs()[canonicalAlt(items[0].alt)];
+ for(var j=0;j<items.length;j++) if(items[j].id===+pref) return items[j];
+ return items[0];
+}
+function cleanAltOption(ex){
+ if(!ex||!ex.alt||!ex.option) return ex?ex.option:"";
+ return ex.option.replace(/^Alternate: pick one · /,"")
+   .replace(/ · alternate, pick one$/,"")
+   .replace(/ · or [^.]+$/,"");
+}
+function altVariantControl(items,selectedId,onChange,note){
+ var wrap=el("div","ham-variant-wrap"),
+     seg=el("div","ham-variant alt-variant");
+ seg.style.gridTemplateColumns="repeat("+items.length+",1fr)";
+ seg.setAttribute("role","group");
+ seg.setAttribute("aria-label","Pick one variant for this slot");
+ items.forEach(function(item){
+   var b=el("button",null,ALT_LABELS[item.id]||item.name);
+   b.type="button"; b.dataset.altVariant=item.id;
+   b.setAttribute("aria-pressed",item.id===selectedId?"true":"false");
+   b.addEventListener("click",function(ev){
+     ev.stopPropagation(); playSound("click"); onChange(item);
+   });
+   seg.appendChild(b);
+ });
+ wrap.appendChild(seg);
+ if(note) wrap.appendChild(el("p","ham-variant-note",note));
+ return wrap;
+}
+function transferAltState(items,newId,doneSet,setLogs,adjustments){
+ var wasDone=items.some(function(e){return doneSet.has(e.id);});
+ var oldLog=null,oldAdj=null;
+ items.forEach(function(e){
+   if(e.id!==newId){
+     if(!oldLog&&setLogs[e.id]) oldLog=setLogs[e.id];
+     if(!oldAdj&&adjustments[e.id]) oldAdj=adjustments[e.id];
+     doneSet.delete(e.id);
+   }
+ });
+ if(wasDone) doneSet.add(newId);
+ if(oldLog&&!setLogs[newId]){
+   /* checked sets and reps carry over; weight does not, it belongs
+      to the variant it was lifted on */
+   setLogs[newId]=JSON.parse(JSON.stringify(oldLog));
+   (setLogs[newId].sets||setLogs[newId]||[]).forEach(function(r){
+     if(r&&typeof r==="object"){
+       delete r.weight; delete r.weightUnit; delete r.weightFormula;
+     }
+   });
+ }
+ if(oldAdj&&!adjustments[newId]) adjustments[newId]=oldAdj;
 }
 function saveCustomStore(){
   customStore.items=CUSTOM_EXERCISES;
@@ -5205,7 +5301,7 @@ function checkSvg(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fil
 function copySvg(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'; }
 
 var daysRoot=document.getElementById("days");
-function buildExerciseCard(ex,dayKey){
+function buildExerciseCard(ex,dayKey,altItems){
   /* Option A browse row: name, muscle, sets, eye icon only. Browsing
      is not logging, so no check circle here. Tap the row or the eye
      for the animated demo, form cues and detail. */
@@ -5218,11 +5314,10 @@ function buildExerciseCard(ex,dayKey){
   text.appendChild(el("span","train-row-name",displayEx.name));
   text.appendChild(el("span","train-row-meta",
     ex.muscle+" · "+ex.equip+
-    (ex.alt?" · Alternate, pick one":"")+
     (ex.custom?" · Custom":"")+
     (ex.added?" · Added":"")+
     (ex.extra?" · Extra, optional":"")));
-  if(displayEx.option) text.appendChild(el("span","train-row-option",displayEx.option));
+  var optText=cleanAltOption(displayEx); if(optText) text.appendChild(el("span","train-row-option",optText));
   main.appendChild(text);
   main.appendChild(el("span","train-row-sets",ex.sets));
   main.addEventListener("click",function(){
@@ -5251,11 +5346,15 @@ function buildExerciseCard(ex,dayKey){
   });
   card.appendChild(eye);
   if(ex.custom) card.appendChild(customEditButton(ex,"train"));
+  if(altItems&&altItems.length>1)
+    card.appendChild(altVariantControl(altItems,ex.id,function(item){
+      setAltPref(ex.alt,item.id); renderTrainDays(); applyFilters();
+    },"One slot. Pick one variant."));
   /* keep the canvases registry shape: filtering and progress read
      ex + card from it. The row itself carries no canvas, the detail
      sheet owns the animation. */
   var canvas=document.createElement("canvas"); canvas.width=480; canvas.height=360;
-  canvases.push({canvas:canvas,ctx:canvas.getContext("2d"),ex:ex,visible:false,scale:2,card:card});
+  canvases.push({canvas:canvas,ctx:canvas.getContext("2d"),ex:ex,altItems:altItems||[ex],visible:false,scale:2,card:card});
   return card;
 }
 function renderTrainDays(){
@@ -5309,8 +5408,9 @@ function renderTrainDays(){
     var trainList=dayKey==="extras"
       ? ALL_EXERCISES.filter(function(e){return e.day===dayKey;})
       : orderedDayList(dayKey,null);
-    trainList.forEach(function(ex){
-      grid.appendChild(buildExerciseCard(ex,dayKey));
+    orderUnits(trainList).forEach(function(unitData){
+      var chosen=selectedAltEx(unitData.items);
+      grid.appendChild(buildExerciseCard(chosen,dayKey,unitData.items));
     });
     section.appendChild(grid);
     daysRoot.appendChild(section);
@@ -5355,7 +5455,9 @@ function applyFilters(){
     var section=document.getElementById("day-"+dayKey), shown=0;
     canvases.forEach(function(c){
       if(c.ex.day!==dayKey) return;
-      var show=matches(c.ex);
+      var show=matches(c.ex)||(c.altItems||[]).some(function(m){
+        return matches(Object.assign({},m,{day:dayKey}));
+      });
       if(dayKey==="pulllegs" && state.day==="all" && !state.query && !state.muscle)
         show=false; /* combo lives under its own tab, All stays the plan */
       c.card.style.display=show?"":"none";
@@ -7146,7 +7248,7 @@ function customEditButton(ex,context){
   });
   return btn;
 }
-function sessionExerciseRow(ex,reorder){
+function sessionExerciseRow(ex,reorder,altItems){
   var wrap=el("div","session-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.sessionExId=ex.id;
@@ -7171,7 +7273,6 @@ function sessionExerciseRow(ex,reorder){
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||displayEx.name));
   text.appendChild(el("span","ex-meta",displayEx.muscle+
-    (displayEx.alt?" · Alternate, pick one":"")+
     (displayEx.custom?" · Custom":"")));
   if(swapLabel) text.appendChild(el("span","swap-line",
     "Swap today for "+ex.name+" · counts as this rung"));
@@ -7207,6 +7308,13 @@ function sessionExerciseRow(ex,reorder){
   if(ex.id===3 && !swapLabel) wrap.appendChild(crossVariantControl(state.crossVariant,function(v){
     state.crossVariant=v; setCrossVariantPref(v); saveSession(); renderSessionList(); syncSessionUI();
   },"One slot. Switching keeps your checked sets. Weight is saved separately for each pulley height."));
+  if(altItems&&altItems.length>1&&!swapLabel)
+    wrap.appendChild(altVariantControl(altItems,ex.id,function(item){
+      setAltPref(ex.alt,item.id);
+      transferAltState(altItems,item.id,state.done,state.setLogs,state.adjustments);
+      saveSession(); renderSessionList(); syncSessionUI();
+      renderTrainDays(); applyFilters();
+    },"One slot. Pick one variant. Switching keeps your checked sets. Weight is saved separately for each variant."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex));
   return wrap;
 }
@@ -7225,9 +7333,8 @@ function sessionSection(dayKey,title,list){
     var handle=makeDragHandle(unitData.items.length>1
       ? unitData.items.map(function(e){return e.name;}).join(" or ")
       : first.name);
-    var cards=unitData.items.map(function(ex,i){
-      return sessionExerciseRow(ex,i===0?{handle:handle}:null);
-    });
+    var chosen=selectedAltEx(unitData.items,state.done);
+    var cards=[sessionExerciseRow(chosen,{handle:handle},unitData.items)];
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
     attachReorder(unit,handle,rows,function(keys){
@@ -7260,7 +7367,17 @@ function renderSessionList(){
     globalCandidates:function(){ return ALL_EXERCISES; },
     isSelected:function(ex){ return state.extrasDone.has(ex.id); },
     onToggle:function(ex){
-      if(ex.id===3 && sessionMainList().some(function(e){return e.id===3;})){
+      var altMain=ex.alt?sessionMainList().concat(
+        state.includeCore?sessionCoreList():[]).filter(function(e){
+          return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
+        }):[];
+      if(altMain.length){
+        setAltPref(ex.alt,ex.id);
+        transferAltState(altMain,ex.id,state.done,state.setLogs,state.adjustments);
+        state.done.add(ex.id);
+        altMain.forEach(function(e){ state.extrasDone.delete(e.id); });
+        playSound("check"); renderSessionList();
+      } else if(ex.id===3 && sessionMainList().some(function(e){return e.id===3;})){
         state.done.add(3); state.extrasDone.delete(3); playSound("check");
       } else if(state.extrasDone.has(ex.id)){
         state.extrasDone.delete(ex.id); playSound("uncheck");
@@ -7979,13 +8096,10 @@ function loggerEffectiveCore(){
       return e.day==="core" && loggerState.selected.has(e.id); });
   return loggerState.core && loggerCounts().coreDone>0;
 }
-var CORE_DEFAULT_NAMES=["Cable Crunch","Plank","Cable Woodchopper"];
 function defaultSelection(list){
-  var seenAlt={}, out=[];
-  list.forEach(function(e){
-    if(e.alt){ if(seenAlt[e.alt]) return; seenAlt[e.alt]=1; }
-    if(e.day==="core" && CORE_DEFAULT_NAMES.indexOf(e.name)<0) return;
-    out.push(e.id);
+  var out=[];
+  orderUnits(list).forEach(function(unitData){
+    out.push(selectedAltEx(unitData.items).id);
   });
   return out;
 }
@@ -8119,7 +8233,7 @@ function loggerSameAsExisting(list){
   });
   return same;
 }
-function loggerExerciseRow(ex,reorder){
+function loggerExerciseRow(ex,reorder,altItems){
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
   if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
   var displayEx=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
@@ -8137,7 +8251,7 @@ function loggerExerciseRow(ex,reorder){
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",displayEx.name));
-  text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt?" · Alternate, pick one":"")));
+  text.appendChild(el("span","ex-meta",displayEx.muscle));
   toggle.appendChild(check); toggle.appendChild(text);
   toggle.addEventListener("click",function(){
     if(loggerState.selected.has(ex.id)){
@@ -8176,6 +8290,15 @@ function loggerExerciseRow(ex,reorder){
     loggerState.crossVariant=v; setCrossVariantPref(v); loggerPrefillWeights();
     loggerState.removeArmed=false; renderLoggerExercises(); updateLoggerSummary();
   },"One slot. Weight is saved separately for each pulley height."));
+  if(altItems&&altItems.length>1)
+    wrap.appendChild(altVariantControl(altItems,ex.id,function(item){
+      setAltPref(ex.alt,item.id);
+      transferAltState(altItems,item.id,loggerState.selected,
+        loggerState.setLogs,loggerState.adjustments);
+      loggerState.removeArmed=false;
+      renderLoggerExercises(); updateLoggerSummary();
+      renderTrainDays(); applyFilters();
+    },"One slot. Pick one variant. Weight is saved separately for each variant."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex,{
     beforeDate:loggerState.date, showHint:false,
     get:function(){ return loggerState.weights[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
@@ -8211,9 +8334,8 @@ function loggerExerciseSection(dayKey,title,list){
     var handle=makeDragHandle(unitData.items.length>1
       ? unitData.items.map(function(e){return e.name;}).join(" or ")
       : first.name);
-    var cards=unitData.items.map(function(ex,i){
-      return loggerExerciseRow(ex,i===0?{handle:handle}:null);
-    });
+    var chosen=selectedAltEx(unitData.items,loggerState.selected);
+    var cards=[loggerExerciseRow(chosen,{handle:handle},unitData.items)];
     var unit=reorderUnitWrap(cards,unitData.key);
     rows.appendChild(unit);
     attachReorder(unit,handle,rows,function(keys){
@@ -8274,7 +8396,12 @@ function renderLoggerExercises(){
       onToggle:function(ex){
         if(loggerState.selected.has(ex.id)){
           loggerState.selected.delete(ex.id); playSound("uncheck");
-        } else { loggerState.selected.add(ex.id); playSound("check"); }
+        } else {
+          if(ex.alt){ setAltPref(ex.alt,ex.id);
+            altItemsFor(ex).forEach(function(e){
+              if(e.id!==ex.id) loggerState.selected.delete(e.id); }); }
+          loggerState.selected.add(ex.id); playSound("check");
+        }
         loggerState.removeArmed=false;
       },
       selectedCard:function(ex){ return loggerExerciseRow(ex); },
@@ -8308,7 +8435,17 @@ function renderLoggerExercises(){
     globalCandidates:function(){ return ALL_EXERCISES; },
     isSelected:function(ex){ return loggerState.selected.has(ex.id); },
     onToggle:function(ex){
-      if(loggerState.selected.has(ex.id)){
+      var altMain=ex.alt?loggerMainList().concat(loggerCoreList())
+        .filter(function(e){
+          return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
+        }):[];
+      if(altMain.length&&!loggerState.selected.has(ex.id)){
+        setAltPref(ex.alt,ex.id);
+        transferAltState(altMain,ex.id,loggerState.selected,
+          loggerState.setLogs,loggerState.adjustments);
+        loggerState.selected.add(ex.id); playSound("check");
+        renderLoggerExercises();
+      } else if(loggerState.selected.has(ex.id)){
         loggerState.selected.delete(ex.id); playSound("uncheck");
       } else { loggerState.selected.add(ex.id); playSound("check"); }
       loggerState.removeArmed=false;
@@ -8873,9 +9010,14 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
 /* ---------- copy ---------- */
 function dayText(dayKey){
   var lines=[DAYS[dayKey].label.toUpperCase()+" ("+DAYS[dayKey].sub+")"];
-  (dayKey==="pulllegs"?comboExercises()
-    :EXERCISES.filter(function(e){return e.day===dayKey;})).forEach(function(e){
-    lines.push("- "+e.name+(e.added?" [added]":"")+(e.option?" ("+e.option+")":"")+": "+e.sets.replace(/×/g,"x"));
+  orderUnits(dayKey==="pulllegs"?comboExercises()
+    :EXERCISES.filter(function(e){return e.day===dayKey;})).forEach(function(unitData){
+    var e=selectedAltEx(unitData.items);
+    var note=unitData.items.length>1
+      ? "one slot, pick one: "+unitData.items.map(function(m){
+          return ALT_LABELS[m.id]||m.name; }).join(" / ")
+      : cleanAltOption(e);
+    lines.push("- "+e.name+(e.added?" [added]":"")+(note?" ("+note+")":"")+": "+e.sets.replace(/×/g,"x"));
   });
   return lines.join("\n");
 }
@@ -8938,8 +9080,8 @@ function openSheet(id){
   var label=document.getElementById("sheetDay");
   label.textContent=ex.custom?("Custom · Extra · Optional add-on, yours, on this device"):ex.extra?("Extra · Optional add-on, not in the 6-day split"):(ex.day==="core"?"Core Finisher · ":day.label+" Day · ")+day.sub; label.style.color=dayColor(ex.day);
   document.getElementById("sheetTitle").textContent=ex.name;
-  document.getElementById("sheetOption").textContent=ex.option||"";
-  document.getElementById("sheetOption").style.display=ex.option?"":"none";
+  document.getElementById("sheetOption").textContent=cleanAltOption(ex)||"";
+  document.getElementById("sheetOption").style.display=cleanAltOption(ex)?"":"none";
   var sets=document.getElementById("sheetSets");
   sets.textContent=ex.sets+"  ·  sets × "+(/s$/.test(ex.sets)?"time":ex.sets.indexOf("/ side")>-1?"reps per side":ex.sets.indexOf("/ leg")>-1?"reps per leg":"reps"); sets.style.color=dayColor(ex.day);
   var tags=document.getElementById("sheetTags"); tags.innerHTML="";
@@ -8969,6 +9111,21 @@ function openSheet(id){
           if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
           renderTrainDays(); applyFilters();
         },"One Push slot, three pulley heights. Changing height uses the same cable station, so it is not a reroute. Weight is saved separately for each height."));
+  }
+  if(variantMount&&baseEx.alt){
+    var sheetItems=altItemsFor(
+      (state.session==="pulllegs"&&comboExerciseById(id))||baseEx,
+      state.session==="pulllegs"?comboExercises():null);
+    if(sheetItems.length>1)
+      variantMount.appendChild(altVariantControl(sheetItems,baseEx.id,
+        function(item){
+          setAltPref(baseEx.alt,item.id);
+          transferAltState(sheetItems,item.id,state.done,
+            state.setLogs,state.adjustments);
+          saveSession(); openSheet(item.id);
+          if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
+          renderTrainDays(); applyFilters();
+        },"One slot. Pick one variant. Weight is saved separately for each variant."));
   }
   var weightMount=document.getElementById("sheetWeight");
   if(weightMount){
@@ -10335,6 +10492,16 @@ function renderParseConfirm(){
         row.included=!row.included;
         row.status=row.included?"done":"skipped";
         playSound(row.included?"check":"uncheck");
+      } else if(ex.alt&&parseState.rows.some(function(r){
+          return r.ex.alt&&canonicalAlt(r.ex.alt)===canonicalAlt(ex.alt);
+        })){
+        parseState.rows.forEach(function(r){
+          if(r.ex.alt&&canonicalAlt(r.ex.alt)===canonicalAlt(ex.alt)){
+            r.ex=ex; r.included=true; r.status="done";
+            r.weight=parseRowWeight(ex,parseState.date,null);
+          }
+        });
+        setAltPref(ex.alt,ex.id); playSound("check");
       } else {
         var plan=planOf(ex);
         var newVariant=ex.id===31?hamVariantPref()
