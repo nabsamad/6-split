@@ -811,6 +811,8 @@
   .cyc-dot{width:38px;height:38px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:900;border:2px solid currentColor}
   .cyc-rung.done .cyc-dot{color:#fff}
   .cyc-primary{width:100%;min-height:58px;border:0;border-radius:16px;margin-top:22px;font:900 16px Archivo,sans-serif;color:#fff;cursor:pointer}
+  :root[data-theme="dark"] .cyc-primary{color:#141a16}
+  :root[data-theme="dark"] .cyc-rung.done .cyc-dot{color:#141a16}
   .cyc-secondary{width:100%;min-height:48px;border:0;background:none;color:var(--muted);font:700 15px Archivo,sans-serif;cursor:pointer}
   .cel-next-arrow{margin-top:18px}
   .install-card .cel-kicker{ color:var(--sage-dark); }
@@ -2866,7 +2868,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v68";
+    p.app_version="v69";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -6334,6 +6336,18 @@ function renderRestCard(){
   if(btn) btn.textContent=restToday?"Undo rest day"
     : restReplaceArmed?"Replace workout with rest?":"Log rest day";
   var flex=restSuggested();
+  if(!restToday && storeGet("six.v1.restPlanned",null)===todayKey() && !todayMainEntry()){
+    mount.hidden=false; mount.innerHTML="";
+    mount.appendChild(el("h3",null,"Rest planned today"));
+    mount.appendChild(el("p",null,"You planned rest after your cycle. Log it when you are ready, your place is kept and "+DAYS[suggestedToday().day].label+" waits."));
+    var pa=el("div","rest-actions");
+    var pl=el("button","btn primary-attract","Log rest day"); pl.type="button";
+    pl.addEventListener("click",function(){ storeSet("six.v1.restPlanned",null); logRestToday(); });
+    var pd=el("button","btn","Not today"); pd.type="button";
+    pd.addEventListener("click",function(){ storeSet("six.v1.restPlanned",null); renderToday(); });
+    pa.appendChild(pl); pa.appendChild(pd); mount.appendChild(pa);
+    return;
+  }
   if(restToday){
     mount.hidden=false; mount.innerHTML="";
     mount.appendChild(el("h3",null,"Rest day banked"));
@@ -7573,10 +7587,10 @@ var celCycleState=null;
 function cyclePosition(entry){
   var entries=rotationEntries(null,entry.date);
   var pos=0, complete=false;
-  entries.forEach(function(h){ pos++; if(h.flexFrom||pos>=6){complete=(h===entries[entries.length-1]); pos=0;} else complete=false; });
-  var next=complete?"push":upNextAfterToday().day;
+  entries.forEach(function(h){ pos++; if((h.flexStep6&&h.day!=="legs")||pos>=6){complete=(h===entries[entries.length-1]); pos=0;} else complete=false; });
+  var next=complete?"push":suggestionFromEntries(entries).day;
   if(!complete && pos===0) pos=entries.length? ((entries.length-1)%6)+1 : 0;
-  return {done:complete?6:pos, complete:complete, next:next, nextRung:complete?1:Math.min(6,pos+1)};
+  return {done:complete?6:pos, complete:complete, next:next, nextRung:complete?1:Math.min(6,pos+1), past:entry.date<todayKey()};
 }
 function renderCyclePage(entry){
   var c=cyclePosition(entry); celCycleState=c;
@@ -7598,9 +7612,10 @@ function renderCyclePage(entry){
     r.appendChild(dot); r.appendChild(el("div",null,DAYS[d].label)); box.appendChild(r);
   });
   var prim=document.getElementById("cycPrimary"), sec=document.getElementById("cycSecondary");
-  prim.textContent=c.complete?"Log rest day":"Start "+DAYS[c.next].label;
+  prim.textContent=c.past?"Done":c.complete?"Plan rest tomorrow":"Start "+DAYS[c.next].label;
   prim.style.background=color;
-  sec.textContent=c.complete?"Start Push anyway":"Log rest instead";
+  sec.hidden=!!c.past;
+  sec.textContent=c.complete?"Start Push anyway":"Plan rest instead";
 }
 function showCyclePage(show){
   document.getElementById("celPage1").hidden=show;
@@ -7657,8 +7672,9 @@ function closeCelebrate(){
 
 document.getElementById("celToCycle").addEventListener("click",function(){showCyclePage(true);});
 document.getElementById("cycBack").addEventListener("click",function(){showCyclePage(false);});
-function planRest(){ storeSet("six.v1.restPlanned",todayKey()); closeCelebrate(); toast("Rest planned. Your place is kept, "+DAYS[celCycleState.next].label+" waits."); }
+function planRest(){ var d=new Date(); d.setDate(d.getDate()+1); storeSet("six.v1.restPlanned",dateKey(d)); closeCelebrate(); toast("Rest planned for tomorrow. Your place is kept, "+DAYS[celCycleState.next].label+" waits."); }
 document.getElementById("cycPrimary").addEventListener("click",function(){
+  if(celCycleState.past){closeCelebrate();return;}
   if(celCycleState.complete){planRest();return;}
   closeCelebrate(); chooseToday(celCycleState.next,true); toast(DAYS[celCycleState.next].label+" is your next rung whenever you are ready.");
 });
@@ -7666,9 +7682,9 @@ document.getElementById("cycSecondary").addEventListener("click",function(){
   if(celCycleState.complete){closeCelebrate();chooseToday("push",true);toast("Push opens the next cycle whenever you are ready.");return;}
   planRest();
 });
-var celTouchX=null;
-celebrateEl.addEventListener("touchstart",function(e){celTouchX=e.changedTouches[0].clientX;},{passive:true});
-celebrateEl.addEventListener("touchend",function(e){ if(celTouchX==null)return; var dx=e.changedTouches[0].clientX-celTouchX; celTouchX=null;
+var celTouchX=null, celTouchY=null;
+celebrateEl.addEventListener("touchstart",function(e){celTouchX=e.changedTouches[0].clientX;celTouchY=e.changedTouches[0].clientY;},{passive:true});
+celebrateEl.addEventListener("touchend",function(e){ if(celTouchX==null)return; var dx=e.changedTouches[0].clientX-celTouchX, dy=Math.abs(e.changedTouches[0].clientY-celTouchY); celTouchX=null; if(dy>60)return;
   if(dx<-50 && !document.getElementById("celPage1").hidden) showCyclePage(true);
   if(dx>50 && !document.getElementById("celPage2").hidden) showCyclePage(false);
 },{passive:true});
