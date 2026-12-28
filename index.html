@@ -1597,10 +1597,12 @@
   .set-cols{ display:grid; grid-template-columns:44px 44px minmax(64px,1fr) 44px minmax(52px,.7fr) 52px; gap:6px; align-items:end; }
   .set-cols span{ font-size:11px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); text-align:center; line-height:1.25; }
   .set-cols .sl-total{ display:block; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:none; }
+  /* bodyweight (v77): reps and done only, no weight column */
+  .set-row.is-bodyweight,.set-cols.is-bodyweight{ grid-template-columns:44px minmax(72px,160px) 52px; }
   .sl-formula{ font-size:12.5px; color:var(--faint); font-weight:700; padding-left:94px; }
   .sl-error{ font-size:12.5px; color:var(--push); font-weight:800; padding-left:94px; }
   .sl-btn.bar-calc-link{ color:var(--dayc,var(--push)); background:transparent; }
-  @media (max-width:420px){ .set-cols{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .sl-formula,.sl-error{ padding-left:82px; } }
+  @media (max-width:420px){ .set-cols{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-cols.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .sl-formula,.sl-error{ padding-left:82px; } }
   .sl-note{ font-size:13px; color:var(--faint); font-weight:600; line-height:1.45; }
   .bar-calc{ border:1px solid var(--line); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--panel); }
   .bar-calc h4{ margin:0; font-size:15px; font-weight:900; }
@@ -1619,7 +1621,7 @@
   .inline-calc .ic-use[disabled]{ opacity:.45; }
   .inline-calc .ic-field{ position:relative; }
   .inline-calc .ic-remove{ position:absolute; top:14px; right:-4px; width:28px; height:28px; min-height:28px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:15px; font-weight:900; line-height:1; cursor:pointer; }
-  @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .weight-row{ padding-left:0 !important; } }
+  @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-row.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .weight-row{ padding-left:0 !important; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
   .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:16px; }
@@ -2875,7 +2877,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v76";
+    p.app_version="v77";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     if(phReady && phCapture(name, p, ts)) return;
@@ -4803,10 +4805,11 @@ function attachSetLog(item,setLog,fallbackWeight){
     item.setLog=log;
     var done=log.filter(function(r){return r.done;});
     item.actualSets=done.length;
-    var best=bestSetWeight(log);
+    var bodyweightOnly=done.every(function(r){return r.mode==="bodyweight";});
+    var best=bodyweightOnly?null:bestSetWeight(log);
     item.actualReps=best?best.reps:(done[0].reps||item.actualReps||1);
     if(best){ item.weight=best.value; item.weightUnit=best.unit; }
-    else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
+    else if(fallbackWeight && !bodyweightOnly){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   } else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   return item;
 }
@@ -12135,10 +12138,12 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   });
   field.appendChild(unitSeg);
   row.appendChild(field);
+  var lastEl=null;
   if(last){
-    row.appendChild(el("span","last-time","Last time: "+
+    lastEl=el("span","last-time","Last time: "+
       fmtWeight(convertWeight(last.value,last.unit,unit))+" "+unit+
-      (last.reps?" × "+last.reps:"")));
+      (last.reps?" × "+last.reps:""));
+    row.appendChild(lastEl);
   }
   var wrap=el("div","setlog");
   var dayKey=["push","pull","legs","core","extras"].indexOf(planEx.day)>-1?planEx.day
@@ -12148,16 +12153,23 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var calcOpen=false, calcSet=0, calcVals=["",""], calcBarOn=false, calcBarVal="";
   function persist(){
     rows.forEach(function(r){ r.mode=mode; r.barWeight=barWeight; });
+    var bw=mode==="bodyweight";
+    var storedRows=bw?rows.map(function(r){
+      return Object.assign({},r,{weight:null,weightFormula:null,platesPerSide:[]});
+    }):rows;
     var anyDone=rows.some(function(r){return r.done;});
-    var anyWeight=rows.some(function(r){return r.weight!=null;});
-    setLogStore((anyDone||anyWeight||existing)?validSetLog(rows):null);
-    var best=bestSetWeight(rows);
-    if(best) setW({value:best.value,unit:best.unit});
-    else if(anyWeight){
-      var first=rows.filter(function(r){return r.weight!=null;})[0];
-      setW({value:first.weight,unit:first.weightUnit});
+    var anyWeight=!bw && rows.some(function(r){return r.weight!=null;});
+    setLogStore((anyDone||anyWeight||existing)?validSetLog(storedRows):null);
+    if(bw) setW(null);
+    else {
+      var best=bestSetWeight(rows);
+      if(best) setW({value:best.value,unit:best.unit});
+      else if(anyWeight){
+        var first=rows.filter(function(r){return r.weight!=null;})[0];
+        setW({value:first.weight,unit:first.weightUnit});
+      }
     }
-    if(opts.onSetLog) opts.onSetLog(validSetLog(rows));
+    if(opts.onSetLog) opts.onSetLog(validSetLog(storedRows));
   }
   function shown(r){ return r.weight==null?"":fmtWeight(convertWeight(r.weight,r.weightUnit,unit)); }
   var rowErrors={}, rowText={};
@@ -12297,9 +12309,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return panel;
   }
   function render(){
+    var bw=mode==="bodyweight";
+    field.style.display=bw?"none":"";
+    if(lastEl) lastEl.style.display=bw?"none":"";
     wrap.innerHTML="";
     var head=el("div","setlog-head");
-    head.appendChild(el("span","sl-title","Sets · weight × reps"));
+    head.appendChild(el("span","sl-title",bw
+      ?"Sets · "+(plan.unit==="sec"?"seconds":"reps")
+      :"Sets · weight × reps"));
     [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
       var b=el("button","sl-btn",m[1]); b.type="button";
       b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
@@ -12311,20 +12328,22 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     });
     wrap.appendChild(head);
     if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
-    if(mode==="bodyweight") wrap.appendChild(el("div","sl-note","Added weight is optional. Empty still counts."));
-    var cols=el("div","set-cols"); cols.setAttribute("aria-hidden","true");
+    var cols=el("div","set-cols"+(bw?" is-bodyweight":"")); cols.setAttribute("aria-hidden","true");
     cols.appendChild(el("span",null,""));
-    cols.appendChild(el("span",null,""));
-    var wcol=el("span",null,"Weight ("+unit+")");
-    wcol.appendChild(el("span","sl-total","total"));
-    cols.appendChild(wcol);
-    cols.appendChild(el("span",null,""));
+    if(!bw){
+      cols.appendChild(el("span",null,""));
+      var wcol=el("span",null,"Weight ("+unit+")");
+      wcol.appendChild(el("span","sl-total","total"));
+      cols.appendChild(wcol);
+      cols.appendChild(el("span",null,""));
+    }
     cols.appendChild(el("span",null,plan.unit==="sec"?"Seconds":"Reps"));
     cols.appendChild(el("span",null,"Done"));
     wrap.appendChild(cols);
     rows.forEach(function(r,idx){
-      var line=el("div","set-row"+(r.done?" is-done":""));
+      var line=el("div","set-row"+(bw?" is-bodyweight":"")+(r.done?" is-done":""));
       line.appendChild(el("span","sl-num","Set "+(idx+1)));
+      if(!bw){
       var minus=el("button","sl-step","−"); minus.type="button";
       minus.setAttribute("aria-label","Lower set "+(idx+1)+" weight");
       minus.addEventListener("click",function(){
@@ -12350,6 +12369,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         setRowWeight(r,cur+(unit==="kg"?2.5:5)); persist(); render();
       });
       line.appendChild(plus);
+      }
       var ri=document.createElement("input");
       ri.type="number"; ri.inputMode="numeric"; ri.min="0"; ri.max="300"; ri.value=r.reps||"";
       ri.setAttribute("aria-label","Set "+(idx+1)+" "+(plan.unit==="sec"?"seconds":"reps"));
@@ -12359,13 +12379,13 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       check.setAttribute("aria-pressed",r.done?"true":"false");
       check.setAttribute("aria-label",(r.done?"Mark set ":"Check set ")+(idx+1)+(r.done?" not done":" done"));
       check.addEventListener("click",function(){
-        if(rowText[idx]!=null) evaluateRow(r,idx,rowText[idx]);
+        if(!bw && rowText[idx]!=null) evaluateRow(r,idx,rowText[idx]);
         r.done=!r.done; persist(); render();
       });
       line.appendChild(check);
       wrap.appendChild(line);
-      if(rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
-      else if(r.weightFormula && r.weight!=null)
+      if(!bw && rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
+      else if(!bw && r.weightFormula && r.weight!=null)
         wrap.appendChild(el("div","sl-formula",r.weightFormula+" = "+fmtWeight(convertWeight(r.weight,r.weightUnit,unit))+" "+unit));
       if(calcOpen && mode==="barbell" && idx===calcSet) wrap.appendChild(renderInlineCalc(idx));
     });
@@ -12376,19 +12396,19 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       actions.appendChild(b);
     }
     act("Copy previous",function(){
-      var j=nextUnchecked(); if(j>0){ rows[j].weight=rows[j-1].weight; rows[j].weightUnit=rows[j-1].weightUnit; rows[j].weightFormula=rows[j-1].weightFormula||null; rows[j].reps=rows[j-1].reps; delete rowText[j]; delete rowErrors[j]; }
+      var j=nextUnchecked(); if(j>0){ if(!bw){ rows[j].weight=rows[j-1].weight; rows[j].weightUnit=rows[j-1].weightUnit; rows[j].weightFormula=rows[j-1].weightFormula||null; } rows[j].reps=rows[j-1].reps; delete rowText[j]; delete rowErrors[j]; }
     });
-    act("Ramp +"+(unit==="kg"?"2.5":"10"),function(){
+    if(!bw) act("Ramp +"+(unit==="kg"?"2.5":"10"),function(){
       var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
         :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
       setRowWeight(rows[j],base+(unit==="kg"?2.5:10));
     });
-    act("Drop −"+(unit==="kg"?"5":"20"),function(){
+    if(!bw) act("Drop −"+(unit==="kg"?"5":"20"),function(){
       var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
         :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
       setRowWeight(rows[j],Math.max(0,base-(unit==="kg"?5:20)));
     });
-    act("Add set",function(){ if(rows.length<10){ var l=rows[rows.length-1]; rows.push({weight:l.weight,weightUnit:l.weightUnit,weightFormula:l.weightFormula||null,reps:l.reps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]}); } });
+    act("Add set",function(){ if(rows.length<10){ var l=rows[rows.length-1]; rows.push({weight:bw?null:l.weight,weightUnit:l.weightUnit,weightFormula:bw?null:(l.weightFormula||null),reps:l.reps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]}); } });
     if(rows.length>1) act("Remove set",function(){ rows.pop(); });
     if(mode==="barbell"){
       var cb=el("button","sl-btn bar-calc-link",calcOpen?"Hide bar calculator":"Bar calculator (optional) ›"); cb.type="button";
