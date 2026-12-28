@@ -1,4 +1,4 @@
-const CACHE = "six-split-v87";
+const CACHE = "six-split-v88";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -65,3 +65,5 @@ self.addEventListener("fetch", (e) => {
 /* v84 fix training level load order */
 
 /* v87 emerald go, complete day color */
+
+/* v88 complete always day color */

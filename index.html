@@ -265,18 +265,30 @@
     font-size:18px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; transition:all .2s; }
+  /* Complete always carries the day color, ready or not: Resume is
+     emerald go, Complete is the day. Ready only adds shadow and pulse.
+     Credited (already completed) and go (Resume) states keep their own. */
+  .finish-btn:not(.credited),.complete-bar-btn:not(.credited):not(.go),
+  .session-complete-btn{
+    background:var(--complete-day,var(--sage-btn)); color:var(--on-accent); border-color:transparent; }
+  .finish-btn:not(.credited):disabled,.complete-bar-btn:not(.credited):not(.go):disabled,
+  .session-complete-btn:disabled{ opacity:1; }
   .finish-btn.ready,.complete-bar-btn.ready,.session-complete-btn.ready{
-    background:var(--complete-day,var(--sage-btn)); color:var(--on-accent); border-color:transparent;
     box-shadow:0 10px 30px rgba(var(--shadow-rgb),.28); }
   .finish-btn.ready{ animation:finishPulse 1.6s ease-in-out infinite; }
-  [data-day="push"].ready{ --complete-day:var(--push); }
-  [data-day="pull"].ready{ --complete-day:var(--pull); }
-  [data-day="legs"].ready{ --complete-day:var(--legs); }
-  [data-day="core"].ready{ --complete-day:var(--core); }
-  [data-day="pulllegs"].ready{ --complete-day:linear-gradient(120deg,var(--pull),var(--legs)); }
+  .finish-btn[data-day="push"],.complete-bar-btn[data-day="push"],
+  .session-complete-btn[data-day="push"]{ --complete-day:var(--push); }
+  .finish-btn[data-day="pull"],.complete-bar-btn[data-day="pull"],
+  .session-complete-btn[data-day="pull"]{ --complete-day:var(--pull); }
+  .finish-btn[data-day="legs"],.complete-bar-btn[data-day="legs"],
+  .session-complete-btn[data-day="legs"]{ --complete-day:var(--legs); }
+  .finish-btn[data-day="core"],.complete-bar-btn[data-day="core"],
+  .session-complete-btn[data-day="core"]{ --complete-day:var(--core); }
+  .finish-btn[data-day="pulllegs"],.complete-bar-btn[data-day="pulllegs"],
+  .session-complete-btn[data-day="pulllegs"]{ --complete-day:linear-gradient(120deg,var(--pull),var(--legs)); }
   .finish-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); animation:none; box-shadow:none; }
   .finish-btn:disabled{ cursor:default; }
-  .finish-btn.ready:disabled{ opacity:.55; animation:none; }
+  .finish-btn.ready:disabled{ animation:none; }
   .today-completed-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
   .today-completed-actions[hidden]{ display:none; }
   .today-completed-actions .btn{ min-height:50px; padding:11px 22px; font-size:15px; }
@@ -306,7 +318,7 @@
   .complete-bar-btn.go{ background:var(--go); color:var(--on-go); border-color:transparent;
     box-shadow:0 10px 30px rgba(20,122,77,.30); }
   .complete-bar-btn.credited{ background:var(--credited-bg); border-color:var(--credited-border); color:var(--credited-text); }
-  .complete-bar-btn:disabled{ cursor:default; opacity:.75; }
+  .complete-bar-btn:disabled{ cursor:default; }
   .complete-card{ text-align:left; }
   .complete-card h2{ font-size:clamp(26px,6vw,36px); }
   .complete-card .cel-sub{ margin-left:0; }
@@ -383,7 +395,7 @@
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; }
   
-  .session-complete-btn:disabled{ cursor:default; opacity:.75; }
+  .session-complete-btn:disabled{ cursor:default; }
   .session-discard{ display:block; margin:10px auto 0; background:none; border:0;
     color:var(--push); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
     text-decoration:underline; text-underline-offset:3px; }
@@ -2913,7 +2925,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v87";
+    p.app_version="v88";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
