@@ -2926,7 +2926,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v90";
+    p.app_version="v91";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5391,7 +5391,7 @@ function copySvg(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill
 
 /* Training level: Experienced is the current full plan, unchanged.
    Some experience and Beginner keep the same split with fewer
-   exercises and sets (mock approved Dec 28). Level lives in the
+   exercises and sets (mock approved Dec 28; Beginner trimmed to 15/18/18 after industry QA, approved Dec 28). Level lives in the
    onboarding record; unset or skipped stays Experienced so existing
    users never get a surprise smaller workout. */
 function trainingLevel(){
@@ -5400,15 +5400,15 @@ function trainingLevel(){
 }
 var LEVEL_PLANS={
  push:{
-  new:[[0,"3 \u00d7 8\u201312","Push-Up"],[1,"3 \u00d7 8\u201312","Machine / Dumbbell Bench Press"],[2,null,"Seated Shoulder Press"],[5,"3 \u00d7 12\u201315"],[3],[6]],
+  new:[[0,"3 \u00d7 8\u201312","Push-Up"],[1,"3 \u00d7 8\u201312","Machine / Dumbbell Bench Press"],[2,null,"Seated Shoulder Press"],[5,"3 \u00d7 12\u201315"],[6]],
   mid:[[0,"3 \u00d7 12\u201315"],[1],[4],[2],[5],[3],[7],[6]]
  },
  pull:{
-  new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18],[11]],
+  new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18]],
   mid:[[15],[14,null,null,"Assisted or full pull-up, clean reps"],[12],[13],[43],[54],[17],[16],[20],[8],[18],[21],[19]]
  },
  legs:{
-  new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[29],[27],[31],[32,"3 \u00d7 10\u201315"]],
+  new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[29],[31],[32,"3 \u00d7 10\u201315"]],
   mid:[[22],[30],[23],[24],[28],[29],[27],[31],[25],[32,"3 \u00d7 10\u201315"]]
  }
 };
