@@ -2191,6 +2191,132 @@
     .install-gate *, .transfer-sheet-card *, .progress-action{ transition:none; animation:none; }
   }
 
+  /* ---------- Your starting climb onboarding (v103) ---------- */
+  body.onboarding-active #foundingToday,
+  body.onboarding-active #todayInstall,
+  body.onboarding-active .demo-row,
+  body.onboarding-active #installCoachMount{ display:none !important; }
+  .onboard-card{ padding:22px; }
+  .onboard-top{ display:flex; align-items:center; gap:12px; min-height:44px; }
+  .onboard-back,.onboard-skip{ min-height:44px; min-width:44px; border:0;
+    background:transparent; color:var(--muted); font:inherit; font-size:14.5px;
+    font-weight:800; cursor:pointer; padding:10px 4px; }
+  .onboard-back:hover,.onboard-skip:hover{ color:var(--text); }
+  .onboard-back[hidden]{ visibility:hidden; }
+  .onboard-progress{ flex:1 1 auto; display:flex; align-items:center;
+    justify-content:center; gap:10px; }
+  .onboard-segments{ display:flex; gap:6px; }
+  .onboard-segments i{ width:28px; height:6px; border-radius:99px;
+    background:var(--track); transform:skewX(-24deg); display:block; }
+  .onboard-segments i.on{ background:var(--sage); }
+  .onboard-count{ font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--faint); }
+  .onboard-kicker{ font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--sage-strong);
+    margin:14px 0 8px; }
+  .onboard-card h2{ font-size:clamp(28px,6vw,36px); line-height:1.08;
+    letter-spacing:-.015em; }
+  .onboard-card h2:focus{ outline:none; }
+  .onboard-sub{ font-size:15.5px; }
+  .onboard-options{ display:grid; gap:10px; margin-top:20px; }
+  .onboard-option{ width:100%; min-height:68px; display:flex; align-items:center;
+    gap:14px; text-align:left; border:1px solid var(--line); border-radius:16px;
+    background:var(--panel2); color:var(--text); font:inherit; cursor:pointer;
+    padding:15px 16px; }
+  .onboard-option:hover{ border-color:var(--sage); }
+  .onboard-option[aria-checked="true"]{ background:var(--sage-tint);
+    border-color:var(--sage); box-shadow:inset 0 0 0 1px var(--sage); }
+  .onboard-option[data-day="push"]{ box-shadow:inset 4px 0 0 var(--push); }
+  .onboard-option[data-day="legs"]{ box-shadow:inset 4px 0 0 var(--legs); }
+  .onboard-option[data-day="pull"]{ box-shadow:inset 4px 0 0 var(--pull); }
+  .onboard-option[data-day][aria-checked="true"]{ box-shadow:inset 4px 0 0 var(--sage),
+    inset 0 0 0 1px var(--sage); }
+  .onboard-option-main{ flex:1 1 auto; min-width:0; }
+  .onboard-option-main b{ display:block; font-size:17px; font-weight:900;
+    line-height:1.2; }
+  .onboard-option-main span{ display:block; color:var(--muted); font-size:13.5px;
+    line-height:1.45; margin-top:3px; }
+  .onboard-radio{ flex:0 0 auto; width:22px; height:22px; border-radius:50%;
+    border:1.5px solid var(--faint); display:grid; place-items:center; }
+  .onboard-option[aria-checked="true"] .onboard-radio{ border-color:var(--sage-strong); }
+  .onboard-option[aria-checked="true"] .onboard-radio::after{ content:"";
+    width:11px; height:11px; border-radius:50%; background:var(--sage-strong); }
+  .onboard-footer{ color:var(--faint); font-size:13.5px; line-height:1.5;
+    text-align:center; margin:22px 0 0; }
+  .onboard-readonly{ margin-top:20px; border:1px solid var(--line);
+    background:var(--panel2); border-radius:16px; padding:18px; }
+  .onboard-readonly b{ display:block; font-size:20px; font-weight:900; }
+  .onboard-readonly span{ display:block; color:var(--muted); font-size:14.5px;
+    line-height:1.55; margin-top:5px; }
+  .onboard-result-actions{ display:grid; gap:10px; margin-top:20px; }
+  .onboard-result-actions .btn{ width:100%; min-height:56px; border-radius:14px;
+    font-size:16px; font-weight:900; }
+  .onboard-first-rung{ margin-top:18px; border:1px solid var(--line);
+    background:var(--panel2); border-radius:16px; padding:15px 16px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+  .onboard-small-label{ font-family:"IBM Plex Mono",monospace; font-size:11px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--faint);
+    margin:18px 0 8px; }
+  .onboard-first-rung .onboard-small-label{ margin:0 0 4px; }
+  .onboard-first-day{ font-size:24px; font-weight:900; line-height:1.1; }
+  .onboard-first-day.push{ color:var(--push); }
+  .onboard-first-day.legs{ color:var(--legs); }
+  .onboard-first-day.pull{ color:var(--pull); }
+  .onboard-first-sets{ color:var(--muted); font-weight:800; white-space:nowrap; }
+  .onboard-ladder{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .onboard-rung{ min-width:0; border:1px solid var(--line); border-radius:12px;
+    padding:9px 2px; text-align:center; background:var(--panel2); }
+  .onboard-rung b{ display:block; font-size:12px; line-height:1.1; }
+  .onboard-rung span{ display:block; font-size:11.5px; font-weight:800;
+    line-height:1.2; margin-top:3px; overflow-wrap:anywhere; }
+  .onboard-rung.push{ color:var(--push); border-color:var(--push); }
+  .onboard-rung.legs{ color:var(--legs); border-color:var(--legs); }
+  .onboard-rung.pull{ color:var(--pull); border-color:var(--pull); }
+  .onboard-rung.filled.push{ background:var(--push); color:#fff; }
+  .onboard-rung.filled.legs{ background:var(--legs); color:#fff; }
+  .onboard-rung.filled.pull{ background:var(--pull); color:#fff; }
+  html[data-theme="dark"] .onboard-rung.filled{ color:#141a16; }
+  .onboard-milestone{ border:1px solid var(--sage); background:var(--sage-tint);
+    border-radius:16px; padding:15px 16px; }
+  .onboard-milestone .onboard-small-label{ margin:0 0 5px; color:var(--sage-strong); }
+  .onboard-milestone b{ display:block; font-size:16.5px; line-height:1.35; }
+  .onboard-life{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:0; }
+  .focus-milestone{ margin-top:16px; border:1px solid var(--sage);
+    background:var(--sage-tint); border-radius:18px; padding:16px 18px; }
+  .focus-milestone .onboard-small-label{ margin:0 0 5px; color:var(--sage-strong); }
+  .focus-milestone h3{ margin:0; font-size:19px; font-weight:900; line-height:1.2; }
+  .focus-milestone p{ color:var(--muted); font-size:14.5px; line-height:1.55;
+    margin:6px 0 0; }
+  .focus-milestone-track{ height:8px; border-radius:99px; background:var(--track);
+    overflow:hidden; margin-top:12px; }
+  .focus-milestone-fill{ height:100%; border-radius:99px; background:var(--sage-btn);
+    transition:width .25s ease; }
+  .focus-milestone-progress{ font-weight:800; color:var(--text) !important; }
+  .focus-toggle{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px;
+    padding:5px; border:1px solid var(--line); border-radius:16px;
+    background:var(--panel2); flex:1 1 100%; }
+  .focus-toggle button{ min-height:48px; border:0; border-radius:12px;
+    background:transparent; color:var(--muted); font:inherit; font-size:13.5px;
+    font-weight:800; line-height:1.2; cursor:pointer; padding:8px 6px; }
+  .focus-toggle button[aria-pressed="true"]{ background:var(--text);
+    color:var(--toast-text); }
+  .flex-focus-note{ border:1px solid var(--sage); background:var(--sage-tint);
+    border-radius:14px; padding:12px 14px; margin-top:12px; color:var(--muted);
+    font-size:13.5px; line-height:1.5; }
+  .flex-focus-note b{ color:var(--text); }
+  @media (max-width:560px){
+    .onboard-card{ padding:20px 16px; }
+    .onboard-option{ min-height:68px; padding:14px; }
+    .onboard-ladder{ gap:4px; }
+    .onboard-rung span{ font-size:10.5px; }
+    .focus-toggle{ grid-template-columns:repeat(3,1fr); }
+    .focus-toggle button{ min-height:52px; font-size:12.5px; padding:7px 4px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .focus-milestone-fill{ transition:none; }
+  }
+  .flex-focus-label{ color:var(--sage-strong) !important; font-weight:800; }
+
 </style>
 </head>
 <body>
@@ -2240,6 +2366,7 @@
     <p class="hero-personal" id="heroPersonal" hidden></p>
   </header>
   <div id="onboardingMount"></div>
+  <div id="focusMilestoneMount"></div>
   <section class="today" id="todaySection" data-day="push" aria-labelledby="todayTitle">
     <p class="rung-kicker">Today's rung</p>
     <div class="today-head">
@@ -3149,7 +3276,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v102",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v103",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3168,7 +3295,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v102";
+    p.app_version="v103";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -7086,6 +7213,18 @@ function renderFlexChoice(){
   mount.appendChild(el("h3",null,"Step 6 · Pull"));
   mount.appendChild(el("p","flex-sub",
     "Step 6 is Pull. Add legs for a third leg day. That is the Flex Combo."));
+  var focusRaw=storeGet("six.v1.onboarding",null)||{};
+  var focusFirst=["even","consistent","legs"].indexOf(focusRaw.focus)>-1
+    ? focusRaw.focus
+    : focusRaw.goal==="balanced" ? "even"
+    : ["consistent","legs"].indexOf(focusRaw.goal)>-1 ? focusRaw.goal : null;
+  if(focusFirst==="even" || focusFirst==="consistent"){
+    var focusNote=el("p","flex-focus-note");
+    focusNote.innerHTML=focusFirst==="even"
+      ? "<b>Your focus: build evenly.</b> Step 6 stays Pull. Add legs only if you choose it."
+      : "<b>Your focus: show up consistently.</b> Standard Pull counts in full. Rest and partial work keep your place.";
+    mount.appendChild(focusNote);
+  }
   var pullCard=el("div","flex-pull-card");
   var pullMain=el("span","flex-card-main");
   pullMain.appendChild(el("b",null,"Pull"));
@@ -7100,6 +7239,14 @@ function renderFlexChoice(){
   var toggleMain=el("span","flex-card-main");
   toggleMain.appendChild(el("b",null,"Add legs today"));
   toggleMain.appendChild(el("span",null,"Flex Combo: Pull + Legs together"));
+  if(focusFirst==="legs"){
+    toggleMain.appendChild(el("span","flex-focus-label",
+      "Your focus: bring my legs up"));
+    toggleMain.appendChild(el("span",null,
+      trainingLevel()==="new"
+        ? "Only add legs if the first two Legs rungs felt recoverable."
+        : "Add legs only if recovery allows. Standard Pull counts in full."));
+  }
   toggleRow.appendChild(toggleMain);
   var toggle=el("button","flex-switch"); toggle.type="button";
   toggle.setAttribute("role","switch");
@@ -7156,6 +7303,7 @@ function renderToday(){
   var completed=state.editing?null:todayCompleted();
   renderRotationHeader(completed);
   renderFlexChoice();
+  if(window.sixRenderFocusMilestone) window.sixRenderFocusMilestone();
   renderRestCard();
   document.querySelectorAll(".chip[data-session]").forEach(function(c){
     c.setAttribute("aria-pressed", c.dataset.session===state.session?"true":"false");
@@ -13146,91 +13294,515 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization ---------- */
+/* ---------- onboarding + personalization (v103) ----------
+   Three questions build Your starting climb. Training level sets the
+   workload, focus sets the first milestone and guidance, and start
+   sets the first rung when there is no history. Skip keeps the
+   Experienced default and says so plainly on the skip result. */
 var OB_KEY="six.v1.onboarding";
-var obSel={experience:null,goal:null,start:null};
-var OB_GROUPS=[
-  {key:"experience",label:"Training level",options:[
-    ["new","Beginner"],["mid","Some experience"],["exp","Experienced"]]},
-  {key:"goal",label:"What are you here for?",options:[
-    ["balanced","Build a balanced physique"],["consistent","Get consistent"],["legs","Legs priority"]]},
-  {key:"start",label:"Where should the ladder start?",options:[
-    ["push","Start Push"],["legs","Start Legs"],["rotation","Let rotation decide"]]}
+var OB_LEVELS={
+  new:{label:"Beginner",pace:"Beginner pace",sets:{push:15,legs:18,pull:18}},
+  mid:{label:"Some experience",pace:"Middle pace",sets:{push:25,legs:29,pull:28}},
+  exp:{label:"Experienced",pace:"Full plan",sets:{push:29,legs:36,pull:34}}
+};
+var OB_FOCUS={
+  even:{label:"Build evenly",headline:"Build evenly",
+    hero:"Building evenly: Push, Pull, and Legs each train twice this cycle."},
+  consistent:{label:"Show up consistently",headline:"Consistency first",
+    hero:"Consistency first: bank rungs at your pace. Partial and rest count."},
+  legs:{label:"Bring my legs up",headline:"Legs first",
+    hero:"Bringing your legs up: Legs anchor twice, Add legs at Step 6 only if recovered."}
+};
+var OB_QUESTIONS=[
+  {key:"experience",title:"How much have you trained?",
+   sub:"This sets your workload. The ladder stays the same.",options:[
+    ["new","Beginner","Lighter workload, simpler choices. 15 to 18 sets a day."],
+    ["mid","Some experience","Middle workload. 25 to 29 sets a day."],
+    ["exp","Experienced","The full plan. 29 to 36 sets a day."]]},
+  {key:"focus",title:"What should come first?",
+   sub:"This sets your first milestone and what 6/SPLIT highlights.",options:[
+    ["even","Build evenly","Push, Pull, and Legs each twice. Step 6 stays Pull."],
+    ["consistent","Show up consistently","Bank rungs at your pace. Partial and rest count."],
+    ["legs","Bring my legs up","Legs twice, then choose Add legs at Step 6 if recovered."]]},
+  {key:"start",title:"Where do you want to start?",
+   sub:"Pick your first rung. The rotation follows what you log.",options:[
+    ["push","Push","Chest, shoulders, and triceps. Step 1."],
+    ["legs","Legs","Quads, hamstrings, glutes, and calves. Step 2."],
+    ["pull","Pull","Back, rear delts, and biceps. Step 3."]]}
 ];
-function personalize(ob){
-  var line=document.getElementById("heroPersonal");
-  if(!line) return;
-  if(!ob || ob.skipped || ob.existing){ line.hidden=true; line.textContent=""; return; }
-  var bits=[];
-  if(ob.goal==="balanced") bits.push("Built for a balanced physique: legs anchor twice per cycle, upper body rotates around them.");
-  if(ob.goal==="consistent") bits.push("Built for consistency: your place in the rotation is kept, so a missed day never resets you to zero.");
-  if(ob.goal==="legs") bits.push("Legs priority, as it should be: legs anchor the rotation twice per cycle, and Step 6 is Pull with Add legs for the Flex Combo (Pull + Legs) third leg day when recovery allows.");
-  if(ob.experience==="new") bits.push("Beginner level: a lighter workload, same split. Tap the eye on any exercise for its animated demo and form cues, and stop with 2 to 3 good reps left.");
-  if(ob.experience==="mid") bits.push("Some experience level: between Beginner and the full plan. Same split, a little less volume.");
-  if(ob.experience==="exp") bits.push("Experienced level: the full plan. Log optional weights in a session and last time shows up next round.");
-  line.textContent=bits.join(" ");
-  line.hidden=!bits.length;
-}
-function renderOnboarding(force){
-  var mount=document.getElementById("onboardingMount");
-  if(!mount) return;
-  var saved=storeGet(OB_KEY,null);
-  if(saved && !force){ mount.innerHTML=""; personalize(saved); return; }
-  if(!saved && workoutHistory.length && !force){
-    storeSet(OB_KEY,{existing:true}); mount.innerHTML=""; return;
+var obFlow=null;
+function obNormalize(raw){
+  if(!raw || typeof raw!=="object" || Array.isArray(raw)) return null;
+  var ob=Object.assign({},raw);
+  if(typeof OB_FOCUS==="undefined" || !OB_FOCUS[ob.focus]){
+    if(ob.goal==="balanced") ob.focus="even";
+    else if(ob.goal==="consistent") ob.focus="consistent";
+    else if(ob.goal==="legs") ob.focus="legs";
+    else delete ob.focus;
   }
-  obSel={experience:saved&&saved.experience||null,goal:saved&&saved.goal||null,
-         start:saved&&saved.start||null};
-  var card=el("section","onboard-card");
-  card.setAttribute("aria-labelledby","onboardTitle");
-  card.innerHTML='<p class="attract-kicker">30 seconds, skippable</p>'+
-    '<h2 id="onboardTitle">Make the ladder yours</h2>'+
-    '<p class="onboard-sub">Three taps. No account, no email. Your level sets the workload: Beginner is lighter, Experienced is the full plan. Same split either way, nothing locks, and you can change it anytime in More.</p>';
-  OB_GROUPS.forEach(function(g){
-    var group=el("div","onboard-group");
-    group.appendChild(el("span","ob-label",g.label));
-    var chips=el("div",g.key==="experience"?"level-toggle":"onboard-chips");
-    chips.setAttribute("role","group"); chips.setAttribute("aria-label",g.label);
-    g.options.forEach(function(opt){
-      var b=el("button",g.key==="experience"?"":"chip",opt[1]); b.type="button";
-      b.setAttribute("aria-pressed",obSel[g.key]===opt[0]?"true":"false");
-      b.addEventListener("click",function(){
-        obSel[g.key]=opt[0];
-        chips.querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
-        b.setAttribute("aria-pressed","true");
-      });
-      chips.appendChild(b);
-    });
-    group.appendChild(chips); card.appendChild(group);
-  });
-  var actions=el("div","onboard-actions");
-  var save=el("button","btn primary-attract","Save and climb"); save.type="button";
-  save.addEventListener("click",function(){
-    var ob={experience:obSel.experience,goal:obSel.goal,start:obSel.start||"rotation"};
-    storeSet(OB_KEY,ob);
-    track("onboarding_completed",{experience:ob.experience||"unset",
-      goal:ob.goal||"unset",start:ob.start});
-    mount.innerHTML=""; personalize(ob);
-    if(typeof renderTrainDays==="function") renderTrainDays();
-    if(typeof renderToday==="function") renderToday();
-    if((ob.start==="push"||ob.start==="legs") && !workoutHistory.length && !state.workout){
-      chooseToday(ob.start,true);
-      toast("First rung set: "+DAYS[ob.start].label+". Switch anytime, the rotation follows what you log.");
-    } else {
-      toast("Saved. Climb at your pace.");
+  if(ob.start==="rotation" || !DAYS[ob.start] ||
+     ["push","legs","pull"].indexOf(ob.start)<0) ob.start="push";
+  if(ob.experience && !OB_LEVELS[ob.experience]) delete ob.experience;
+  return ob;
+}
+function obSaved(){ return obNormalize(storeGet(OB_KEY,null)); }
+function obFocusOf(raw){
+  var ob=obNormalize(raw);
+  return ob && typeof OB_FOCUS!=="undefined" && OB_FOCUS[ob.focus] ? ob.focus : null;
+}
+window.sixRenderFocusMilestone=renderFocusMilestone;
+function obResultCopy(sel,skipped){
+  if(skipped){
+    return {title:"Full plan for now.",
+      sub:"You skipped setup, so 6/SPLIT starts at Push with the Experienced workload.",
+      experience:"exp",focus:null,start:"push",sets:29,
+      milestone:"Bank your first rung.",
+      life:"Partial work and rest count. Your place stays put until you log the next rung."};
+  }
+  var level=OB_LEVELS[sel.experience], focus=OB_FOCUS[sel.focus];
+  var sub;
+  if(sel.focus==="consistent"){
+    sub=(sel.experience==="new"
+      ? "A lighter workload on the same ladder"
+      : sel.experience==="mid"
+        ? "A middle workload on the same ladder"
+        : "Experienced workload")+
+      ", built around showing up and banking rungs.";
+  }else if(sel.focus==="legs"){
+    sub=sel.experience==="exp"
+      ? "Experienced workload, with both Legs rungs protected and a clear Step 6 choice."
+      : (sel.experience==="new"
+          ? "A lighter workload on the same ladder"
+          : "A middle workload on the same ladder")+
+        ", with both Legs rungs protected and Add legs optional at Step 6.";
+  }else{
+    sub=(sel.experience==="new"
+      ? "A lighter workload on the same ladder"
+      : sel.experience==="mid"
+        ? "A middle workload on the same ladder"
+        : "Experienced workload")+
+      ", with Push, Pull, and Legs each twice this cycle.";
+  }
+  var milestone=sel.focus==="even"
+    ? "Bank Push, Pull, and Legs twice each this cycle."
+    : sel.focus==="consistent"
+      ? "Bank 3 rungs, at any spacing."
+      : "Bank both Legs rungs, then decide on Add legs.";
+  var life=sel.focus==="even"
+    ? "Rest or a partial rung keeps your place. Step 6 stays Pull unless you choose Add legs."
+    : sel.focus==="consistent"
+      ? "Rest, partial work, and missed days keep your place. Log what happened and climb on."
+      : sel.experience==="new"
+        ? "Only add legs if the first two Legs rungs felt recoverable. Standard Pull still counts in full."
+        : "Add legs is optional at Step 6, only when recovery allows. Standard Pull still counts in full.";
+  return {title:level.pace+". "+focus.headline+".",sub:sub,
+    experience:sel.experience,focus:sel.focus,start:sel.start,
+    sets:level.sets[sel.start],milestone:milestone,life:life};
+}
+function obCycleSegments(){
+  var entries=rotationEntries(null,todayKey());
+  var segments=[], current=[];
+  entries.forEach(function(h){
+    current.push(h);
+    if((h.flexStep6 && h.day!=="legs") || current.length>=6){
+      segments.push(current); current=[];
     }
   });
-  var skip=el("button","btn","Skip for now"); skip.type="button";
-  skip.addEventListener("click",function(){
-    storeSet(OB_KEY,{skipped:true});
-    track("onboarding_skipped",{});
-    mount.innerHTML=""; personalize({skipped:true});
+  return {entries:entries,completed:segments,current:current};
+}
+function obCounts(entries){
+  var counts={push:0,legs:0,pull:0};
+  entries.forEach(function(h){ if(counts[h.day]!=null) counts[h.day]++; });
+  return counts;
+}
+function obMilestoneState(raw){
+  var ob=obNormalize(raw);
+  if(!ob || ob.skipped || ob.existing || typeof OB_FOCUS==="undefined" || !OB_FOCUS[ob.focus]) return null;
+  var focus=ob.focus, cycles=obCycleSegments();
+  var currentCounts=obCounts(cycles.current);
+  var completedEven=cycles.completed.some(function(seg){
+    var c=obCounts(seg); return c.push>=2 && c.legs>=2 && c.pull>=2;
   });
-  var how=el("button","btn","See how it works"); how.type="button";
-  how.addEventListener("click",openDemo);
-  actions.appendChild(save); actions.appendChild(skip); actions.appendChild(how);
+  var completedLegs=cycles.completed.some(function(seg){
+    return obCounts(seg).legs>=2;
+  });
+  var bankedDates={};
+  workoutHistory.forEach(function(h){
+    if(["push","pull","legs","pulllegs","mixed"].indexOf(h.day)>-1)
+      bankedDates[h.date]=1;
+  });
+  var banked=Object.keys(bankedDates).length;
+  var rests=workoutHistory.filter(function(h){ return h.day==="rest"; }).length;
+  var state={focus:focus,met:false,next:false,progress:0,total:1,
+    title:"",body:"",progressText:""};
+  if(focus==="even"){
+    state.met=completedEven;
+    state.next=completedEven;
+    state.total=6;
+    state.progress=Math.min(6,currentCounts.push+currentCounts.legs+currentCounts.pull);
+    state.title=completedEven ? "Build evenly this cycle" : "Bank each day twice";
+    state.body="Push, Pull, and Legs each train twice. Step 6 stays Pull unless you choose Add legs.";
+    state.progressText="Push "+Math.min(2,currentCounts.push)+" of 2 · Legs "+
+      Math.min(2,currentCounts.legs)+" of 2 · Pull "+
+      Math.min(2,currentCounts.pull)+" of 2";
+  }else if(focus==="consistent"){
+    state.met=banked>=3;
+    state.next=banked>3;
+    state.total=3;
+    state.progress=banked===0?0:banked%3===0?3:banked%3;
+    state.title=banked>3 ? "Bank 3 more rungs" : "Bank 3 rungs, at any spacing";
+    state.body="Partial work counts. Rest and missed days keep your place, with no streak to protect.";
+    state.progressText=state.progress+" of 3 rungs banked"+
+      (rests?" · "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+  }else{
+    var legsNow=Math.min(2,currentCounts.legs);
+    var step6Decision=completedLegs ||
+      (legsNow>=2 && suggestedToday().flexDue);
+    state.met=!!step6Decision;
+    state.next=completedLegs;
+    state.total=2;
+    state.progress=legsNow;
+    state.title=completedLegs ? "Bank both Legs rungs again" : "Bank both Legs rungs";
+    state.body=legsNow>=2
+      ? "Both Legs rungs are banked. At Step 6, decide on Add legs only if recovery allows. Standard Pull counts in full."
+      : "Legs anchor twice this cycle. Add legs stays optional at Step 6, only if recovery allows.";
+    state.progressText=legsNow+" of 2 Legs rungs banked";
+  }
+  return state;
+}
+function renderFocusMilestone(){
+  var mount=document.getElementById("focusMilestoneMount");
+  if(!mount) return;
+  var ob=obSaved();
+  var state=obMilestoneState(ob);
+  if(!state || document.body.classList.contains("onboarding-active")){
+    mount.innerHTML=""; return;
+  }
+  if(state.met && ob.milestoneMetFocus!==state.focus){
+    var wasSetupV2=ob.setupVersion===2;
+    ob.milestoneMetFocus=state.focus;
+    storeSet(OB_KEY,ob);
+    if(wasSetupV2) track("first_milestone_met",{focus:state.focus});
+  }
+  var card=el("section","focus-milestone");
+  card.setAttribute("aria-labelledby","focusMilestoneTitle");
+  card.appendChild(el("p","onboard-small-label",
+    state.next ? "Next milestone" : "First milestone"));
+  var h=el("h3",null,state.title); h.id="focusMilestoneTitle";
+  card.appendChild(h);
+  card.appendChild(el("p",null,state.body));
+  var trackBar=el("div","focus-milestone-track");
+  trackBar.setAttribute("role","progressbar");
+  trackBar.setAttribute("aria-label",state.title);
+  trackBar.setAttribute("aria-valuemin","0");
+  trackBar.setAttribute("aria-valuemax",String(state.total));
+  trackBar.setAttribute("aria-valuenow",String(state.progress));
+  trackBar.setAttribute("aria-valuetext",state.progressText);
+  var fill=el("div","focus-milestone-fill");
+  fill.style.width=(state.total?state.progress/state.total*100:0)+"%";
+  trackBar.appendChild(fill);
+  card.appendChild(trackBar);
+  card.appendChild(el("p","focus-milestone-progress",state.progressText));
+  mount.innerHTML=""; mount.appendChild(card);
+}
+function personalize(raw){
+  var line=document.getElementById("heroPersonal");
+  var ob=obNormalize(raw);
+  if(line){
+    if(!ob || ob.skipped || ob.existing){
+      line.hidden=true; line.textContent="";
+    }else{
+      var bits=[];
+      if(typeof OB_FOCUS!=="undefined" && OB_FOCUS[ob.focus]) bits.push(OB_FOCUS[ob.focus].hero);
+      if(ob.experience==="new")
+        bits.push("Beginner level: a lighter workload, same split. Tap the eye on any exercise for its animated demo and form cues, and stop with 2 to 3 good reps left.");
+      else if(ob.experience==="mid")
+        bits.push("Some experience level: between Beginner and the full plan. Same split, a little less volume.");
+      else if(ob.experience==="exp")
+        bits.push("Experienced level: the full plan. Log optional weights in a session and last time shows up next round.");
+      line.textContent=bits.join(" ");
+      line.hidden=!bits.length;
+    }
+  }
+  renderFocusMilestone();
+  if(typeof syncMoreSetupControls==="function") syncMoreSetupControls();
+}
+function obCloseFlow(){
+  var mount=document.getElementById("onboardingMount");
+  if(mount) mount.innerHTML="";
+  document.body.classList.remove("onboarding-active");
+  obFlow=null;
+}
+function obFocusTitle(){
+  var title=document.getElementById("onboardTitle");
+  if(title) title.focus({preventScroll:true});
+}
+function obSaveResult(skipped){
+  var sel=obFlow.sel;
+  var ob;
+  if(skipped){
+    ob={skipped:true,start:"push",setupVersion:2};
+  }else{
+    ob={experience:sel.experience,focus:sel.focus,start:sel.start,
+      setupVersion:2};
+    var prior=obSaved();
+    if(prior && prior.milestoneMetFocus===sel.focus)
+      ob.milestoneMetFocus=prior.milestoneMetFocus;
+  }
+  storeSet(OB_KEY,ob);
+  return ob;
+}
+function obRenderResult(skipped){
+  var mount=document.getElementById("onboardingMount");
+  if(!mount || !obFlow) return;
+  var sel=Object.assign({},obFlow.sel);
+  if(obFlow.hasHistory && !skipped){
+    var current=effectiveTodayDay();
+    sel.start=["push","legs","pull"].indexOf(current)>-1?current:"push";
+    obFlow.sel.start=sel.start;
+  }
+  var copy=obResultCopy(sel,skipped);
+  var saved=obSaveResult(skipped);
+  if(!obFlow.resultTracked){
+    track("onboarding_result_shown",{experience:copy.experience,
+      focus:copy.focus||"unset",start:copy.start,skipped:!!skipped});
+    if(!skipped){
+      track("onboarding_completed",{experience:copy.experience,
+        focus:copy.focus,start:copy.start,
+        goal:copy.focus==="even"?"balanced":copy.focus});
+    }
+    obFlow.resultTracked=true;
+  }
+  var card=el("section","onboard-card onboard-result");
+  card.setAttribute("aria-labelledby","onboardTitle");
+  card.appendChild(el("p","onboard-kicker","Your starting climb"));
+  var h=el("h2",null,copy.title); h.id="onboardTitle"; h.tabIndex=-1;
+  card.appendChild(h);
+  card.appendChild(el("p","onboard-sub",copy.sub));
+  var first=el("div","onboard-first-rung");
+  var firstMain=el("div");
+  firstMain.appendChild(el("p","onboard-small-label","First rung"));
+  firstMain.appendChild(el("div","onboard-first-day "+copy.start,
+    DAYS[copy.start].label));
+  first.appendChild(firstMain);
+  first.appendChild(el("span","onboard-first-sets",copy.sets+" sets"));
+  card.appendChild(first);
+  card.appendChild(el("p","onboard-small-label","Your ladder"));
+  var ladder=el("div","onboard-ladder");
+  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is "+DAYS[copy.start].label+".");
+  ["push","legs","pull","legs","push","pull"].forEach(function(day,i){
+    var filled=(copy.start==="push"&&i===0)||
+      (copy.start==="legs"&&i===1)||(copy.start==="pull"&&i===2);
+    var rung=el("div","onboard-rung "+day+(filled?" filled":""));
+    rung.setAttribute("aria-hidden","true");
+    rung.appendChild(el("b",null,String(i+1)));
+    rung.appendChild(el("span",null,DAYS[day].label));
+    ladder.appendChild(rung);
+  });
+  card.appendChild(ladder);
+  var milestone=el("div","onboard-milestone");
+  milestone.appendChild(el("p","onboard-small-label","First milestone"));
+  milestone.appendChild(el("b",null,copy.milestone));
+  card.appendChild(milestone);
+  card.appendChild(el("p","onboard-small-label","If life happens"));
+  card.appendChild(el("p","onboard-life",copy.life));
+  var actions=el("div","onboard-result-actions");
+  var primary=el("button","btn primary-attract","Go to "+DAYS[copy.start].label);
+  primary.type="button";
+  primary.addEventListener("click",function(){
+    var source=obFlow.source;
+    obCloseFlow();
+    personalize(saved);
+    if(window.sixShowTab) sixShowTab("today",{scroll:false});
+    if(!workoutHistory.length && !state.workout && !todayMainEntry() &&
+       state.session!==copy.start){
+      chooseToday(copy.start,true);
+    }else{
+      renderToday();
+    }
+    if(typeof renderTrainDays==="function") renderTrainDays();
+    var mountEl=document.getElementById("onboardingMount");
+    if(mountEl) mountEl.scrollIntoView({behavior:"smooth",block:"start"});
+    var startBtn=document.getElementById("startBtn");
+    var todayTitle=document.getElementById("todayTitle");
+    if(startBtn && startBtn.offsetParent!==null) startBtn.focus({preventScroll:true});
+    else if(todayTitle){ todayTitle.tabIndex=-1; todayTitle.focus({preventScroll:true}); }
+    if(source==="more_edit") toast("Ladder setup saved. History is untouched.");
+  });
+  actions.appendChild(primary);
+  var secondary=el("button","btn",skipped?"Set up my climb":"Change answers");
+  secondary.type="button";
+  secondary.addEventListener("click",function(){
+    if(skipped){
+      obFlow.source="skip_result";
+      obFlow.sel={experience:null,focus:null,start:null};
+      track("onboarding_started",{source:"skip_result"});
+    }else{
+      track("onboarding_change_answers",{source:"result"});
+    }
+    obFlow.step=1;
+    obFlow.resultTracked=false;
+    obRenderQuestion();
+  });
+  actions.appendChild(secondary);
   card.appendChild(actions);
   mount.innerHTML=""; mount.appendChild(card);
+  document.body.classList.add("onboarding-active");
+  renderFocusMilestone();
+  obFocusTitle();
+}
+function obSkip(step){
+  var saved=obSaved();
+  if(obFlow.source==="more_edit" && saved && !saved.skipped &&
+     !saved.existing && (saved.experience || saved.focus)){
+    var returnFocus=obFlow.returnFocus;
+    obCloseFlow();
+    personalize(saved);
+    renderToday();
+    if(returnFocus && returnFocus.closest &&
+       returnFocus.closest("#panel-more") && window.sixShowTab)
+      sixShowTab("more",{scroll:false});
+    if(returnFocus && document.contains(returnFocus))
+      returnFocus.focus({preventScroll:true});
+    return;
+  }
+  track("onboarding_skipped",{question:step});
+  obFlow.sel={experience:null,focus:null,start:"push"};
+  obFlow.resultTracked=false;
+  obRenderResult(true);
+}
+function obRenderQuestion(){
+  var mount=document.getElementById("onboardingMount");
+  if(!mount || !obFlow) return;
+  var step=obFlow.step, q=OB_QUESTIONS[step-1];
+  var card=el("section","onboard-card");
+  card.setAttribute("aria-labelledby","onboardTitle");
+  var top=el("div","onboard-top");
+  var back=el("button","onboard-back","Back"); back.type="button";
+  back.hidden=step===1;
+  back.setAttribute("aria-hidden",step===1?"true":"false");
+  if(step===1) back.tabIndex=-1;
+  back.addEventListener("click",function(){
+    if(obFlow.step>1){ obFlow.step--; obRenderQuestion(); }
+  });
+  top.appendChild(back);
+  var progress=el("div","onboard-progress");
+  var segments=el("div","onboard-segments");
+  segments.setAttribute("aria-hidden","true");
+  for(var i=1;i<=3;i++){
+    var seg=el("i",i<=step?"on":""); segments.appendChild(seg);
+  }
+  progress.appendChild(segments);
+  progress.appendChild(el("span","onboard-count",step+" of 3"));
+  top.appendChild(progress);
+  var skip=el("button","onboard-skip","Skip"); skip.type="button";
+  skip.addEventListener("click",function(){ obSkip(step); });
+  top.appendChild(skip);
+  card.appendChild(top);
+  card.appendChild(el("p","onboard-kicker","Set your climb"));
+  var h=el("h2",null,q.title); h.id="onboardTitle"; h.tabIndex=-1;
+  card.appendChild(h);
+  card.appendChild(el("p","onboard-sub",q.sub));
+  if(step===3 && obFlow.hasHistory){
+    var current=effectiveTodayDay();
+    var label=["push","legs","pull"].indexOf(current)>-1
+      ? DAYS[current].label : "Push";
+    var readonly=el("div","onboard-readonly");
+    readonly.appendChild(el("b",null,"Next rung: "+label));
+    readonly.appendChild(el("span",null,
+      "Your rotation follows what you log, so changing a first rung now would not move your place. Level and focus still update your direction."));
+    card.appendChild(readonly);
+    var actions=el("div","onboard-result-actions");
+    var cont=el("button","btn primary-attract","See my starting climb");
+    cont.type="button";
+    cont.addEventListener("click",function(){
+      obFlow.sel.start=["push","legs","pull"].indexOf(current)>-1?current:"push";
+      track("onboarding_question_answered",{question:"start",answer:obFlow.sel.start});
+      obFlow.resultTracked=false;
+      obRenderResult(false);
+    });
+    actions.appendChild(cont);
+    card.appendChild(actions);
+  }else{
+    var options=el("div","onboard-options");
+    options.setAttribute("role","radiogroup");
+    options.setAttribute("aria-labelledby","onboardTitle");
+    q.options.forEach(function(opt){
+      var b=el("button","onboard-option"); b.type="button";
+      b.setAttribute("role","radio");
+      b.setAttribute("aria-checked",obFlow.sel[q.key]===opt[0]?"true":"false");
+      if(q.key==="start") b.dataset.day=opt[0];
+      var main=el("span","onboard-option-main");
+      main.appendChild(el("b",null,opt[1]));
+      main.appendChild(el("span",null,opt[2]));
+      b.appendChild(main);
+      var radio=el("span","onboard-radio");
+      radio.setAttribute("aria-hidden","true");
+      b.appendChild(radio);
+      b.addEventListener("click",function(){
+        obFlow.sel[q.key]=opt[0];
+        track("onboarding_question_answered",{question:
+          q.key==="experience"?"level":q.key,answer:opt[0]});
+        if(obFlow.step<3){ obFlow.step++; obRenderQuestion(); }
+        else{ obFlow.resultTracked=false; obRenderResult(false); }
+      });
+      b.addEventListener("keydown",function(ev){
+        if(["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"].indexOf(ev.key)<0) return;
+        ev.preventDefault();
+        var buttons=Array.prototype.slice.call(options.querySelectorAll("button"));
+        var idx=buttons.indexOf(b);
+        var dir=(ev.key==="ArrowDown"||ev.key==="ArrowRight")?1:-1;
+        var next=buttons[(idx+dir+buttons.length)%buttons.length];
+        if(next) next.focus();
+      });
+      options.appendChild(b);
+    });
+    card.appendChild(options);
+  }
+  card.appendChild(el("p","onboard-footer","No account. Change this anytime in More."));
+  mount.innerHTML=""; mount.appendChild(card);
+  document.body.classList.add("onboarding-active");
+  renderFocusMilestone();
+  obFocusTitle();
+}
+function renderOnboarding(force,opts){
+  var mount=document.getElementById("onboardingMount");
+  if(!mount) return;
+  opts=opts||{};
+  var saved=obSaved();
+  if(saved && !force){
+    obCloseFlow();
+    personalize(saved);
+    if(typeof renderFlexChoice==="function") renderFlexChoice();
+    renderFocusMilestone();
+    return;
+  }
+  if(!saved && workoutHistory.length && !force){
+    var existing={existing:true,setupVersion:2};
+    storeSet(OB_KEY,existing);
+    obCloseFlow();
+    personalize(existing);
+    if(typeof renderFlexChoice==="function") renderFlexChoice();
+    renderFocusMilestone();
+    return;
+  }
+  var source=force ? "more_edit" : (opts.source||"new");
+  obFlow={
+    step:1,
+    sel:{
+      experience:saved&&saved.experience||null,
+      focus:saved&&saved.focus||null,
+      start:saved&&saved.start||null
+    },
+    source:source,
+    returnFocus:opts.returnFocus||document.activeElement,
+    hasHistory:workoutHistory.length>0,
+    resultTracked:false
+  };
+  if(source==="more_edit")
+    track("onboarding_change_answers",{source:"more"});
+  track("onboarding_started",{source:source});
+  obRenderQuestion();
 }
 
 /* ---------- sheets (demo / share) ---------- */
@@ -13813,6 +14385,17 @@ function injectShareEntryPoints(){
 }
 
 /* ---------- More: unit + onboarding edit ---------- */
+function syncMoreSetupControls(){
+  var ob=typeof obSaved==="function" ? obSaved() : null;
+  document.querySelectorAll("[data-more-level]").forEach(function(b){
+    b.setAttribute("aria-pressed",
+      trainingLevel()===b.dataset.moreLevel?"true":"false");
+  });
+  document.querySelectorAll("[data-more-focus]").forEach(function(b){
+    b.setAttribute("aria-pressed",
+      ob && ob.focus===b.dataset.moreFocus?"true":"false");
+  });
+}
 function injectMoreControls(){
   var settings=document.querySelector("#panel-more .branch-card");
   if(!settings || document.getElementById("moreAttractRow")) return;
@@ -13825,9 +14408,10 @@ function injectMoreControls(){
     toast("Weights now show in "+weightUnit());
   });
   var obBtn=el("button","btn","Edit ladder setup"); obBtn.type="button";
+  obBtn.id="editLadderSetup";
   obBtn.addEventListener("click",function(){
-    if(window.sixShowTab) sixShowTab("today");
-    renderOnboarding(true);
+    if(window.sixShowTab) sixShowTab("today",{scroll:false});
+    renderOnboarding(true,{returnFocus:obBtn});
     var mount=document.getElementById("onboardingMount");
     if(mount) mount.scrollIntoView({behavior:"smooth",block:"start"});
   });
@@ -13835,32 +14419,73 @@ function injectMoreControls(){
   demoBtn.addEventListener("click",openDemo);
   row.appendChild(unitBtn); row.appendChild(obBtn); row.appendChild(demoBtn);
   settings.appendChild(row);
+
+  function setupLabel(text){
+    var label=el("span","ob-label",text);
+    label.style.cssText="flex:1 1 100%;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)";
+    return label;
+  }
+  function saveSetup(patch){
+    var ob=obSaved()||{};
+    Object.keys(patch).forEach(function(k){ ob[k]=patch[k]; });
+    ob.setupVersion=2;
+    if(!ob.start) ob.start="push";
+    delete ob.goal;
+    delete ob.skipped;
+    delete ob.existing;
+    storeSet(OB_KEY,ob);
+    personalize(ob);
+    if(typeof renderTrainDays==="function") renderTrainDays();
+    if(typeof renderToday==="function") renderToday();
+    if(state.sessionOpen && typeof renderSessionList==="function"){
+      renderSessionList(); syncSessionUI();
+    }
+    syncMoreSetupControls();
+    return ob;
+  }
+
   var lvlWrap=el("div","more-attract-row"); lvlWrap.id="moreLevelRow";
-  var lvlLabel=el("span","ob-label","Training level");
-  lvlLabel.style.cssText="flex:1 1 100%;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)";
-  lvlWrap.appendChild(lvlLabel);
+  lvlWrap.appendChild(setupLabel("Training level"));
   var lvlToggle=el("div","level-toggle");
-  lvlToggle.setAttribute("role","group"); lvlToggle.setAttribute("aria-label","Training level");
+  lvlToggle.setAttribute("role","group");
+  lvlToggle.setAttribute("aria-label","Training level");
   lvlWrap.appendChild(lvlToggle);
-  [["new","Beginner"],["mid","Some experience"],["exp","Experienced"]].forEach(function(opt){
+  [["new","Beginner"],["mid","Some experience"],["exp","Experienced"]]
+  .forEach(function(opt){
     var b=el("button","",opt[1]); b.type="button";
+    b.dataset.moreLevel=opt[0];
     b.setAttribute("aria-pressed",trainingLevel()===opt[0]?"true":"false");
     b.addEventListener("click",function(){
-      var ob=storeGet(OB_KEY,null)||{};
-      ob.experience=opt[0]; delete ob.skipped; delete ob.existing;
-      storeSet(OB_KEY,ob);
-      lvlToggle.querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
-      b.setAttribute("aria-pressed","true");
-      personalize(ob);
-      if(typeof renderTrainDays==="function") renderTrainDays();
-      if(typeof renderToday==="function") renderToday();
-      if(state.sessionOpen && typeof renderSessionList==="function"){ renderSessionList(); syncSessionUI(); }
+      saveSetup({experience:opt[0]});
       track("training_level_changed",{experience:opt[0]});
       toast("Training level: "+opt[1]+". Same split, workload updated. History is untouched.");
     });
     lvlToggle.appendChild(b);
   });
   settings.appendChild(lvlWrap);
+
+  var focusWrap=el("div","more-attract-row"); focusWrap.id="moreFocusRow";
+  focusWrap.appendChild(setupLabel("Focus first"));
+  var focusToggle=el("div","focus-toggle");
+  focusToggle.setAttribute("role","group");
+  focusToggle.setAttribute("aria-label","Focus first");
+  focusWrap.appendChild(focusToggle);
+  [["even","Build evenly"],["consistent","Show up consistently"],
+   ["legs","Bring my legs up"]].forEach(function(opt){
+    var b=el("button","",opt[1]); b.type="button";
+    b.dataset.moreFocus=opt[0];
+    var saved=obSaved();
+    b.setAttribute("aria-pressed",
+      saved && saved.focus===opt[0]?"true":"false");
+    b.addEventListener("click",function(){
+      saveSetup({focus:opt[0]});
+      track("focus_changed",{focus:opt[0]});
+      toast("Focus first: "+opt[1]+". Milestone and guidance updated. History is untouched.");
+    });
+    focusToggle.appendChild(b);
+  });
+  settings.appendChild(focusWrap);
+  syncMoreSetupControls();
 }
 
 
@@ -14023,8 +14648,18 @@ function sixValidateRecords(rec){
        ["new","mid","exp"].indexOf(ob.experience)<0) return "shape";
     if(ob.goal!=null &&
        ["balanced","consistent","legs"].indexOf(ob.goal)<0) return "shape";
+    if(ob.focus!=null &&
+       ["even","consistent","legs"].indexOf(ob.focus)<0) return "shape";
     if(ob.start!=null &&
-       ["push","legs","rotation"].indexOf(ob.start)<0) return "shape";
+       ["push","legs","pull","rotation"].indexOf(ob.start)<0) return "shape";
+    if(ob.setupVersion!=null &&
+       (typeof ob.setupVersion!=="number" || ob.setupVersion<1 ||
+        ob.setupVersion>10)) return "shape";
+    if(ob.skipped!=null && typeof ob.skipped!=="boolean") return "shape";
+    if(ob.existing!=null && typeof ob.existing!=="boolean") return "shape";
+    if(ob.milestoneMetFocus!=null &&
+       ["even","consistent","legs"].indexOf(ob.milestoneMetFocus)<0)
+      return "shape";
   }
   var hist=rec["six.v1.history"];
   if(hist!=null){
@@ -14122,7 +14757,10 @@ function sixTransferSummary(rec){
     ob.experience==="exp"?"Experienced":"Not set";
   var custom=Array.isArray(rec["six.v1.customExercises.v1"])?
     rec["six.v1.customExercises.v1"].length:0;
-  return {workouts:workouts,rests:rests,latest:latest,level:level,
+  var focus=ob.focus==="even"||ob.goal==="balanced"?"Build evenly":
+    ob.focus==="consistent"||ob.goal==="consistent"?"Show up consistently":
+    ob.focus==="legs"||ob.goal==="legs"?"Bring my legs up":null;
+  return {workouts:workouts,rests:rests,latest:latest,level:level,focus:focus,
     custom:custom,session:sixSessionMeaningful(rec["six.v1.session"])};
 }
 function sixWorkoutBucket(n){
@@ -14353,6 +14991,7 @@ function sixSummaryView(records,source,opener){
   if(sum.rests) row("Rest days found",String(sum.rests));
   row("Latest workout",sum.latest?fmtDate(sum.latest):"None yet");
   row("Training level",sum.level);
+  if(sum.focus) row("Focus first",sum.focus);
   row("Custom exercises",String(sum.custom));
   if(sum.session) row("Saved workout","One in progress");
   body.appendChild(box);

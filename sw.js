@@ -1,4 +1,4 @@
-const CACHE = "six-split-v102";
+const CACHE = "six-split-v103";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -85,3 +85,5 @@ self.addEventListener("fetch", (e) => {
 /* v99 moon under REST in History calendar tile */
 
 /* v102 safer install flow, transfer code, More Your progress */
+
+/* v103 Your starting climb onboarding, focus milestones, More Focus first */
