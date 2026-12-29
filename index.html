@@ -2188,14 +2188,24 @@
     .transfer-arrow{ transform:rotate(90deg); justify-self:center; }
   }
   @media (prefers-reduced-motion: reduce){
-    .install-gate *, .transfer-sheet-card *, .progress-action{ transition:none; animation:none; }
+    .install-gate *, .transfer-sheet-card *, .progress-action,
+    .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Your starting climb onboarding (v103) ---------- */
+  /* ---------- Your starting climb onboarding (v104) ---------- */
+  body.onboarding-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
   body.onboarding-active .demo-row,
   body.onboarding-active #installCoachMount{ display:none !important; }
+  body.onboarding-active #onboardingMount{
+    position:fixed; inset:0; z-index:82; overflow-y:auto;
+    background:var(--bg); display:grid; align-items:start; justify-items:center;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 16px
+      calc(28px + env(safe-area-inset-bottom,0px));
+    overscroll-behavior:contain; }
+  body.onboarding-active .onboard-card{
+    width:min(100%,640px); margin:0 auto; }
   .onboard-card{ padding:22px; }
   .onboard-top{ display:flex; align-items:center; gap:12px; min-height:44px; }
   .onboard-back,.onboard-skip{ min-height:44px; min-width:44px; border:0;
@@ -3276,7 +3286,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v103",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v104",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3295,7 +3305,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v103";
+    p.app_version="v104";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -13294,7 +13304,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v103) ----------
+/* ---------- onboarding + personalization (v104) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -13309,9 +13319,9 @@ var OB_FOCUS={
   even:{label:"Build evenly",headline:"Build evenly",
     hero:"Building evenly: Push, Pull, and Legs each train twice this cycle."},
   consistent:{label:"Show up consistently",headline:"Consistency first",
-    hero:"Consistency first: bank rungs at your pace. Partial and rest count."},
+    hero:"Consistency first: complete workouts at your pace. Partial workouts and rest count."},
   legs:{label:"Bring my legs up",headline:"Legs first",
-    hero:"Bringing your legs up: Legs anchor twice, Add legs at Step 6 only if recovered."}
+    hero:"Bringing your legs up: Legs twice, Add legs at Step 6 only if recovered."}
 };
 var OB_QUESTIONS=[
   {key:"experience",title:"How much have you trained?",
@@ -13322,13 +13332,14 @@ var OB_QUESTIONS=[
   {key:"focus",title:"What should come first?",
    sub:"This sets your first milestone and what 6/SPLIT highlights.",options:[
     ["even","Build evenly","Push, Pull, and Legs each twice. Step 6 stays Pull."],
-    ["consistent","Show up consistently","Bank rungs at your pace. Partial and rest count."],
+    ["consistent","Show up consistently","Complete workouts at your pace. Partial workouts and rest count."],
     ["legs","Bring my legs up","Legs twice, then choose Add legs at Step 6 if recovered."]]},
   {key:"start",title:"Where do you want to start?",
-   sub:"Pick your first rung. The rotation follows what you log.",options:[
+   sub:"Pick your first rung, or let the rotation decide. After that, the rotation follows what you log.",options:[
     ["push","Push","Chest, shoulders, and triceps. Step 1."],
     ["legs","Legs","Quads, hamstrings, glutes, and calves. Step 2."],
-    ["pull","Pull","Back, rear delts, and biceps. Step 3."]]}
+    ["pull","Pull","Back, rear delts, and biceps. Step 3."],
+    ["rotation","Let the rotation decide","Start at Push, Step 1. The rotation follows what you log."]]}
 ];
 var obFlow=null;
 function obNormalize(raw){
@@ -13340,8 +13351,7 @@ function obNormalize(raw){
     else if(ob.goal==="legs") ob.focus="legs";
     else delete ob.focus;
   }
-  if(ob.start==="rotation" || !DAYS[ob.start] ||
-     ["push","legs","pull"].indexOf(ob.start)<0) ob.start="push";
+  if(["push","legs","pull","rotation"].indexOf(ob.start)<0) ob.start="push";
   if(ob.experience && !OB_LEVELS[ob.experience]) delete ob.experience;
   return ob;
 }
@@ -13355,9 +13365,9 @@ function obResultCopy(sel,skipped){
   if(skipped){
     return {title:"Full plan for now.",
       sub:"You skipped setup, so 6/SPLIT starts at Push with the Experienced workload.",
-      experience:"exp",focus:null,start:"push",sets:29,
-      milestone:"Bank your first rung.",
-      life:"Partial work and rest count. Your place stays put until you log the next rung."};
+      experience:"exp",focus:null,start:"push",startDay:"push",sets:29,
+      milestone:"Complete your first workout.",
+      life:"Partial workouts and rest count. Your place stays put until you log the next workout."};
   }
   var level=OB_LEVELS[sel.experience], focus=OB_FOCUS[sel.focus];
   var sub;
@@ -13367,14 +13377,14 @@ function obResultCopy(sel,skipped){
       : sel.experience==="mid"
         ? "A middle workload on the same ladder"
         : "Experienced workload")+
-      ", built around showing up and banking rungs.";
+      ", built around showing up and completing workouts.";
   }else if(sel.focus==="legs"){
     sub=sel.experience==="exp"
-      ? "Experienced workload, with both Legs rungs protected and a clear Step 6 choice."
+      ? "Experienced workload, with both Legs workouts protected and a clear Step 6 choice."
       : (sel.experience==="new"
           ? "A lighter workload on the same ladder"
           : "A middle workload on the same ladder")+
-        ", with both Legs rungs protected and Add legs optional at Step 6.";
+        ", with both Legs workouts protected and Add legs optional at Step 6.";
   }else{
     sub=(sel.experience==="new"
       ? "A lighter workload on the same ladder"
@@ -13384,20 +13394,21 @@ function obResultCopy(sel,skipped){
       ", with Push, Pull, and Legs each twice this cycle.";
   }
   var milestone=sel.focus==="even"
-    ? "Bank Push, Pull, and Legs twice each this cycle."
+    ? "Complete Push, Pull, and Legs twice each this cycle."
     : sel.focus==="consistent"
-      ? "Bank 3 rungs, at any spacing."
-      : "Bank both Legs rungs, then decide on Add legs.";
+      ? "Complete 3 workouts. Rest days do not reset you."
+      : "Complete both Legs workouts, then decide on Add legs.";
   var life=sel.focus==="even"
-    ? "Rest or a partial rung keeps your place. Step 6 stays Pull unless you choose Add legs."
+    ? "Rest or a partial workout keeps your place. Step 6 stays Pull unless you choose Add legs."
     : sel.focus==="consistent"
-      ? "Rest, partial work, and missed days keep your place. Log what happened and climb on."
+      ? "Partial workouts count. Rest days do not reset you, and missed days keep your place."
       : sel.experience==="new"
-        ? "Only add legs if the first two Legs rungs felt recoverable. Standard Pull still counts in full."
+        ? "Only add legs if the first two Legs workouts felt recoverable. Standard Pull still counts in full."
         : "Add legs is optional at Step 6, only when recovery allows. Standard Pull still counts in full.";
+  var startDay=sel.startDay || (sel.start==="rotation" ? "push" : sel.start);
   return {title:level.pace+". "+focus.headline+".",sub:sub,
-    experience:sel.experience,focus:sel.focus,start:sel.start,
-    sets:level.sets[sel.start],milestone:milestone,life:life};
+    experience:sel.experience,focus:sel.focus,start:sel.start,startDay:startDay,
+    sets:level.sets[startDay],milestone:milestone,life:life};
 }
 function obCycleSegments(){
   var entries=rotationEntries(null,todayKey());
@@ -13440,7 +13451,7 @@ function obMilestoneState(raw){
     state.next=completedEven;
     state.total=6;
     state.progress=Math.min(6,currentCounts.push+currentCounts.legs+currentCounts.pull);
-    state.title=completedEven ? "Build evenly this cycle" : "Bank each day twice";
+    state.title=completedEven ? "Build evenly this cycle" : "Complete each day twice";
     state.body="Push, Pull, and Legs each train twice. Step 6 stays Pull unless you choose Add legs.";
     state.progressText="Push "+Math.min(2,currentCounts.push)+" of 2 · Legs "+
       Math.min(2,currentCounts.legs)+" of 2 · Pull "+
@@ -13450,9 +13461,9 @@ function obMilestoneState(raw){
     state.next=banked>3;
     state.total=3;
     state.progress=banked===0?0:banked%3===0?3:banked%3;
-    state.title=banked>3 ? "Bank 3 more rungs" : "Bank 3 rungs, at any spacing";
-    state.body="Partial work counts. Rest and missed days keep your place, with no streak to protect.";
-    state.progressText=state.progress+" of 3 rungs banked"+
+    state.title=banked>3 ? "Complete 3 more workouts" : "Complete 3 workouts";
+    state.body="Partial workouts count. Rest days do not reset you, and missed days keep your place.";
+    state.progressText=state.progress+" of 3 workouts completed"+
       (rests?" · "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
   }else{
     var legsNow=Math.min(2,currentCounts.legs);
@@ -13462,11 +13473,11 @@ function obMilestoneState(raw){
     state.next=completedLegs;
     state.total=2;
     state.progress=legsNow;
-    state.title=completedLegs ? "Bank both Legs rungs again" : "Bank both Legs rungs";
+    state.title=completedLegs ? "Complete both Legs workouts again" : "Complete both Legs workouts";
     state.body=legsNow>=2
-      ? "Both Legs rungs are banked. At Step 6, decide on Add legs only if recovery allows. Standard Pull counts in full."
-      : "Legs anchor twice this cycle. Add legs stays optional at Step 6, only if recovery allows.";
-    state.progressText=legsNow+" of 2 Legs rungs banked";
+      ? "Both Legs workouts are complete. At Step 6, decide on Add legs only if recovery allows. Standard Pull counts in full."
+      : "Legs twice this cycle. Add legs stays optional at Step 6, only if recovery allows.";
+    state.progressText=legsNow+" of 2 Legs workouts completed";
   }
   return state;
 }
@@ -13558,8 +13569,9 @@ function obRenderResult(skipped){
   var sel=Object.assign({},obFlow.sel);
   if(obFlow.hasHistory && !skipped){
     var current=effectiveTodayDay();
-    sel.start=["push","legs","pull"].indexOf(current)>-1?current:"push";
-    obFlow.sel.start=sel.start;
+    sel.startDay=["push","legs","pull"].indexOf(current)>-1?current:"push";
+    if(!sel.start) sel.start=sel.startDay;
+    obFlow.sel.startDay=sel.startDay;
   }
   var copy=obResultCopy(sel,skipped);
   var saved=obSaveResult(skipped);
@@ -13574,25 +13586,28 @@ function obRenderResult(skipped){
     obFlow.resultTracked=true;
   }
   var card=el("section","onboard-card onboard-result");
+  card.setAttribute("role","dialog"); card.setAttribute("aria-modal","true");
   card.setAttribute("aria-labelledby","onboardTitle");
+  card.setAttribute("aria-describedby","onboardSub");
   card.appendChild(el("p","onboard-kicker","Your starting climb"));
   var h=el("h2",null,copy.title); h.id="onboardTitle"; h.tabIndex=-1;
   card.appendChild(h);
-  card.appendChild(el("p","onboard-sub",copy.sub));
+  var resultSub=el("p","onboard-sub",copy.sub); resultSub.id="onboardSub";
+  card.appendChild(resultSub);
   var first=el("div","onboard-first-rung");
   var firstMain=el("div");
   firstMain.appendChild(el("p","onboard-small-label","First rung"));
-  firstMain.appendChild(el("div","onboard-first-day "+copy.start,
-    DAYS[copy.start].label));
+  firstMain.appendChild(el("div","onboard-first-day "+copy.startDay,
+    DAYS[copy.startDay].label));
   first.appendChild(firstMain);
   first.appendChild(el("span","onboard-first-sets",copy.sets+" sets"));
   card.appendChild(first);
   card.appendChild(el("p","onboard-small-label","Your ladder"));
   var ladder=el("div","onboard-ladder");
-  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is "+DAYS[copy.start].label+".");
+  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is "+DAYS[copy.startDay].label+".");
   ["push","legs","pull","legs","push","pull"].forEach(function(day,i){
-    var filled=(copy.start==="push"&&i===0)||
-      (copy.start==="legs"&&i===1)||(copy.start==="pull"&&i===2);
+    var filled=(copy.startDay==="push"&&i===0)||
+      (copy.startDay==="legs"&&i===1)||(copy.startDay==="pull"&&i===2);
     var rung=el("div","onboard-rung "+day+(filled?" filled":""));
     rung.setAttribute("aria-hidden","true");
     rung.appendChild(el("b",null,String(i+1)));
@@ -13607,7 +13622,7 @@ function obRenderResult(skipped){
   card.appendChild(el("p","onboard-small-label","If life happens"));
   card.appendChild(el("p","onboard-life",copy.life));
   var actions=el("div","onboard-result-actions");
-  var primary=el("button","btn primary-attract","Go to "+DAYS[copy.start].label);
+  var primary=el("button","btn primary-attract","Go to "+DAYS[copy.startDay].label);
   primary.type="button";
   primary.addEventListener("click",function(){
     var source=obFlow.source;
@@ -13615,8 +13630,8 @@ function obRenderResult(skipped){
     personalize(saved);
     if(window.sixShowTab) sixShowTab("today",{scroll:false});
     if(!workoutHistory.length && !state.workout && !todayMainEntry() &&
-       state.session!==copy.start){
-      chooseToday(copy.start,true);
+       state.session!==copy.startDay){
+      chooseToday(copy.startDay,true);
     }else{
       renderToday();
     }
@@ -13676,7 +13691,9 @@ function obRenderQuestion(){
   if(!mount || !obFlow) return;
   var step=obFlow.step, q=OB_QUESTIONS[step-1];
   var card=el("section","onboard-card");
+  card.setAttribute("role","dialog"); card.setAttribute("aria-modal","true");
   card.setAttribute("aria-labelledby","onboardTitle");
+  card.setAttribute("aria-describedby","onboardSub");
   var top=el("div","onboard-top");
   var back=el("button","onboard-back","Back"); back.type="button";
   back.hidden=step===1;
@@ -13702,7 +13719,8 @@ function obRenderQuestion(){
   card.appendChild(el("p","onboard-kicker","Set your climb"));
   var h=el("h2",null,q.title); h.id="onboardTitle"; h.tabIndex=-1;
   card.appendChild(h);
-  card.appendChild(el("p","onboard-sub",q.sub));
+  var questionSub=el("p","onboard-sub",q.sub); questionSub.id="onboardSub";
+  card.appendChild(questionSub);
   if(step===3 && obFlow.hasHistory){
     var current=effectiveTodayDay();
     var label=["push","legs","pull"].indexOf(current)>-1
@@ -13716,7 +13734,8 @@ function obRenderQuestion(){
     var cont=el("button","btn primary-attract","See my starting climb");
     cont.type="button";
     cont.addEventListener("click",function(){
-      obFlow.sel.start=["push","legs","pull"].indexOf(current)>-1?current:"push";
+      obFlow.sel.startDay=["push","legs","pull"].indexOf(current)>-1?current:"push";
+      if(!obFlow.sel.start) obFlow.sel.start=obFlow.sel.startDay;
       track("onboarding_question_answered",{question:"start",answer:obFlow.sel.start});
       obFlow.resultTracked=false;
       obRenderResult(false);
@@ -14412,8 +14431,6 @@ function injectMoreControls(){
   obBtn.addEventListener("click",function(){
     if(window.sixShowTab) sixShowTab("today",{scroll:false});
     renderOnboarding(true,{returnFocus:obBtn});
-    var mount=document.getElementById("onboardingMount");
-    if(mount) mount.scrollIntoView({behavior:"smooth",block:"start"});
   });
   var demoBtn=el("button","btn","See how it works"); demoBtn.type="button";
   demoBtn.addEventListener("click",openDemo);

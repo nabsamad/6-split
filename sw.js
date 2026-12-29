@@ -1,4 +1,4 @@
-const CACHE = "six-split-v103";
+const CACHE = "six-split-v104";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -86,4 +86,4 @@ self.addEventListener("fetch", (e) => {
 
 /* v102 safer install flow, transfer code, More Your progress */
 
-/* v103 Your starting climb onboarding, focus milestones, More Focus first */
+/* v104 rotation start choice, plain consistency milestone, focused onboarding */
