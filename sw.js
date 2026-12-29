@@ -1,4 +1,4 @@
-const CACHE = "six-split-v93";
+const CACHE = "six-split-v94";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -75,3 +75,5 @@ self.addEventListener("fetch", (e) => {
 /* v92 smart rest reset */
 
 /* v93 rest logged card, no Start push on rest day */
+
+/* v94 rest day header Today Rest, Legs tomorrow */

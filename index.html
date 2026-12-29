@@ -1259,12 +1259,14 @@
   .today[data-day="pull"]{ border-top-color:var(--pull); }
   .today[data-day="legs"]{ border-top-color:var(--legs); }
   .today[data-day="core"]{ border-top-color:var(--core); }
+  .today[data-day="rest"]{ border-top-color:var(--sage); }
   .rung-kicker{ font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.22em;
     text-transform:uppercase; color:var(--sage-dark); margin:0 0 8px; font-weight:600; }
   .today[data-day="push"] .rung-kicker{ color:var(--push); }
   .today[data-day="pull"] .rung-kicker{ color:var(--pull); }
   .today[data-day="legs"] .rung-kicker{ color:var(--legs); }
   .today[data-day="core"] .rung-kicker{ color:var(--core); }
+  .today[data-day="rest"] .rung-kicker{ color:var(--sage-strong); }
   .rung-partial{ color:var(--muted); font-size:14px; line-height:1.5; margin:8px 0 0; }
   .primary-actions{ display:flex; gap:10px; margin-top:18px; align-items:stretch; }
   .primary-actions .start-btn{ flex:1 1 0; width:auto; margin-top:0; min-width:0;
@@ -1281,6 +1283,8 @@
   .today[data-day="pull"] .voice-btn svg{ color:var(--pull); }
   .today[data-day="legs"] .voice-btn{ border-color:var(--legs); }
   .today[data-day="legs"] .voice-btn svg{ color:var(--legs); }
+  .today[data-day="rest"] .voice-btn{ border-color:var(--sage); }
+  .today[data-day="rest"] .voice-btn svg{ color:var(--sage-strong); }
   .voice-btn[hidden], .wedge-row[hidden]{ display:none; }
   .wedge-row{ display:flex; flex-wrap:wrap; gap:8px 10px; margin-top:12px; align-items:center; }
   .reroute-btn{ border:1.5px dashed var(--hover-line); background:transparent; color:var(--text);
@@ -2973,7 +2977,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v93";
+    p.app_version="v94";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6503,7 +6507,16 @@ function renderRotationHeader(completed){
           DAYS[up.day].label+" is still the main session up today.")+
       "</span>";
   }
-  if(state.editing){
+  if(typeof restTodayState==="function" && restTodayState()){
+    /* rest logged today: today is Rest, the next rung is tomorrow.
+       The header must not still read as the workout day. */
+    displayDay="rest";
+    var info=nextRungInfo();
+    var nextLabel=info.day==="pulllegs"?"Flex Combo":DAYS[info.day].label;
+    reasonHtml="Rest counts. Your place is kept. <b>Tomorrow: "+
+      nextLabel+"</b>, rung "+info.rung+" of 6, stays your next rung.";
+    weekHtml="Right now: <b>Rest</b> today · tomorrow <b>"+nextLabel+"</b>.";
+  } else if(state.editing){
     displayDay=state.session;
     reasonHtml="Editing today's completed <b>"+sessionLabel()+
       "</b>. Saving updates the same entry, the rotation reads it as today's workout.";
@@ -6582,6 +6595,10 @@ function renderRotationHeader(completed){
        ? entryDayLabel(todayMixedEntry(),false)
        : DAYS[displayDay].label)+"</span>";
   document.getElementById("todayReason").innerHTML=reasonHtml;
+  var kicker=document.querySelector(".rung-kicker");
+  if(kicker) kicker.textContent=displayDay==="rest"?"Today":"Today's rung";
+  var todaySection=document.getElementById("todaySection");
+  if(todaySection && displayDay==="rest") todaySection.dataset.day="rest";
   document.querySelectorAll(".chip[data-session]").forEach(function(c){
     var isSug=c.dataset.session===sug.day && !main && !state.workout && !state.editing;
     c.classList.toggle("is-suggested",isSug);
@@ -6714,10 +6731,14 @@ function logRestToday(){
     toast("Rest day removed, today is open again, rotation unchanged");
     return;
   }
-  var main=todayMainEntry()||todayMixedEntry();
-  if(main && !restReplaceArmed){
+  var bankedToday=entriesOn(todayKey()).filter(function(h){
+    return h.day!=="rest"; });
+  if((bankedToday.length || state.workout || state.editing) &&
+     !restReplaceArmed){
     restReplaceArmed=true; renderToday();
-    toast("A workout is already banked today. Tap again to replace it with rest, or keep the rung.");
+    toast(state.workout && !bankedToday.length
+      ? "A workout is in progress. Tap again to discard it and log rest, or keep training."
+      : "A workout is already banked today. Tap again to replace it with rest, or keep the rung.");
     return;
   }
   restReplaceArmed=false;
@@ -6727,7 +6748,8 @@ function logRestToday(){
     restTags:[], ts:Date.now() });
   saveHistory();
   if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
-  state.workout=null; state.done.clear(); state.extrasDone.clear();
+  state.workout=null; state.editing=null; state.sessionOpen=false;
+  state.done.clear(); state.extrasDone.clear();
   saveSession(); refreshProgress(); renderTrophies();
   /* the approved Rest logged card is the confirmation, not a toast
      over a Start button */
@@ -9245,7 +9267,9 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   syncSessionToRotation();
   renderToday(); renderTrophies();
   closeLogger();
-  if(newAwards.length){
+  if(entry.day==="rest" && entry.date===todayKey()){
+    showRestLoggedCard();
+  } else if(newAwards.length){
     celebrate(entry,after,newAwards,true);
   } else {
     playSound("logged");
@@ -11581,7 +11605,9 @@ document.getElementById("shotCancel").addEventListener("click",function(){
 /* ----- home wiring ----- */
 function renderV24Home(){
   var section=document.getElementById("todaySection");
-  if(section) section.dataset.day=state.session;
+  if(section) section.dataset.day=
+    (typeof restTodayState==="function" && restTodayState())
+      ? "rest" : state.session;
   var homeDate=document.getElementById("homeDate");
   if(homeDate) homeDate.textContent=
     new Date().toLocaleDateString(undefined,
