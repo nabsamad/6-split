@@ -70,6 +70,7 @@
     --sage:#7d8c74; --sage-dark:#4e5f48; --sage-tint:#dde3d2; --sage-strong:#3f5238;
     --sage-btn:#4e5f48; --on-sage-btn:#f7f6f1; --on-accent:#f7f6f1;
     --go:#147a4d; --on-go:#f7f6f1;
+    --danger:#b42318; --on-danger:#fff7f5; --danger-border:rgba(180,35,24,.55);
     --push:#a34a36; --pull:#2f6b62; --legs:#8f5f14; --core:#4e5f48; --extras:#6f6046;
     --gold:#8a6408; --gold-bright:#c9a227;
     --gold-border:rgba(154,116,20,.5); --gold-bg:rgba(217,182,74,.16);
@@ -96,6 +97,7 @@
     --sage:#a9bfa1; --sage-dark:#bcd0b4; --sage-tint:#2c382d; --sage-strong:#bcd0b4;
     --sage-btn:#a9bfa1; --on-sage-btn:#141a16; --on-accent:#141a16;
     --go:#35c47c; --on-go:#141a16;
+    --danger:#ff9d8f; --on-danger:#2a0f0b; --danger-border:rgba(255,157,143,.6);
     --push:#e59a7e; --pull:#74bca9; --legs:#e0b15c; --core:#aec7a2; --extras:#cbb287;
     --gold:#e3c15e; --gold-bright:#d9b84a;
     --gold-border:rgba(217,184,74,.5); --gold-bg:rgba(217,184,74,.13);
@@ -295,8 +297,9 @@
   .today-completed-actions .btn{ min-height:50px; padding:11px 22px; font-size:15px; }
   .today-completed-actions .btn.edit-today{ background:var(--sage-btn); border-color:transparent;
     color:var(--on-sage-btn); font-weight:900; }
-  .today-completed-actions .btn.undo-today{ background:transparent; border-color:var(--push); color:var(--push); }
-  .today-completed-actions .btn.undo-today.armed{ background:var(--push); color:var(--on-accent); font-weight:900; }
+  .btn.danger-outline{ background:transparent; border-color:var(--danger-border); color:var(--danger); font-weight:800; }
+  .today-completed-actions .btn.undo-today{ background:transparent; border-color:var(--danger-border); color:var(--danger); }
+  .today-completed-actions .btn.undo-today.armed{ background:var(--danger); border-color:var(--danger); color:var(--on-danger); font-weight:900; }
   .today-completed-actions .btn[hidden]{ display:none; }
   .chip:disabled{ opacity:.5; cursor:default; }
   /* sticky complete bar: appears once Today's Workout scrolls away,
@@ -327,7 +330,7 @@
   .skipped-list li{ display:flex; gap:10px; align-items:flex-start; color:var(--body-soft);
     font-size:15px; line-height:1.5; border:1px solid var(--line); background:var(--panel2);
     border-radius:12px; padding:10px 14px; }
-  .skipped-list li .skip-x{ color:var(--push); font-weight:900; flex:0 0 auto; }
+  .skipped-list li .skip-x{ color:var(--danger); font-weight:900; flex:0 0 auto; }
   .complete-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
   .complete-actions .btn{ min-height:54px; padding:12px 24px; font-size:15.5px; }
   .complete-actions .btn.day-complete{ background:var(--complete-day,var(--sage-btn));
@@ -398,17 +401,17 @@
   
   .session-complete-btn:disabled{ cursor:default; }
   .session-discard{ display:block; margin:10px auto 0; background:none; border:0;
-    color:var(--push); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
+    color:var(--danger); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
     text-decoration:underline; text-underline-offset:3px; }
-  .session-discard.armed{ background:var(--push); color:var(--on-accent);
+  .session-discard.armed{ background:var(--danger); color:var(--on-danger);
     border-radius:999px; text-decoration:none; }
   @keyframes finishPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.015); } }
   .today-note{ color:var(--muted); font-size:14px; line-height:1.55; margin:14px 0 0; }
   .today-note button{ background:none; border:0; padding:2px 0; color:var(--sage-strong); font-weight:800; font-size:14px; text-decoration:underline; min-height:0; }
   .today-actions{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; align-items:center; }
-  .reset-checks{ background:none; border:0; padding:6px 0; color:var(--faint); font-weight:700; font-size:13.5px;
+  .reset-checks{ background:none; border:0; padding:6px 0; color:var(--danger); font-weight:700; font-size:13.5px;
     text-decoration:underline; text-underline-offset:3px; min-height:36px; }
-  .reset-checks:hover{ color:var(--text); }
+  .reset-checks:hover{ color:var(--danger); text-decoration-thickness:2px; }
   .today-stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:20px; }
   @media (min-width:680px){ .today-stats{ grid-template-columns:repeat(4,1fr); } }
   .tstat{ border:1px solid var(--line); background:var(--tstat-bg); border-radius:14px; padding:14px 16px; text-align:left; }
@@ -459,7 +462,7 @@
   .train-order-note{ display:flex; flex-wrap:wrap; align-items:center;
     gap:6px 14px; margin:2px 0 12px; color:var(--muted); font-size:13.5px; }
   .train-order-note button{ background:none; border:0; padding:4px 0;
-    color:var(--sage-strong); font-weight:800; font-size:13.5px;
+    color:var(--danger); font-weight:800; font-size:13.5px;
     text-decoration:underline; text-underline-offset:3px; min-height:36px; }
 
   /* ---------- Last 14 days / backdating ---------- */
@@ -573,15 +576,15 @@
     border-radius:14px; padding:13px 16px; font-size:14.5px; line-height:1.55; color:var(--body-soft); }
   .dup-notice[hidden]{ display:none; }
   .dup-notice b{ color:var(--text); }
-  .logger-error{ margin-top:14px; color:var(--push); font-size:14.5px; font-weight:700; line-height:1.5; }
+  .logger-error{ margin-top:14px; color:var(--danger); font-size:14.5px; font-weight:700; line-height:1.5; }
   .logger-error[hidden]{ display:none; }
   .logger-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
   .logger-actions .btn{ min-height:52px; padding:12px 24px; font-size:15.5px; }
   .logger-actions .btn.primary-log{ background:var(--sage-btn); border-color:transparent;
     color:var(--on-sage-btn); font-weight:900; }
   .logger-actions .btn.primary-log:disabled{ opacity:.45; cursor:default; }
-  .logger-actions .btn.remove-log{ background:transparent; border-color:var(--push); color:var(--push); }
-  .logger-actions .btn.remove-log.armed{ background:var(--push); color:var(--on-accent); font-weight:900; }
+  .logger-actions .btn.remove-log{ background:transparent; border-color:var(--danger-border); color:var(--danger); }
+  .logger-actions .btn.remove-log.armed{ background:var(--danger); border-color:var(--danger); color:var(--on-danger); font-weight:900; }
   .logger-actions .btn[hidden]{ display:none; }
   /* exercise picker inside the logger: full workout pre-checked,
      uncheck what was skipped; confirm stays pinned while it scrolls */
@@ -594,6 +597,7 @@
   .logger-ex-quick button{ border:1px solid var(--line); background:transparent; color:var(--muted);
     border-radius:999px; padding:8px 16px; font-weight:700; font-size:13.5px; min-height:40px; }
   .logger-ex-quick button:hover{ color:var(--text); border-color:var(--hover-line); }
+  .logger-ex-quick #loggerClearAll{ color:var(--danger); border-color:var(--danger-border); }
   .logger-ex-section{ margin-top:16px; }
   .logger-ex-section h3{ margin:0 0 8px; font-size:13px; font-weight:900; letter-spacing:.08em;
     text-transform:uppercase; display:flex; align-items:center; gap:8px; }
@@ -752,7 +756,7 @@
     padding:6px 12px; font-weight:800; font-size:13px; }
   .ex-describe-chip[aria-pressed="true"]{ background:var(--sage-btn);
     border-color:var(--sage-btn); color:var(--on-sage-btn); }
-  .logger-zero-hint{ margin-top:14px; color:var(--push); font-size:14.5px; font-weight:700; line-height:1.5; }
+  .logger-zero-hint{ margin-top:14px; color:var(--danger); font-size:14.5px; font-weight:700; line-height:1.5; }
   /* backdate entry options: one integrated card, hairline divider,
      no orphan buttons, voice / photo / manual all bank on the date above */
   .logger-alt-card{ border:1px solid var(--line); background:var(--panel);
@@ -863,8 +867,8 @@
   .rest-no-second{ color:var(--muted); font-size:14.5px; font-weight:700; margin:18px 0 0; }
   .rest-done-btn{ width:100%; min-height:58px; border:0; border-radius:16px; margin-top:22px;
     background:var(--go); color:var(--on-go); font-size:17px; font-weight:900; cursor:pointer; }
-  .rest-undo-btn{ width:100%; min-height:48px; border:0; background:none; color:var(--muted);
-    font-size:15px; font-weight:700; cursor:pointer; }
+  .rest-undo-btn{ width:100%; min-height:48px; border:0; background:none; color:var(--danger);
+    font-size:15px; font-weight:800; cursor:pointer; }
   .today-progress[hidden],.adjust-card[hidden],.wedge-row[hidden],
   .finish-btn[hidden]{ display:none; }
 
@@ -1120,7 +1124,7 @@
     color:var(--sage-strong); font-weight:900; font-size:13px;
     min-height:44px; min-width:44px; padding:8px 6px; border-radius:10px; }
   .custom-edit-btn:hover{ background:var(--sage-tint); }
-  #customDelete{ color:var(--push); }
+  #customDelete{ color:var(--danger); border-color:var(--danger-border); }
   .custom-delete-confirm{ border:1px solid var(--line);
     background:var(--panel2); border-radius:14px; padding:15px 16px;
     margin-top:16px; text-align:left; }
@@ -1131,8 +1135,8 @@
   .custom-delete-actions button{ flex:1 1 0; min-height:48px;
     border-radius:12px; border:1px solid var(--line); background:transparent;
     color:var(--text); font-weight:900; font-size:14.5px; }
-  .custom-delete-actions .confirm-delete{ background:var(--push);
-    border-color:var(--push); color:var(--on-accent); }
+  .custom-delete-actions .confirm-delete{ background:var(--danger);
+    border-color:var(--danger); color:var(--on-danger); }
 
   /* ---------- Brand intro splash (launch-reel ladder) ----------
      Dark ink in both themes. Rungs drop in bottom to top in day
@@ -1243,7 +1247,7 @@
   .founding-msg{ margin:12px 0 0; font-size:14.5px; line-height:1.55; color:var(--muted); }
   .founding-msg[hidden]{ display:none; }
   .founding-msg.ok{ color:var(--sage-strong); font-weight:700; }
-  .founding-msg.err{ color:var(--push); font-weight:700; }
+  .founding-msg.err{ color:var(--danger); font-weight:700; }
   .founding-dismiss{ position:absolute; top:12px; right:12px; width:40px; height:40px;
     border:0; border-radius:50%; background:transparent; color:var(--faint);
     display:inline-flex; align-items:center; justify-content:center; }
@@ -1336,7 +1340,7 @@
   .v24-status{ color:var(--muted); font-size:14.5px; font-weight:700; line-height:1.5;
     margin:14px 0 0; }
   .v24-status[hidden]{ display:none; }
-  .v24-status.err{ color:var(--push); }
+  .v24-status.err{ color:var(--danger); }
   .v24-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
   .v24-actions .btn{ min-height:52px; padding:12px 22px; font-size:15.5px; }
   .v24-actions .btn.primary-v24{ background:var(--sage-btn); border-color:transparent;
@@ -1507,7 +1511,7 @@
   .custom-row-actions button,.sheet-custom-actions button{ border:1px solid var(--line);
     background:var(--panel); color:var(--text); border-radius:999px; min-height:42px;
     padding:8px 14px; font-weight:800; }
-  .custom-row-actions .danger,.sheet-custom-actions .danger{ color:var(--push); }
+  .custom-row-actions .danger,.sheet-custom-actions .danger{ color:var(--danger); border-color:var(--danger-border); }
   .custom-empty{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:14px 0 0; }
   #customSheet{ z-index:110; }
   .custom-form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -1520,7 +1524,7 @@
     background:var(--panel2); color:var(--text); padding:12px 14px; font:inherit;
     font-size:16px; }
   .custom-field textarea{ min-height:92px; resize:vertical; line-height:1.45; }
-  .custom-error{ color:var(--push); font-weight:800; line-height:1.45; }
+  .custom-error{ color:var(--danger); font-weight:800; line-height:1.45; }
   .custom-anim{ border:1.5px dashed var(--line); border-radius:16px;
     padding:14px; gap:10px; }
   .custom-anim-title{ font-size:13px; font-weight:900; letter-spacing:.04em;
@@ -1674,7 +1678,7 @@
   /* bodyweight (v77): reps and done only, no weight column */
   .set-row.is-bodyweight,.set-cols.is-bodyweight{ grid-template-columns:44px minmax(72px,160px) 52px; }
   .sl-formula{ font-size:12.5px; color:var(--faint); font-weight:700; padding-left:94px; }
-  .sl-error{ font-size:12.5px; color:var(--push); font-weight:800; padding-left:94px; }
+  .sl-error{ font-size:12.5px; color:var(--danger); font-weight:800; padding-left:94px; }
   .sl-btn.bar-calc-link{ color:var(--dayc,var(--push)); background:transparent; }
   @media (max-width:420px){ .set-cols{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-cols.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .sl-formula,.sl-error{ padding-left:82px; } }
   .sl-note{ font-size:13px; color:var(--faint); font-weight:600; line-height:1.45; }
@@ -1694,7 +1698,7 @@
   .inline-calc .ic-use{ background:var(--sage); color:#14201a; border-color:transparent; }
   .inline-calc .ic-use[disabled]{ opacity:.45; }
   .inline-calc .ic-field{ position:relative; }
-  .inline-calc .ic-remove{ position:absolute; top:14px; right:-4px; width:28px; height:28px; min-height:28px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:15px; font-weight:900; line-height:1; cursor:pointer; }
+  .inline-calc .ic-remove{ position:absolute; top:14px; right:-4px; width:28px; height:28px; min-height:28px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--danger); font-size:15px; font-weight:900; line-height:1; cursor:pointer; }
   @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-row.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .weight-row{ padding-left:0 !important; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
@@ -1758,6 +1762,8 @@
     display:flex; align-items:center; justify-content:center; gap:8px;
     padding:12px 10px; box-shadow:none; }
   .say-rest-row .voice-btn{ border-width:1px; }
+  .say-rest-row .log-rest-btn.is-danger{ color:var(--danger); border-color:var(--danger-border); }
+  .say-rest-row .log-rest-btn.is-armed{ background:var(--danger); border-color:var(--danger); color:var(--on-danger); }
   .say-rest-row .voice-btn[hidden]{ display:none; }
   .today-install{ margin-top:10px; border:1px solid var(--line); border-radius:18px;
     background:var(--panel2); padding:16px; display:flex; gap:14px; align-items:center; }
@@ -2699,7 +2705,7 @@
     <p class="adjust-preview" id="adjustPreview" aria-live="polite"></p>
     <div class="adjust-actions">
       <button class="btn primary-adjust" id="adjustDone" type="button">Done</button>
-      <button class="btn" id="adjustReset" type="button">Reset to plan</button>
+      <button class="btn danger-outline" id="adjustReset" type="button">Reset to plan</button>
       <button class="btn" id="adjustCancel" type="button">Cancel</button>
     </div>
   </div>
@@ -2754,7 +2760,7 @@
     <div class="reroute-preview" id="reroutePreview"></div>
     <div class="v24-actions">
       <button class="btn primary-v24" id="rerouteApply" type="button">Apply for today</button>
-      <button class="btn" id="rerouteReset" type="button" hidden>Undo reroute</button>
+      <button class="btn danger-outline" id="rerouteReset" type="button" hidden>Undo reroute</button>
       <button class="btn" id="rerouteCancel" type="button">Cancel</button>
     </div>
   </div>
@@ -2997,7 +3003,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v99",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v100",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3016,7 +3022,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v99";
+    p.app_version="v100";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6805,8 +6811,10 @@ function renderRestCard(){
   var btn=document.getElementById("logRestBtn");
   if(!mount) return;
   var restToday=restEntryOn(todayKey());
-  if(btn) btn.textContent=restToday?"Undo rest day"
+  if(btn){ btn.textContent=restToday?"Undo rest day"
     : restReplaceArmed?"Replace workout with rest?":"Log rest day";
+    btn.classList.toggle("is-danger",!!restToday && !restReplaceArmed);
+    btn.classList.toggle("is-armed",!!restReplaceArmed); }
   var flex=restSuggested();
   if(!restToday && storeGet("six.v1.restPlanned",null)===todayKey() && !todayMainEntry()){
     mount.hidden=false; mount.innerHTML="";
