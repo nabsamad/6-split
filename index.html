@@ -830,6 +830,31 @@
   .cel-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; }
   .cel-actions .btn{ min-height:52px; padding:12px 26px; font-size:15.5px; }
   .cel-actions .btn.gold{ background:linear-gradient(90deg,#dcbc55,#c08a2d); border-color:transparent; color:#2a1e00; font-weight:900; }
+  /* Rest logged card: the approved screen after logging rest. Same
+     celebrate card shell as workout complete, rest medallion, tomorrow
+     rung card, Emerald Go Done, quiet Undo. No Start push. */
+  .rest-logged-card{ border-color:var(--line); }
+  .rest-medallion{ width:96px; height:96px; margin:6px auto 20px; border-radius:50%;
+    display:grid; place-items:center; background:#b2b8ac; color:#1c2420; }
+  :root[data-theme="dark"] .rest-medallion{ background:#3d4a3f; color:#e8eae3; }
+  .rest-logged-card h2{ text-transform:none; }
+  .rest-tomorrow{ margin-top:24px; text-align:left; background:var(--panel2);
+    border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .rest-tomorrow-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .rest-tomorrow-kicker{ font-family:"IBM Plex Mono",monospace; font-size:12px;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .rest-tomorrow-date{ border-radius:999px; padding:7px 14px; font-size:13px;
+    font-weight:900; letter-spacing:.04em; white-space:nowrap; }
+  .rest-tomorrow-day{ font-size:clamp(38px,9vw,52px); font-weight:900; line-height:1.05; margin-top:10px; }
+  .rest-tomorrow-rung{ font-size:16px; font-weight:800; margin-top:6px; }
+  .rest-tomorrow-sub{ color:var(--muted); font-size:15px; line-height:1.5; margin-top:4px; }
+  .rest-no-second{ color:var(--muted); font-size:14.5px; font-weight:700; margin:18px 0 0; }
+  .rest-done-btn{ width:100%; min-height:58px; border:0; border-radius:16px; margin-top:22px;
+    background:var(--go); color:var(--on-go); font-size:17px; font-weight:900; cursor:pointer; }
+  .rest-undo-btn{ width:100%; min-height:48px; border:0; background:none; color:var(--muted);
+    font-size:15px; font-weight:700; cursor:pointer; }
+  .today-progress[hidden],.adjust-card[hidden],.wedge-row[hidden],
+  .finish-btn[hidden]{ display:none; }
 
   .cel-page[hidden]{display:none}
   .cel-cycle{text-align:left}
@@ -2467,6 +2492,28 @@
   </div>
 </div>
 
+<div class="celebrate" id="restLoggedSheet" role="dialog" aria-modal="true" aria-labelledby="restLoggedTitle">
+  <div class="celebrate-card rest-logged-card">
+    <div class="rest-medallion" aria-hidden="true">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+    </div>
+    <h2 id="restLoggedTitle">Rest logged.</h2>
+    <p class="cel-sub">Rest counts. Your place is kept.</p>
+    <div class="rest-tomorrow">
+      <div class="rest-tomorrow-top">
+        <span class="rest-tomorrow-kicker">Tomorrow</span>
+        <span class="rest-tomorrow-date" id="restTomorrowDate"></span>
+      </div>
+      <div class="rest-tomorrow-day" id="restTomorrowDay"></div>
+      <div class="rest-tomorrow-rung" id="restTomorrowRung"></div>
+      <div class="rest-tomorrow-sub" id="restTomorrowSub"></div>
+    </div>
+    <p class="rest-no-second" id="restNoSecond" hidden>No second rest will be suggested this cycle.</p>
+    <button class="rest-done-btn" id="restLoggedDone" type="button">Done</button>
+    <button class="rest-undo-btn" id="restLoggedUndo" type="button">Undo</button>
+  </div>
+</div>
+
 <div class="celebrate" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
   <div class="celebrate-card install-card">
     <p class="cel-kicker">Install the app</p>
@@ -2926,7 +2973,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v92";
+    p.app_version="v93";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6429,9 +6476,10 @@ function renderCompleteBar(p,completed,s){
     btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
     btn.classList.add("ready");
   }
-  bar.classList.toggle("show",completeBarVisible);
-  bar.setAttribute("aria-hidden",completeBarVisible?"false":"true");
-  btn.tabIndex=completeBarVisible?0:-1;
+  var showBar=completeBarVisible && !restTodayState();
+  bar.classList.toggle("show",showBar);
+  bar.setAttribute("aria-hidden",showBar?"false":"true");
+  btn.tabIndex=showBar?0:-1;
 }
 /* Header for Today's Workout: the suggested day and why, the switched
    state with its way back, and the Up next preview once today is
@@ -6619,6 +6667,43 @@ function restSuggested(){
   return flex;
 }
 var restReplaceArmed=false;
+function restTodayState(){
+  return !!(restEntryOn(todayKey()) && !state.workout && !state.editing &&
+    !todayCompleted());
+}
+function nextRungInfo(){
+  var pending=pendingDay();
+  var day=isPendingDay(pending)?pending:suggestedToday().day;
+  var rb=restBankedState(todayKey());
+  var rung=rb.awaitingRest?1:Math.min(6,rb.pos+1);
+  return {day:day, rung:rung, bankedCurrent:rb.bankedCurrent,
+    awaitingRest:rb.awaitingRest};
+}
+function showRestLoggedCard(){
+  var info=nextRungInfo();
+  var tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  var dateEl=document.getElementById("restTomorrowDate");
+  dateEl.textContent=tomorrow.toLocaleDateString(undefined,
+    {weekday:"short",month:"short",day:"numeric"}).toUpperCase();
+  dateEl.style.background=dayColor(info.day);
+  dateEl.style.color=isDarkTheme()?"#141a16":"#f7f6f1";
+  document.getElementById("restTomorrowDay").textContent=
+    info.day==="pulllegs"?"Flex Combo":DAYS[info.day].label;
+  document.getElementById("restTomorrowRung").textContent=
+    "Rung "+info.rung+" of 6";
+  document.getElementById("restTomorrowSub").textContent=
+    (info.day==="pulllegs"?"Pull":DAYS[info.day].label)+
+    " stays your next rung.";
+  document.getElementById("restNoSecond").hidden=!info.bankedCurrent;
+  var sheet=document.getElementById("restLoggedSheet");
+  sheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("restLoggedDone").focus();
+}
+function closeRestLoggedCard(){
+  document.getElementById("restLoggedSheet").classList.remove("open");
+  document.body.style.overflow="";
+}
 function logRestToday(){
   playSound("click");
   var existing=restEntryOn(todayKey());
@@ -6644,9 +6729,9 @@ function logRestToday(){
   if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
   state.workout=null; state.done.clear(); state.extrasDone.clear();
   saveSession(); refreshProgress(); renderTrophies();
-  toast(restBankedState(todayKey()).bankedCurrent
-    ? "Rest logged. Rest counts, your place is kept, "+DAYS[suggestedToday().day].label+" stays your next rung. No second rest will be suggested this cycle."
-    : "Rest logged. Rest counts, your place is kept, "+DAYS[suggestedToday().day].label+" is next whenever you're ready.");
+  /* the approved Rest logged card is the confirmation, not a toast
+     over a Start button */
+  showRestLoggedCard();
 }
 function renderRestCard(){
   var mount=document.getElementById("restCard");
@@ -6915,6 +7000,22 @@ function renderToday(){
         " skipped exercise"+(p.skipped.length===1?"":"s")+" won't count, a partial workout still banks your streak.";
   }
   document.getElementById("resetChecks").hidden=!!completed;
+  if(restTodayState()){
+    /* rest logged today: the rest card is the screen, Start and
+       Complete do not push training on a rest day */
+    startBtn.hidden=true;
+    btn.hidden=true;
+    note.textContent="";
+    document.querySelector(".today-progress").hidden=true;
+    document.getElementById("adjustTodayLabel").hidden=true;
+    document.querySelector(".adjust-card").hidden=true;
+    document.getElementById("wedgeRow").hidden=true;
+    document.getElementById("resetChecks").hidden=true;
+  } else {
+    document.querySelector(".today-progress").hidden=false;
+    document.getElementById("adjustTodayLabel").hidden=false;
+    document.querySelector(".adjust-card").hidden=false;
+  }
   renderCompleteBar(p,completed,s);
   if(state.sessionOpen) syncSessionUI();
   document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
@@ -6947,6 +7048,19 @@ document.getElementById("resetChecks").addEventListener("click",function(){
   toast("Today's check-offs and sets/reps adjustments cleared, streak and awards kept");
 });
 document.getElementById("logRestBtn").addEventListener("click",logRestToday);
+document.getElementById("restLoggedDone").addEventListener("click",function(){
+  playSound("click"); closeRestLoggedCard();
+});
+document.getElementById("restLoggedUndo").addEventListener("click",function(){
+  closeRestLoggedCard(); logRestToday();
+});
+document.getElementById("restLoggedSheet").addEventListener("click",function(ev){
+  if(ev.target===ev.currentTarget) closeRestLoggedCard();
+});
+document.addEventListener("keydown",function(ev){
+  var sheet=document.getElementById("restLoggedSheet");
+  if(ev.key==="Escape" && sheet.classList.contains("open")) closeRestLoggedCard();
+});
 document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
 document.getElementById("undoTodayBtn").addEventListener("click",undoToday);
 document.getElementById("cancelEditBtn").addEventListener("click",cancelEditToday);
@@ -11490,7 +11604,8 @@ function renderV24Home(){
   var voiceBtn=document.getElementById("voiceBtn");
   if(voiceBtn) voiceBtn.hidden=!!state.editing;
   var wedge=document.getElementById("wedgeRow");
-  if(wedge) wedge.hidden=!!state.editing;
+  if(wedge) wedge.hidden=!!state.editing ||
+    (typeof restTodayState==="function" && restTodayState());
 }
 document.getElementById("voiceBtn").addEventListener("click",openVoice);
 document.getElementById("rerouteBtn").addEventListener("click",openReroute);
