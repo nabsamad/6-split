@@ -2194,7 +2194,7 @@
     .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Dedicated first-run setup + onboarding (v105) ---------- */
+  /* ---------- Dedicated first-run setup + onboarding (v106) ---------- */
   body.onboarding-active, body.setup-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
@@ -2283,7 +2283,9 @@
     font-size:16px; font-weight:900; }
   .onboard-first-rung{ margin-top:18px; border:1px solid var(--line);
     background:var(--panel2); border-radius:16px; padding:15px 16px;
-    display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+    display:flex; flex-wrap:wrap; align-items:flex-end;
+    justify-content:space-between; gap:8px 16px; }
+  .onboard-first-rung>div:first-child{ flex:1 1 190px; min-width:0; }
   .onboard-small-label{ font-family:"IBM Plex Mono",monospace; font-size:11px;
     letter-spacing:.16em; text-transform:uppercase; color:var(--faint);
     margin:18px 0 8px; }
@@ -2293,6 +2295,8 @@
   .onboard-first-day.legs{ color:var(--legs); }
   .onboard-first-day.pull{ color:var(--pull); }
   .onboard-first-sets{ color:var(--muted); font-weight:800; white-space:nowrap; }
+  .onboard-first-why{ color:var(--muted); font-size:13.5px; line-height:1.45;
+    margin:5px 0 0; }
   .onboard-ladder{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
   .onboard-rung{ min-width:0; border:1px solid var(--line); border-radius:12px;
     padding:9px 2px; text-align:center; background:var(--panel2); }
@@ -2322,7 +2326,7 @@
   .focus-milestone-fill{ height:100%; border-radius:99px; background:var(--sage-btn);
     transition:width .25s ease; }
   .focus-milestone-progress{ font-weight:800; color:var(--text) !important; }
-  .focus-toggle{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px;
+  .focus-toggle{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;
     padding:5px; border:1px solid var(--line); border-radius:16px;
     background:var(--panel2); flex:1 1 100%; }
   .focus-toggle button{ min-height:48px; border:0; border-radius:12px;
@@ -2330,10 +2334,13 @@
     font-weight:800; line-height:1.2; cursor:pointer; padding:8px 6px; }
   .focus-toggle button[aria-pressed="true"]{ background:var(--text);
     color:var(--toast-text); }
+  .focus-toggle button[data-more-focus="legs"]{ grid-column:1 / -1; }
   .flex-focus-note{ border:1px solid var(--sage); background:var(--sage-tint);
     border-radius:14px; padding:12px 14px; margin-top:12px; color:var(--muted);
     font-size:13.5px; line-height:1.5; }
   .flex-focus-note b{ color:var(--text); }
+  .focus-previous-note{ flex:1 1 100%; color:var(--muted); font-size:13px;
+    line-height:1.45; margin:0; }
   @media (max-width:560px){
     .onboard-card{ padding:20px 16px; }
     .onboard-option{ min-height:68px; padding:14px; }
@@ -3306,7 +3313,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v105",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v106",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3325,7 +3332,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v105";
+    p.app_version="v106";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -7244,15 +7251,18 @@ function renderFlexChoice(){
   mount.appendChild(el("p","flex-sub",
     "Step 6 is Pull. Add legs for a third leg day. That is the Flex Combo."));
   var focusRaw=storeGet("six.v1.onboarding",null)||{};
-  var focusFirst=["even","consistent","legs"].indexOf(focusRaw.focus)>-1
+  var focusFirst=["clarity","flexibility","progress","legs"].indexOf(focusRaw.focus)>-1
     ? focusRaw.focus
-    : focusRaw.goal==="balanced" ? "even"
-    : ["consistent","legs"].indexOf(focusRaw.goal)>-1 ? focusRaw.goal : null;
-  if(focusFirst==="even" || focusFirst==="consistent"){
+    : focusRaw.focus==="even" || focusRaw.goal==="balanced" ? "clarity"
+    : focusRaw.focus==="consistent" || focusRaw.goal==="consistent" ? "flexibility"
+    : focusRaw.goal==="legs" ? "legs" : null;
+  if(focusFirst==="clarity" || focusFirst==="flexibility" || focusFirst==="progress"){
     var focusNote=el("p","flex-focus-note");
-    focusNote.innerHTML=focusFirst==="even"
-      ? "<b>Your focus: build evenly.</b> Step 6 stays Pull. Add legs only if you choose it."
-      : "<b>Your focus: show up consistently.</b> Standard Pull counts in full. Rest and partial work keep your place.";
+    focusNote.innerHTML=focusFirst==="clarity"
+      ? "<b>Your focus: know what to do daily.</b> Workout six stays Pull. Add legs only if you choose it."
+      : focusFirst==="flexibility"
+        ? "<b>Your focus: fit training around life.</b> The normal Pull workout counts in full. Rest and doing part of a workout keep your place."
+        : "<b>Your focus: see that you are improving.</b> Add weights when you can. The normal Pull workout counts in full.";
     mount.appendChild(focusNote);
   }
   var pullCard=el("div","flex-pull-card");
@@ -13336,7 +13346,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v105) ----------
+/* ---------- onboarding + personalization (v106) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -13348,43 +13358,79 @@ var OB_LEVELS={
   exp:{label:"Experienced",pace:"Full plan",sets:{push:29,legs:36,pull:34}}
 };
 var OB_FOCUS={
-  even:{label:"Build evenly",headline:"Build evenly",
-    hero:"Building evenly: Push, Pull, and Legs each train twice this cycle."},
-  consistent:{label:"Show up consistently",headline:"Consistency first",
-    hero:"Consistency first: complete workouts at your pace. Partial workouts and rest count."},
+  clarity:{label:"Know what to do daily",headline:"Clear plan first",
+    hero:"Your plan: do the workout shown for today. Push, Pull, and Legs each appear twice in the six workouts."},
+  flexibility:{label:"Fit training around life",headline:"Flexibility first",
+    hero:"Fit training around life: complete workouts at your pace. Partial workouts and rest count."},
+  progress:{label:"See that I am improving",headline:"Progress first",
+    hero:"See your progress: add weights when you can. Next time, 6/SPLIT shows what you used before."},
   legs:{label:"Bring my legs up",headline:"Legs first",
     hero:"Bringing your legs up: Legs twice, Add legs at Step 6 only if recovered."}
 };
 var OB_QUESTIONS=[
   {key:"experience",title:"How much have you trained?",
-   sub:"This sets your workload. The ladder stays the same.",options:[
-    ["new","Beginner","Lighter workload, simpler choices. 15 to 18 sets a day."],
-    ["mid","Some experience","Middle workload. 25 to 29 sets a day."],
-    ["exp","Experienced","The full plan. 29 to 36 sets a day."]]},
-  {key:"focus",title:"What should come first?",
-   sub:"This sets your first milestone and what 6/SPLIT highlights.",options:[
-    ["even","Build evenly","Push, Pull, and Legs each twice. Step 6 stays Pull."],
-    ["consistent","Show up consistently","Complete workouts at your pace. Partial workouts and rest count."],
-    ["legs","Bring my legs up","Legs twice, then choose Add legs at Step 6 if recovered."]]},
+   sub:"This sets how much work each workout asks for. A set is one round of an exercise. You can change this later in More.",options:[
+    ["new","Beginner","Less work in each workout, simpler choices. 15 to 18 sets each workout."],
+    ["mid","Some experience","A middle amount of work. 25 to 29 sets each workout."],
+    ["exp","Experienced","The full plan. 29 to 36 sets each workout."]]},
+  {key:"focus",title:"What would help you most?",
+   sub:"This sets your first goal and what 6/SPLIT shows first for you. You can change this later in More.",options:[
+    ["clarity","Know what to do daily","Follow today's rung. Push, Pull, and Legs each twice."],
+    ["flexibility","Fit training around life","Complete workouts at your pace. Partial workouts and rest count."],
+    ["progress","See that I am improving","Finish your first cycle. Log weights when you can and compare next round."]]},
   {key:"start",title:"Where do you want to start?",
-   sub:"Pick your first rung, or let the rotation decide. After that, the rotation follows what you log.",options:[
-    ["push","Push","Chest, shoulders, and triceps. Step 1."],
-    ["legs","Legs","Quads, hamstrings, glutes, and calves. Step 2."],
-    ["pull","Pull","Back, rear delts, and biceps. Step 3."],
-    ["rotation","Let the rotation decide","Start at Push, Step 1. The rotation follows what you log."]]}
+   sub:"Pick your first workout, or let 6/SPLIT pick the next one in order. After that, it follows the workouts you log.",options:[
+    ["push","Push","Chest, shoulders, and back of your arms. Step 1 of 6."],
+    ["legs","Legs","Front and back of your legs, butt, and calves. Step 2 of 6."],
+    ["pull","Pull","Back, back of your shoulders, and front of your arms. Step 3 of 6."],
+    ["rotation","Let the rotation decide","Tell us what you trained last."]]}
 ];
+var OB_LAST_OPTIONS=[
+  ["push","Push","Chest, shoulders, and back of your arms."],
+  ["legs","Legs","Front and back of your legs, butt, and calves."],
+  ["pull","Pull","Back, back of your shoulders, and front of your arms."],
+  ["none","Nothing, or not sure","Start with Push, Step 1 of 6."]
+];
+var OB_ROTATION_START={
+  push:{startDay:"legs",startStep:2,why:"You trained Push last, so Legs is next."},
+  legs:{startDay:"pull",startStep:3,why:"You trained Legs last, so Pull is next."},
+  pull:{startDay:"legs",startStep:4,why:"You trained Pull last, so Legs is next."},
+  none:{startDay:"push",startStep:1,why:"No last workout, so start at Step 1."}
+};
+function obResolveStart(sel){
+  sel=sel||{};
+  if(sel.start==="rotation"){
+    var last=["push","legs","pull","none"].indexOf(sel.lastTrained)>-1
+      ? sel.lastTrained : "none";
+    var resolved=OB_ROTATION_START[last];
+    return {start:"rotation",lastTrained:last,startDay:resolved.startDay,
+      startStep:resolved.startStep,why:resolved.why};
+  }
+  var day=["push","legs","pull"].indexOf(sel.start)>-1?sel.start:"push";
+  return {start:day,lastTrained:null,startDay:day,
+    startStep:day==="push"?1:day==="legs"?2:3,why:null};
+}
 var obFlow=null;
 function obNormalize(raw){
   if(!raw || typeof raw!=="object" || Array.isArray(raw)) return null;
   var ob=Object.assign({},raw);
+  if(ob.focus==="even") ob.focus="clarity";
+  else if(ob.focus==="consistent") ob.focus="flexibility";
   if(typeof OB_FOCUS==="undefined" || !OB_FOCUS[ob.focus]){
-    if(ob.goal==="balanced") ob.focus="even";
-    else if(ob.goal==="consistent") ob.focus="consistent";
+    if(ob.goal==="balanced") ob.focus="clarity";
+    else if(ob.goal==="consistent") ob.focus="flexibility";
     else if(ob.goal==="legs") ob.focus="legs";
     else delete ob.focus;
   }
+  if(ob.milestoneMetFocus==="even") ob.milestoneMetFocus="clarity";
+  else if(ob.milestoneMetFocus==="consistent") ob.milestoneMetFocus="flexibility";
   if(["push","legs","pull","rotation"].indexOf(ob.start)<0) ob.start="push";
   if(ob.experience && !OB_LEVELS[ob.experience]) delete ob.experience;
+  var resolved=obResolveStart(ob);
+  ob.startDay=resolved.startDay;
+  ob.startStep=resolved.startStep;
+  if(resolved.lastTrained) ob.lastTrained=resolved.lastTrained;
+  else delete ob.lastTrained;
   return ob;
 }
 function obSaved(){ return obNormalize(storeGet(OB_KEY,null)); }
@@ -13396,50 +13442,53 @@ window.sixRenderFocusMilestone=renderFocusMilestone;
 function obResultCopy(sel,skipped){
   if(skipped){
     return {title:"Full plan for now.",
-      sub:"You skipped setup, so 6/SPLIT starts at Push with the Experienced workload.",
-      experience:"exp",focus:null,start:"push",startDay:"push",sets:29,
+      sub:"You skipped setup, so 6/SPLIT starts with Push and the Experienced amount of work.",
+      experience:"exp",focus:null,start:"push",lastTrained:null,
+      startDay:"push",startStep:1,why:null,sets:29,
       milestone:"Complete your first workout.",
       life:"Partial workouts and rest count. Your place stays put until you log the next workout."};
   }
   var level=OB_LEVELS[sel.experience], focus=OB_FOCUS[sel.focus];
+  var paceSub=sel.experience==="new"
+    ? "Less work in each workout, in the same order"
+    : sel.experience==="mid"
+      ? "A middle amount of work, in the same order"
+      : "The full Experienced amount of work";
   var sub;
-  if(sel.focus==="consistent"){
-    sub=(sel.experience==="new"
-      ? "A lighter workload on the same ladder"
-      : sel.experience==="mid"
-        ? "A middle workload on the same ladder"
-        : "Experienced workload")+
-      ", built around showing up and completing workouts.";
+  if(sel.focus==="flexibility"){
+    sub=paceSub+", built to fit around life.";
+  }else if(sel.focus==="progress"){
+    sub=paceSub+". Finish your first six workouts, add weights when you can, and compare next time.";
   }else if(sel.focus==="legs"){
     sub=sel.experience==="exp"
-      ? "Experienced workload, with both Legs workouts protected and a clear Step 6 choice."
-      : (sel.experience==="new"
-          ? "A lighter workload on the same ladder"
-          : "A middle workload on the same ladder")+
-        ", with both Legs workouts protected and Add legs optional at Step 6.";
+      ? "The full Experienced amount of work, with both Legs workouts kept and a clear choice at workout six."
+      : paceSub+", with both Legs workouts protected and Add legs optional at Step 6.";
   }else{
-    sub=(sel.experience==="new"
-      ? "A lighter workload on the same ladder"
-      : sel.experience==="mid"
-        ? "A middle workload on the same ladder"
-        : "Experienced workload")+
-      ", with Push, Pull, and Legs each twice this cycle.";
+    sub=paceSub+", with one clear workout to do each day.";
   }
-  var milestone=sel.focus==="even"
-    ? "Complete Push, Pull, and Legs twice each this cycle."
-    : sel.focus==="consistent"
+  var milestone=sel.focus==="clarity"
+    ? "Complete Push, Pull, and Legs twice each in your first six workouts."
+    : sel.focus==="flexibility"
       ? "Complete 3 workouts. Rest days do not reset you."
-      : "Complete both Legs workouts, then decide on Add legs.";
-  var life=sel.focus==="even"
-    ? "Rest or a partial workout keeps your place. Step 6 stays Pull unless you choose Add legs."
-    : sel.focus==="consistent"
+      : sel.focus==="progress"
+        ? "Finish your first six workouts."
+        : "Complete both Legs workouts, then decide on Add legs.";
+  var life=sel.focus==="clarity"
+    ? "Rest or doing part of a workout keeps your place. Workout six stays Pull unless you choose Add legs."
+    : sel.focus==="flexibility"
       ? "Partial workouts count. Rest days do not reset you, and missed days keep your place."
-      : sel.experience==="new"
-        ? "Only add legs if the first two Legs workouts felt recoverable. Standard Pull still counts in full."
-        : "Add legs is optional at Step 6, only when recovery allows. Standard Pull still counts in full.";
-  var startDay=sel.startDay || (sel.start==="rotation" ? "push" : sel.start);
+      : sel.focus==="progress"
+        ? "Weights are optional. Exercises using only your body and workouts without weights still count toward your first six workouts."
+        : sel.experience==="new"
+          ? "Only add legs if your legs feel ready after the first two Legs workouts. The normal Pull workout still counts in full."
+          : "Add legs is optional at workout six, only when your legs feel ready. The normal Pull workout still counts in full.";
+  var resolved=obResolveStart(sel);
+  var startDay=sel.startDay || resolved.startDay;
+  var startStep=sel.startStep || resolved.startStep;
   return {title:level.pace+". "+focus.headline+".",sub:sub,
-    experience:sel.experience,focus:sel.focus,start:sel.start,startDay:startDay,
+    experience:sel.experience,focus:sel.focus,start:sel.start,
+    lastTrained:resolved.lastTrained,startDay:startDay,startStep:startStep,
+    why:sel.start==="rotation"?resolved.why:null,
     sets:level.sets[startDay],milestone:milestone,life:life};
 }
 function obCycleSegments(){
@@ -13458,17 +13507,34 @@ function obCounts(entries){
   entries.forEach(function(h){ if(counts[h.day]!=null) counts[h.day]++; });
   return counts;
 }
+function obWeightsLogged(entries){
+  var count=0;
+  entries.forEach(function(h){
+    (Array.isArray(h.exercises)?h.exercises:[]).forEach(function(item){
+      if(!item || typeof item!=="object") return;
+      var has=item.weight!=null && isFinite(Number(item.weight));
+      if(!has && Array.isArray(item.setLog)){
+        has=item.setLog.some(function(row){
+          return row && row.weight!=null && isFinite(Number(row.weight));
+        });
+      }
+      if(has) count++;
+    });
+  });
+  return count;
+}
 function obMilestoneState(raw){
   var ob=obNormalize(raw);
   if(!ob || ob.skipped || ob.existing || typeof OB_FOCUS==="undefined" || !OB_FOCUS[ob.focus]) return null;
   var focus=ob.focus, cycles=obCycleSegments();
   var currentCounts=obCounts(cycles.current);
-  var completedEven=cycles.completed.some(function(seg){
+  var completedClarity=cycles.completed.some(function(seg){
     var c=obCounts(seg); return c.push>=2 && c.legs>=2 && c.pull>=2;
   });
   var completedLegs=cycles.completed.some(function(seg){
     return obCounts(seg).legs>=2;
   });
+  var completedCycle=cycles.completed.length>0;
   var bankedDates={};
   workoutHistory.forEach(function(h){
     if(["push","pull","legs","pulllegs","mixed"].indexOf(h.day)>-1)
@@ -13478,17 +13544,17 @@ function obMilestoneState(raw){
   var rests=workoutHistory.filter(function(h){ return h.day==="rest"; }).length;
   var state={focus:focus,met:false,next:false,progress:0,total:1,
     title:"",body:"",progressText:""};
-  if(focus==="even"){
-    state.met=completedEven;
-    state.next=completedEven;
+  if(focus==="clarity"){
+    state.met=completedClarity;
+    state.next=completedClarity;
     state.total=6;
     state.progress=Math.min(6,currentCounts.push+currentCounts.legs+currentCounts.pull);
-    state.title=completedEven ? "Build evenly this cycle" : "Complete each day twice";
-    state.body="Push, Pull, and Legs each train twice. Step 6 stays Pull unless you choose Add legs.";
-    state.progressText="Push "+Math.min(2,currentCounts.push)+" of 2 · Legs "+
-      Math.min(2,currentCounts.legs)+" of 2 · Pull "+
+    state.title=completedClarity ? "Know what to do this cycle" : "Complete each day twice";
+    state.body="Push, Pull, and Legs each appear twice in the six workouts. Workout six stays Pull unless you choose Add legs.";
+    state.progressText="Push "+Math.min(2,currentCounts.push)+" of 2 \u00b7 Legs "+
+      Math.min(2,currentCounts.legs)+" of 2 \u00b7 Pull "+
       Math.min(2,currentCounts.pull)+" of 2";
-  }else if(focus==="consistent"){
+  }else if(focus==="flexibility"){
     state.met=banked>=3;
     state.next=banked>3;
     state.total=3;
@@ -13496,7 +13562,17 @@ function obMilestoneState(raw){
     state.title=banked>3 ? "Complete 3 more workouts" : "Complete 3 workouts";
     state.body="Partial workouts count. Rest days do not reset you, and missed days keep your place.";
     state.progressText=state.progress+" of 3 workouts completed"+
-      (rests?" · "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+      (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+  }else if(focus==="progress"){
+    var weights=obWeightsLogged(cycles.current);
+    state.met=completedCycle;
+    state.next=completedCycle;
+    state.total=6;
+    state.progress=Math.min(6,cycles.current.length);
+    state.title=completedCycle ? "Finish these six workouts" : "Finish your first six workouts";
+    state.body="Add weights when you can. Next time, 6/SPLIT shows what you used before. Weights are optional and never block this goal.";
+    state.progressText=state.progress+" of 6 workouts completed \u00b7 "+
+      weights+" exercise"+(weights===1?"":"s")+" with weights logged";
   }else{
     var legsNow=Math.min(2,currentCounts.legs);
     var step6Decision=completedLegs ||
@@ -13507,8 +13583,8 @@ function obMilestoneState(raw){
     state.progress=legsNow;
     state.title=completedLegs ? "Complete both Legs workouts again" : "Complete both Legs workouts";
     state.body=legsNow>=2
-      ? "Both Legs workouts are complete. At Step 6, decide on Add legs only if recovery allows. Standard Pull counts in full."
-      : "Legs twice this cycle. Add legs stays optional at Step 6, only if recovery allows.";
+      ? "Both Legs workouts are complete. At workout six, decide on Add legs only if your legs feel ready. The normal Pull workout counts in full."
+      : "Legs appears twice in the six workouts. Add legs stays optional at workout six, only if your legs feel ready.";
     state.progressText=legsNow+" of 2 Legs workouts completed";
   }
   return state;
@@ -13522,10 +13598,10 @@ function renderFocusMilestone(){
     mount.innerHTML=""; return;
   }
   if(state.met && ob.milestoneMetFocus!==state.focus){
-    var wasSetupV2=ob.setupVersion===2;
+    var wasSetupCurrent=ob.setupVersion===2 || ob.setupVersion===3;
     ob.milestoneMetFocus=state.focus;
     storeSet(OB_KEY,ob);
-    if(wasSetupV2) track("first_milestone_met",{focus:state.focus});
+    if(wasSetupCurrent) track("first_milestone_met",{focus:state.focus});
   }
   var card=el("section","focus-milestone");
   card.setAttribute("aria-labelledby","focusMilestoneTitle");
@@ -13584,10 +13660,12 @@ function obSaveResult(skipped){
   var sel=obFlow.sel;
   var ob;
   if(skipped){
-    ob={skipped:true,start:"push",setupVersion:2};
+    ob={skipped:true,start:"push",startDay:"push",startStep:1,setupVersion:3};
   }else{
+    var resolved=obResolveStart(sel);
     ob={experience:sel.experience,focus:sel.focus,start:sel.start,
-      setupVersion:2};
+      startDay:resolved.startDay,startStep:resolved.startStep,setupVersion:3};
+    if(resolved.lastTrained) ob.lastTrained=resolved.lastTrained;
     var prior=obSaved();
     if(prior && prior.milestoneMetFocus===sel.focus)
       ob.milestoneMetFocus=prior.milestoneMetFocus;
@@ -13602,18 +13680,24 @@ function obRenderResult(skipped){
   if(obFlow.hasHistory && !skipped){
     var current=effectiveTodayDay();
     sel.startDay=["push","legs","pull"].indexOf(current)>-1?current:"push";
+    sel.startStep=Math.min(6,obCycleSegments().current.length+1);
     if(!sel.start) sel.start=sel.startDay;
     obFlow.sel.startDay=sel.startDay;
+    obFlow.sel.startStep=sel.startStep;
   }
   var copy=obResultCopy(sel,skipped);
   var saved=obSaveResult(skipped);
   if(!obFlow.resultTracked){
     track("onboarding_result_shown",{experience:copy.experience,
-      focus:copy.focus||"unset",start:copy.start,skipped:!!skipped});
+      focus:copy.focus||"unset",start:copy.start,
+      last_trained:copy.lastTrained||"unset",start_step:copy.startStep,
+      skipped:!!skipped});
     if(!skipped){
       track("onboarding_completed",{experience:copy.experience,
         focus:copy.focus,start:copy.start,
-        goal:copy.focus==="even"?"balanced":copy.focus});
+        last_trained:copy.lastTrained||"unset",start_step:copy.startStep,
+        goal:copy.focus==="clarity"?"balanced":
+          copy.focus==="flexibility"?"consistent":copy.focus});
     }
     obFlow.resultTracked=true;
   }
@@ -13628,18 +13712,19 @@ function obRenderResult(skipped){
   card.appendChild(resultSub);
   var first=el("div","onboard-first-rung");
   var firstMain=el("div");
-  firstMain.appendChild(el("p","onboard-small-label","First rung"));
+  firstMain.appendChild(el("p","onboard-small-label","First workout"));
   firstMain.appendChild(el("div","onboard-first-day "+copy.startDay,
     DAYS[copy.startDay].label));
+  if(copy.why) firstMain.appendChild(el("p","onboard-first-why",copy.why));
   first.appendChild(firstMain);
-  first.appendChild(el("span","onboard-first-sets",copy.sets+" sets"));
+  first.appendChild(el("span","onboard-first-sets",
+    "Step "+copy.startStep+" of 6 \u00b7 "+copy.sets+" sets"));
   card.appendChild(first);
-  card.appendChild(el("p","onboard-small-label","Your ladder"));
+  card.appendChild(el("p","onboard-small-label","Your six workouts in order"));
   var ladder=el("div","onboard-ladder");
-  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is "+DAYS[copy.startDay].label+".");
+  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is Step "+copy.startStep+", "+DAYS[copy.startDay].label+".");
   ["push","legs","pull","legs","push","pull"].forEach(function(day,i){
-    var filled=(copy.startDay==="push"&&i===0)||
-      (copy.startDay==="legs"&&i===1)||(copy.startDay==="pull"&&i===2);
+    var filled=i===copy.startStep-1;
     var rung=el("div","onboard-rung "+day+(filled?" filled":""));
     rung.setAttribute("aria-hidden","true");
     rung.appendChild(el("b",null,String(i+1)));
@@ -13648,7 +13733,7 @@ function obRenderResult(skipped){
   });
   card.appendChild(ladder);
   var milestone=el("div","onboard-milestone");
-  milestone.appendChild(el("p","onboard-small-label","First milestone"));
+  milestone.appendChild(el("p","onboard-small-label","First goal"));
   milestone.appendChild(el("b",null,copy.milestone));
   card.appendChild(milestone);
   card.appendChild(el("p","onboard-small-label","If life happens"));
@@ -13682,7 +13767,7 @@ function obRenderResult(skipped){
   secondary.addEventListener("click",function(){
     if(skipped){
       obFlow.source="skip_result";
-      obFlow.sel={experience:null,focus:null,start:null};
+      obFlow.sel={experience:null,focus:null,start:null,lastTrained:null,startDay:null,startStep:null};
       track("onboarding_started",{source:"skip_result"});
     }else{
       track("onboarding_change_answers",{source:"result"});
@@ -13714,7 +13799,7 @@ function obSkip(step){
     return;
   }
   track("onboarding_skipped",{question:step});
-  obFlow.sel={experience:null,focus:null,start:"push"};
+  obFlow.sel={experience:null,focus:null,start:"push",lastTrained:null,startDay:"push",startStep:1};
   obFlow.resultTracked=false;
   obRenderResult(true);
 }
@@ -13722,6 +13807,11 @@ function obRenderQuestion(){
   var mount=document.getElementById("onboardingMount");
   if(!mount || !obFlow) return;
   var step=obFlow.step, q=OB_QUESTIONS[step-1];
+  var rotationFollowup=step===3 && !!obFlow.rotationFollowup && !obFlow.hasHistory;
+  var questionTitle=rotationFollowup ? "What did you train last?" : q.title;
+  var questionSubText=rotationFollowup
+    ? "6/SPLIT will pick your next workout in order. No wrong answer." : q.sub;
+  var questionKicker=rotationFollowup ? "Let the rotation decide" : "Set your climb";
   var card=el("section","onboard-card");
   card.setAttribute("role","dialog"); card.setAttribute("aria-modal","true");
   card.setAttribute("aria-labelledby","onboardTitle");
@@ -13732,7 +13822,9 @@ function obRenderQuestion(){
   back.setAttribute("aria-hidden",step===1?"true":"false");
   if(step===1) back.tabIndex=-1;
   back.addEventListener("click",function(){
-    if(obFlow.step>1){ obFlow.step--; obRenderQuestion(); }
+    if(obFlow.rotationFollowup){
+      obFlow.rotationFollowup=false; obRenderQuestion();
+    }else if(obFlow.step>1){ obFlow.step--; obRenderQuestion(); }
   });
   top.appendChild(back);
   var progress=el("div","onboard-progress");
@@ -13748,25 +13840,26 @@ function obRenderQuestion(){
   skip.addEventListener("click",function(){ obSkip(step); });
   top.appendChild(skip);
   card.appendChild(top);
-  card.appendChild(el("p","onboard-kicker","Set your climb"));
-  var h=el("h2",null,q.title); h.id="onboardTitle"; h.tabIndex=-1;
+  card.appendChild(el("p","onboard-kicker",questionKicker));
+  var h=el("h2",null,questionTitle); h.id="onboardTitle"; h.tabIndex=-1;
   card.appendChild(h);
-  var questionSub=el("p","onboard-sub",q.sub); questionSub.id="onboardSub";
+  var questionSub=el("p","onboard-sub",questionSubText); questionSub.id="onboardSub";
   card.appendChild(questionSub);
   if(step===3 && obFlow.hasHistory){
     var current=effectiveTodayDay();
     var label=["push","legs","pull"].indexOf(current)>-1
       ? DAYS[current].label : "Push";
     var readonly=el("div","onboard-readonly");
-    readonly.appendChild(el("b",null,"Next rung: "+label));
+    readonly.appendChild(el("b",null,"Next workout: "+label));
     readonly.appendChild(el("span",null,
-      "Your rotation follows what you log, so changing a first rung now would not move your place. Level and focus still update your direction."));
+      "6/SPLIT follows the workouts you log, so changing your first workout now would not move your place. Your level and what helps most still update your goal and guidance."));
     card.appendChild(readonly);
     var actions=el("div","onboard-result-actions");
     var cont=el("button","btn primary-attract","See my starting climb");
     cont.type="button";
     cont.addEventListener("click",function(){
       obFlow.sel.startDay=["push","legs","pull"].indexOf(current)>-1?current:"push";
+      obFlow.sel.startStep=Math.min(6,obCycleSegments().current.length+1);
       if(!obFlow.sel.start) obFlow.sel.start=obFlow.sel.startDay;
       track("onboarding_question_answered",{question:"start",answer:obFlow.sel.start});
       obFlow.resultTracked=false;
@@ -13778,11 +13871,14 @@ function obRenderQuestion(){
     var options=el("div","onboard-options");
     options.setAttribute("role","radiogroup");
     options.setAttribute("aria-labelledby","onboardTitle");
-    q.options.forEach(function(opt){
+    var visibleOptions=rotationFollowup ? OB_LAST_OPTIONS : q.options;
+    visibleOptions.forEach(function(opt){
       var b=el("button","onboard-option"); b.type="button";
       b.setAttribute("role","radio");
-      b.setAttribute("aria-checked",obFlow.sel[q.key]===opt[0]?"true":"false");
-      if(q.key==="start") b.dataset.day=opt[0];
+      var selectedValue=rotationFollowup ? obFlow.sel.lastTrained : obFlow.sel[q.key];
+      b.setAttribute("aria-checked",selectedValue===opt[0]?"true":"false");
+      if(q.key==="start" && ["push","legs","pull"].indexOf(opt[0])>-1)
+        b.dataset.day=opt[0];
       var main=el("span","onboard-option-main");
       main.appendChild(el("b",null,opt[1]));
       main.appendChild(el("span",null,opt[2]));
@@ -13791,11 +13887,30 @@ function obRenderQuestion(){
       radio.setAttribute("aria-hidden","true");
       b.appendChild(radio);
       b.addEventListener("click",function(){
+        if(rotationFollowup){
+          obFlow.sel.start="rotation";
+          obFlow.sel.lastTrained=opt[0];
+          var resolved=obResolveStart(obFlow.sel);
+          obFlow.sel.startDay=resolved.startDay;
+          obFlow.sel.startStep=resolved.startStep;
+          track("onboarding_question_answered",{question:"last_trained",answer:opt[0]});
+          obFlow.rotationFollowup=false;
+          obFlow.resultTracked=false; obRenderResult(false);
+          return;
+        }
         obFlow.sel[q.key]=opt[0];
+        if(q.key==="start" && opt[0]!=="rotation"){
+          obFlow.sel.lastTrained=null;
+          var explicit=obResolveStart(obFlow.sel);
+          obFlow.sel.startDay=explicit.startDay;
+          obFlow.sel.startStep=explicit.startStep;
+        }
         track("onboarding_question_answered",{question:
           q.key==="experience"?"level":q.key,answer:opt[0]});
         if(obFlow.step<3){ obFlow.step++; obRenderQuestion(); }
-        else{ obFlow.resultTracked=false; obRenderResult(false); }
+        else if(opt[0]==="rotation"){
+          obFlow.rotationFollowup=true; obRenderQuestion();
+        }else{ obFlow.resultTracked=false; obRenderResult(false); }
       });
       b.addEventListener("keydown",function(ev){
         if(["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"].indexOf(ev.key)<0) return;
@@ -13833,7 +13948,7 @@ function renderOnboarding(force,opts){
        sixSessionMeaningful(storeGet("six.v1.session",null))) ||
       (Array.isArray(storeGet("six.v1.customExercises.v1",[])) &&
        storeGet("six.v1.customExercises.v1",[]).length))){
-    var existing={existing:true,setupVersion:2};
+    var existing={existing:true,setupVersion:3};
     storeSet(OB_KEY,existing);
     obCloseFlow();
     personalize(existing);
@@ -13847,8 +13962,12 @@ function renderOnboarding(force,opts){
     sel:{
       experience:saved&&saved.experience||null,
       focus:saved&&saved.focus||null,
-      start:saved&&saved.start||null
+      start:saved&&saved.start||null,
+      lastTrained:saved&&saved.lastTrained||null,
+      startDay:saved&&saved.startDay||null,
+      startStep:saved&&saved.startStep||null
     },
+    rotationFollowup:false,
     source:source,
     returnFocus:opts.returnFocus||document.activeElement,
     hasHistory:workoutHistory.length>0,
@@ -14449,7 +14568,11 @@ function syncMoreSetupControls(){
   document.querySelectorAll("[data-more-focus]").forEach(function(b){
     b.setAttribute("aria-pressed",
       ob && ob.focus===b.dataset.moreFocus?"true":"false");
+    if(b.dataset.moreFocus==="legs")
+      b.hidden=!(ob && ob.focus==="legs");
   });
+  var previousNote=document.getElementById("moreFocusPreviousNote");
+  if(previousNote) previousNote.hidden=!(ob && ob.focus==="legs");
 }
 function injectMoreControls(){
   var settings=document.querySelector("#panel-more .branch-card");
@@ -14481,7 +14604,7 @@ function injectMoreControls(){
   function saveSetup(patch){
     var ob=obSaved()||{};
     Object.keys(patch).forEach(function(k){ ob[k]=patch[k]; });
-    ob.setupVersion=2;
+    ob.setupVersion=3;
     if(!ob.start) ob.start="push";
     delete ob.goal;
     delete ob.skipped;
@@ -14518,12 +14641,14 @@ function injectMoreControls(){
   settings.appendChild(lvlWrap);
 
   var focusWrap=el("div","more-attract-row"); focusWrap.id="moreFocusRow";
-  focusWrap.appendChild(setupLabel("Focus first"));
+  focusWrap.appendChild(setupLabel("What helps most"));
   var focusToggle=el("div","focus-toggle");
   focusToggle.setAttribute("role","group");
-  focusToggle.setAttribute("aria-label","Focus first");
+  focusToggle.setAttribute("aria-label","What helps most");
   focusWrap.appendChild(focusToggle);
-  [["even","Build evenly"],["consistent","Show up consistently"],
+  [["clarity","Know what to do daily"],
+   ["flexibility","Fit training around life"],
+   ["progress","See that I am improving"],
    ["legs","Bring my legs up"]].forEach(function(opt){
     var b=el("button","",opt[1]); b.type="button";
     b.dataset.moreFocus=opt[0];
@@ -14533,16 +14658,21 @@ function injectMoreControls(){
     b.addEventListener("click",function(){
       saveSetup({focus:opt[0]});
       track("focus_changed",{focus:opt[0]});
-      toast("Focus first: "+opt[1]+". Milestone and guidance updated. History is untouched.");
+      toast("What helps most: "+opt[1].charAt(0).toLowerCase()+opt[1].slice(1)+
+        ". Your goal and guidance are updated. Your history is untouched.");
     });
     focusToggle.appendChild(b);
   });
+  var previousNote=el("p","focus-previous-note",
+    "Previous choice. Pick a new one anytime.");
+  previousNote.id="moreFocusPreviousNote";
+  focusWrap.appendChild(previousNote);
   settings.appendChild(focusWrap);
   syncMoreSetupControls();
 }
 
 
-/* ---------- safer install flow + transfer code (v105) ----------
+/* ---------- safer install flow + transfer code (v106) ----------
    Progress lives in local storage on this device. On iPhone the
    browser copy and the Home Screen copy are separate, so new users
    are guided to install before onboarding, people with browser
@@ -14702,7 +14832,8 @@ function sixValidateRecords(rec){
     if(ob.goal!=null &&
        ["balanced","consistent","legs"].indexOf(ob.goal)<0) return "shape";
     if(ob.focus!=null &&
-       ["even","consistent","legs"].indexOf(ob.focus)<0) return "shape";
+       ["clarity","flexibility","progress","even","consistent","legs"]
+        .indexOf(ob.focus)<0) return "shape";
     if(ob.start!=null &&
        ["push","legs","pull","rotation"].indexOf(ob.start)<0) return "shape";
     if(ob.setupVersion!=null &&
@@ -14711,8 +14842,29 @@ function sixValidateRecords(rec){
     if(ob.skipped!=null && typeof ob.skipped!=="boolean") return "shape";
     if(ob.existing!=null && typeof ob.existing!=="boolean") return "shape";
     if(ob.milestoneMetFocus!=null &&
-       ["even","consistent","legs"].indexOf(ob.milestoneMetFocus)<0)
+       ["clarity","flexibility","progress","even","consistent","legs"]
+        .indexOf(ob.milestoneMetFocus)<0)
       return "shape";
+    if(ob.lastTrained!=null &&
+       ["push","legs","pull","none"].indexOf(ob.lastTrained)<0)
+      return "shape";
+    if(ob.startDay!=null &&
+       ["push","legs","pull"].indexOf(ob.startDay)<0) return "shape";
+    if(ob.startStep!=null &&
+       (!Number.isInteger(ob.startStep) || ob.startStep<1 || ob.startStep>6))
+      return "shape";
+    if(ob.start==="rotation" && ob.lastTrained!=null){
+      var expected={push:["legs",2],legs:["pull",3],
+        pull:["legs",4],none:["push",1]}[ob.lastTrained];
+      if(ob.startDay!=null && ob.startDay!==expected[0]) return "shape";
+      if(ob.startStep!=null && ob.startStep!==expected[1]) return "shape";
+    }
+    if(ob.start!=null && ob.start!=="rotation"){
+      if(ob.lastTrained!=null) return "shape";
+      var explicitStep={push:1,legs:2,pull:3}[ob.start];
+      if(ob.startDay!=null && ob.startDay!==ob.start) return "shape";
+      if(ob.startStep!=null && ob.startStep!==explicitStep) return "shape";
+    }
   }
   var hist=rec["six.v1.history"];
   if(hist!=null){
@@ -14810,8 +14962,11 @@ function sixTransferSummary(rec){
     ob.experience==="exp"?"Experienced":"Not set";
   var custom=Array.isArray(rec["six.v1.customExercises.v1"])?
     rec["six.v1.customExercises.v1"].length:0;
-  var focus=ob.focus==="even"||ob.goal==="balanced"?"Build evenly":
-    ob.focus==="consistent"||ob.goal==="consistent"?"Show up consistently":
+  var focus=ob.focus==="clarity"||ob.focus==="even"||ob.goal==="balanced"
+      ?"Know what to do daily":
+    ob.focus==="flexibility"||ob.focus==="consistent"||ob.goal==="consistent"
+      ?"Fit training around life":
+    ob.focus==="progress"?"See that I am improving":
     ob.focus==="legs"||ob.goal==="legs"?"Bring my legs up":null;
   return {workouts:workouts,rests:rests,latest:latest,level:level,focus:focus,
     custom:custom,session:sixSessionMeaningful(rec["six.v1.session"])};
@@ -15046,7 +15201,7 @@ function sixSummaryView(records,source,opener){
   if(sum.rests) row("Rest days found",String(sum.rests));
   row("Latest workout",sum.latest?fmtDate(sum.latest):"None yet");
   row("Training level",sum.level);
-  if(sum.focus) row("Focus first",sum.focus);
+  if(sum.focus) row("What helps most",sum.focus);
   row("Custom exercises",String(sum.custom));
   if(sum.session) row("Saved workout","One in progress");
   body.appendChild(box);
