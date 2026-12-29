@@ -2926,7 +2926,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v91";
+    p.app_version="v92";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6571,6 +6571,38 @@ function restEntryOn(key){
   return workoutHistory.filter(function(h){
     return h.date===key && h.day==="rest"; })[0]||null;
 }
+/* Smart rest: one rest logged inside a cycle satisfies that cycle's
+   rest suggestion. Derived from history, so undoing the only rest
+   un-banks it and a backdated rest inside the cycle banks it. A rest
+   after rung 6 satisfies the finished cycle, never the next one. */
+function restBankedState(upToKey){
+  var mains=rotationEntries(null,upToKey);
+  var events=mains.map(function(h){ return {date:h.date,ts:h.ts||0,main:h}; });
+  workoutHistory.forEach(function(h){
+    if(h.day==="rest" && h.date<=upToKey)
+      events.push({date:h.date,ts:h.ts||0,rest:true});
+  });
+  events.sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts; });
+  var pos=0, banked=false, awaiting=false,
+      lastCompleteBanked=false, lastCompleteDate=null;
+  events.forEach(function(ev){
+    if(ev.rest){
+      if(awaiting) lastCompleteBanked=true;
+      else if(pos>0) banked=true;
+      return;
+    }
+    if(awaiting){ awaiting=false; banked=false; }
+    pos++;
+    if((ev.main.flexStep6&&ev.main.day!=="legs")||pos>=6){
+      lastCompleteBanked=banked; lastCompleteDate=ev.date;
+      pos=0; banked=false; awaiting=true;
+    }
+  });
+  return {bankedCurrent:banked, awaitingRest:awaiting,
+    lastCompleteBanked:lastCompleteBanked,
+    lastCompleteDate:lastCompleteDate, pos:pos};
+}
 function lastFlexEntry(){
   var list=workoutHistory.filter(function(h){ return h.flexStep6 && h.day!=="legs"; })
     .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); });
@@ -6583,6 +6615,7 @@ function restSuggested(){
   if(!flex || todayMainEntry() || restEntryOn(todayKey())) return null;
   if(dayDiff(flex.date,todayKey())>1) return null;
   if(storeGet("six.v1.restSuggestDismissed",null)===flex.date) return null;
+  if(restBankedState(flex.date).lastCompleteBanked) return null;
   return flex;
 }
 var restReplaceArmed=false;
@@ -6611,7 +6644,9 @@ function logRestToday(){
   if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
   state.workout=null; state.done.clear(); state.extrasDone.clear();
   saveSession(); refreshProgress(); renderTrophies();
-  toast("Rest banked. Rotation waits, "+DAYS[suggestedToday().day].label+" is next whenever you're ready.");
+  toast(restBankedState(todayKey()).bankedCurrent
+    ? "Rest logged. Rest counts, your place is kept, "+DAYS[suggestedToday().day].label+" stays your next rung. No second rest will be suggested this cycle."
+    : "Rest logged. Rest counts, your place is kept, "+DAYS[suggestedToday().day].label+" is next whenever you're ready.");
 }
 function renderRestCard(){
   var mount=document.getElementById("restCard");
@@ -6635,10 +6670,13 @@ function renderRestCard(){
   }
   if(restToday){
     mount.hidden=false; mount.innerHTML="";
-    mount.appendChild(el("h3",null,"Rest day banked"));
+    mount.appendChild(el("h3",null,"Rest logged"));
     mount.appendChild(el("p",null,
-      "Intentional rest counts as care, not a miss. Your place is kept, "+
-      DAYS[suggestedToday().day].label+" is next whenever you're ready, and the chain holds."));
+      "Rest counts. Your place is kept. "+
+      DAYS[suggestedToday().day].label+" stays your next rung."));
+    if(restBankedState(todayKey()).bankedCurrent)
+      mount.appendChild(el("p",null,
+        "No second rest will be suggested this cycle."));
     var tags=el("div","rest-tags");
     REST_TAGS.forEach(function(t){
       var label=el("label"); var box=document.createElement("input");
@@ -7934,7 +7972,9 @@ function cyclePosition(entry){
   entries.forEach(function(h){ pos++; if((h.flexStep6&&h.day!=="legs")||pos>=6){complete=(h===entries[entries.length-1]); pos=0;} else complete=false; });
   var next=complete?"push":suggestionFromEntries(entries).day;
   if(!complete && pos===0) pos=entries.length? ((entries.length-1)%6)+1 : 0;
-  return {done:complete?6:pos, complete:complete, next:next, nextRung:complete?1:Math.min(6,pos+1), past:entry.date<todayKey()};
+  var rb=restBankedState(entry.date);
+  return {done:complete?6:pos, complete:complete, next:next, nextRung:complete?1:Math.min(6,pos+1), past:entry.date<todayKey(),
+    restBanked:complete?rb.lastCompleteBanked:rb.bankedCurrent};
 }
 function renderCyclePage(entry){
   var c=cyclePosition(entry); celCycleState=c;
@@ -7944,8 +7984,11 @@ function renderCyclePage(entry){
   document.getElementById("cycKicker").style.color=color;
   document.getElementById("cycTitle").textContent=c.complete?"Cycle complete":"Rung "+c.nextRung+" of 6";
   var dayEl=document.getElementById("cycDay");
-  dayEl.textContent=c.complete?"Rest suggested":DAYS[c.next].label; dayEl.style.color=color;
-  document.getElementById("cycSub").textContent=c.complete?"You finished all 6 rungs. Rest when you need it.":c.done+" rung"+(c.done===1?"":"s")+" done. "+DAYS[c.next].label+" is next.";
+  dayEl.textContent=c.complete?(c.restBanked?"Rest already taken":"Rest suggested"):DAYS[c.next].label; dayEl.style.color=color;
+  document.getElementById("cycSub").textContent=c.complete
+    ?(c.restBanked?"You rested this cycle, so no second rest is suggested. Push opens the next cycle."
+      :"You finished all 6 rungs. Rest when you need it.")
+    :c.done+" rung"+(c.done===1?"":"s")+" done. "+DAYS[c.next].label+" is next.";
   var box=document.getElementById("cycRungs"); box.innerHTML="";
   CYCLE_SEQ.forEach(function(d,i){
     var done=c.complete||i<c.done, cur=!c.complete&&i===c.done;
@@ -7956,10 +7999,11 @@ function renderCyclePage(entry){
     r.appendChild(dot); r.appendChild(el("div",null,DAYS[d].label)); box.appendChild(r);
   });
   var prim=document.getElementById("cycPrimary"), sec=document.getElementById("cycSecondary");
-  prim.textContent=c.past?"Done":c.complete?"Plan rest tomorrow":"Start "+DAYS[c.next].label;
-  prim.style.background=color;
+  prim.textContent=c.past?"Done":c.complete?(c.restBanked?"Start Push":"Plan rest tomorrow"):"Start "+DAYS[c.next].label;
+  prim.style.background=(c.complete&&c.restBanked&&!c.past)
+    ?getComputedStyle(document.documentElement).getPropertyValue("--go").trim():color;
   sec.hidden=!!c.past;
-  sec.textContent=c.complete?"Start Push anyway":"Plan rest instead";
+  sec.textContent=c.complete?(c.restBanked?"Rest anyway":"Start Push anyway"):"Plan rest instead";
 }
 function showCyclePage(show){
   document.getElementById("celPage1").hidden=show;
@@ -8019,10 +8063,14 @@ document.getElementById("cycBack").addEventListener("click",function(){showCycle
 function planRest(){ var d=new Date(); d.setDate(d.getDate()+1); storeSet("six.v1.restPlanned",dateKey(d)); closeCelebrate(); toast("Rest planned for tomorrow. Your place is kept, "+DAYS[celCycleState.next].label+" waits."); }
 document.getElementById("cycPrimary").addEventListener("click",function(){
   if(celCycleState.past){closeCelebrate();return;}
+  if(celCycleState.complete&&celCycleState.restBanked){
+    closeCelebrate();chooseToday("push",true);
+    toast("Push opens the next cycle whenever you are ready.");return;}
   if(celCycleState.complete){planRest();return;}
   closeCelebrate(); chooseToday(celCycleState.next,true); toast(DAYS[celCycleState.next].label+" is your next rung whenever you are ready.");
 });
 document.getElementById("cycSecondary").addEventListener("click",function(){
+  if(celCycleState.complete&&celCycleState.restBanked){planRest();return;}
   if(celCycleState.complete){closeCelebrate();chooseToday("push",true);toast("Push opens the next cycle whenever you are ready.");return;}
   planRest();
 });
