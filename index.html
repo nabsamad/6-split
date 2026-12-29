@@ -177,7 +177,7 @@
      rungs into three segments (push, pull, legs). Sized in em so it
      scales with the clamp headline; bottom sits on the baseline and
      height matches Archivo cap height. */
-  .hero h1 .ladder-slash{ display:inline-block; width:.36em; height:.72em;
+  .hero h1 .ladder-slash{ display:inline-block; width:.38em; height:.72em;
     vertical-align:baseline; margin:0 .015em; }
   .hero h1 .ladder-slash polygon{ fill:var(--sage); }
   .hero .ladder-line{ font-size:clamp(15.5px,2vw,17px); font-weight:500;
@@ -1185,7 +1185,7 @@
   .brand-intro-six{ animation:introFromLeft .5s cubic-bezier(.22,.9,.32,1) 1.8s both; }
   .brand-intro-split{ animation:introFromRight .5s cubic-bezier(.22,.9,.32,1) 1.8s both; }
   .brand-intro-slash-wrap{ position:relative; flex:0 0 auto;
-    width:.36em; height:.72em; margin:0 .015em;
+    width:.38em; height:.72em; margin:0 .015em;
     animation:introSlashShift .5s cubic-bezier(.22,.9,.32,1) 1.72s both; }
   .brand-intro-slash{ display:block; width:100%; height:100%; overflow:visible; }
   .intro-seg{ fill:var(--c);
@@ -2194,7 +2194,7 @@
     .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Dedicated first-run setup + onboarding (v107) ---------- */
+  /* ---------- Dedicated first-run setup + onboarding (v108) ---------- */
   body.onboarding-active, body.setup-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
@@ -2362,7 +2362,7 @@
     <div class="brand-intro-lockup">
       <span class="brand-intro-six">6</span>
       <span class="brand-intro-slash-wrap">
-        <svg class="brand-intro-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon class="intro-seg seg-legs" style="--c:#8f5f14" points="7,52 21,52 16,72 2,72"/><polygon class="intro-seg seg-pull" style="--c:#2f6b62" points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon class="intro-seg seg-push" style="--c:#a34a36" points="20,0 34,0 29,20 15,20"/></svg>
+        <svg class="brand-intro-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false"><polygon class="intro-seg seg-legs" style="--c:#8f5f14" points="6.8,50.3 22.1,50.3 15.3,72 0,72"/><polygon class="intro-seg seg-pull" style="--c:#2f6b62" points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/><polygon class="intro-seg seg-push" style="--c:#a34a36" points="22.7,0 38,0 31.2,21.7 15.9,21.7"/></svg>
         <span class="intro-label label-push" style="--c:#a34a36">PUSH</span>
         <span class="intro-label label-pull" style="--c:#2f6b62">PULL</span>
         <span class="intro-label label-legs" style="--c:#8f5f14">LEGS</span>
@@ -2397,7 +2397,7 @@
       <p class="kicker">6-Day Split</p>
       <p class="home-date" id="homeDate"></p>
     </div>
-    <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 36 72" aria-hidden="true" focusable="false"><polygon points="20,0 34,0 29,20 15,20"/><polygon points="13.5,26 27.5,26 22.5,46 8.5,46"/><polygon points="7,52 21,52 16,72 2,72"/></svg>SPLIT</h1>
+    <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false"><polygon points="22.7,0 38,0 31.2,21.7 15.9,21.7"/><polygon points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/><polygon points="6.8,50.3 22.1,50.3 15.3,72 0,72"/></svg>SPLIT</h1>
     <p class="byline"><span class="w-push">Push.</span> <span class="w-pull">Pull.</span> <span class="w-legs">Legs.</span> Know today&rsquo;s workout.</p>
     <p class="ladder-line">The slash is a ladder. Every workout is a rung. Log what actually happened. Partial counts, rest never breaks the chain, no timer.</p>
     <p class="hero-personal" id="heroPersonal" hidden></p>
@@ -2727,7 +2727,7 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Main">
   <button class="bottom-nav-btn" type="button" data-nav-tab="today" aria-current="page">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.9 2.8h3.6l-1.6 5.4h-3.6zM11.8 9.8h3.6l-1.6 5.4h-3.6zM10.7 16.8h3.6l-1.6 5.4H9.1z"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2.8h4.12l-1.84 5.85h-4.12zM10.78 9.85h4.12l-1.65 5.31h-4.12zM8.73 16.36h4.12l-1.84 5.84H6.89z"/></svg>
     <span>Today</span>
   </button>
   <button class="bottom-nav-btn" type="button" data-nav-tab="train">
@@ -3313,7 +3313,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v107",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v108",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3332,7 +3332,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v107";
+    p.app_version="v108";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -13346,7 +13346,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v107) ----------
+/* ---------- onboarding + personalization (v108) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -14672,7 +14672,7 @@ function injectMoreControls(){
 }
 
 
-/* ---------- safer install flow + transfer code (v107) ----------
+/* ---------- safer install flow + transfer code (v108) ----------
    Progress lives in local storage on this device. On iPhone the
    browser copy and the Home Screen copy are separate, so new users
    are guided to install before onboarding, people with browser
