@@ -441,6 +441,36 @@
     gap:4px; pointer-events:none; }
   .drag-handle .grip i{ width:4px; height:4px; border-radius:50%;
     background:currentColor; display:block; }
+  /* ---------- swipe left to remove, this session only (v101) ----------
+     The whole card slides left, drag dots included on their original
+     far-left side, and a red Remove panel is revealed on the right. */
+  .swipe-unit{ position:relative; overflow:hidden; }
+  .swipe-unit > .swipe-slide{ position:relative; z-index:1;
+    background:var(--bg); will-change:transform; }
+  .swipe-unit.swiping > .swipe-slide{ transition:none; }
+  .swipe-unit.dragging{ overflow:visible; }
+  .swipe-unit.swipe-settle > .swipe-slide{
+    transition:transform .22s ease; }
+  .swipe-remove-panel{ position:absolute; top:0; right:0; bottom:0;
+    width:96px; border:0; background:var(--danger);
+    color:var(--on-danger); font:inherit; font-weight:900;
+    font-size:14.5px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:5px;
+    padding:0; cursor:pointer; }
+  .swipe-remove-panel svg{ display:block; }
+  .swipe-hint{ color:var(--muted); font-size:13.5px; font-weight:600;
+    margin:12px 2px 0; }
+  .remove-today-btn{ display:block; margin:10px 0 2px auto;
+    background:none; border:0; color:var(--danger); font:inherit;
+    font-weight:800; font-size:14px; padding:8px 4px; min-height:40px;
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .toast button.toast-undo{ color:#ff9d8f; }
+  :root[data-theme="dark"] .toast button.toast-undo{ color:#b42318; }
+  .session-row-wrap:not(.is-checked) > .remove-today-btn,
+  .session-row-wrap.is-collapsed > .remove-today-btn{ display:none; }
+  @media (prefers-reduced-motion: reduce){
+    .swipe-unit.swipe-settle > .swipe-slide{ transition:none; }
+  }
   .reorder-arrows{ display:flex; gap:8px; justify-content:flex-end;
     margin-top:-2px; }
   .reorder-arrows button{ border:1px solid var(--line); background:var(--panel);
@@ -3003,7 +3033,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v100",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v101",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3022,7 +3052,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v100";
+    p.app_version="v101";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -4559,6 +4589,7 @@ function saveSession(){
     adjustments:state.adjustments||{}, weights:state.weights||{}, setLogs:state.setLogs||{},
     orderByDay:state.orderByDay||{}, coreOrder:state.coreOrder||[],
     extrasOrder:state.extrasOrder||[],
+    removedToday:state.removedToday||{},
     /* a manual switch is for today only: it carries its date so
        reopening today keeps it and tomorrow recomputes from history */
     override:(state.override && state.override.date===todayKey())
@@ -5385,7 +5416,7 @@ function syncSoundUI(){
 /* ================= UI ================= */
 var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set(),
             adjustments:{}, weights:{}, setLogs:{},
-            orderByDay:{}, coreOrder:[], extrasOrder:[],
+            orderByDay:{}, coreOrder:[], extrasOrder:[], removedToday:{},
             current:null, session:"push", includeCore:false, editing:null,
             flexChoice:null,
             override:null,
@@ -5409,6 +5440,7 @@ if(savedSession && savedSession.date===todayKey()){
   state.hamVariant=savedSession.hamVariant?hamVariant(savedSession.hamVariant):null;
   state.crossVariant=savedSession.crossVariant?crossVariant(savedSession.crossVariant):null;
   state.orderByDay=validateOrderMap(savedSession.orderByDay);
+  state.removedToday=validateOrderMap(savedSession.removedToday);
   state.coreOrder=validateOrderKeys(savedSession.coreOrder);
   state.extrasOrder=validateOrderKeys(savedSession.extrasOrder);
   /* an in-progress workout survives closing the app: checks and selections
@@ -6246,13 +6278,51 @@ function reorderUnitWrap(cards,key){
 
 
 /* ---------- today's session ---------- */
+/* Swipe left removes an exercise for this session only (v101).
+   Removed slot keys live per section day for today only: the plan,
+   personal order and tomorrow's list never change. A tab slot (core
+   finisher variants, hamstring / crossover tabs) removes as one
+   slot; an alternate pick-one slot removes as one slot too, so the
+   denominator drops by exactly one. Checked state and logged sets
+   stay in state, so Undo restores them untouched. */
+function removedKeysFor(dayKey){
+  return (state.removedToday && state.removedToday[dayKey]) || [];
+}
+function withoutRemoved(list,dayKey){
+  var gone=removedKeysFor(dayKey);
+  if(!gone.length) return list;
+  return list.filter(function(e){ return gone.indexOf(slotKeyOf(e))<0; });
+}
 function sessionMainList(){
   var list=orderedDayList(state.session,null);
   if(typeof rerouteOrderedMain==="function") list=rerouteOrderedMain(list);
-  return applyOrderKeys(list,state.orderByDay[state.session]||[]);
+  list=applyOrderKeys(list,state.orderByDay[state.session]||[]);
+  return withoutRemoved(list,state.session);
 }
 function sessionCoreList(){
-  return orderedDayList("core",state.coreOrder);
+  return withoutRemoved(orderedDayList("core",state.coreOrder),"core");
+}
+function removeExerciseToday(dayKey,slotKey,label){
+  if(!state.removedToday) state.removedToday={};
+  var keys=removedKeysFor(dayKey).slice();
+  if(keys.indexOf(slotKey)>-1) return;
+  keys.push(slotKey);
+  state.removedToday[dayKey]=keys;
+  saveSession();
+  renderSessionList();
+  refreshProgress();
+  playSound("uncheck");
+  hapticTick();
+  toast(label+" removed for today only. It stays in your plan.",
+    { label:"Undo", cls:"toast-undo", duration:6000, fn:function(){
+      var cur=removedKeysFor(dayKey).filter(function(k){ return k!==slotKey; });
+      if(cur.length) state.removedToday[dayKey]=cur;
+      else delete state.removedToday[dayKey];
+      saveSession();
+      renderSessionList();
+      refreshProgress();
+      playSound("check");
+    }});
 }
 function requiredExercises(){
   var list=sessionMainList();
@@ -6272,9 +6342,12 @@ function sessionCounts(){
   var isCoreDay=state.session==="core";
   var mainDoneRaw=main.filter(function(e){return state.done.has(e.id);}).length;
   var mainDone=slotDone(main,function(e){return state.done.has(e.id);});
-  var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
+  var mainTotal=isCoreDay
+    ? Math.max(0,corePickTotal()-removedKeysFor("core").length)
+    : slotTotal(main);
   var coreDone=slotDone(core,function(e){return state.done.has(e.id);});
-  var coreTotal=core.length?corePickTotal():0;
+  var coreTotal=(state.includeCore && state.session!=="core")
+    ? Math.max(0,corePickTotal()-removedKeysFor("core").length) : 0;
   /* one representative per unpicked core slot for the skipped list,
      never every variant tab */
   var coreSkipped=[], coreSeen={};
@@ -6421,6 +6494,7 @@ function startEditToday(){
   state.session=entry.day;
   state.includeCore=entry.day!=="core" && !!entry.core;
   state.editing={ date:entry.date, day:entry.day, ts:entry.ts||null };
+  state.removedToday={};
   state.undoArmed=false;
   loadEntryIntoCheckoffs(entry);
   saveSession();
@@ -6800,7 +6874,7 @@ function logRestToday(){
   saveHistory();
   if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
   state.workout=null; state.editing=null; state.sessionOpen=false;
-  state.done.clear(); state.extrasDone.clear();
+  state.done.clear(); state.extrasDone.clear(); state.removedToday={};
   saveSession(); refreshProgress(); renderTrophies();
   /* the approved Rest logged card is the confirmation, not a toast
      over a Start button */
@@ -7118,7 +7192,7 @@ document.getElementById("coreToggle").addEventListener("click",function(){
 document.getElementById("resetChecks").addEventListener("click",function(){
   if(!state.done.size && !state.extrasDone.size &&
      !Object.keys(state.adjustments).length){ toast("No check-offs to reset"); return; }
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={}; state.removedToday={};
   saveSession(); refreshProgress();
   toast("Today's check-offs and sets/reps adjustments cleared, streak and awards kept");
 });
@@ -7157,7 +7231,7 @@ function checkDateRollover(){
   if(todayKey()===appDate) return;
   if(state.workout || state.editing || state.sessionOpen) return;
   appDate=todayKey();
-  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={};
+  state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={}; state.removedToday={};
   state.orderByDay={}; state.coreOrder=[]; state.extrasOrder=[];
   state.includeCore=false; state.override=null; state.undoArmed=false;
   state.session=effectiveTodayDay();
@@ -7728,7 +7802,105 @@ function sessionExerciseRow(ex,reorder,altItems){
       renderTrainDays(); applyFilters();
     },"One slot. Pick one variant. Switching keeps your checked sets. Weight is saved separately for each variant."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex));
+  /* plain red button in the expanded view, so removing for today
+     never depends on the swipe gesture */
+  if(!isExtra && reorder && reorder.dayKey){
+    var removeBtn=el("button","remove-today-btn","Remove for today");
+    removeBtn.type="button";
+    removeBtn.setAttribute("aria-label",
+      "Remove "+(swapLabel||displayEx.name)+" for today only");
+    removeBtn.addEventListener("click",function(){
+      removeExerciseToday(reorder.dayKey,slotKeyOf(ex),
+        swapLabel||displayEx.name);
+    });
+    wrap.appendChild(removeBtn);
+  }
   return wrap;
+}
+/* Swipe left on a session card reveals red Remove; tap it, or swipe
+   fully through, to skip that exercise today only. A short swipe
+   snaps back. Horizontal movement only takes over once it is clearly
+   sideways, so vertical scroll, drag-dot reorder (touch-action none
+   on the handle, and swipes starting on the handle are ignored) and
+   tap to expand all keep working. The card, drag dots included on
+   their original far-left side, slides as one piece. */
+function swipeRemoveWrap(unit,dayKey,slotKey,label){
+  var outer=el("div","swipe-unit reorder-unit");
+  outer.dataset.slotKey=slotKey;
+  unit.classList.add("swipe-slide");
+  var panel=el("button","swipe-remove-panel");
+  panel.type="button";
+  panel.setAttribute("aria-label","Remove "+label+" for today only");
+  panel.tabIndex=-1;
+  panel.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>';
+  panel.appendChild(el("span",null,"Remove"));
+  panel.addEventListener("click",function(){
+    removeExerciseToday(dayKey,slotKey,label);
+  });
+  outer.appendChild(panel);
+  outer.appendChild(unit);
+  var PANEL=96, startX=0, startY=0, dx=0, tracking=false, sideways=false,
+      open=false, pointerId=null, suppressClick=false;
+  function setX(x){
+    unit.style.transform=x?("translateX("+x+"px)"):"";
+  }
+  function settle(toOpen){
+    open=toOpen;
+    outer.classList.add("swipe-settle");
+    outer.classList.remove("swiping");
+    setX(open?-PANEL:0);
+    panel.tabIndex=open?0:-1;
+    setTimeout(function(){ outer.classList.remove("swipe-settle"); },240);
+  }
+  unit.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    if(e.target.closest && e.target.closest(".drag-handle")) return;
+    if(e.target.closest && e.target.closest("input,select,textarea")) return;
+    tracking=true; sideways=false; dx=0;
+    startX=e.clientX; startY=e.clientY; pointerId=e.pointerId;
+  });
+  unit.addEventListener("pointermove",function(e){
+    if(!tracking || e.pointerId!==pointerId) return;
+    var mx=e.clientX-startX, my=e.clientY-startY;
+    if(!sideways){
+      if(Math.abs(my)>12 && Math.abs(my)>=Math.abs(mx)){ tracking=false; return; }
+      if(Math.abs(mx)<10 || Math.abs(mx)<=Math.abs(my)) return;
+      sideways=true;
+      outer.classList.add("swiping");
+      try{ unit.setPointerCapture(pointerId); }catch(err){}
+    }
+    e.preventDefault();
+    dx=(open?-PANEL:0)+mx;
+    if(dx>0) dx=dx*0.25; /* rubber-band past closed */
+    var w=outer.clientWidth||320;
+    if(dx<-w) dx=-w;
+    setX(dx);
+  });
+  function endSwipe(e,cancelled){
+    if(!tracking || e.pointerId!==pointerId) return;
+    tracking=false;
+    if(!sideways) return;
+    sideways=false;
+    suppressClick=true;
+    setTimeout(function(){ suppressClick=false; },350);
+    var w=outer.clientWidth||320;
+    if(!cancelled && dx<=-Math.max(150,w*0.45)){
+      /* swiped fully through: remove */
+      outer.classList.add("swipe-settle");
+      outer.classList.remove("swiping");
+      setX(-w);
+      setTimeout(function(){ removeExerciseToday(dayKey,slotKey,label); },180);
+      return;
+    }
+    settle(!cancelled && dx<=-PANEL/2);
+  }
+  unit.addEventListener("pointerup",function(e){ endSwipe(e,false); });
+  unit.addEventListener("pointercancel",function(e){ endSwipe(e,true); });
+  unit.addEventListener("click",function(e){
+    if(suppressClick){ e.preventDefault(); e.stopPropagation(); return; }
+    if(open){ e.preventDefault(); e.stopPropagation(); settle(false); }
+  },true);
+  return outer;
 }
 function sessionSection(dayKey,title,list){
   var section=el("div","logger-ex-section");
@@ -7749,13 +7921,16 @@ function sessionSection(dayKey,title,list){
       ? [makeDragHandle(handleLabel)]
       : unitData.items.map(function(){ return makeDragHandle(handleLabel); });
     var cards=isTabAlt(first.alt)
-      ? [sessionExerciseRow(selectedAltEx(unitData.items,state.done),{handle:handles[0]},unitData.items)]
+      ? [sessionExerciseRow(selectedAltEx(unitData.items,state.done),{handle:handles[0],dayKey:dayKey},unitData.items)]
       : unitData.items.map(function(ex,i){
-          return sessionExerciseRow(ex,{handle:handles[i]});
+          return sessionExerciseRow(ex,{handle:handles[i],dayKey:dayKey});
         });
     var unit=reorderUnitWrap(cards,unitData.key);
-    rows.appendChild(unit);
-    attachReorder(unit,handles,rows,function(keys){
+    var swipeLabel=isTabAlt(first.alt)
+      ? selectedAltEx(unitData.items,state.done).name : first.name;
+    var swipeOuter=swipeRemoveWrap(unit,dayKey,unitData.key,swipeLabel);
+    rows.appendChild(swipeOuter);
+    attachReorder(swipeOuter,handles,rows,function(keys){
       if(dayKey==="core") state.coreOrder=keys;
       else state.orderByDay[dayKey]=keys;
       saveSession();
@@ -7777,6 +7952,8 @@ function renderSessionList(){
     p.main));
   if(state.includeCore && state.session!=="core")
     root.appendChild(sessionSection("core","Core finisher",p.core));
+  root.appendChild(el("p","swipe-hint",
+    "Swipe left on any exercise to skip it today."));
   var extrasRoot=document.getElementById("sessionExtrasList");
   extrasRoot.innerHTML="";
   if(!state.sessionExtrasPicker) state.sessionExtrasPicker={q:"",cat:"all"};
@@ -7835,7 +8012,7 @@ function syncSessionUI(){
   }
   document.getElementById("sessionSub").textContent=
     p.done+" of "+p.total+" checked. Partial counts, no timer. "+
-    "Check rows, tap a name to hide or show sets, drag the grip to reorder."+
+    "Check rows, tap a name to hide or show sets, drag the grip to reorder, swipe left to skip an exercise today."+
     (p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s")+".":"")+
     (state.editing?" Saving updates today's entry, no double-counting.":"");
   document.getElementById("sessionFill").style.width=
@@ -7912,6 +8089,7 @@ function discardWorkout(){
   plannedExercises(state.session,true).forEach(function(e){ state.done.delete(e.id); });
   state.extrasDone.clear();
   state.adjustments={}; state.weights={}; state.setLogs={};
+  state.removedToday={};
   delete state.orderByDay[state.session];
   state.coreOrder=[]; state.extrasOrder=[];
   state.workout=null;
@@ -8065,6 +8243,7 @@ function doCompleteWorkout(){
   if(window.sixMaybeShowFounding) sixMaybeShowFounding();
   state.undoArmed=false;
   state.workout=null;
+  state.removedToday={}; /* session-only removals end with the session */
   state.adjustments={}; state.weights={}; state.setLogs={}; /* banked on the entry; editing restores them */
   sessionScrollTop=0;
   saveSession();
@@ -9533,7 +9712,7 @@ function toast(msg,action){
   t.innerHTML="";
   t.appendChild(document.createTextNode(msg));
   if(action && action.label && action.fn){
-    var btn=el("button",null,action.label);
+    var btn=el("button",action.cls||null,action.label);
     btn.type="button";
     btn.addEventListener("click",function(){
       clearTimeout(toastTimer);
