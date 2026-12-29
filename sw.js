@@ -1,4 +1,4 @@
-const CACHE = "six-split-v101";
+const CACHE = "six-split-v102";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -83,3 +83,5 @@ self.addEventListener("fetch", (e) => {
 /* v97 anonymous Mixpanel profile so users appear
 
 /* v99 moon under REST in History calendar tile */
+
+/* v102 safer install flow, transfer code, More Your progress */

@@ -441,7 +441,7 @@
     gap:4px; pointer-events:none; }
   .drag-handle .grip i{ width:4px; height:4px; border-radius:50%;
     background:currentColor; display:block; }
-  /* ---------- swipe left to remove, this session only (v101) ----------
+  /* ---------- swipe left to remove, this session only (v102) ----------
      The whole card slides left, drag dots included on their original
      far-left side, and a red Remove panel is revealed on the right. */
   .swipe-unit{ position:relative; overflow:hidden; }
@@ -2092,6 +2092,105 @@
     .wedge-row .reroute-btn,.wedge-row .import-link{ font-size:14.5px; padding:12px; }
   }
 
+  /* ---------- Safer install flow (v102) ---------- */
+  .install-gate{ margin-top:20px; border:1px solid var(--line); background:var(--panel);
+    box-shadow:var(--shadow); border-radius:20px; padding:22px; }
+  .install-gate .gate-kicker{ font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--sage-strong); margin:0 0 8px; }
+  .install-gate h2{ margin:0; font-size:clamp(26px,6vw,34px); font-weight:900;
+    letter-spacing:-.015em; line-height:1.08; }
+  .install-gate h2:focus{ outline:none; }
+  .install-gate .gate-sub{ color:var(--muted); font-size:15.5px; line-height:1.55; margin:10px 0 0; }
+  .gate-card{ margin-top:18px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:16px; display:flex; gap:14px; align-items:center; }
+  .gate-card-icon{ flex:0 0 auto; width:56px; height:56px; border-radius:14px;
+    border:1px solid var(--line); background:var(--panel); display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:900; letter-spacing:-.02em; white-space:nowrap; }
+  .gate-card-icon .gate-slash{ color:var(--sage); }
+  .gate-card b{ display:block; font-size:17px; line-height:1.25; }
+  .gate-card span{ display:block; color:var(--muted); font-size:14px; line-height:1.5; margin-top:3px; }
+  .gate-steps{ margin:14px 0 0; padding:16px; list-style:none; counter-reset:gate-step;
+    display:grid; gap:12px; border:1px solid var(--line); background:var(--panel2); border-radius:16px; }
+  .gate-steps li{ counter-increment:gate-step; display:flex; gap:12px; align-items:center;
+    color:var(--body-soft); font-size:15.5px; line-height:1.45; font-weight:600; }
+  .gate-steps li::before{ content:counter(gate-step); flex:0 0 auto; width:30px; height:30px;
+    border-radius:50%; background:var(--sage-btn); color:var(--on-sage-btn); font-weight:900;
+    display:grid; place-items:center; font-size:15px; }
+  .gate-actions{ display:grid; gap:10px; margin-top:18px; }
+  .gate-primary{ width:100%; min-height:56px; border:0; border-radius:16px;
+    background:var(--sage-btn); color:var(--on-sage-btn); font:inherit; font-size:16.5px;
+    font-weight:900; cursor:pointer; padding:14px 20px; }
+  .gate-secondary{ width:100%; min-height:52px; border:1px solid var(--line); border-radius:16px;
+    background:var(--panel); color:var(--text); font:inherit; font-size:15.5px;
+    font-weight:800; cursor:pointer; padding:12px 20px; }
+  .gate-quiet{ min-height:44px; border:0; background:none; color:var(--muted); font:inherit;
+    font-size:15px; font-weight:700; cursor:pointer; padding:10px 16px; }
+  .gate-reassure{ margin-top:14px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start;
+    color:var(--muted); font-size:14.5px; line-height:1.5; }
+  .gate-reassure .gate-check{ flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+    background:var(--sage-btn); color:var(--on-sage-btn); display:grid; place-items:center;
+    font-weight:900; font-size:14px; }
+  .transfer-places{ display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch;
+    margin-top:18px; }
+  .transfer-place{ border:1px solid var(--line); background:var(--panel2); border-radius:16px;
+    padding:14px; }
+  .transfer-place.is-installed{ background:var(--sage-tint); }
+  .transfer-place b{ display:block; font-size:16px; line-height:1.25; }
+  .transfer-place span{ display:block; color:var(--muted); font-size:13.5px; line-height:1.45; margin-top:3px; }
+  .transfer-arrow{ align-self:center; color:var(--muted); font-size:20px; font-weight:900; }
+  .transfer-field{ margin-top:16px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:16px; }
+  .transfer-label{ display:block; font-family:"IBM Plex Mono",monospace; font-size:11.5px;
+    letter-spacing:.18em; text-transform:uppercase; color:var(--faint); margin:0 0 10px; }
+  .transfer-code{ width:100%; box-sizing:border-box; min-height:56px; border:1px solid var(--line);
+    border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-size:15px;
+    padding:13px 14px; resize:vertical; overflow-wrap:anywhere; }
+  .transfer-code::placeholder{ color:var(--faint); }
+  .transfer-code[aria-invalid="true"]{ border-color:var(--danger); }
+  .transfer-note{ color:var(--muted); font-size:14px; line-height:1.5; margin:10px 0 0; }
+  .transfer-status{ font-size:14.5px; line-height:1.5; margin:12px 0 0; color:var(--muted); }
+  .transfer-status[hidden]{ display:none; }
+  .transfer-status.ok{ color:var(--sage-strong); font-weight:700; }
+  .transfer-status.err{ color:var(--danger); font-weight:700; }
+  .transfer-summary{ margin-top:16px; border:1px solid var(--line); background:var(--panel2);
+    border-radius:16px; padding:16px; display:grid; gap:10px; }
+  .transfer-summary-row{ display:flex; justify-content:space-between; gap:16px;
+    font-size:15px; line-height:1.45; }
+  .transfer-summary-row span{ color:var(--muted); }
+  .transfer-summary-row b{ text-align:right; }
+  .progress-actions{ display:grid; gap:10px; margin-top:16px; }
+  .progress-action{ width:100%; box-sizing:border-box; text-align:left; border-radius:16px;
+    font:inherit; cursor:pointer; padding:15px 46px 15px 16px; position:relative; min-height:64px; }
+  .progress-action b{ display:block; font-size:16px; line-height:1.3; }
+  .progress-action span{ display:block; font-size:13.5px; line-height:1.45; margin-top:3px; }
+  .progress-action::after{ content:"›"; position:absolute; right:18px; top:50%;
+    transform:translateY(-50%); font-size:24px; font-weight:700; }
+  .progress-action.is-primary{ border:0; background:var(--sage-btn); color:var(--on-sage-btn); }
+  .progress-action.is-primary span{ color:var(--on-sage-btn); opacity:.82; }
+  .progress-action.is-secondary{ border:1px solid var(--line); background:var(--panel);
+    color:var(--text); }
+  .progress-action.is-secondary span{ color:var(--muted); }
+  .transfer-sheet-card{ text-align:left; border-color:var(--line); }
+  .transfer-sheet-card .cel-kicker{ color:var(--sage-dark); }
+  .transfer-sheet-card h2{ text-transform:none; font-size:clamp(26px,6vw,34px); }
+  .transfer-sheet-card h2:focus{ outline:none; }
+  .transfer-sheet-card .cel-sub{ margin-left:0; max-width:none; }
+  .transfer-sheet-card .gate-actions{ margin-top:18px; }
+  .transfer-sheet-card .gate-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .transfer-sheet-card .gate-row .gate-secondary{ width:auto; flex:1 1 160px; }
+  .gate-danger{ width:100%; min-height:54px; border-radius:16px; font:inherit; font-size:15.5px;
+    font-weight:900; cursor:pointer; padding:13px 20px; background:transparent;
+    border:1.5px solid var(--danger-border); color:var(--danger); }
+  @media (max-width:560px){
+    .install-gate{ padding:20px 18px; }
+    .transfer-places{ grid-template-columns:1fr; }
+    .transfer-arrow{ transform:rotate(90deg); justify-self:center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .install-gate *, .transfer-sheet-card *, .progress-action{ transition:none; animation:none; }
+  }
+
 </style>
 </head>
 <body>
@@ -2167,7 +2266,7 @@
       <span class="today-install-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M8.8 11.2 12 14.4l3.2-3.2M12 18.5h.01"/></svg></span>
       <div class="today-install-copy">
         <b id="todayInstallTitle">Add 6/SPLIT to your Home Screen</b>
-        <p>Open it like an app, works offline, no App Store. <span id="todayInstallHow">In Safari, tap Share, then Add to Home Screen.</span></p>
+        <p>Your progress is saved on this phone, in the installed app. Works offline, no App Store. <span id="todayInstallHow">In Safari, tap Share, then Add to Home Screen.</span></p>
         <div class="today-install-actions">
           <button class="today-install-btn" id="todayInstallBtn" type="button">Add to Home Screen</button>
           <button class="today-install-dismiss" id="todayInstallDismiss" type="button">Not now</button>
@@ -2391,6 +2490,14 @@
       </div>
       </div>
   </section>
+  <section class="branch-card" id="moreProgressCard" aria-labelledby="moreProgressTitle">
+    <h3 id="moreProgressTitle">Your progress</h3>
+    <p class="branch-sub">Progress is saved on this device. Use a code before installing, changing address, or moving phones.</p>
+    <div class="progress-actions">
+      <button class="progress-action is-primary" id="moreCopyCode" type="button"><b>Copy transfer code</b><span>Use this before installing or moving to a new address.</span></button>
+      <button class="progress-action is-secondary" id="moreImportCode" type="button"><b>Bring in my progress</b><span>Paste a code from your browser or another copy of 6/SPLIT.</span></button>
+    </div>
+  </section>
   <section class="branch-card" aria-labelledby="customExercisesTitle">
     <h3 id="customExercisesTitle">Your exercises</h3>
     <p class="branch-sub">Movements you added yourself. They live on this device, join Extras in Train, and can be logged in a session, backdated, spoken, or imported like any built-in exercise. Deleting one never changes workouts you already logged.</p>
@@ -2407,7 +2514,7 @@
     <span class="ih-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 18.5h.01"/></svg></span>
     <div class="ih-text">
       <b>Add 6/SPLIT to your Home Screen</b>
-      <span id="installHintText">Open it like an app, works offline, no App Store. In Safari, tap Share, then Add to Home Screen.</span>
+      <span id="installHintText">Your progress is saved on this phone, in the installed app. Works offline, no App Store. In Safari, tap Share, then Add to Home Screen.</span>
     </div>
     <button class="install-btn" id="installBtn" type="button">Add to Home Screen</button>
     <button class="ih-dismiss" id="installDismiss" type="button">Not now</button>
@@ -2575,6 +2682,15 @@
     <div class="cel-actions">
       <button class="btn gold" id="installSheetClose" type="button">Got it</button>
     </div>
+  </div>
+</div>
+
+<div class="celebrate" id="transferSheet" role="dialog" aria-modal="true" aria-labelledby="transferSheetTitle">
+  <div class="celebrate-card transfer-sheet-card">
+    <p class="cel-kicker" id="transferSheetKicker">Keep your climb</p>
+    <h2 id="transferSheetTitle" tabindex="-1">Bring your progress with you</h2>
+    <p class="cel-sub" id="transferSheetSub"></p>
+    <div id="transferSheetBody"></div>
   </div>
 </div>
 
@@ -2968,7 +3084,7 @@ window.SIX_CONFIG = {
     for(k in props){
       if(!Object.prototype.hasOwnProperty.call(props,k)) continue;
       v=props[k];
-      if(/email|name|transcript|image|weight|token|distinct/i.test(k)) continue;
+      if(/email|name|transcript|image|weight|token|distinct|code|progress|payload|records/i.test(k)) continue;
       if(typeof v==="string") out[k]=v.slice(0,120);
       else if(typeof v==="number" || typeof v==="boolean") out[k]=v;
     }
@@ -3033,7 +3149,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v101",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v102",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3052,7 +3168,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v101";
+    p.app_version="v102";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -6278,7 +6394,7 @@ function reorderUnitWrap(cards,key){
 
 
 /* ---------- today's session ---------- */
-/* Swipe left removes an exercise for this session only (v101).
+/* Swipe left removes an exercise for this session only (v102).
    Removed slot keys live per section day for today only: the plan,
    personal order and tomorrow's list never change. A tab slot (core
    finisher variants, hamstring / crossover tabs) removes as one
@@ -9581,7 +9697,7 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
             : "Tap the button for the install steps.";
     }
     var hintText=document.getElementById("installHintText");
-    if(hintText) hintText.textContent="Open it like an app, works offline, no App Store. "+
+    if(hintText) hintText.textContent="Your progress is saved on this phone, in the installed app. Works offline, no App Store. "+
       (isIOS ? "In Safari, tap Share, then Add to Home Screen."
        : deferredInstall ? "Tap Install 6/SPLIT and confirm."
        : "Tap the button for the install steps.");
@@ -9647,8 +9763,8 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
     }
   }
   window.sixTriggerInstall=triggerInstall;
-  if(installBtn) installBtn.addEventListener("click",function(){ triggerInstall("more"); });
-  if(todayBtn) todayBtn.addEventListener("click",function(){ triggerInstall("today"); });
+  if(installBtn) installBtn.addEventListener("click",function(){ (window.sixTriggerInstall||triggerInstall)("more"); });
+  if(todayBtn) todayBtn.addEventListener("click",function(){ (window.sixTriggerInstall||triggerInstall)("today"); });
   var todayDismiss=document.getElementById("todayInstallDismiss");
   if(todayDismiss) todayDismiss.addEventListener("click",function(){ snoozeInstall("today"); });
   document.getElementById("installSheetClose").addEventListener("click",closeInstallSheet);
@@ -13615,7 +13731,7 @@ window.sixDrawShareCard=drawShareCard;
 /* ---------- install coach, after value ---------- */
 var coachShown=false;
 function maybeInstallCoach(source){
-  if(coachShown) return;
+  if(coachShown || document.getElementById("installGate")) return;
   var standalone=window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone===true;
   if(standalone || (window.sixInstallSnoozed && window.sixInstallSnoozed())) return;
@@ -13627,7 +13743,7 @@ function maybeInstallCoach(source){
   var ua=navigator.userAgent, isIOS=/iphone|ipad|ipod/i.test(ua);
   var card=el("section","install-coach");
   card.setAttribute("aria-label","Add 6/SPLIT to your Home Screen");
-  card.innerHTML="<b>Add 6/SPLIT to your Home Screen</b><p>Open it like an app, works offline, no App Store. "+
+  card.innerHTML="<b>Add 6/SPLIT to your Home Screen</b><p>Your progress is saved on this phone, in the installed app. Works offline, no App Store. "+
     (isIOS ? "In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>." : "One tap from your Home Screen at the gym.")+
     "</p>";
   var actions=el("div","attract-actions");
@@ -13747,10 +13863,746 @@ function injectMoreControls(){
   settings.appendChild(lvlWrap);
 }
 
+
+/* ---------- safer install flow + transfer code (v102) ----------
+   Progress lives in local storage on this device. On iPhone the
+   browser copy and the Home Screen copy are separate, so new users
+   are guided to install before onboarding, people with browser
+   progress get a transfer code before installing, an empty first
+   installed open offers recovery, and More keeps both actions
+   permanently. No account, no cloud claim, nothing leaves the
+   device except anonymous analytics with no code or progress. */
+var SIX_TRANSFER_KEYS=[
+  "six.v1.onboarding","six.v1.history","six.v1.session",
+  "six.v1.customExercises.v1","six.v1.personalOrder.v1",
+  "six.v1.pendingToday","six.v1.reroute","six.v1.restPlanned",
+  "six.v1.restSuggestDismissed","six.v1.step6Choice",
+  "six.v1.altVariantPrefs","six.v1.hamstringCurlVariant",
+  "six.v1.cableCrossoverVariant","six.v1.weightUnit",
+  "six.v1.weightModes","six.v1.barWeights","six.v1.theme",
+  "six.v1.sound","six.v1.reorderNoteSeen"
+];
+var SIX_INSTALL_FIRST_KEY="six.v1.installFirstSnoozeUntil";
+var SIX_RECOVERY_KEY="six.v1.recoveryChoice";
+function sixStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone===true;
+}
+function sixPlatform(){
+  var ua=navigator.userAgent||"";
+  if(/iphone|ipad|ipod/i.test(ua)) return "ios";
+  if(/android/i.test(ua)) return "android";
+  return "desktop";
+}
+function sixBrowserFamily(){
+  var ua=navigator.userAgent||"";
+  if(/crios|chrome/i.test(ua)) return "chrome";
+  if(/fxios|firefox/i.test(ua)) return "firefox";
+  if(/safari/i.test(ua)) return "safari";
+  return "other";
+}
+function sixGateProps(extra){
+  var p={platform:sixPlatform(),browser:sixBrowserFamily(),
+    installed:sixStandalone()};
+  if(extra) for(var k in extra) p[k]=extra[k];
+  return p;
+}
+function sixSessionMeaningful(s){
+  if(!s || typeof s!=="object") return false;
+  if(s.workout) return true;
+  if(Array.isArray(s.done) && s.done.length) return true;
+  if(Array.isArray(s.extrasDone) && s.extrasDone.length) return true;
+  return false;
+}
+function sixRecordsHaveProgress(rec){
+  if(!rec) return false;
+  var ob=rec["six.v1.onboarding"];
+  if(ob && typeof ob==="object" && Object.keys(ob).length) return true;
+  var hist=rec["six.v1.history"];
+  if(Array.isArray(hist) && hist.length) return true;
+  if(sixSessionMeaningful(rec["six.v1.session"])) return true;
+  var custom=rec["six.v1.customExercises.v1"];
+  if(Array.isArray(custom) && custom.length) return true;
+  var order=rec["six.v1.personalOrder.v1"];
+  if(order && typeof order==="object" && Object.keys(order).length) return true;
+  if(rec["six.v1.pendingToday"]) return true;
+  if(rec["six.v1.reroute"]) return true;
+  return false;
+}
+function sixCurrentRecords(){
+  var rec={};
+  SIX_TRANSFER_KEYS.forEach(function(k){
+    var raw=null;
+    try{ raw=localStorage.getItem(k); }catch(e){}
+    if(raw==null) return;
+    try{ rec[k]=JSON.parse(raw); }catch(e){}
+  });
+  return rec;
+}
+function sixHasProgress(){ return sixRecordsHaveProgress(sixCurrentRecords()); }
+function sixIsEmptyHere(){
+  var rec=sixCurrentRecords();
+  var ob=rec["six.v1.onboarding"];
+  var hist=rec["six.v1.history"];
+  var custom=rec["six.v1.customExercises.v1"];
+  if(ob && typeof ob==="object" && Object.keys(ob).length) return false;
+  if(Array.isArray(hist) && hist.length) return false;
+  if(sixSessionMeaningful(rec["six.v1.session"])) return false;
+  if(Array.isArray(custom) && custom.length) return false;
+  return true;
+}
+function sixChecksum(text){
+  var h=0x811c9dc5;
+  for(var i=0;i<text.length;i++){
+    h^=text.charCodeAt(i);
+    h=(h*0x01000193)>>>0;
+  }
+  var out=h.toString(16);
+  while(out.length<8) out="0"+out;
+  return out;
+}
+function sixB64UrlEncode(text){
+  var bytes=new TextEncoder().encode(text);
+  var bin="";
+  for(var i=0;i<bytes.length;i+=8192){
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  }
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function sixB64UrlDecode(text){
+  var b64=text.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4) b64+="=";
+  var bin=atob(b64);
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function sixMakeTransferCode(){
+  var payload={v:1,app:"6/SPLIT",created:new Date().toISOString(),
+    records:sixCurrentRecords()};
+  var body=sixB64UrlEncode(JSON.stringify(payload));
+  return "6SPLIT1."+body+"."+sixChecksum(body);
+}
+function sixValidDateKey(v){
+  if(typeof v!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  var p=v.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.getFullYear()===+p[0] && d.getMonth()===+p[1]-1 &&
+    d.getDate()===+p[2] && +p[0]>=2000 && +p[0]<=2100;
+}
+function sixDeepCheck(v,depth){
+  if(depth>9) return false;
+  if(v===null || typeof v==="boolean") return true;
+  if(typeof v==="number") return isFinite(v) && Math.abs(v)<1e13;
+  if(typeof v==="string") return v.length<=2000;
+  if(Array.isArray(v)){
+    if(v.length>5000) return false;
+    return v.every(function(x){ return sixDeepCheck(x,depth+1); });
+  }
+  if(typeof v==="object"){
+    var keys=Object.keys(v);
+    if(keys.length>300) return false;
+    return keys.every(function(k){
+      if(k==="__proto__" || k==="constructor" || k==="prototype") return false;
+      if(k.length>120) return false;
+      return sixDeepCheck(v[k],depth+1);
+    });
+  }
+  return false;
+}
+function sixValidateRecords(rec){
+  if(!rec || typeof rec!=="object" || Array.isArray(rec)) return "shape";
+  var keys=Object.keys(rec);
+  for(var i=0;i<keys.length;i++){
+    if(SIX_TRANSFER_KEYS.indexOf(keys[i])<0) return "shape";
+    if(!sixDeepCheck(rec[keys[i]],0)) return "shape";
+  }
+  var ob=rec["six.v1.onboarding"];
+  if(ob!=null){
+    if(typeof ob!=="object" || Array.isArray(ob)) return "shape";
+    if(ob.experience!=null &&
+       ["new","mid","exp"].indexOf(ob.experience)<0) return "shape";
+    if(ob.goal!=null &&
+       ["balanced","consistent","legs"].indexOf(ob.goal)<0) return "shape";
+    if(ob.start!=null &&
+       ["push","legs","rotation"].indexOf(ob.start)<0) return "shape";
+  }
+  var hist=rec["six.v1.history"];
+  if(hist!=null){
+    if(!Array.isArray(hist) || hist.length>5000) return "shape";
+    for(var h=0;h<hist.length;h++){
+      var entry=hist[h];
+      if(!entry || typeof entry!=="object" || Array.isArray(entry)) return "shape";
+      if(!sixValidDateKey(entry.date)) return "shape";
+      if(["push","pull","legs","core","extras","pulllegs","rest","mixed"]
+          .indexOf(entry.day)<0) return "shape";
+      if(entry.exercises!=null && !Array.isArray(entry.exercises)) return "shape";
+      if(Array.isArray(entry.exercises)){
+        if(entry.exercises.length>200) return "shape";
+        for(var x=0;x<entry.exercises.length;x++){
+          var ex=entry.exercises[x];
+          if(!ex || typeof ex!=="object") return "shape";
+          if(ex.id!=null && typeof ex.id!=="number" &&
+             typeof ex.id!=="string") return "shape";
+          if(typeof ex.id==="string" && ex.id.length>80) return "shape";
+          if(ex.name!=null && (typeof ex.name!=="string" ||
+             ex.name.length>160)) return "shape";
+        }
+      }
+    }
+  }
+  var custom=rec["six.v1.customExercises.v1"];
+  if(custom!=null){
+    if(!Array.isArray(custom) || custom.length>500) return "shape";
+    for(var c=0;c<custom.length;c++){
+      var ce=custom[c];
+      if(!ce || typeof ce!=="object" || Array.isArray(ce)) return "shape";
+      if(typeof ce.name!=="string" || !ce.name || ce.name.length>160) return "shape";
+      if(ce.id!=null && typeof ce.id!=="number" &&
+         typeof ce.id!=="string") return "shape";
+    }
+  }
+  var session=rec["six.v1.session"];
+  if(session!=null){
+    if(typeof session!=="object" || Array.isArray(session)) return "shape";
+    if(session.date!=null && !sixValidDateKey(session.date)) return "shape";
+    if(session.session!=null &&
+       ["push","pull","legs","core","extras","pulllegs","mixed"]
+        .indexOf(session.session)<0) return "shape";
+    if(session.done!=null && !Array.isArray(session.done)) return "shape";
+  }
+  var pending=rec["six.v1.pendingToday"];
+  if(pending!=null){
+    if(typeof pending!=="object" || Array.isArray(pending)) return "shape";
+    if(["push","pull","legs","pulllegs"].indexOf(pending.day)<0) return "shape";
+  }
+  var theme=rec["six.v1.theme"];
+  if(theme!=null && ["auto","light","dark"].indexOf(theme)<0) return "shape";
+  var unit=rec["six.v1.weightUnit"];
+  if(unit!=null && ["lb","kg"].indexOf(unit)<0) return "shape";
+  if(rec["six.v1.sound"]!=null &&
+     typeof rec["six.v1.sound"]!=="boolean") return "shape";
+  if(rec["six.v1.restPlanned"]!=null &&
+     !sixValidDateKey(rec["six.v1.restPlanned"])) return "shape";
+  if(rec["six.v1.restSuggestDismissed"]!=null &&
+     !sixValidDateKey(rec["six.v1.restSuggestDismissed"])) return "shape";
+  return null;
+}
+function sixParseTransferCode(raw){
+  var text=String(raw||"").replace(/\s+/g,"");
+  if(!text) return {error:"empty"};
+  if(text.length>600000) return {error:"too_large"};
+  var m=/^6SPLIT(\d+)\.([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/.exec(text);
+  if(!m) return {error:"format"};
+  if(m[1]!=="1") return {error:"version"};
+  if(sixChecksum(m[2])!==m[3]) return {error:"checksum"};
+  var payload;
+  try{ payload=JSON.parse(sixB64UrlDecode(m[2])); }
+  catch(e){ return {error:"format"}; }
+  if(!payload || payload.v!==1 || payload.app!=="6/SPLIT") return {error:"format"};
+  var bad=sixValidateRecords(payload.records);
+  if(bad) return {error:bad};
+  return {records:payload.records};
+}
+function sixCodeErrorText(kind){
+  if(kind==="empty") return "Paste your transfer code first, then tap Bring in my progress.";
+  if(kind==="version") return "This code is from a newer version of 6/SPLIT. Update the app, then paste it again. Nothing changed here.";
+  if(kind==="checksum") return "This code looks incomplete or changed. Copy the whole code again and paste it here. Nothing changed here.";
+  if(kind==="too_large") return "This code is too large to bring in. Nothing changed here.";
+  return "This does not look like a 6/SPLIT transfer code. Check the whole code and paste it again. Nothing changed here.";
+}
+function sixTransferSummary(rec){
+  var hist=Array.isArray(rec["six.v1.history"])?rec["six.v1.history"]:[];
+  var workouts=hist.filter(function(h){ return h.day!=="rest"; }).length;
+  var rests=hist.filter(function(h){ return h.day==="rest"; }).length;
+  var latest=null;
+  hist.forEach(function(h){ if(!latest || h.date>latest) latest=h.date; });
+  var ob=rec["six.v1.onboarding"]||{};
+  var level=ob.experience==="new"?"Beginner":
+    ob.experience==="mid"?"Some experience":
+    ob.experience==="exp"?"Experienced":"Not set";
+  var custom=Array.isArray(rec["six.v1.customExercises.v1"])?
+    rec["six.v1.customExercises.v1"].length:0;
+  return {workouts:workouts,rests:rests,latest:latest,level:level,
+    custom:custom,session:sixSessionMeaningful(rec["six.v1.session"])};
+}
+function sixWorkoutBucket(n){
+  if(n<=0) return "0";
+  if(n<=5) return "1-5";
+  if(n<=20) return "6-20";
+  if(n<=100) return "21-100";
+  return "100+";
+}
+function sixApplyTransfer(records){
+  var backup={};
+  SIX_TRANSFER_KEYS.forEach(function(k){
+    try{ backup[k]=localStorage.getItem(k); }catch(e){ backup[k]=null; }
+  });
+  try{
+    SIX_TRANSFER_KEYS.forEach(function(k){
+      if(Object.prototype.hasOwnProperty.call(records,k)){
+        localStorage.setItem(k,JSON.stringify(records[k]));
+      }else{
+        localStorage.removeItem(k);
+      }
+    });
+    SIX_TRANSFER_KEYS.forEach(function(k){
+      var raw=localStorage.getItem(k);
+      if(Object.prototype.hasOwnProperty.call(records,k)){
+        if(raw==null || JSON.stringify(JSON.parse(raw))!==
+           JSON.stringify(records[k])) throw new Error("readback");
+      }else if(raw!=null) throw new Error("readback");
+    });
+  }catch(e){
+    SIX_TRANSFER_KEYS.forEach(function(k){
+      try{
+        if(backup[k]==null) localStorage.removeItem(k);
+        else localStorage.setItem(k,backup[k]);
+      }catch(err){}
+    });
+    return false;
+  }
+  return true;
+}
+var sixGateHiddenPrev=null;
+function sixHideBehindGate(){
+  if(sixGateHiddenPrev) return;
+  sixGateHiddenPrev={};
+  ["foundingToday","todayInstall"].forEach(function(id){
+    var n=document.getElementById(id);
+    if(n){ sixGateHiddenPrev[id]=n.hidden; n.hidden=true; }
+  });
+}
+function sixRestoreBehindGate(){
+  if(!sixGateHiddenPrev) return;
+  Object.keys(sixGateHiddenPrev).forEach(function(id){
+    var n=document.getElementById(id);
+    if(n) n.hidden=sixGateHiddenPrev[id];
+  });
+  sixGateHiddenPrev=null;
+  if(window.sixSyncInstallUI) window.sixSyncInstallUI();
+}
+var sixTransferOpener=null;
+var sixPendingImport=null;
+function sixOpenTransferSheet(opener){
+  var sheet=document.getElementById("transferSheet");
+  if(!sheet) return;
+  sixTransferOpener=opener||document.activeElement;
+  sheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  var title=document.getElementById("transferSheetTitle");
+  if(title) title.focus({preventScroll:true});
+}
+function sixCloseTransferSheet(){
+  var sheet=document.getElementById("transferSheet");
+  if(sheet) sheet.classList.remove("open");
+  if(!document.querySelector(".celebrate.open,.attract-sheet.open"))
+    document.body.style.overflow="";
+  if(sixTransferOpener && sixTransferOpener.focus &&
+     document.contains(sixTransferOpener))
+    sixTransferOpener.focus({preventScroll:true});
+  sixTransferOpener=null;
+  sixPendingImport=null;
+}
+function sixTransferShell(kicker,title,sub){
+  var body=document.getElementById("transferSheetBody");
+  document.getElementById("transferSheetKicker").textContent=kicker;
+  document.getElementById("transferSheetTitle").textContent=title;
+  document.getElementById("transferSheetSub").textContent=sub;
+  body.innerHTML="";
+  return body;
+}
+function sixGateButton(cls,label,fn){
+  var b=el("button",cls,label); b.type="button";
+  b.addEventListener("click",fn);
+  return b;
+}
+function sixCopyCodeInto(field,status,source,onCopied){
+  var code;
+  try{ code=sixMakeTransferCode(); }
+  catch(e){
+    status.hidden=false; status.className="transfer-status err";
+    status.textContent="Your code could not be made on this device. Your progress is unchanged.";
+    track(source==="more"?"more_transfer_code_copy_failed":
+      "transfer_code_copy_failed",sixGateProps({error_type:"generate"}));
+    return;
+  }
+  field.value=code;
+  function done(method){
+    status.hidden=false; status.className="transfer-status ok";
+    status.textContent="Copied. This code contains your workout progress, so do not post it publicly or share it with anyone else.";
+    track(source==="more"?"more_transfer_code_copied":"transfer_code_copied",
+      sixGateProps({copy_method:method,source:source}));
+    if(onCopied) onCopied();
+  }
+  function manual(){
+    field.focus(); field.select();
+    status.hidden=false; status.className="transfer-status err";
+    status.textContent="Copy did not work automatically. The code is selected: copy it manually, then paste it after installing. It contains your workout progress, so do not post it publicly or share it.";
+    track(source==="more"?"more_transfer_code_copy_failed":
+      "transfer_code_copy_failed",sixGateProps({error_type:"clipboard"}));
+    if(onCopied) onCopied();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){ done("clipboard"); },
+      function(){
+        field.focus(); field.select();
+        var ok=false;
+        try{ ok=document.execCommand("copy"); }catch(e){}
+        if(ok) done("fallback"); else manual();
+      });
+  }else{
+    field.focus(); field.select();
+    var ok2=false;
+    try{ ok2=document.execCommand("copy"); }catch(e){}
+    if(ok2) done("fallback"); else manual();
+  }
+}
+function sixCodeField(placeholder,readonly){
+  var wrap=el("div","transfer-field");
+  var label=el("label","transfer-label","TRANSFER CODE");
+  var field=document.createElement("textarea");
+  field.className="transfer-code";
+  field.placeholder=placeholder;
+  field.rows=3;
+  field.setAttribute("autocomplete","off");
+  field.setAttribute("autocapitalize","off");
+  field.setAttribute("spellcheck","false");
+  if(readonly) field.readOnly=true;
+  var id="transferCode"+Math.random().toString(36).slice(2,8);
+  field.id=id; label.htmlFor=id;
+  wrap.appendChild(label); wrap.appendChild(field);
+  return {wrap:wrap,field:field};
+}
+function sixShowSafeguard(source,opener){
+  var body=sixTransferShell("Keep your climb","Bring your progress with you",
+    "Your progress is saved in this browser. On iPhone, it will not move to the Home Screen app automatically yet.");
+  var places=el("div","transfer-places");
+  var left=el("div","transfer-place");
+  left.appendChild(el("b",null,"Browser"));
+  left.appendChild(el("span",null,"Saved here"));
+  var arrow=el("div","transfer-arrow","→");
+  arrow.setAttribute("aria-hidden","true");
+  var right=el("div","transfer-place is-installed");
+  right.appendChild(el("b",null,"Installed app"));
+  right.appendChild(el("span",null,"Separate"));
+  places.appendChild(left); places.appendChild(arrow); places.appendChild(right);
+  body.appendChild(places);
+  var cf=sixCodeField("Your code will appear here",true);
+  cf.wrap.appendChild(el("p","transfer-note","Copy it. Paste it after installing."));
+  body.appendChild(cf.wrap);
+  var status=el("p","transfer-status"); status.hidden=true;
+  status.setAttribute("role","status"); status.setAttribute("aria-live","polite");
+  body.appendChild(status);
+  var next=el("div"); next.hidden=true;
+  next.appendChild(el("p","transfer-note",
+    "Next: install 6/SPLIT, open the Home Screen icon, and paste this code on the first screen. Your browser progress stays where it is."));
+  body.appendChild(next);
+  var actions=el("div","gate-actions");
+  actions.appendChild(sixGateButton("gate-primary","Copy transfer code",function(){
+    sixCopyCodeInto(cf.field,status,"safeguard",function(){ next.hidden=false; });
+  }));
+  var row=el("div","gate-row");
+  row.appendChild(sixGateButton("gate-secondary","Install anyway",function(){
+    track("install_anyway_clicked",sixGateProps({source:source}));
+    sixCloseTransferSheet();
+    if(window.sixTriggerInstallDirect) window.sixTriggerInstallDirect(source);
+  }));
+  row.appendChild(sixGateButton("gate-quiet","Not now",function(){
+    track("install_safeguard_dismissed",sixGateProps({source:source}));
+    sixCloseTransferSheet();
+  }));
+  actions.appendChild(row);
+  body.appendChild(actions);
+  track("install_safeguard_shown",
+    sixGateProps({source:source,has_progress:true}));
+  sixOpenTransferSheet(opener);
+}
+function sixShowCopySheet(opener){
+  var body=sixTransferShell("Your progress","Copy transfer code",
+    "Use this before installing, changing address, or moving phones. A fresh code is made from the progress saved here right now.");
+  var cf=sixCodeField("Your code will appear here",true);
+  cf.wrap.appendChild(el("p","transfer-note","Copy it. Paste it in the other copy of 6/SPLIT."));
+  body.appendChild(cf.wrap);
+  var status=el("p","transfer-status"); status.hidden=true;
+  status.setAttribute("role","status"); status.setAttribute("aria-live","polite");
+  body.appendChild(status);
+  var actions=el("div","gate-actions");
+  actions.appendChild(sixGateButton("gate-primary","Copy transfer code",function(){
+    sixCopyCodeInto(cf.field,status,"more",null);
+  }));
+  actions.appendChild(sixGateButton("gate-secondary","Done",function(){
+    sixCloseTransferSheet();
+  }));
+  body.appendChild(actions);
+  sixOpenTransferSheet(opener);
+}
+function sixSummaryView(records,source,opener){
+  var sum=sixTransferSummary(records);
+  var empty=sixIsEmptyHere();
+  var body=sixTransferShell("Check first","Progress found in this code",
+    empty?"Nothing changes until you confirm. Your browser progress stays where it is.":
+      "This copy of 6/SPLIT already has progress. Nothing changes unless you choose replace.");
+  var box=el("div","transfer-summary");
+  function row(label,value){
+    var r=el("div","transfer-summary-row");
+    r.appendChild(el("span",null,label));
+    r.appendChild(el("b",null,value));
+    box.appendChild(r);
+  }
+  row("Workouts found",String(sum.workouts));
+  if(sum.rests) row("Rest days found",String(sum.rests));
+  row("Latest workout",sum.latest?fmtDate(sum.latest):"None yet");
+  row("Training level",sum.level);
+  row("Custom exercises",String(sum.custom));
+  if(sum.session) row("Saved workout","One in progress");
+  body.appendChild(box);
+  var status=el("p","transfer-status"); status.hidden=true;
+  status.setAttribute("role","alert"); status.setAttribute("aria-live","assertive");
+  body.appendChild(status);
+  function apply(replaced){
+    if(!sixApplyTransfer(records)){
+      status.hidden=false; status.className="transfer-status err";
+      status.textContent="Your progress could not be saved here, so nothing was changed. Try again, or free up space on this phone first.";
+      return;
+    }
+    try{ storeSet(SIX_RECOVERY_KEY,"imported"); }catch(e){}
+    track("transfer_code_imported",sixGateProps({source:source,
+      workout_count_bucket:sixWorkoutBucket(sum.workouts),
+      replaced:!!replaced}));
+    if(replaced && source==="more")
+      track("more_import_replaced",sixGateProps({
+        workout_count_bucket:sixWorkoutBucket(sum.workouts)}));
+    try{
+      sessionStorage.setItem("six.v1.importDone",
+        source==="more"?"more":"today");
+    }catch(e){}
+    location.reload();
+  }
+  var actions=el("div","gate-actions");
+  if(empty){
+    actions.appendChild(sixGateButton("gate-primary","Bring in my progress",
+      function(){ apply(false); }));
+    actions.appendChild(sixGateButton("gate-secondary","Cancel",function(){
+      sixCloseTransferSheet();
+    }));
+  }else{
+    actions.appendChild(sixGateButton("gate-primary","Keep progress here",
+      function(){ sixCloseTransferSheet(); }));
+    actions.appendChild(sixGateButton("gate-secondary",
+      "Replace with transfer code",function(){
+        var b2=sixTransferShell("One more check","Replace progress here?",
+          "Progress saved in this copy of 6/SPLIT will be replaced by the progress in the transfer code. The browser progress the code came from stays where it is.");
+        var acts=el("div","gate-actions");
+        acts.appendChild(sixGateButton("gate-danger",
+          "Yes, replace my progress",function(){ apply(true); }));
+        acts.appendChild(sixGateButton("gate-secondary","Cancel",function(){
+          sixSummaryView(records,source,opener);
+        }));
+        b2.appendChild(acts);
+        document.getElementById("transferSheetTitle").focus({preventScroll:true});
+      }));
+    actions.appendChild(sixGateButton("gate-quiet","Cancel",function(){
+      sixCloseTransferSheet();
+    }));
+  }
+  body.appendChild(actions);
+  sixPendingImport=records;
+  if(!document.getElementById("transferSheet").classList.contains("open"))
+    sixOpenTransferSheet(opener);
+  else document.getElementById("transferSheetTitle").focus({preventScroll:true});
+}
+function sixSubmitCode(field,status,source,opener){
+  track("transfer_code_submitted",sixGateProps({source:source}));
+  var parsed=sixParseTransferCode(field.value);
+  if(parsed.error){
+    field.setAttribute("aria-invalid","true");
+    status.hidden=false; status.className="transfer-status err";
+    status.textContent=sixCodeErrorText(parsed.error);
+    track("transfer_code_invalid",
+      sixGateProps({source:source,error_type:parsed.error}));
+    field.focus();
+    return;
+  }
+  field.removeAttribute("aria-invalid");
+  sixSummaryView(parsed.records,source,opener);
+}
+function sixShowImportSheet(opener){
+  var body=sixTransferShell("Your progress","Bring in my progress",
+    "Paste a code from your browser or another copy of 6/SPLIT. We check the code before anything changes.");
+  var cf=sixCodeField("Paste transfer code",false);
+  body.appendChild(cf.wrap);
+  var status=el("p","transfer-status"); status.hidden=true;
+  status.id="transferImportStatus";
+  status.setAttribute("role","alert"); status.setAttribute("aria-live","assertive");
+  cf.field.setAttribute("aria-describedby",status.id);
+  body.appendChild(status);
+  var actions=el("div","gate-actions");
+  actions.appendChild(sixGateButton("gate-primary","Bring in my progress",
+    function(){ sixSubmitCode(cf.field,status,"more",opener); }));
+  actions.appendChild(sixGateButton("gate-secondary","Cancel",function(){
+    sixCloseTransferSheet();
+  }));
+  body.appendChild(actions);
+  track("more_import_started",sixGateProps({source:"more"}));
+  sixOpenTransferSheet(opener);
+}
+function sixGateCard(kicker,title,sub){
+  var mount=document.getElementById("onboardingMount");
+  var card=el("section","install-gate"); card.id="installGate";
+  card.setAttribute("aria-labelledby","installGateTitle");
+  card.appendChild(el("p","gate-kicker",kicker));
+  var h=el("h2",null,title); h.id="installGateTitle"; h.tabIndex=-1;
+  card.appendChild(h);
+  card.appendChild(el("p","gate-sub",sub));
+  mount.innerHTML=""; mount.appendChild(card);
+  sixHideBehindGate();
+  return card;
+}
+function sixDismissGate(){
+  var mount=document.getElementById("onboardingMount");
+  if(mount) mount.innerHTML="";
+  sixRestoreBehindGate();
+  renderOnboarding(false);
+}
+function sixShowInstallFirst(){
+  var platform=sixPlatform();
+  var card=sixGateCard("Before you start","Add 6/SPLIT first",
+    "Your progress is saved on this phone. Add 6/SPLIT to your Home Screen first so your climb starts in the installed app.");
+  var inner=el("div","gate-card");
+  var icon=el("div","gate-card-icon");
+  icon.setAttribute("aria-hidden","true");
+  icon.innerHTML="6<span class=\"gate-slash\">/</span>";
+  inner.appendChild(icon);
+  var copy=el("div");
+  copy.appendChild(el("b",null,"Installed app first"));
+  copy.appendChild(el("span",null,"No account. No App Store. Works offline."));
+  inner.appendChild(copy);
+  card.appendChild(inner);
+  var steps=el("ol","gate-steps");
+  var stepText=platform==="ios"?
+    ["Tap Share in Safari.","Tap Add to Home Screen.","Open the 6/SPLIT icon."]:
+    ["Tap the browser menu.","Tap Install app or Add to Home screen.","Open the 6/SPLIT icon."];
+  stepText.forEach(function(s){ steps.appendChild(el("li",null,s)); });
+  card.appendChild(steps);
+  var actions=el("div","gate-actions");
+  actions.appendChild(sixGateButton("gate-primary","Add to Home Screen",
+    function(){
+      track("install_first_clicked",sixGateProps({source:"install_first"}));
+      if(window.sixTriggerInstallDirect)
+        window.sixTriggerInstallDirect("install_first");
+    }));
+  actions.appendChild(sixGateButton("gate-secondary","Continue in browser",
+    function(){
+      track("install_first_continue_browser",sixGateProps({}));
+      storeSet(SIX_INSTALL_FIRST_KEY,Date.now()+7*24*60*60*1000);
+      sixDismissGate();
+    }));
+  card.appendChild(actions);
+  track("install_first_shown",sixGateProps({}));
+  document.getElementById("installGateTitle").focus({preventScroll:true});
+}
+function sixShowRecovery(){
+  var card=sixGateCard("First open","Already started in your browser?",
+    "Paste your transfer code to bring that progress into this installed app. No code? You can start fresh here.");
+  var cf=sixCodeField("Paste transfer code",false);
+  cf.wrap.appendChild(el("p","transfer-note","We check the code before anything changes."));
+  card.appendChild(cf.wrap);
+  var status=el("p","transfer-status"); status.hidden=true;
+  status.id="recoveryStatus";
+  status.setAttribute("role","alert"); status.setAttribute("aria-live","assertive");
+  cf.field.setAttribute("aria-describedby",status.id);
+  card.appendChild(status);
+  var actions=el("div","gate-actions");
+  var bring=sixGateButton("gate-primary","Bring in my progress",function(){
+    sixSubmitCode(cf.field,status,"recovery",bring);
+  });
+  actions.appendChild(bring);
+  actions.appendChild(sixGateButton("gate-secondary","Start fresh",function(){
+    track("installed_start_fresh",sixGateProps({}));
+    storeSet(SIX_RECOVERY_KEY,"start_fresh");
+    sixDismissGate();
+  }));
+  card.appendChild(actions);
+  var reassure=el("div","gate-reassure");
+  var check=el("span","gate-check","✓");
+  check.setAttribute("aria-hidden","true");
+  reassure.appendChild(check);
+  reassure.appendChild(el("span",null,
+    "Starting fresh keeps your browser progress where it is."));
+  card.appendChild(reassure);
+  track("installed_first_open_empty",sixGateProps({}));
+  document.getElementById("installGateTitle").focus({preventScroll:true});
+}
+function initSaferInstall(){
+  var direct=window.sixTriggerInstall;
+  window.sixTriggerInstallDirect=direct;
+  window.sixTriggerInstall=function(source){
+    if(!sixStandalone() && sixPlatform()==="ios" && sixHasProgress()){
+      sixShowSafeguard(source||"install",document.activeElement);
+      return;
+    }
+    if(direct) direct(source);
+  };
+  var syncUI=window.sixSyncInstallUI;
+  if(syncUI) window.sixSyncInstallUI=function(){
+    syncUI();
+    if(document.getElementById("installGate")){
+      ["foundingToday","todayInstall"].forEach(function(id){
+        var n=document.getElementById(id);
+        if(n) n.hidden=true;
+      });
+    }
+  };
+  var sheet=document.getElementById("transferSheet");
+  if(sheet){
+    sheet.addEventListener("click",function(ev){
+      if(ev.target===sheet) sixCloseTransferSheet();
+    });
+    document.addEventListener("keydown",function(ev){
+      if(ev.key==="Escape" && sheet.classList.contains("open"))
+        sixCloseTransferSheet();
+    });
+  }
+  var copyBtn=document.getElementById("moreCopyCode");
+  if(copyBtn) copyBtn.addEventListener("click",function(){
+    track("more_progress_opened",sixGateProps({source:"more_copy"}));
+    sixShowCopySheet(copyBtn);
+  });
+  var importBtn=document.getElementById("moreImportCode");
+  if(importBtn) importBtn.addEventListener("click",function(){
+    track("more_progress_opened",sixGateProps({source:"more_import"}));
+    sixShowImportSheet(importBtn);
+  });
+  var importedTab=null;
+  try{
+    importedTab=sessionStorage.getItem("six.v1.importDone");
+    if(importedTab) sessionStorage.removeItem("six.v1.importDone");
+  }catch(e){}
+  var standalone=sixStandalone();
+  var recovery=storeGet(SIX_RECOVERY_KEY,null);
+  if(standalone && sixIsEmptyHere() && !recovery){
+    sixShowRecovery();
+  }else if(!standalone && sixPlatform()!=="desktop" &&
+      !storeGet("six.v1.onboarding",null) &&
+      !(Array.isArray(storeGet("six.v1.history",[])) &&
+        storeGet("six.v1.history",[]).length) &&
+      !(storeGet(SIX_INSTALL_FIRST_KEY,0)>Date.now())){
+    sixShowInstallFirst();
+  }else{
+    renderOnboarding(false);
+  }
+  if(importedTab){
+    setTimeout(function(){
+      if(window.sixShowTab) sixShowTab(importedTab);
+      toast("Your progress is here. Climb at your pace.");
+    },350);
+  }
+}
+
 /* ---------- init ---------- */
 var demoBtn=document.getElementById("demoBtn");
 if(demoBtn) demoBtn.addEventListener("click",openDemo);
-renderOnboarding(false);
+initSaferInstall();
 injectShareEntryPoints();
 injectMoreControls();
 })();
