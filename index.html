@@ -497,6 +497,14 @@
   .hist-day.done[data-day="pulllegs"] .hd-type{ color:var(--pull); }
   .hist-day.done[data-day="rest"]{ background:rgba(125,140,116,.12); border-color:rgba(125,140,116,.5); border-style:dashed; }
   .hist-day.done[data-day="rest"] .hd-type{ color:var(--sage-strong); }
+  /* Moon Rung: rest mark, calendar tile and Today title only */
+  .moon-rung{ display:inline-block; vertical-align:-.12em; color:var(--legs);
+    animation:moonSway 2.4s ease-in-out infinite; transform-origin:50% 80%; }
+  .moon-rung .moon-rung-bar{ stroke:var(--sage-strong); }
+  #todayTitle .moon-rung{ width:.72em; height:.72em; margin-left:.14em; vertical-align:-.06em; }
+  .hist-day .hd-type .moon-rung{ width:15px; height:15px; margin-right:3px; vertical-align:-3px; }
+  @keyframes moonSway{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(3deg); } }
+  @media (prefers-reduced-motion:reduce){ .moon-rung{ animation:none; } }
   .chip[aria-pressed="true"][data-log-session="rest"]{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
   .rest-card{ margin-top:18px; border:1px dashed var(--line); border-radius:16px; padding:16px; background:var(--panel2); }
   .rest-card[hidden]{ display:none; }
@@ -2977,7 +2985,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v94";
+    p.app_version="v95";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5437,6 +5445,11 @@ function syncSessionToRotation(){
 var canvases=[]; /* {canvas, ctx, ex, visible, scale} */
 
 function el(tag,cls,text){ var n=document.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text; return n; }
+function moonRungSvg(){
+  return '<svg class="moon-rung" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    +'<path d="M19.5 15.5A8.5 8.5 0 1 1 8.5 4.5a7 7 0 0 0 11 11Z" fill="currentColor"/>'
+    +'<path class="moon-rung-bar" d="M4 20.5h16" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>';
+}
 function checkSvg(){ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>'; }
 function copySvg(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'; }
 
@@ -6593,7 +6606,8 @@ function renderRotationHeader(completed){
     (displayDay==="core"?"Core finisher":
      displayDay==="mixed"&&todayMixedEntry()
        ? entryDayLabel(todayMixedEntry(),false)
-       : DAYS[displayDay].label)+"</span>";
+       : DAYS[displayDay].label)+"</span>"+
+    (displayDay==="rest"?moonRungSvg():"");
   document.getElementById("todayReason").innerHTML=reasonHtml;
   var kicker=document.querySelector(".rung-kicker");
   if(kicker) kicker.textContent=displayDay==="rest"?"Today":"Today's rung";
@@ -8381,10 +8395,13 @@ function renderHistoryStrip(){
       cell.appendChild(el("span","hd-wd",
         d.toLocaleDateString(undefined,{weekday:"short"})));
       cell.appendChild(el("span","hd-num",String(d.getDate())));
-      cell.appendChild(el("span","hd-type", main
+      var typeEl=el("span","hd-type", main
         ? (main.day==="pulllegs"?"Flex":DAYS[main.day].label)
           +(hasCore&&main.day!=="core"?"+":"")
-        : (isToday?"Today":"+ Log")));
+        : (isToday?"Today":"+ Log"));
+      if(main && main.day==="rest")
+        typeEl.innerHTML=moonRungSvg()+DAYS.rest.label;
+      cell.appendChild(typeEl);
       if(main){
         var mc=entryCounts(main);
         if(mc.detail && mc.done<mc.total)
