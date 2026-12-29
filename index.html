@@ -2982,10 +2982,37 @@ window.SIX_CONFIG = {
       mpFlushing=false; flushQueue();
     }).catch(function(){ mpFlushing=false; /* queue stays for next load */ });
   }
+  /* Mixpanel events alone do not create a Users-page profile. Send one
+     anonymous profile update per day, same ID as events, no email, no
+     name, no geolocation, so users actually appear in Mixpanel. */
+  function syncProfile(){
+    if(dnt || !CFG.mixpanelToken || !anonId) return;
+    var today=new Date().toISOString().slice(0,10);
+    if(lsGet("six.v1.mpProfileDay", null)===today) return;
+    var ob=lsGet("six.v1.onboarding", null);
+    var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
+    var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
+    var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
+    var set=Object.assign({},base,{"$set":{app_version:"v97",last_seen:today,training_level:level}});
+    var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
+    fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:"data="+encodeURIComponent(encoded),
+      keepalive:true, credentials:"omit"
+    }).then(function(r){
+      if(!r.ok) throw new Error("mixpanel profile "+r.status);
+      return r.text();
+    }).then(function(t){
+      var ok=false;
+      try{ ok=JSON.parse(t).status===1; }catch(e){ ok=(t.trim()==="1"); }
+      if(ok) lsSet("six.v1.mpProfileDay", today);
+    }).catch(function(){ /* retried next load */ });
+  }
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v96";
+    p.app_version="v97";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -3010,6 +3037,7 @@ window.SIX_CONFIG = {
     if(window.__sixIntroShown) track("intro_seen", {});
   })();
   flushQueue();
+  syncProfile();
 
   /* ---------- founding list (email capture) ---------- */
   var STATE_KEY="six.v1.foundingState", PENDING_KEY="six.v1.foundingPending";

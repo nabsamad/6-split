@@ -1,4 +1,4 @@
-const CACHE = "six-split-v96";
+const CACHE = "six-split-v97";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -80,4 +80,4 @@ self.addEventListener("fetch", (e) => {
 
 /* v95 Moon Rung rest mark, calendar tile and Today title */
 
-/* v96 plain rest moon, visible calendar tile */
+/* v97 anonymous Mixpanel profile so users appear
