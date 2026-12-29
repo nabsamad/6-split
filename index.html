@@ -2184,6 +2184,8 @@
     border:1.5px solid var(--danger-border); color:var(--danger); }
   @media (max-width:560px){
     .install-gate{ padding:20px 18px; }
+    .gate-card{ padding:14px; }
+    .gate-steps{ padding:14px; gap:10px; }
     .transfer-places{ grid-template-columns:1fr; }
     .transfer-arrow{ transform:rotate(90deg); justify-self:center; }
   }
@@ -2192,20 +2194,38 @@
     .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Your starting climb onboarding (v104) ---------- */
-  body.onboarding-active{ overflow:hidden; }
+  /* ---------- Dedicated first-run setup + onboarding (v105) ---------- */
+  body.onboarding-active, body.setup-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
   body.onboarding-active .demo-row,
-  body.onboarding-active #installCoachMount{ display:none !important; }
-  body.onboarding-active #onboardingMount{
+  body.onboarding-active #installCoachMount,
+  body.setup-active #foundingToday,
+  body.setup-active #todayInstall,
+  body.setup-active .demo-row,
+  body.setup-active #installCoachMount{ display:none !important; }
+  body.onboarding-active #onboardingMount,
+  body.setup-active #onboardingMount{
     position:fixed; inset:0; z-index:82; overflow-y:auto;
     background:var(--bg); display:grid; align-items:start; justify-items:center;
     padding:calc(18px + env(safe-area-inset-top,0px)) 16px
       calc(28px + env(safe-area-inset-bottom,0px));
     overscroll-behavior:contain; }
-  body.onboarding-active .onboard-card{
+  body.onboarding-active .onboard-card,
+  body.setup-active .install-gate{
     width:min(100%,640px); margin:0 auto; }
+  /* Install instructions and recovery import summary stay inside the
+     dedicated setup screen: opaque background, no Today behind. */
+  body.setup-active #installSheet,
+  body.setup-active #transferSheet{
+    background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none;
+    align-items:start; justify-items:center;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 16px
+      calc(28px + env(safe-area-inset-bottom,0px));
+    overflow-y:auto; overscroll-behavior:contain; }
+  body.setup-active #installSheet .celebrate-card,
+  body.setup-active #transferSheet .celebrate-card{
+    width:min(100%,640px); max-height:none; box-shadow:none; }
   .onboard-card{ padding:22px; }
   .onboard-top{ display:flex; align-items:center; gap:12px; min-height:44px; }
   .onboard-back,.onboard-skip{ min-height:44px; min-width:44px; border:0;
@@ -2813,7 +2833,7 @@
 <div class="celebrate" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
   <div class="celebrate-card install-card">
     <p class="cel-kicker">Install the app</p>
-    <h2 id="installSheetTitle">Add 6/SPLIT to your Home Screen</h2>
+    <h2 id="installSheetTitle" tabindex="-1">Add 6/SPLIT to your Home Screen</h2>
     <p class="cel-sub" id="installSheetSub"></p>
     <ol class="install-steps" id="installSteps"></ol>
     <div class="cel-actions">
@@ -3286,7 +3306,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v104",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v105",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3305,7 +3325,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v104";
+    p.app_version="v105";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -9875,7 +9895,9 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
   window.addEventListener("beforeinstallprompt",function(ev){
     ev.preventDefault(); deferredInstall=ev; syncInstallUI();
   });
+  var installSheetOpener=null;
   function openInstallSheet(){
+    installSheetOpener=document.activeElement;
     var steps, sub;
     if(isIOS){
       sub="On iPhone and iPad, add it through Safari's Share menu:";
@@ -9900,11 +9922,21 @@ var APP_NAME="6/SPLIT", APP_FULL_NAME="6/SPLIT";
     });
     sheet.classList.add("open");
     document.body.style.overflow="hidden";
-    document.getElementById("installSheetClose").focus();
+    document.getElementById("installSheetTitle").focus({preventScroll:true});
   }
   function closeInstallSheet(){
     sheet.classList.remove("open");
-    document.body.style.overflow="";
+    if(!document.body.classList.contains("setup-active") &&
+       !document.body.classList.contains("onboarding-active") &&
+       !document.querySelector(".celebrate.open,.attract-sheet.open"))
+      document.body.style.overflow="";
+    var gateTitle=document.getElementById("installGateTitle");
+    if(document.body.classList.contains("setup-active") && gateTitle)
+      gateTitle.focus({preventScroll:true});
+    else if(installSheetOpener && installSheetOpener.focus &&
+       document.contains(installSheetOpener))
+      installSheetOpener.focus({preventScroll:true});
+    installSheetOpener=null;
   }
   function triggerInstall(source){
     if(window.sixTrack) sixTrack("install_prompt_clicked",{via:source,has_browser_prompt:!!deferredInstall});
@@ -13304,7 +13336,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v104) ----------
+/* ---------- onboarding + personalization (v105) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -13796,7 +13828,11 @@ function renderOnboarding(force,opts){
     renderFocusMilestone();
     return;
   }
-  if(!saved && workoutHistory.length && !force){
+  if(!saved && !force && (workoutHistory.length ||
+      (typeof sixSessionMeaningful==="function" &&
+       sixSessionMeaningful(storeGet("six.v1.session",null))) ||
+      (Array.isArray(storeGet("six.v1.customExercises.v1",[])) &&
+       storeGet("six.v1.customExercises.v1",[]).length))){
     var existing={existing:true,setupVersion:2};
     storeSet(OB_KEY,existing);
     obCloseFlow();
@@ -14506,7 +14542,7 @@ function injectMoreControls(){
 }
 
 
-/* ---------- safer install flow + transfer code (v102) ----------
+/* ---------- safer install flow + transfer code (v105) ----------
    Progress lives in local storage on this device. On iPhone the
    browser copy and the Home Screen copy are separate, so new users
    are guided to install before onboarding, people with browser
@@ -14850,7 +14886,9 @@ function sixOpenTransferSheet(opener){
 function sixCloseTransferSheet(){
   var sheet=document.getElementById("transferSheet");
   if(sheet) sheet.classList.remove("open");
-  if(!document.querySelector(".celebrate.open,.attract-sheet.open"))
+  if(!document.body.classList.contains("setup-active") &&
+     !document.body.classList.contains("onboarding-active") &&
+     !document.querySelector(".celebrate.open,.attract-sheet.open"))
     document.body.style.overflow="";
   if(sixTransferOpener && sixTransferOpener.focus &&
      document.contains(sixTransferOpener))
@@ -15105,18 +15143,23 @@ function sixShowImportSheet(opener){
 function sixGateCard(kicker,title,sub){
   var mount=document.getElementById("onboardingMount");
   var card=el("section","install-gate"); card.id="installGate";
+  card.setAttribute("role","dialog"); card.setAttribute("aria-modal","true");
   card.setAttribute("aria-labelledby","installGateTitle");
+  card.setAttribute("aria-describedby","installGateSub");
   card.appendChild(el("p","gate-kicker",kicker));
   var h=el("h2",null,title); h.id="installGateTitle"; h.tabIndex=-1;
   card.appendChild(h);
-  card.appendChild(el("p","gate-sub",sub));
+  var subEl=el("p","gate-sub",sub); subEl.id="installGateSub";
+  card.appendChild(subEl);
   mount.innerHTML=""; mount.appendChild(card);
+  document.body.classList.add("setup-active");
   sixHideBehindGate();
   return card;
 }
 function sixDismissGate(){
   var mount=document.getElementById("onboardingMount");
   if(mount) mount.innerHTML="";
+  document.body.classList.remove("setup-active");
   sixRestoreBehindGate();
   renderOnboarding(false);
 }
@@ -15239,9 +15282,7 @@ function initSaferInstall(){
   if(standalone && sixIsEmptyHere() && !recovery){
     sixShowRecovery();
   }else if(!standalone && sixPlatform()!=="desktop" &&
-      !storeGet("six.v1.onboarding",null) &&
-      !(Array.isArray(storeGet("six.v1.history",[])) &&
-        storeGet("six.v1.history",[]).length) &&
+      sixIsEmptyHere() &&
       !(storeGet(SIX_INSTALL_FIRST_KEY,0)>Date.now())){
     sixShowInstallFirst();
   }else{
