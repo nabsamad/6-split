@@ -504,7 +504,12 @@
   #todayTitle .rest-moon{ width:.62em; height:.62em; margin-left:.16em; vertical-align:-.04em; }
   .hist-day .hd-type{ display:flex; align-items:center; justify-content:center; gap:3px;
     overflow:visible; line-height:1; }
-  .hist-day .hd-type .rest-moon{ width:16px; height:16px; flex:0 0 auto; }
+  /* Rest tile: moon plus REST must fit inside the narrow tile, centered
+     as one unit, moon scaled to the label cap height. */
+  .hist-day.done[data-day="rest"] .hd-type{ width:100%; min-width:0; gap:2px;
+    font-size:8.5px; letter-spacing:0; }
+  .hist-day .hd-type .rest-moon{ width:11px; height:11px; flex:0 0 auto;
+    transform:translateY(-.5px); }
   .chip[aria-pressed="true"][data-log-session="rest"]{ background:var(--sage-btn); border-color:var(--sage-btn); color:var(--on-sage-btn); }
   .rest-card{ margin-top:18px; border:1px dashed var(--line); border-radius:16px; padding:16px; background:var(--panel2); }
   .rest-card[hidden]{ display:none; }
@@ -2993,7 +2998,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v97",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v98",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3012,7 +3017,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v97";
+    p.app_version="v98";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
