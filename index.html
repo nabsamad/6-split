@@ -399,6 +399,8 @@
     background:var(--panel2); color:var(--muted); border:1.5px solid var(--line);
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; }
   
+  .session-complete-btn.ready{ background:var(--complete-day,var(--sage-btn));
+    color:var(--on-accent); border-color:transparent; }
   .session-complete-btn:disabled{ cursor:default; }
   .session-discard{ display:block; margin:10px auto 0; background:none; border:0;
     color:var(--danger); font-weight:800; font-size:14.5px; padding:8px 16px; min-height:42px;
@@ -573,7 +575,6 @@
   .chip[aria-pressed="true"][data-log-session="pulllegs"],
   .parse-day-chips .chip[aria-pressed="true"][data-parse-day="pulllegs"]{
     background:linear-gradient(120deg,var(--pull),var(--legs)); border-color:transparent; color:#fff; }
-  .sets-chip.adjusted[data-day="pulllegs"]{ color:var(--pull); border-color:var(--pull); }
   .today[data-day="pulllegs"]{ border-top-color:var(--pull); }
   .today[data-day="pulllegs"] .rung-kicker{ color:var(--pull); }
   .week-day[data-focus="pulllegs"] .focus{ color:var(--pull); }
@@ -649,8 +650,7 @@
   .logger-ex.is-checked .ex-name{ color:var(--text); }
   /* exercise row: check-off toggle + tappable sets x reps chip.
      The chip shows the plan until the lifter records what actually
-     happened this workout; then it shows the actual, in the day color
-     with a dot. Adjusting never changes the plan itself. */
+     happened this workout; then it shows the actual in neutral text. Adjusting never changes the plan itself. */
   .logger-ex{ cursor:default; }
   .ex-toggle{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:12px;
     background:none; border:0; padding:4px 2px; text-align:left; min-height:52px; }
@@ -659,13 +659,7 @@
     color:var(--muted); background:transparent; border:1px solid var(--line);
     border-radius:999px; padding:8px 13px; min-height:44px; }
   .sets-chip:hover{ border-color:var(--hover-line); color:var(--text); }
-  .sets-chip .adj-dot{ width:8px; height:8px; border-radius:50%; background:currentColor; flex:0 0 auto; }
-  .sets-chip.adjusted{ background:var(--panel); font-weight:700; }
-  .sets-chip.adjusted[data-day="push"]{ color:var(--push); border-color:var(--push); }
-  .sets-chip.adjusted[data-day="pull"]{ color:var(--pull); border-color:var(--pull); }
-  .sets-chip.adjusted[data-day="legs"]{ color:var(--legs); border-color:var(--legs); }
-  .sets-chip.adjusted[data-day="core"]{ color:var(--core); border-color:var(--core); }
-  .sets-chip.adjusted[data-day="extras"]{ color:var(--extras); border-color:var(--extras); }
+  .sets-chip.adjusted{ background:transparent; color:var(--text); font-weight:800; }
   @media (max-width:480px){
     .logger-ex{ gap:8px; padding:8px 10px; }
     .sets-chip{ padding:9px 11px; font-size:12.5px; }
@@ -5746,8 +5740,7 @@ function setsChipLabel(ex,actual){
 }
 function syncSetsChip(chip,ex,actual){
   chip.classList.toggle("adjusted",!!actual);
-  chip.innerHTML=(actual?'<span class="adj-dot" aria-hidden="true"></span>':"")+
-    (actual?formatActual(ex,actual):ex.sets);
+  chip.textContent=actual?formatActual(ex,actual):ex.sets;
   chip.setAttribute("aria-label",setsChipLabel(ex,actual));
 }
 /* the tappable sets x reps chip on a session / logger row */
@@ -7257,7 +7250,7 @@ function renderCompleteBar(p,completed,s){
   var btn=document.getElementById("completeBarBtn");
   var hint=document.getElementById("completeBarHint");
   btn.classList.remove("ready","credited","go");
-  btn.classList.toggle("started",!!(state.editing||(state.workout&&!workoutMismatch())));
+  btn.classList.toggle("started",!!(state.editing||p.done>0||(state.workout&&!workoutMismatch())));
   btn.dataset.day=state.session;
   btn.disabled=false;
   if(workoutMismatch()){
@@ -7292,7 +7285,7 @@ function renderCompleteBar(p,completed,s){
   } else {
     hint.hidden=false;
     hint.textContent=sessionLabel()+" · "+p.done+" of "+p.total+" checked"+
-      (p.skipped.length?" · "+p.skipped.length+" skipped":" · every exercise done");
+      (p.skipped.length?" · "+p.skipped.length+" left":" · every exercise done");
     btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
     btn.classList.add("ready");
   }
@@ -7805,7 +7798,7 @@ function renderToday(){
   var undoBtn=document.getElementById("undoTodayBtn");
   var cancelBtn=document.getElementById("cancelEditBtn");
   btn.classList.remove("ready","credited");
-  btn.classList.toggle("started",!!(state.editing||(state.workout&&!workoutMismatch())));
+  btn.classList.toggle("started",!!(state.editing||p.done>0||(state.workout&&!workoutMismatch())));
   btn.dataset.day=state.session;
   btn.disabled=false; btn.hidden=false;
   actions.hidden=true; editBtn.hidden=true; undoBtn.hidden=true; cancelBtn.hidden=true;
@@ -7885,8 +7878,7 @@ function renderToday(){
     btn.innerHTML=icon("trophy",20)+" Complete workout · "+p.done+" of "+p.total;
     note.innerHTML=p.complete
       ? "Every exercise is checked off, complete it to claim your trophy"+(state.includeCore?" and the core finisher":"")+"."
-      : p.done+" of "+p.total+" checked. Complete now and the "+p.skipped.length+
-        " skipped exercise"+(p.skipped.length===1?"":"s")+" won't count, a partial workout still counts for your streak.";
+      : p.done+" of "+p.total+" checked, "+p.skipped.length+" left. Complete now and the ones left won't count, a partial workout still counts for your streak.";
   }
   document.getElementById("resetChecks").hidden=!!completed;
   if(restTodayState()){
@@ -8917,7 +8909,7 @@ function syncSessionUI(){
         ? "Core checked. Check off a "+sessionLabel()+" exercise to complete"
         : "Check off an exercise to complete")
     : sessionLabel()+" · "+p.done+" of "+p.total+" checked"+
-      (p.skipped.length?" · "+p.skipped.length+" skipped":" · every exercise done")+
+      (p.skipped.length?" · "+p.skipped.length+" left":" · every exercise done")+
       (p.extrasDone?" · +"+p.extrasDone+" extra"+(p.extrasDone===1?"":"s"):"");
   var discard=document.getElementById("sessionDiscard");
   discard.textContent=state.editing
