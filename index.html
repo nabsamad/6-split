@@ -1711,7 +1711,7 @@
   .sl-btn.bar-calc-link{ color:var(--dayc,var(--push)); background:transparent; }
   @media (max-width:420px){ .set-cols{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-cols.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .sl-formula,.sl-error{ padding-left:82px; } }
   .sl-note{ font-size:13px; color:var(--faint); font-weight:600; line-height:1.45; }
-  /* v109 Option A: one Sets stepper at the top of the expanded exercise */
+  /* v110 Option A: one Sets stepper at the top of the expanded exercise */
   .sets-stepper{ display:flex; align-items:center; gap:10px; }
   .sets-stepper .ss-label{ font-size:15px; font-weight:800; color:var(--text);
     margin-right:auto; }
@@ -1971,7 +1971,33 @@
   /* Session / logger / confirm compact rows */
   .session-kicker{ font-family:"IBM Plex Mono",monospace; font-size:12px;
     letter-spacing:.22em; text-transform:uppercase; font-weight:600; margin:18px 0 0; }
-  .session-title{ text-transform:none; font-size:clamp(36px,8vw,50px); margin-top:8px; }
+  .session-title{ text-transform:none; font-size:clamp(26px,6vw,34px); margin-top:2px; line-height:1.05; }
+  .session-head{ padding-top:10px; padding-bottom:10px; }
+  .session-kicker{ margin-top:8px; font-size:11px; }
+  .session-sub{ font-size:13.5px; margin-top:3px; line-height:1.35; }
+  .session-progress{ margin-top:8px; }
+  .session-min,.session-reroute-btn{ min-height:42px; }
+  /* scrolled or keyboard open: header shrinks to controls + progress */
+  .session-head.is-compact .session-kicker,
+  .session-head.is-compact .session-sub{ display:none; }
+  .session-head.is-compact .session-title{ font-size:20px; margin-top:4px; }
+  .session-view.kb-open .session-foot{ display:none; }
+  .session-view.kb-open .session-body{ padding-bottom:45vh; }
+  body.kb-open .complete-bar{ display:none; }
+  .set-row input,.inline-calc input{ scroll-margin-top:150px; scroll-margin-bottom:180px; }
+  .set-row:focus-within{ outline:2px solid var(--sage-btn); outline-offset:2px; border-radius:12px; }
+  .set-row.calc-target{ outline:2px solid var(--dayc,var(--sage-btn)); outline-offset:2px; border-radius:12px; }
+  .calc-icon-btn{ width:44px; height:48px; border:1px solid var(--line); border-radius:12px;
+    background:var(--panel2); color:var(--muted); display:grid; place-items:center; cursor:pointer; padding:0; }
+  .calc-icon-btn[aria-expanded="true"]{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; }
+  .set-row.has-calc{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px 44px; }
+  .set-cols.has-calc{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px 44px; }
+  @media (max-width:420px){
+    .set-row.has-calc{ grid-template-columns:30px 36px minmax(50px,1fr) 36px minmax(44px,.6fr) 44px 40px; gap:3px; }
+    .set-cols.has-calc{ grid-template-columns:30px 36px minmax(50px,1fr) 36px minmax(44px,.6fr) 44px 40px; gap:3px; }
+    .calc-icon-btn{ width:40px; }
+  }
+  .inline-calc h4{ margin:0; font-size:15px; font-weight:900; }
   .session-progress .progress-track{ height:8px; }
   .logger-ex-list{ gap:0; }
   .session-row-wrap{ border:0; border-bottom:1px solid var(--line);
@@ -1992,7 +2018,7 @@
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
   .session-row-wrap.is-collapsed > .weight-row,
   .session-row-wrap.is-collapsed > .ham-variant-wrap{ display:none; }
-  /* v109: partial master (some sets done) shows a dash, never a full check */
+  /* v110: partial master (some sets done) shows a dash, never a full check */
   .logger-ex.is-partial .ex-check{ background:var(--sage-tint);
     border-color:var(--sage-btn); color:var(--sage-strong); }
   .logger-ex.is-partial .ex-check svg{ display:none; }
@@ -2003,7 +2029,9 @@
   .parse-row.is-partial .parse-check svg{ display:none; }
   .parse-row.is-partial .parse-check::after{ content:"\2013"; font-size:20px;
     font-weight:900; line-height:1; }
-  .session-ex,.logger-ex{ flex-wrap:wrap; }
+  @media (max-width:360px){
+    .session-ex,.logger-ex{ flex-wrap:wrap; }
+  }
   @media (max-width:420px){
     .session-row-wrap>.ham-variant-wrap,.logger-row-wrap>.ham-variant-wrap{ padding-left:0; }
     .logger-ex>*{ min-width:0; }
@@ -2227,7 +2255,7 @@
     .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Dedicated first-run setup + onboarding (v109) ---------- */
+  /* ---------- Dedicated first-run setup + onboarding (v110) ---------- */
   body.onboarding-active, body.setup-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
@@ -3338,7 +3366,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v109",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v110",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3357,7 +3385,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v109";
+    p.app_version="v110";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5295,7 +5323,7 @@ function attachSetLog(item,setLog,fallbackWeight){
   return item;
 }
 
-/* ---------- v109: set rows are the single source of truth ----------
+/* ---------- v110: set rows are the single source of truth ----------
    The exercise (master) check is derived from its set rows:
    0 done = unchecked, some done = partial (dash), all done = checked.
    state.done / state.extrasDone / loggerState.selected remain as
@@ -8258,7 +8286,7 @@ function setExMenuCollapsed(key,on){
   if(on){ collapsedExMenus[key]=1; delete expandedExMenus[key]; }
   else { delete collapsedExMenus[key]; expandedExMenus[key]=1; }
 }
-/* v109: expansion is disclosure only. Default open when sets are
+/* v110: expansion is disclosure only. Default open when sets are
    done, closed when none are; the name tap overrides either way
    and never checks or counts the exercise. */
 function exMenuExpanded(key,derived){
@@ -8602,8 +8630,7 @@ function syncSessionUI(){
     kicker.style.color=dayColor(state.session);
   }
   document.getElementById("sessionSub").textContent=
-    p.done+" of "+p.total+" checked. Partial counts, no timer. "+
-    "Check sets as you go, tap a name to hide or show sets, drag the grip to reorder, swipe left to skip an exercise today."+
+    p.done+" of "+p.total+" checked · partial counts"+
     (p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s")+".":"")+
     (state.editing?" Saving updates today's entry, no double-counting.":"");
   document.getElementById("sessionFill").style.width=
@@ -8711,6 +8738,34 @@ function discardWorkout(){
 }
 document.getElementById("startBtn").addEventListener("click",startWorkout);
 document.getElementById("sessionMinimize").addEventListener("click",minimizeWorkout);
+/* v110: compact header once scrolled; keyboard hides sticky footer
+   so inputs are never covered, and the focused row scrolls clear */
+(function(){
+  var view=document.getElementById("sessionView");
+  var head=view?view.querySelector(".session-head"):null;
+  if(view&&head) view.addEventListener("scroll",function(){
+    head.classList.toggle("is-compact",view.scrollTop>90);
+  },{passive:true});
+  function kbCheck(){
+    var vv=window.visualViewport;
+    var open=!!(vv&&vv.height<window.innerHeight*0.78);
+    document.body.classList.toggle("kb-open",open);
+    if(view) view.classList.toggle("kb-open",open);
+    if(head&&open) head.classList.add("is-compact");
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",kbCheck);
+  }
+  document.addEventListener("focusin",function(ev){
+    var t=ev.target;
+    if(t&&t.matches&&t.matches(".set-row input,.inline-calc input")){
+      setTimeout(function(){
+        if(document.activeElement===t)
+          t.scrollIntoView({block:"center",behavior:"smooth"});
+      },320);
+    }
+  });
+})();
 document.getElementById("sessionCoreToggle").addEventListener("click",function(){
   playSound("click");
   state.includeCore=!state.includeCore;
@@ -9433,7 +9488,7 @@ function loggerSameAsExisting(list){
     var sl=setLogsFromEntry(h);
     Object.keys(sl).forEach(function(id){ savedSL[id]=sl[id]; });
   });
-  /* v109: rows are truth; legacy entries gain padded rows on load,
+  /* v110: rows are truth; legacy entries gain padded rows on load,
      so compare done-set counts per exercise, not raw log JSON */
   existingIds.forEach(function(id){
     var ex=exerciseById(id); if(!ex) return;
@@ -11600,7 +11655,7 @@ function openParseConfirm(parsed,source){
   renderParseConfirm();
   sixOpenSheet("parseSheet");
 }
-/* v109: parse confirm rows derive from set rows like everywhere else */
+/* v110: parse confirm rows derive from set rows like everywhere else */
 function parseSeedRows(row){
   var plan=planOf(row.ex);
   var total=Math.min(10,Math.max(row.sets||plan.sets,plan.sets));
@@ -13461,7 +13516,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return "bodyweight";
   }
   var existing=validSetLog(getLog());
-  /* v109: one count everywhere. Stored rows win over a stale
+  /* v110: one count everywhere. Stored rows win over a stale
      adjustment; the stepper, chip and totals share rows.length. */
   var setCount=Math.min(10,Math.max(1,
     Math.max(existing?existing.length:0, actual?actual.sets:plan.sets)));
@@ -13588,12 +13643,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     else { calcVals=["",""]; }
     render();
     var first=wrap.querySelector(".ic-first");
-    if(first){ first.focus(); first.select(); }
+    if(first){ first.focus({preventScroll:true}); first.select();
+      first.scrollIntoView({block:"nearest"}); }
   }
   function renderInlineCalc(idx){
     var unitName=unit==="kg"?"kilograms":"pounds";
     var panel=el("div","inline-calc");
-    panel.setAttribute("aria-label","Bar calculator for set "+(idx+1));
+    panel.setAttribute("aria-label","Calculator for set "+(idx+1));
+    panel.appendChild(el("h4",null,"Set "+(idx+1)+" calculator"));
     var boxes=el("div","ic-boxes");
     var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
     var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
@@ -13735,6 +13792,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       }});
   }
   function render(){
+    var scrollers=[document.getElementById("sessionView"),
+      document.querySelector(".sheet-body"),document.scrollingElement]
+      .filter(Boolean).map(function(e){ return [e,e.scrollTop]; });
     var bw=mode==="bodyweight";
     field.style.display=bw?"none":"";
     if(lastEl) lastEl.style.display=bw?"none":"";
@@ -13791,7 +13851,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     });
     wrap.appendChild(head);
     if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
-    var cols=el("div","set-cols"+(bw?" is-bodyweight":"")); cols.setAttribute("aria-hidden","true");
+    var cols=el("div","set-cols"+(bw?" is-bodyweight":"")+(mode==="barbell"?" has-calc":"")); cols.setAttribute("aria-hidden","true");
     cols.appendChild(el("span",null,""));
     if(!bw){
       cols.appendChild(el("span",null,""));
@@ -13802,9 +13862,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     cols.appendChild(el("span",null,plan.unit==="sec"?"Seconds":"Reps"));
     cols.appendChild(el("span",null,"Done"));
+    if(mode==="barbell") cols.appendChild(el("span",null,""));
     wrap.appendChild(cols);
     rows.forEach(function(r,idx){
-      var line=el("div","set-row"+(bw?" is-bodyweight":"")+(r.done?" is-done":""));
+      var line=el("div","set-row"+(bw?" is-bodyweight":"")+(r.done?" is-done":"")+(mode==="barbell"?" has-calc":"")+((calcOpen&&idx===calcSet)?" calc-target":""));
       line.appendChild(el("span","sl-num","Set "+(idx+1)));
       if(!bw){
       var minus=el("button","sl-step","−"); minus.type="button";
@@ -13815,10 +13876,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       });
       line.appendChild(minus);
       var wi=document.createElement("input");
-      wi.type="text"; wi.inputMode="text"; wi.autocomplete="off";
+      wi.type="text"; wi.inputMode="decimal"; wi.setAttribute("enterkeyhint","done"); wi.autocomplete="off";
       wi.setAttribute("autocapitalize","off"); wi.setAttribute("spellcheck","false");
       wi.placeholder="Total"; wi.value=rowText[idx]!=null?rowText[idx]:shown(r);
-      wi.setAttribute("aria-label","Set "+(idx+1)+" weight total in "+(unit==="kg"?"kilograms":"pounds")+" for "+displayEx.name+". Type the total, or math like 45+45.");
+      wi.setAttribute("aria-label","Set "+(idx+1)+" weight total in "+(unit==="kg"?"kilograms":"pounds")+" for "+displayEx.name+". Type the total, or tap the calculator icon to add weights.");
       wi.addEventListener("input",function(){ rowText[idx]=wi.value; });
       wi.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); evaluateRow(r,idx,wi.value); persist(); render(); } });
       wi.addEventListener("blur",function(){
@@ -13846,6 +13907,18 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         r.done=!r.done; persist(); render();
       });
       line.appendChild(check);
+      if(mode==="barbell"){
+        var calcBtn=el("button","calc-icon-btn");
+        calcBtn.type="button";
+        calcBtn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>';
+        calcBtn.setAttribute("aria-label","Calculator for set "+(idx+1)+" of "+displayEx.name);
+        calcBtn.setAttribute("aria-expanded",(calcOpen&&idx===calcSet)?"true":"false");
+        calcBtn.addEventListener("click",function(){
+          if(calcOpen&&idx===calcSet){ calcOpen=false; render(); }
+          else openCalc(idx);
+        });
+        line.appendChild(calcBtn);
+      }
       wrap.appendChild(line);
       if(!bw && rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
       else if(!bw && r.weightFormula && r.weight!=null)
@@ -13858,32 +13931,27 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       b.addEventListener("click",function(){ fn(); persist(); render(); });
       actions.appendChild(b);
     }
-    act("Copy previous",function(){
+    act("Copy to set "+(nextUnchecked()+1),function(){
       var j=nextUnchecked(); if(j>0){ if(!bw){ rows[j].weight=rows[j-1].weight; rows[j].weightUnit=rows[j-1].weightUnit; rows[j].weightFormula=rows[j-1].weightFormula||null; } rows[j].reps=rows[j-1].reps; delete rowText[j]; delete rowErrors[j]; }
     });
-    if(!bw) act("Ramp +"+(unit==="kg"?"2.5":"10"),function(){
+    if(!bw) act("Ramp set "+(nextUnchecked()+1)+" +"+(unit==="kg"?"2.5":"10"),function(){
       var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
         :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
       setRowWeight(rows[j],base+(unit==="kg"?2.5:10));
     });
-    if(!bw) act("Drop −"+(unit==="kg"?"5":"20"),function(){
+    if(!bw) act("Drop set "+(nextUnchecked()+1)+" −"+(unit==="kg"?"5":"20"),function(){
       var j=nextUnchecked(), base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
         :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
       setRowWeight(rows[j],Math.max(0,base-(unit==="kg"?5:20)));
     });
-    if(mode==="barbell"){
-      var cb=el("button","sl-btn bar-calc-link",calcOpen?"Hide bar calculator":"Bar calculator (optional) ›"); cb.type="button";
-      cb.setAttribute("aria-expanded",calcOpen?"true":"false");
-      cb.addEventListener("click",function(){ if(calcOpen){ calcOpen=false; render(); } else openCalc(nextUnchecked()); });
-      actions.appendChild(cb);
-    }
     wrap.appendChild(actions);
+    scrollers.forEach(function(pair){ if(pair[0].scrollTop!==pair[1]) pair[0].scrollTop=pair[1]; });
   }
   render();
   return row;
 };
 
-/* ---------- onboarding + personalization (v109) ----------
+/* ---------- onboarding + personalization (v110) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -15209,7 +15277,7 @@ function injectMoreControls(){
 }
 
 
-/* ---------- safer install flow + transfer code (v109) ----------
+/* ---------- safer install flow + transfer code (v110) ----------
    Progress lives in local storage on this device. On iPhone the
    browser copy and the Home Screen copy are separate, so new users
    are guided to install before onboarding, people with browser
