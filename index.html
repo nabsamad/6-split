@@ -2001,6 +2001,8 @@
   .ic-kind{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; }
   .ic-kind .sl-btn{ min-height:38px; }
   .ic-note{ color:var(--muted); font-size:13px; line-height:1.4; margin:4px 0 8px; }
+  .ic-note.ic-one-side{ color:var(--text); font-size:14px; font-weight:800; border:1px solid var(--dayc,var(--push)); border-radius:12px; padding:9px 10px; background:var(--panel2); }
+  .ic-breakdown{ font-size:13px; line-height:1.45; font-weight:800; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 10px; }
   .session-progress .progress-track{ height:8px; }
   .logger-ex-list{ gap:0; }
   .session-row-wrap{ border:0; border-bottom:1px solid var(--line);
@@ -3405,7 +3407,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v112",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v113",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3424,7 +3426,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v112";
+    p.app_version="v113";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -13729,13 +13731,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     } else if(r.weight!=null){
       /* an existing plain weight is a total; do not double it by
          dropping it into a per-side plate box */
-      if(calcKind==="side" && mode==="machine"){
-        /* Leg Press/Hack: show the same total as one-side plates */
-        calcVals=[fmtWeight(convertWeight(r.weight,r.weightUnit,unit)/2),""];
-      } else {
-        if(calcKind==="side") calcKind="total";
-        calcVals=[shown(r),""];
-      }
+      /* Any plain existing weight is already the total. Open Total so
+         reopening can never turn both sides into one-side plates. */
+      if(calcKind==="side") calcKind="total";
+      calcVals=[shown(r),""];
     } else { calcVals=["",""]; }
     if(calcVals.length<2) calcVals.push("");
     render();
@@ -13750,7 +13749,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var kindRow=el("div","ic-kind");
     var kindOpts=mode==="dumbbell"
       ? [["each","Each hand"],["pair","Pair total"]]
-      : [["side","Per side"],["total","Total"]];
+      : [["side","One side"],["total","Total"]];
     kindOpts.forEach(function(o){
       var kb=el("button","sl-btn",o[1]); kb.type="button";
       kb.setAttribute("aria-pressed",calcKind===o[0]?"true":"false");
@@ -13761,8 +13760,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       kindRow.appendChild(kb);
     });
     panel.appendChild(kindRow);
-    panel.appendChild(el("p","ic-note",
-      calcKind==="side" ? "Enter plates on one side. 6/SPLIT doubles them." :
+    panel.appendChild(el("p","ic-note"+(calcKind==="side"?" ic-one-side":""),
+      calcKind==="side" ? "ONE SIDE ONLY. Enter the plates on the left OR right side, not both. 6/SPLIT mirrors them to the other side." :
       calcKind==="pair" ? "Enter one dumbbell. 6/SPLIT doubles it for the pair." :
       calcKind==="each" ? "Enter the weight in one hand. Nothing is doubled." :
       mode==="cable" ? "Enter the cable stack total. Nothing is doubled." :
@@ -13771,6 +13770,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
     var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
     var errEl=el("div","sl-error",""); errEl.hidden=true;
+    var breakdownEl=el("div","ic-breakdown",""); breakdownEl.setAttribute("aria-live","polite");
     function refresh(){
       var res=calcNums();
       if(!res){ totalEl.textContent="?"; useBtn.disabled=true; useBtn.textContent="Use";
@@ -13780,6 +13780,19 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         errEl.textContent="Total must be 1000 or less."; errEl.hidden=false; return; }
       errEl.hidden=true; useBtn.disabled=false;
       useBtn.textContent="Use "+fmtWeight(res.total);
+      var entered=res.vals.filter(function(v){return v>0;}).map(fmtWeight);
+      var sideText=entered.length?entered.join(" + "):"0";
+      var sideSum=res.vals.reduce(function(a,b){return a+b;},0);
+      if(calcKind==="side"){
+        breakdownEl.textContent="Left side: "+sideText+" "+unit+"  ·  Right side: same "+sideText+" "+unit+
+          "  ·  Plates on both sides: "+fmtWeight(sideSum*2)+" "+unit+
+          (calcBarOn&&calcBaseLabel()?"  ·  + "+calcBaseLabel()+" "+fmtWeight(res.bar)+" "+unit:"")+
+          "  ·  Total: "+fmtWeight(res.total)+" "+unit;
+      } else if(calcKind==="pair"){
+        breakdownEl.textContent="One dumbbell: "+sideText+" "+unit+"  ·  Pair total: "+fmtWeight(res.total)+" "+unit;
+      } else {
+        breakdownEl.textContent="Total entered: "+fmtWeight(res.total)+" "+unit+". Nothing is doubled.";
+      }
     }
     function apply(){
       var res=calcNums(); if(!res||res.total>1000) return;
@@ -13813,7 +13826,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     calcVals.forEach(function(val,i){
       if(i>0) boxes.appendChild(el("span","ic-op","+"));
       var isLast=i===calcVals.length-1 && !calcBarOn;
-      var boxLabel=calcKind==="side"?"Plate "+(i+1)+" per side":
+      var boxLabel=calcKind==="side"?"Plate "+(i+1)+" · one side":
         (mode==="dumbbell"?"Dumbbell weight":"Weight "+(i+1));
       var ref=field(boxLabel,i===0?"ic-first":"ic-weight",val,
         boxLabel+" in "+unitName,isLast?"done":"next",
@@ -13845,13 +13858,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     boxes.appendChild(el("span","ic-op","="));
     var totalWrap=el("div","ic-field");
-    totalWrap.appendChild(el("label",null,"Total ("+unit+")"));
+    totalWrap.appendChild(el("label",null,calcKind==="side"?"Total both sides ("+unit+")":"Total ("+unit+")"));
     totalWrap.appendChild(totalEl);
     boxes.appendChild(totalWrap);
     panel.appendChild(boxes);
+    panel.appendChild(breakdownEl);
     panel.appendChild(errEl);
     var acts=el("div","ic-acts");
-    var addW=el("button","sl-btn",calcKind==="side"?"+ Add plate":"+ Add weight"); addW.type="button";
+    var addW=el("button","sl-btn",calcKind==="side"?"+ Add plate to one side":"+ Add weight"); addW.type="button";
     addW.addEventListener("click",function(){
       calcVals.push(""); render();
       var inputs=wrap.querySelectorAll(".ic-weight");
