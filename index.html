@@ -2573,10 +2573,10 @@
         <button class="chip" type="button" data-session="pull" aria-pressed="false">Pull</button>
         <button class="chip" type="button" data-session="legs" aria-pressed="false">Legs</button>
         <button class="chip" type="button" data-session="pulllegs" aria-pressed="false" hidden>Pull + Legs</button>
-        <button class="chip" type="button" data-session="core" aria-pressed="false">Core finisher</button>
+        <button class="chip" type="button" data-session="core" aria-pressed="false">Core only</button>
         <button class="chip core-toggle" type="button" id="coreToggle" aria-pressed="false">+ Add core finisher</button>
       </div>
-      <span class="switch-note" id="switchNote">Step 6 is Pull, legs optional</span>
+      <span class="switch-note" id="switchNote">Switch for today only</span>
     </div>
     <div class="flex-choice" id="flexChoice" hidden></div>
     <p class="override-note" id="overrideNote" hidden>
@@ -2992,7 +2992,7 @@
         <button class="chip" type="button" data-log-session="push" aria-pressed="false">Push</button>
         <button class="chip" type="button" data-log-session="pull" aria-pressed="false">Pull</button>
         <button class="chip" type="button" data-log-session="legs" aria-pressed="false">Legs</button>
-        <button class="chip" type="button" data-log-session="core" aria-pressed="false">Core finisher</button>
+        <button class="chip" type="button" data-log-session="core" aria-pressed="false">Core only</button>
         <button class="chip" type="button" data-log-session="pulllegs" aria-pressed="false" hidden>Pull + Legs</button>
         <button class="chip" type="button" data-log-session="mixed" aria-pressed="false">Mix of workouts</button>
         <button class="chip" type="button" data-log-session="rest" aria-pressed="false">Rest day</button>
@@ -6075,13 +6075,16 @@ var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set()
             undoArmed:false, workout:null, sessionOpen:false, discardArmed:false, hamVariant:null, crossVariant:null,
             sessionExtrasOpen:false, sessionDate:null,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
-var savedMeaningful=!!(savedSession && (savedSession.workout ||
+var savedBankedResidue=!!(savedSession && !savedSession.workout &&
+  savedSession.date && savedSession.date<todayKey());
+var savedMeaningful=!!(savedSession && !savedBankedResidue && (savedSession.workout ||
   (Array.isArray(savedSession.done)&&savedSession.done.length) ||
   (Array.isArray(savedSession.extrasDone)&&savedSession.extrasDone.length) ||
   (savedSession.weights&&Object.keys(savedSession.weights).length) ||
   (savedSession.setLogs&&Object.keys(savedSession.setLogs).length) ||
   (savedSession.adjustments&&Object.keys(savedSession.adjustments).length)));
-if(savedSession && (savedSession.date===todayKey() || savedMeaningful)){
+if(savedSession && (savedSession.date===todayKey() ||
+    (savedMeaningful && savedSession.workout))){
   /* an in-progress workout survives midnight: it keeps its start date
      and banks on that date, never silently disappears or moves */
   state.sessionDate=/^\d{4}-\d{2}-\d{2}$/.test(savedSession.date||"")
@@ -7275,7 +7278,7 @@ function renderCompleteBar(p,completed,s){
     var c=entryCounts(completed.entry);
     hint.hidden=false;
     hint.textContent="✓ "+entryLabel(completed.entry)+" completed · "+
-      c.done+" of "+c.total+" exercises · "+s.current+"-day streak";
+      c.done+" of "+c.total+" exercises · "+s.current+"-workout streak";
     btn.innerHTML=icon("check",20)+" Edit completed workout";
     btn.classList.add("credited");
   } else if(p.mainDone===0){
@@ -7783,6 +7786,17 @@ function renderToday(){
   });
   var toggle=document.getElementById("coreToggle");
   toggle.hidden=state.session==="core";
+  var coreOnlyChip=document.querySelector('.chip[data-session="core"]');
+  if(coreOnlyChip) coreOnlyChip.hidden=!!state.includeCore;
+  var switchNote=document.getElementById("switchNote");
+  if(switchNote) switchNote.textContent=isStep6Due()
+    ? "Your choice: Pull, or Pull + Legs together"
+    : "Switch for today only";
+  if(completed && !state.editing){
+    var cc=entryCounts(completed.entry);
+    p=Object.assign({},p,{done:cc.done,total:cc.total,
+      mainDone:cc.done,coreDone:0,complete:cc.done>=cc.total});
+  }
   /* a core finisher already saved today (on its own or inside the
      main workout) can't be added a second time; editing the entry
      that holds it can still take it back off */
@@ -7833,7 +7847,7 @@ function renderToday(){
       " workout is in progress. Resume it to keep training, or discard it inside the workout to start something else.";
     document.getElementById("resetChecks").hidden=true;
     renderCompleteBar(p,completed,s);
-    document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
+    document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-workout streak";
     document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current+' <span class="unit">'+(s.current===1?"workout":"workouts")+"</span>";
     document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
     document.getElementById("statLongest").innerHTML=s.longest+' <span class="unit">'+(s.longest===1?"workout":"workouts")+"</span>";
@@ -7858,7 +7872,7 @@ function renderToday(){
     btn.innerHTML=icon("check",20)+" "+entryLabel(completed.entry)+
       " completed · "+c.done+" of "+c.total;
     note.innerHTML="Banked for today, "+c.done+" of "+c.total+" exercises, "+
-      s.current+"-day streak. Edit to change what you completed"+
+      s.current+"-workout streak. Edit to change what you completed"+
       (completed.entry.day!=="core"&&!completed.entry.core?" or add the core finisher":"")+
       ", or undo to remove it. No double-counting.";
     actions.hidden=false; editBtn.hidden=false; undoBtn.hidden=false;
@@ -7902,7 +7916,7 @@ function renderToday(){
   }
   renderCompleteBar(p,completed,s);
   if(state.sessionOpen) syncSessionUI();
-  document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
+  document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-workout streak";
   document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current+' <span class="unit">'+(s.current===1?"workout":"workouts")+"</span>";
   document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
   document.getElementById("statLongest").innerHTML=s.longest+' <span class="unit">'+(s.longest===1?"workout":"workouts")+"</span>";
@@ -7964,15 +7978,13 @@ syncTodayDate();
 var appDate=todayKey();
 function checkDateRollover(){
   if(todayKey()===appDate) return;
-  var meaningful=state.workout || state.editing || state.sessionOpen ||
-    state.done.size || state.extrasDone.size ||
-    Object.keys(state.setLogs||{}).length ||
-    Object.keys(state.weights||{}).length;
+  var meaningful=state.workout || state.editing || state.sessionOpen;
   appDate=todayKey(); syncTodayDate();
   if(meaningful){ saveSession(); refreshProgress(); return; }
   state.done.clear(); state.extrasDone.clear(); state.adjustments={}; state.weights={}; state.setLogs={}; state.removedToday={};
   state.orderByDay={}; state.coreOrder=[]; state.extrasOrder=[];
   state.includeCore=false; state.override=null; state.undoArmed=false;
+  state.flexChoice=null; state.sessionDate=todayKey();
   state.session=effectiveTodayDay();
   syncTodayDate();
   saveSession();
@@ -8025,9 +8037,7 @@ function startWorkout(){
       state.session=effectiveTodayDay();
       if(state.session==="core") state.includeCore=false;
     }
-    if(!state.done.size && !state.extrasDone.size &&
-       !Object.keys(state.setLogs||{}).length) state.sessionDate=todayKey();
-    else if(!state.sessionDate) state.sessionDate=todayKey();
+    state.sessionDate=todayKey();
     state.workout={ day:state.session, core:state.includeCore,
       flex:isStep6Due() && isFlexOption(state.session) };
     sessionScrollTop=0;
@@ -8574,7 +8584,8 @@ function sessionExerciseRow(ex,reorder,altItems){
   });
   toggle.setAttribute("aria-label",
     masterAriaLabel(swapLabel||displayEx.name,derived));
-  var menuKey="session:"+((state.sessionDate||todayKey()))+":"+state.session+":"+ex.id;
+  var menuKey="session:"+((state.sessionDate||todayKey()))+":"+
+    (ex.day==="core"?"core":state.session)+":"+ex.id;
   if(!exMenuExpanded(menuKey,derived)) wrap.classList.add("is-collapsed");
   function syncHeader(){
     var collapsed=wrap.classList.contains("is-collapsed");
@@ -8855,7 +8866,10 @@ function syncSessionUI(){
   var coreBtn=document.getElementById("sessionCoreToggle");
   coreBtn.hidden=state.session==="core";
   coreBtn.setAttribute("aria-pressed",state.includeCore?"true":"false");
-  coreBtn.textContent=state.includeCore?"✓ Core finisher added":"+ Add core finisher";
+  var coreBankedSession=coreCreditedToday() && !state.includeCore && !state.editing;
+  coreBtn.disabled=!!coreBankedSession;
+  coreBtn.textContent=coreBankedSession?"✓ Core finisher saved"
+    : state.includeCore?"✓ Core finisher added":"+ Add core finisher";
   document.getElementById("sessionExtrasLabel").textContent=p.extrasDone
     ? "Add extras (optional) · "+p.extrasDone+" selected"
     : "Add extras (optional)";
@@ -8935,6 +8949,11 @@ function clearSessionDetailFor(day,includeCore){
   });
   Object.keys(state.removedToday||{}).forEach(function(k){
     if(k===day || k==="core") delete state.removedToday[k]; });
+  plannedExercises(day,true).forEach(function(e){ state.done.delete(e.id); });
+  Array.from(state.extrasDone||[]).forEach(function(id){
+    state.extrasDone.delete(id); state.done.delete(id); });
+  delete state.orderByDay[day]; state.coreOrder=[]; state.extrasOrder=[];
+  state.includeCore=false;
 }
 function discardWorkout(){
   if(state.editing){ cancelEditToday(); return; }
@@ -8953,6 +8972,8 @@ function discardWorkout(){
   state.coreOrder=[]; state.extrasOrder=[];
   state.workout=null;
   state.discardArmed=false;
+  state.includeCore=false;
+  if(state.override && state.override.day===state.session) state.override=null;
   state.flexChoice=null;
   if(state.override && isFlexOption(state.override.day))
     state.override=null; /* flex discard returns to Pull standard */
@@ -13920,7 +13941,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total", calcBaseKind=null;
+  var calcOpen=false, calcSet=0, calcSnapshot=null, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total", calcBaseKind=null;
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
   function derivedSig(){
@@ -14042,6 +14063,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return {vals:vals,right:right,bar:base,total:Math.round(total*100)/100};
   }
   function openCalc(idx){
+    calcSnapshot=JSON.parse(JSON.stringify(rows[idx]));
     carryFromPrev(idx);
     calcSet=idx; calcOpen=true; calcBarOn=false; calcBaseKind=null;
     calcKind=calcDefaultKind()==="side"?"side":(rows[idx].weightBasis||calcDefaultKind());
@@ -14161,6 +14183,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       rows[idx].platesPerSide=calcKind==="side"&&res.vals[0]>0?[res.vals[0]]:[];
       rows[idx].platesRight=calcKind==="side"&&res.right[0]>0?[res.right[0]]:[];
       delete rowText[idx]; delete rowErrors[idx];
+      calcSnapshot=null;
+      if(idx+1<rows.length) carryFromPrev(idx+1);
       calcOpen=false; persist(); render();
     }
     function field(labelText,cls,val,aria,hint,onInput,onEnter){
@@ -14265,7 +14289,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       acts.appendChild(addBar);
     }
     var cancel=el("button","sl-btn","Cancel"); cancel.type="button";
-    cancel.addEventListener("click",function(){ calcOpen=false; render(); });
+    cancel.addEventListener("click",function(){
+      if(calcSnapshot) rows[idx]=calcSnapshot;
+      calcSnapshot=null; calcOpen=false; render();
+    });
     acts.appendChild(cancel);
     useBtn.addEventListener("click",apply);
     acts.appendChild(useBtn);
@@ -14741,7 +14768,9 @@ function obMilestoneState(raw){
     state.progress=banked===0?0:banked%3===0?3:banked%3;
     state.title=banked>3 ? "Complete 3 more workouts" : "Complete 3 workouts";
     state.body="Partial workouts count. Rest days do not reset you, and missed days keep your place.";
-    state.progressText=state.progress+" of 3 workouts completed"+
+    state.progressText=(banked>3
+      ? state.progress+" of 3 more workouts · "+banked+" logged total"
+      : state.progress+" of 3 workouts completed")+
       (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
   }else if(focus==="progress"){
     var weights=obWeightsLogged(cycles.current);
