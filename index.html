@@ -13917,7 +13917,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total";
+  var calcOpen=false, calcSet=0, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total", calcBaseKind=null;
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
   function derivedSig(){
@@ -14016,11 +14016,16 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(mode==="machine" && /leg press|hack/i.test(name)) return "side";
     return "total";
   }
+  /* v120: Left + Right only, no sled entry. An old saved sled formula
+     still opens with its sled kept (calcBaseKind), total unchanged,
+     but there is no way to add a new one. Bar stays addable. */
   function calcBaseLabel(){
-    var name=((displayEx&&displayEx.name)||"")+" "+((planEx&&planEx.name)||"");
+    if(calcBaseKind) return calcBaseKind;
     if(mode==="barbell") return "bar";
-    if(mode==="machine" && /leg press|hack/i.test(name)) return "sled";
     return null;
+  }
+  function calcAddableBase(){
+    return mode==="barbell" ? "bar" : null;
   }
   function calcNums(){
     function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
@@ -14035,11 +14040,11 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   function openCalc(idx){
     carryFromPrev(idx);
-    calcSet=idx; calcOpen=true; calcBarOn=false;
+    calcSet=idx; calcOpen=true; calcBarOn=false; calcBaseKind=null;
     calcKind=calcDefaultKind()==="side"?"side":(rows[idx].weightBasis||calcDefaultKind());
     calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):"";
     var r=rows[idx], f=(r.weightFormula||"").trim();
-    var m, baseOk=function(lbl){ return !lbl || lbl===calcBaseLabel(); };
+    var m, baseOk=function(lbl){ if(lbl) calcBaseKind=lbl; return !lbl || lbl==="sled" || lbl==="bar"; };
     calcRightVals=[""];
     var sideTotal=function(txt){
       var sum=String(txt).split("+").reduce(function(a,x){return a+(+x.trim()||0);},0);
@@ -14250,8 +14255,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         function(v){ calcBarVal=v; },apply);
       sideBarRef.wrap.classList.add("ic-base-field");
       acts.appendChild(sideBarRef.wrap);
-    } else if(!calcBarOn && calcBaseLabel()){
-      var addBar=el("button","sl-btn",calcBaseLabel()==="sled"?"+ Add sled":"+ Add bar"); addBar.type="button";
+    } else if(!calcBarOn && calcAddableBase()){
+      var addBar=el("button","sl-btn","+ Add bar"); addBar.type="button";
       addBar.addEventListener("click",function(){ calcBarOn=true; render();
         var bi=wrap.querySelector(".ic-bar"); if(bi){ bi.focus(); bi.select(); } });
       acts.appendChild(addBar);
