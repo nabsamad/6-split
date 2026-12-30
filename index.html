@@ -422,6 +422,8 @@
   .tstat .num{ font-size:28px; font-weight:900; line-height:1; display:flex; align-items:center; gap:8px; }
   .tstat .num svg{ flex:0 0 auto; }
   .tstat .lbl{ color:var(--faint); font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-top:7px; }
+  .tstat .unit{ font-size:13px; font-weight:700; letter-spacing:.02em; }
+  .history-streak-note{ color:var(--muted); font-size:13.5px; line-height:1.45; margin:12px 2px 0; }
 
 
   /* ---------- drag reorder (v39): quiet handle inside the card,
@@ -2712,9 +2714,10 @@
     <div class="today-stats">
       <div class="tstat"><div class="num" id="statStreak">0</div><div class="lbl">Current streak</div></div>
       <div class="tstat"><div class="num" id="statLongest">0</div><div class="lbl">Longest streak</div></div>
-      <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts finished</div></div>
+      <div class="tstat"><div class="num" id="statTotal">0</div><div class="lbl">Workouts logged</div></div>
       <button class="tstat" type="button" id="statTrophiesBtn" aria-label="View your trophy case"><div class="num" id="statTrophies">0</div><div class="lbl">Awards earned</div></button>
     </div>
+    <p class="history-streak-note">Rest does not break your streak.</p>
     <div class="history-wrap">
       <div class="history-head">
         <h3>Last 14 days</h3>
@@ -7831,9 +7834,9 @@ function renderToday(){
     document.getElementById("resetChecks").hidden=true;
     renderCompleteBar(p,completed,s);
     document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
-    document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current;
+    document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current+' <span class="unit">'+(s.current===1?"workout":"workouts")+"</span>";
     document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
-    document.getElementById("statLongest").textContent=s.longest;
+    document.getElementById("statLongest").innerHTML=s.longest+' <span class="unit">'+(s.longest===1?"workout":"workouts")+"</span>";
     document.getElementById("statTotal").textContent=s.total;
     document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
     document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
@@ -7900,9 +7903,9 @@ function renderToday(){
   renderCompleteBar(p,completed,s);
   if(state.sessionOpen) syncSessionUI();
   document.getElementById("streakPill").innerHTML=icon("flame",17)+" "+s.current+"-day streak";
-  document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current;
+  document.getElementById("statStreak").innerHTML=icon("flame",24)+s.current+' <span class="unit">'+(s.current===1?"workout":"workouts")+"</span>";
   document.getElementById("statStreak").style.color=isDarkTheme()?"#e8c476":"#7c5210";
-  document.getElementById("statLongest").textContent=s.longest;
+  document.getElementById("statLongest").innerHTML=s.longest+' <span class="unit">'+(s.longest===1?"workout":"workouts")+"</span>";
   document.getElementById("statTotal").textContent=s.total;
   document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
   document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
