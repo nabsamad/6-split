@@ -556,7 +556,7 @@
   .rest-tags label{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
     border-radius:999px; padding:7px 13px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
   .rest-tags input{ accent-color:var(--sage-dark); width:16px; height:16px; }
-  /* Step 6 choice (v40): three quiet options inside the card */
+  /* Rung 6 choice (v40): three quiet options inside the card */
   .flex-choice{ margin-top:18px; border:1px solid var(--line); border-radius:16px; padding:16px; background:var(--panel2); }
   .flex-choice[hidden]{ display:none; }
   .flex-choice h3{ margin:0 0 4px; font-size:16px; font-weight:900; }
@@ -1894,7 +1894,7 @@
   @media (min-width:680px){ .week-grid{ grid-template-columns:repeat(3,1fr); }
     .week-day.rest{ grid-column:auto; } }
 
-  /* Step 6 Pull card + Add legs toggle */
+  /* Rung 6 Pull card + Add legs toggle */
   .flex-choice{ margin-top:16px; border:0; border-top:1px solid var(--line);
     border-radius:0; padding:16px 0 0; background:transparent; }
   .flex-choice h3{ font-size:17px; }
@@ -1903,6 +1903,8 @@
     padding:15px 16px; margin-top:10px; }
   .flex-pull-card{ box-shadow:inset 4px 0 0 var(--pull); }
   .flex-toggle-row{ box-shadow:inset 4px 0 0 var(--legs); }
+  .flex-toggle-row.is-quiet{ box-shadow:none; background:transparent; }
+  .flex-toggle-row.is-quiet .flex-card-main b{ font-size:16px; font-weight:800; }
   .flex-card-main{ flex:1 1 auto; min-width:0; }
   .flex-card-main b{ display:block; font-size:18px; font-weight:900; }
   .flex-card-main span{ display:block; color:var(--muted); font-size:13.5px;
@@ -2626,12 +2628,12 @@
     <h2 id="weekTitle">The Rotation</h2>
     <p class="week-current" id="weekCurrent"></p>
     <div class="week-grid">
-      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 1</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
-      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Step 2</span><span class="focus">Legs</span><span class="note">First leg day of the cycle</span></button>
-      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Step 3</span><span class="focus">Pull</span><span class="note">Back and biceps</span></button>
-      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Step 4</span><span class="focus">Legs</span><span class="note">Second leg day</span></button>
-      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Step 5</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
-      <button class="week-day" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="wd">Step 6</span><span class="focus">Pull</span><span class="note">Add legs for a third leg day: Pull + Legs together</span></button>
+      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Rung 1</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
+      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Rung 2</span><span class="focus">Legs</span><span class="note">First leg day of the cycle</span></button>
+      <button class="week-day" type="button" data-focus="pull" data-goto="pull"><span class="wd">Rung 3</span><span class="focus">Pull</span><span class="note">Back and biceps</span></button>
+      <button class="week-day" type="button" data-focus="legs" data-goto="legs"><span class="wd">Rung 4</span><span class="focus">Legs</span><span class="note">Second leg day</span></button>
+      <button class="week-day" type="button" data-focus="push" data-goto="push"><span class="wd">Rung 5</span><span class="focus">Push</span><span class="note">Chest, triceps, shoulders</span></button>
+      <button class="week-day" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="wd">Rung 6</span><span class="focus">Pull</span><span class="note">Pull on its own, or add legs for a third leg day</span></button>
       <div class="week-day rest"><span class="wd">Anytime</span><span class="focus">Rest</span><span class="note">Recover, eat, sleep, the rotation waits for you</span></div>
     </div>
   </section>
@@ -2646,19 +2648,19 @@
   </div>
   <section class="rotation-list" aria-labelledby="rotationListTitle">
     <p class="group-label" id="rotationListTitle">The rotation</p>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Step 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Step 2 · Legs</span><span class="note">First leg day</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="pull" data-goto="pull"><span class="rot-main"><span class="rot-title">Step 3 · Pull</span><span class="note">Back, rear delts, biceps</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Step 4 · Legs</span><span class="note">Second leg day</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Step 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="rot-main"><span class="rot-title">Step 6 · Pull</span><span class="note">Pull + Legs adds a third leg day</span></span><span class="rot-count">Pull, or Pull + Legs</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 2 · Legs</span><span class="note">First leg day</span></span><span class="rot-count">11 exercises</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="pull" data-goto="pull"><span class="rot-main"><span class="rot-title">Rung 3 · Pull</span><span class="note">Back, rear delts, biceps</span></span><span class="rot-count">11 exercises</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 4 · Legs</span><span class="note">Second leg day</span></span><span class="rot-count">11 exercises</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="rot-main"><span class="rot-title">Rung 6 · Pull</span><span class="note">Optional third leg day: Pull + Legs</span></span><span class="rot-count">Pull, or Pull + Legs</span></button>
     <div class="week-day rotation-row rest"><span class="rot-main"><span class="rot-title">Anytime · Rest</span><span class="note">Recover, eat, sleep</span></span><span class="rot-count">Rest</span></div>
     <button class="week-day rotation-row" type="button" data-focus="core" data-goto="core"><span class="rot-main"><span class="rot-title">Core finisher</span><span class="note">3 exercises, pick one option in each, not a day</span></span><span class="rot-count">2–3</span></button>
   </section>
   <section class="branch-card" aria-label="How the rotation works">
-    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Step 6 is Pull.</b> Rest whenever you need it. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Step 6 is Pull. Add legs for a third leg day</b> and it becomes the <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 3 core exercises and picking one option in each, it never changes the rotation.</p>
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Rung 6 is Pull.</b> Rest whenever you need it. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Rung 6 is Pull, and standard Pull already completes the cycle.</b> Want a third leg day this cycle? Add legs and it becomes <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 3 core exercises and picking one option in each, it never changes the rotation.</p>
     <p class="week-legend"><b>About Pull + Legs together:</b> Pull and leg exercises take turns so grip and lower-back tiredness spread out. One hinge only, no barbell squat and deadlift stacked on the same day, no Back Extension on the combined day, rest after. Some exercises use 2 sets on purpose to control total work. Standard days keep every exercise at 3 sets or more. It is a third leg day when recovery, sleep and food are in place, never a requirement: standard Pull already trains every major muscle twice in the cycle. Keep 1–3 reps in reserve, and if performance drops, soreness carries into Push, or sleep and food are off, turn Add legs off next cycle. The optional core finisher can be skipped when Add legs is on.</p>
-    <p class="week-legend">Tap a step to browse its exercises, browsing never changes today's suggested workout. Exercises marked <b>Alternate: pick one</b> share one slot: choose either, both is bonus, neither choice is punished. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split, they don't count toward the plan, the progress bar, or the copied workout.</p>
+    <p class="week-legend">Tap a rung to browse its exercises, browsing never changes today's suggested workout. Exercises marked <b>Alternate: pick one</b> share one slot: choose either, both is bonus, neither choice is punished. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split, they don't count toward the plan, the progress bar, or the copied workout.</p>
   </section>
 
   <section class="branch-card" aria-label="Effort, rest and progression">
@@ -2802,14 +2804,14 @@
   <section class="branch-card about-card" aria-labelledby="aboutTitle">
     <h3 id="aboutTitle">About the ladder</h3>
     <p class="about-message">Climb at your pace.</p>
-    <p class="lede">Six training days built around legs, with push and pull alternating in between. Step 6 is Pull, and Add legs turns it into the Pull + Legs together for a third leg day. Add a core finisher after any session. Today's workout follows what you last logged, so there is nothing to remember, rest days never skip a workout, and a partial still counts.</p>
+    <p class="lede">Six training days built around legs, with push and pull alternating in between. Rung 6 is Pull, and standard Pull already completes the cycle. Add legs only if you want a third leg day: Pull + Legs together. Add a core finisher after any session. Today's workout follows what you last logged, so there is nothing to remember, rest days never skip a workout, and a partial still counts.</p>
     <div class="hero-stats">
       <span class="stat"><b>6 workouts</b> · rest when you need it</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> twice per cycle</span>
       <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 9 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 11 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> · 11 exercises</span>
-      <span class="stat"><b>Step 6: Pull</b> · Add legs for Pull + Legs</span>
+      <span class="stat"><b>Rung 6: Pull</b> · Optional third leg day</span>
       <span class="stat"><span class="dot" style="background:var(--core)"></span><b>Core</b> finisher · 3 exercises, pick one option in each</span>
       <span class="stat"><span class="dot" style="background:var(--extras)"></span><b>Extras</b> · <span id="extrasStatCount">14 optional add-ons</span></span>
     </div>
@@ -2833,7 +2835,7 @@
   </section>
 
   <footer>
-    <p>All exercise animations on this page are original demos drawn and animated in the browser, no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go, today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 3–4 ramp sets on your first compound, then start later compounds ready to work, none needed on isolation. Most working sets should end with about 0–3 reps in reserve, compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice in the cycle is the floor; Step 6 is Pull, and Add legs for the Pull + Legs together only when recovery, sleep and food support a third leg day. Standard Pull is never a lesser workout.</p>
+    <p>All exercise animations on this page are original demos drawn and animated in the browser, no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go, today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 3–4 ramp sets on your first compound, then start later compounds ready to work, none needed on isolation. Most working sets should end with about 0–3 reps in reserve, compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice in the cycle is the floor; Rung 6 is Pull, and standard Pull already completes the cycle. Add legs for Pull + Legs together only when you want a third leg day and recovery, sleep and food support it. Standard Pull is never a lesser workout.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Custom exercises you add also stay on this device. Usage stats help improve 6/SPLIT: for example that a workout was completed, and general categories like muscle group or equipment type. They use a random ID stored on this device so return visits can be counted. That makes the stats pseudonymous, not fully anonymous: the ID is not your name or email, and the stats never include your email, exercise names, weights, notes, or location. No user profile is created. Do Not Track and Global Privacy Control are respected, and either one turns the stats off.</p>
   </footer>
   </div>
@@ -3419,7 +3421,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v124";
+    p.app_version="v125";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3663,9 +3665,9 @@ var DAYS = {
   extras:{ label:"Extras", sub:"Optional add-ons · not part of the 6-day split", color:"#6f6046", hl:"#a08a5f", colorDark:"#cbb287", hlDark:"#dec79e" },
   /* a busy-gym mix of splits: sage/neutral, saves as a rung, and only
      moves the rotation if the lifter says it counts as a split */
-  /* Step 6 Flex Combo: Pull with legs added, teal/ochre split. Internal
+  /* Rung 6 Flex Combo: Pull with legs added, teal/ochre split. Internal
      key stays pulllegs so saved history, weights and orders never remap. */
-  pulllegs:{ label:"Pull + Legs", sub:"Step 6 · Pull + Legs together, sized to your training level", color:"#2f6b62", hl:"#3d8a7c", colorDark:"#74bca9", hlDark:"#8fd0bd" },
+  pulllegs:{ label:"Pull + Legs", sub:"Rung 6 · Pull + Legs together, sized to your training level", color:"#2f6b62", hl:"#3d8a7c", colorDark:"#74bca9", hlDark:"#8fd0bd" },
   rest:{ label:"Rest", sub:"Intentional rest · rotation waits", color:"#6f7f66", hl:"#93a489", colorDark:"#b7c4ae", hlDark:"#c9d6c0" },
   mixed:{ label:"Mix of workouts", sub:"More than one split · log what actually happened", color:"#6f7f66", hl:"#93a489", colorDark:"#b7c4ae", hlDark:"#c9d6c0" }
 };
@@ -3790,7 +3792,7 @@ var EXERCISES = [
 ];
 /* Stable IDs: explicit id on every entry, preserved across the
    v38 audit reorder so history, weights and check-offs never remap. */
-/* Step 6 is naturally Pull (v43, set floor v44, Flex abbreviation exception v45): Push, Pull and Legs each train twice
+/* Rung 6 is naturally Pull (v43, set floor v44, Flex abbreviation exception v45): Push, Pull and Legs each train twice
    per cycle. Add legs is optional for a third leg day, and the result
    is the Pull + Legs together, 13 slots, 32 sets total.
    Pull core is trimmed to 8 slots, 20 sets, so Pull frequency is
@@ -3799,7 +3801,7 @@ var EXERCISES = [
    would be 22 slots and 70 sets and is not offered. Interleaved
    order spreads spinal and grip fatigue. One hinge only, no barbell
    squat plus deadlift stack, no Back Extension on combined day.
-   Effort 1 to 3 reps in reserve, rest after Step 6, Push starts the
+   Effort 1 to 3 reps in reserve, rest after Rung 6, Push starts the
    next cycle. Optional core finisher can be skipped when Add legs
    is on. Partial add-on still counts honestly. */
 var COMBO_TEMPLATES={
@@ -3884,8 +3886,8 @@ function comboExerciseById(id){
   for(var i=0;i<list.length;i++) if(list[i].id===+id) return list[i];
   return null;
 }
-/* Step 6 completers only: Pull standard, or Flex Combo with Add legs.
-   A Legs-only day never completes Step 6. */
+/* Rung 6 completers only: Pull standard, or Flex Combo with Add legs.
+   A Legs-only day never completes Rung 6. */
 var FLEX_OPTIONS=["pull","pulllegs"];
 function isFlexOption(day){ return FLEX_OPTIONS.indexOf(day)>-1; }
 /* Optional extras: fill muscle groups the split touches lightly.
@@ -5044,9 +5046,9 @@ function rotationEntries(beforeKey,includeKey){
   workoutHistory.forEach(function(h){
     /* a Mixed rung moves the rotation only when the lifter chose
        "counts as" a split; "just bank it" keeps their place */
-    /* Step 6 (Pull, or Flex Combo with Add legs) completes the cycle:
+    /* Rung 6 (Pull, or Flex Combo with Add legs) completes the cycle:
        it reads as Pull for rotation so Push opens the next cycle.
-       A Legs-only day never completes Step 6, including old entries
+       A Legs-only day never completes Rung 6, including old entries
        banked under the pre-v43 choice framing. */
     var flexDone=!!h.flexStep6 && h.day!=="legs";
     var rotDay=flexDone?"pull"
@@ -5067,7 +5069,7 @@ function rotationEntries(beforeKey,includeKey){
 function cycleStateFromEntries(entries){
   /* One cycle model for every surface: Push, Pull and Legs each count
      twice per cycle, in any order life actually happened. Extra work
-     beyond twice never consumes another day's place. A banked Step 6
+     beyond twice never consumes another day's place. A banked Rung 6
      from older versions still completes its cycle. */
   var counts={push:0,pull:0,legs:0}, segment=[], completed=[],
       lastComplete=null, completeLast=false;
@@ -5091,8 +5093,8 @@ function suggestionFromEntries(entries){
   var cs=cycleStateFromEntries(entries), counts=cs.counts;
   if(cs.completeLast)
     return { day:"push", last:last, legsInWindow:0, otherUpper:"pull", flexDue:false };
-  /* Step 6 due by cycle counts, not order or calendar: Push twice,
-     Legs twice, Pull once means Step 6 Pull is up, Add legs offered.
+  /* Rung 6 due by cycle counts, not order or calendar: Push twice,
+     Legs twice, Pull once means Rung 6 Pull is up, Add legs offered.
      An extra Legs switch does not complete it; Pull stays due. */
   if(counts.push>=2 && counts.legs>=2 && counts.pull===1)
     return { day:"pull", last:last, legsInWindow:2,
@@ -5203,7 +5205,7 @@ function suggestionReason(sug){
     return "Starting point: <b>"+label+"</b> begins the rotation. "+
       "Switch below if you'd rather start somewhere else.";
   var lastLabel=sug.last.flexFrom
-    ? (sug.last.flexLabel||DAYS[sug.last.day].label)+" (Step 6)"
+    ? (sug.last.flexLabel||DAYS[sug.last.day].label)+" (Rung 6)"
     : (sug.last.mixedFrom?"Mix counted as ":"")+DAYS[sug.last.day].label;
   var ago=dayDiff(sug.last.date,todayKey()), when;
   if(ago===1) when="Yesterday you did <b>"+lastLabel+"</b>.";
@@ -5212,9 +5214,9 @@ function suggestionReason(sug){
   else when="Last workout: <b>"+lastLabel+"</b> on "+shortDate(sug.last.date)+".";
   var why;
   if(sug.flexDue){
-    why="<b>Step 6 is Pull.</b> Add legs for a third leg day and it "+
-      "becomes <b>Pull + Legs together</b>, "+comboCounts().sets+" sets total at your level, shortened so the combined day stays manageable. "+
-      "Either way the cycle completes, and <b>Push</b> starts the next one.";
+    why="<b>Rung 6 is Pull.</b> Standard Pull already completes the cycle. "+
+      "Want a third leg day this cycle? That is optional: <b>Pull + Legs together</b>, "+
+      comboCounts().sets+" sets total at your level. Either way, <b>Push</b> starts the next cycle.";
   } else if(sug.last.day==="legs"){
     var otherDone=sug.day==="push" ? sug.lastPush : sug.lastPull;
     why=otherDone
@@ -5225,7 +5227,7 @@ function suggestionReason(sug){
     why="<b>Legs</b> is next in the rotation.";
   } else {
     why="Legs is already in twice in this cycle, so <b>"+label+"</b> is "+
-      "next. Switch to Legs below for an extra leg day if recovery allows, your Step 6 Pull stays up after it.";
+      "next. Switch to Legs below for an extra leg day if recovery allows, your Rung 6 Pull stays up after it.";
   }
   return when+" "+why;
 }
@@ -6148,8 +6150,22 @@ function isStep6Due(){
   if(todayMainEntry() || todayMixedEntry()) return false;
   return !!suggestedToday().flexDue;
 }
+function recentLegsInfo(){
+  var latest=null;
+  workoutHistory.forEach(function(h){
+    if((h.day==="legs"||h.day==="pulllegs") && h.date<todayKey() &&
+       (!latest || h.date>latest)) latest=h.date;
+  });
+  if(!latest) return null;
+  var ago=dayDiff(latest,todayKey());
+  return ago<=2 ? {date:latest,ago:ago} : null;
+}
 function flexChoiceToday(){
   if(isFlexOption(state.flexChoice)) return state.flexChoice;
+  var recent=recentLegsInfo();
+  /* Pull is the default. A remembered Add legs choice does not switch
+     itself on the day after Legs; the lifter can still turn it on. */
+  if(recent && recent.ago===1) return "pull";
   return step6Preference() || "pull";
 }
 function effectiveTodayDay(){
@@ -6330,7 +6346,7 @@ function renderTrainDays(){
     if(dayKey==="pulllegs"){
       var flexNote=el("p","extras-note");
       var cc2=comboCounts();
-      flexNote.innerHTML="<b>Pull + Legs together: Step 6 Pull with legs added.</b> "+cc2.slots+" exercises, "+cc2.sets+" sets total at your training level, shortened so the combined day stays manageable. Back and arm work and leg work take turns so grip and lower-back tiredness spread out. One hinge only, no barbell squat and deadlift stacked on the same day, no Back Extension on the combined day, rest after. Some exercises use 2 sets on purpose to control total work. Standard days keep every exercise at 3 sets or more. A third leg day when recovery, sleep and food support it, never a requirement. If performance drops or soreness carries into Push, turn Add legs off next cycle.";
+      flexNote.innerHTML="<b>Pull + Legs together: Rung 6 Pull with legs added.</b> "+cc2.slots+" exercises, "+cc2.sets+" sets total at your training level, shortened so the combined day stays manageable. Back and arm work and leg work take turns so grip and lower-back tiredness spread out. One hinge only, no barbell squat and deadlift stacked on the same day, no Back Extension on the combined day, rest after. Some exercises use 2 sets on purpose to control total work. Standard days keep every exercise at 3 sets or more. A third leg day when recovery, sleep and food support it, never a requirement. If performance drops or soreness carries into Push, turn Add legs off next cycle.";
       section.appendChild(flexNote);
     }
     if(dayKey==="extras"){
@@ -7392,7 +7408,7 @@ function renderRotationHeader(completed){
     reasonHtml=suggestionReason(sug);
     if(coreCreditedToday() && !main)
       reasonHtml+=" Core finisher is already saved today.";
-    weekHtml="Right now: <b>Step 6 "+
+    weekHtml="Right now: <b>Rung 6 "+
       (displayDay==="pulllegs"?"Pull + Legs together":"Pull")+
       "</b> is up today.";
   } else if(overrideActive){
@@ -7466,7 +7482,7 @@ function restEntryOn(key){
    after rung 6 satisfies the finished cycle, never the next one. */
 var SIX_CYCLE_SEQ=["push","legs","pull","legs","push","pull"];
 /* Sequence-aware cycle position: extra Legs never consumes an upper
-   step, so Legs at Step 6 keeps Pull due instead of completing. */
+   step, so Legs at Rung 6 keeps Pull due instead of completing. */
 function sixCycleAdvance(pos,entry){
   var day=entry.day==="pulllegs"?"pull":entry.day;
   if(entry.flexStep6 && entry.day!=="legs") return 6;
@@ -7504,11 +7520,11 @@ function restBankedState(upToKey){
     pos:counts.push+counts.pull+counts.legs, counts:counts};
 }
 function lastFlexEntry(){
-  /* the last workout that completed a cycle, Step 6 Pull included */
+  /* the last workout that completed a cycle, Rung 6 Pull included */
   return cycleStateFromEntries(rotationEntries(null,todayKey())).lastComplete;
 }
 function restSuggested(){
-  /* after Step 6 completes the cycle, rest is suggested, autonomy
+  /* after Rung 6 completes the cycle, rest is suggested, autonomy
      kept: Push is lined up and Start works anyway */
   var flex=lastFlexEntry();
   if(!flex || todayMainEntry() || restEntryOn(todayKey())) return null;
@@ -7658,7 +7674,7 @@ function renderRestCard(){
   mount.hidden=false; mount.innerHTML="";
   mount.appendChild(el("h3",null,"Cycle complete. Rest suggested"));
   mount.appendChild(el("p",null,
-    "Six rungs banked, including Step 6. Rest today if you can. "+
+    "Six rungs banked, including Rung 6. Rest today if you can. "+
     "your place is kept and Push opens the next cycle whenever you're ready."));
   var tip=REST_TIPS[Math.abs(dayDiff(flex.date,todayKey()))%REST_TIPS.length];
   var tipEl=el("p","rest-tip",tip); mount.appendChild(tipEl);
@@ -7692,9 +7708,9 @@ function renderFlexChoice(){
   var pref=storeGet(STEP6_PREF_KEY,null);
   var remember=!!(pref && pref.remember && isFlexOption(pref.choice));
   mount.innerHTML="";
-  mount.appendChild(el("h3",null,"Step 6 · Pull"));
+  mount.appendChild(el("h3",null,"Rung 6 · Pull"));
   mount.appendChild(el("p","flex-sub",
-    "Step 6 is Pull. Add legs for a third leg day. That is Pull + Legs together."));
+    "Standard Pull already completes the cycle."));
   var focusRaw=storeGet("six.v1.onboarding",null)||{};
   var focusFirst=["clarity","flexibility","progress","legs"].indexOf(focusRaw.focus)>-1
     ? focusRaw.focus
@@ -7704,7 +7720,7 @@ function renderFlexChoice(){
   if(focusFirst==="clarity" || focusFirst==="flexibility" || focusFirst==="progress"){
     var focusNote=el("p","flex-focus-note");
     focusNote.innerHTML=focusFirst==="clarity"
-      ? "<b>Your focus: know what to do daily.</b> Workout six stays Pull. Add legs only if you choose it."
+      ? "<b>Your focus: know what to do daily.</b> Rung 6 stays Pull. Add legs only if you choose it."
       : focusFirst==="flexibility"
         ? "<b>Your focus: fit training around life.</b> The normal Pull workout counts in full. Rest and doing part of a workout keep your place."
         : "<b>Your focus: see that you are improving.</b> Add weights when you can. The normal Pull workout counts in full.";
@@ -7720,10 +7736,15 @@ function renderFlexChoice(){
   pullCount.appendChild(el("span",null,(trainingLevel()==="new"?18:trainingLevel()==="mid"?28:34)+" sets"));
   pullCard.appendChild(pullCount);
   mount.appendChild(pullCard);
-  var toggleRow=el("div","flex-toggle-row"+(addLegs?" is-on":""));
+  var recentLegs=recentLegsInfo();
+  var toggleRow=el("div","flex-toggle-row"+(addLegs?" is-on":" is-quiet"));
   var toggleMain=el("span","flex-card-main");
-  toggleMain.appendChild(el("b",null,"Add legs today"));
-  toggleMain.appendChild(el("span",null,"Pull + Legs: Pull + Legs together"));
+  toggleMain.appendChild(el("b",null,"Want a third leg day this cycle?"));
+  toggleMain.appendChild(el("span",null,
+    "Optional. Standard Pull already completes the cycle. Turn this on for Pull + Legs together."+
+    (recentLegs && !addLegs
+      ? " You trained legs "+(recentLegs.ago===1?"yesterday":recentLegs.ago+" days ago")+"."
+      : "")));
   if(focusFirst==="legs"){
     toggleMain.appendChild(el("span","flex-focus-label",
       "Your focus: bring my legs up"));
@@ -7736,7 +7757,7 @@ function renderFlexChoice(){
   var toggle=el("button","flex-switch"); toggle.type="button";
   toggle.setAttribute("role","switch");
   toggle.setAttribute("aria-checked",addLegs?"true":"false");
-  toggle.setAttribute("aria-label","Add legs today, Pull + Legs, Pull plus Legs");
+  toggle.setAttribute("aria-label","Want a third leg day this cycle? Optional Add legs, Pull + Legs together");
   toggle.appendChild(el("span","flex-switch-knob"));
   toggle.addEventListener("click",function(){
     playSound("click");
@@ -7759,8 +7780,8 @@ function renderFlexChoice(){
   }
   if(state.session==="legs"){
     mount.appendChild(el("p","flex-note",
-      "Legs today is a switch for an extra leg day. It does not complete Step 6, "+
-      "Pull stays up next. Turn Add legs on to make Step 6 Pull + Legs together instead."));
+      "Legs today is a switch for an extra leg day. It does not complete Rung 6, "+
+      "Pull stays up next. Turn Add legs on to make Rung 6 Pull + Legs together instead."));
   }
   var label=el("label","flex-remember");
   var box=document.createElement("input");
@@ -7773,12 +7794,12 @@ function renderFlexChoice(){
   });
   label.appendChild(box);
   label.appendChild(document.createTextNode(
-    "Remember Add legs on Step 6. Off is the default each cycle."));
+    "Remember my Rung 6 choice. Pull on its own is the default."));
   var rememberState=el("span","flex-remember-state",remember?"On":"Off");
   label.appendChild(rememberState);
   mount.appendChild(label);
   mount.appendChild(el("p","flex-note",
-    "Pull stays in either way. Push starts next cycle."));
+    "Pull stays in either way. Push starts the next cycle."));
 }
 function renderToday(){
   syncPendingToday();
@@ -7799,7 +7820,7 @@ function renderToday(){
   if(coreOnlyChip) coreOnlyChip.hidden=!!state.includeCore;
   var switchNote=document.getElementById("switchNote");
   if(switchNote) switchNote.textContent=isStep6Due()
-    ? "Your choice: Pull, or Pull + Legs together"
+    ? "Pull is today. Add legs only if you want a third leg day"
     : "Switch for today only";
   if(completed && !state.editing){
     var cc=entryCounts(completed.entry);
@@ -8859,7 +8880,7 @@ function syncSessionUI(){
   var kicker=document.getElementById("sessionKicker");
   if(kicker){
     kicker.textContent=(state.session==="core"?"Core finisher"
-      :state.session==="pulllegs"?"Step 6 · Pull + Legs together"
+      :state.session==="pulllegs"?"Rung 6 · Pull + Legs together"
       :DAYS[state.session].label+" day")+" · "+
       new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
     kicker.style.color=dayColor(state.session);
@@ -9305,7 +9326,7 @@ function renderCyclePage(entry){
   var c=cyclePosition(entry); celCycleState=c;
   var dayKey=c.complete?"core":c.next;
   var color=getComputedStyle(document.documentElement).getPropertyValue("--"+dayKey).trim()||"#4e5f48";
-  document.getElementById("cycKicker").textContent=c.complete?"After rung 6":"Mid-cycle";
+  document.getElementById("cycKicker").textContent=c.complete?"After Rung 6":"Mid-cycle";
   document.getElementById("cycKicker").style.color=color;
   document.getElementById("cycTitle").textContent=c.complete?"Cycle complete":"Rung "+c.nextRung+" of 6";
   var dayEl=document.getElementById("cycDay");
@@ -10262,17 +10283,17 @@ function syncLogger(){
     flexMount.innerHTML="";
     if(showFlex){
       var flexOn=loggerState.day==="pulllegs";
-      var flexRow=el("div","flex-toggle-row logger-flex-row"+(flexOn?" is-on":""));
+      var flexRow=el("div","flex-toggle-row logger-flex-row"+(flexOn?" is-on":" is-quiet"));
       var flexMain=el("span","flex-card-main");
-      flexMain.appendChild(el("b",null,"Pull + Legs? Add legs to Pull"));
+      flexMain.appendChild(el("b",null,"Want a third leg day this cycle?"));
       flexMain.appendChild(el("span",null,flexOn
-        ? "Pull + Legs together, "+comboCounts().slots+" exercises, "+comboCounts().sets+" sets. Completes Step 6."
-        : "Step 6 is Pull. Add legs for a third leg day."));
+        ? "Pull + Legs together, "+comboCounts().slots+" exercises, "+comboCounts().sets+" sets. Completes Rung 6."
+        : "Optional. Standard Pull already completes the cycle."));
       flexRow.appendChild(flexMain);
       var flexToggle=el("button","flex-switch"); flexToggle.type="button";
       flexToggle.setAttribute("role","switch");
       flexToggle.setAttribute("aria-checked",flexOn?"true":"false");
-      flexToggle.setAttribute("aria-label","Add legs to Pull, Pull + Legs, Pull plus Legs");
+      flexToggle.setAttribute("aria-label","Want a third leg day this cycle? Optional Add legs, Pull + Legs together");
       flexToggle.appendChild(el("span","flex-switch-knob"));
       flexToggle.addEventListener("click",function(){
         playSound("click");
@@ -10736,7 +10757,7 @@ function copyText(text,msg){
 }
 document.getElementById("copyAll").addEventListener("click",function(){
   copyText(["6/SPLIT: 6-DAY SPLIT","",
-    "THE ROTATION","Push, Legs, Pull, Legs, Push, then Step 6 is Pull. Add legs for a third leg day and it is Pull + Legs together, "+comboCounts().slots+" exercises and "+comboCounts().sets+" sets at your level. Rest whenever you need it. Push starts the next cycle.",
+    "THE ROTATION","Push, Legs, Pull, Legs, Push, then Rung 6 is Pull. Standard Pull already completes the cycle. Want a third leg day this cycle? Add legs for Pull + Legs together, "+comboCounts().slots+" exercises and "+comboCounts().sets+" sets at your level. Rest whenever you need it. Push starts the next cycle.",
     "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Push, Pull and Legs each train twice per cycle, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("pulllegs"),"",dayText("core")].join("\n"),
            "Full 6-day split copied, paste it anywhere");
@@ -11486,13 +11507,13 @@ function sixDetectDate(raw,norm){
 function sixParseWorkoutText(raw){
   var norm=sixNormalize(raw);
   /* Flex Combo named outright ("flex combo", "pull plus legs",
-     "step 6 pull and legs", "pull and legs") maps to Step 6 Pull
-     with Add legs, not a generic busy-gym mix, and completes Step 6.
+     "step 6 pull and legs", "pull and legs") maps to Rung 6 Pull
+     with Add legs, not a generic busy-gym mix, and completes Rung 6.
      A stated mix ("mix of legs and pull") stays Mixed, Just bank it
      unchanged. Legs alone never maps here. */
   var comboNamed=(/\bflex combo\b/.test(norm) ||
       /\bpull plus legs?\b/.test(norm) ||
-      /\bstep 6 pull and legs?\b/.test(norm) ||
+      /\b(?:step|rung) 6 pull and legs?\b/.test(norm) ||
       /\bpull\s*(?:\+|&|and)?\s*legs?\b/.test(norm))
     && !/\b(mix|mixed|busy)\b/.test(norm);
   var matches=sixFindMatches(norm);
@@ -11590,7 +11611,7 @@ function sixParseWorkoutText(raw){
     });
     if(hasMatch) return;
     if(/^(push|pull|legs?|core)( day| workout| session)?$/.test(c)) return;
-    if(comboNamed && (/pull/.test(c) || /flex/.test(c) || /step 6/.test(c))) return;
+    if(comboNamed && (/pull/.test(c) || /flex/.test(c) || /(?:step|rung) 6/.test(c))) return;
     if(/\b(mix|mixed|combo|busy|gym was|few exercises|some exercises)\b/.test(c) &&
        sixDetectCategories(" "+c+" ",[]).length) return;
     if(/^(yesterday|today|last night|done|finished|workout|training)( (push|pull|legs?|core)( day| workout| session)?)?$/.test(c)) return;
@@ -12069,7 +12090,7 @@ function renderParseConfirm(){
     summary.appendChild(el("b",null,"Pull + Legs together"));
     summary.appendChild(document.createTextNode(
       " · "+fmtDate(parseState.date)+
-      ". Step 6 Pull with legs added, completes the cycle, Push starts the next one. "+
+      ". Rung 6 Pull with legs added, completes the cycle, Push starts the next one. "+
       "Check the list, fix sets or weights, then save."));
   } else if(parseState.heardEmpty && !parseState.rows.length){
     summary.hidden=false;
@@ -14579,7 +14600,7 @@ var OB_FOCUS={
   progress:{label:"See that I am improving",headline:"Progress first",
     hero:"See your progress: add weights when you can. Next time, 6/SPLIT shows what you used before."},
   legs:{label:"Bring my legs up",headline:"Legs first",
-    hero:"Bringing your legs up: Legs twice, Add legs at Step 6 only if recovered."}
+    hero:"Bringing your legs up: Legs twice, Add legs at Rung 6 only if recovered."}
 };
 var OB_QUESTIONS=[
   {key:"experience",title:"How much have you trained?",
@@ -14594,22 +14615,22 @@ var OB_QUESTIONS=[
     ["progress","See that I am improving","Finish your first cycle. Log weights when you can and compare next round."]]},
   {key:"start",title:"Where do you want to start?",
    sub:"Pick your first workout, or let 6/SPLIT pick the next one in order. After that, it follows the workouts you log.",options:[
-    ["push","Push","Chest, shoulders, and back of your arms. Step 1 of 6."],
-    ["legs","Legs","Front and back of your legs, butt, and calves. Step 2 of 6."],
-    ["pull","Pull","Back, back of your shoulders, and front of your arms. Step 3 of 6."],
+    ["push","Push","Chest, shoulders, and back of your arms. Rung 1 of 6."],
+    ["legs","Legs","Front and back of your legs, butt, and calves. Rung 2 of 6."],
+    ["pull","Pull","Back, back of your shoulders, and front of your arms. Rung 3 of 6."],
     ["rotation","Let the rotation decide","Tell us what you trained last."]]}
 ];
 var OB_LAST_OPTIONS=[
   ["push","Push","Chest, shoulders, and back of your arms."],
   ["legs","Legs","Front and back of your legs, butt, and calves."],
   ["pull","Pull","Back, back of your shoulders, and front of your arms."],
-  ["none","Nothing, or not sure","Start with Push, Step 1 of 6."]
+  ["none","Nothing, or not sure","Start with Push, Rung 1 of 6."]
 ];
 var OB_ROTATION_START={
   push:{startDay:"legs",startStep:2,why:"You trained Push last, so Legs is next."},
   legs:{startDay:"pull",startStep:3,why:"You trained Legs last, so Pull is next."},
   pull:{startDay:"legs",startStep:4,why:"You trained Pull last, so Legs is next."},
-  none:{startDay:"push",startStep:1,why:"No last workout, so start at Step 1."}
+  none:{startDay:"push",startStep:1,why:"No last workout, so start at Rung 1."}
 };
 function obResolveStart(sel){
   sel=sel||{};
@@ -14675,8 +14696,8 @@ function obResultCopy(sel,skipped){
     sub=paceSub+". Finish your first six workouts, add weights when you can, and compare next time.";
   }else if(sel.focus==="legs"){
     sub=sel.experience==="exp"
-      ? "The full Experienced amount of work, with both Legs workouts kept and a clear choice at workout six."
-      : paceSub+", with both Legs workouts protected and Add legs optional at Step 6.";
+      ? "The full Experienced amount of work, with both Legs workouts kept and a clear choice at Rung 6."
+      : paceSub+", with both Legs workouts protected and Add legs optional at Rung 6.";
   }else{
     sub=paceSub+", with one clear workout to do each day.";
   }
@@ -14688,14 +14709,14 @@ function obResultCopy(sel,skipped){
         ? "Finish your first six workouts."
         : "Complete both Legs workouts, then decide on Add legs.";
   var life=sel.focus==="clarity"
-    ? "Rest or doing part of a workout keeps your place. Workout six stays Pull unless you choose Add legs."
+    ? "Rest or doing part of a workout keeps your place. Rung 6 stays Pull unless you choose Add legs."
     : sel.focus==="flexibility"
       ? "Partial workouts count. Rest days do not reset you, and missed days keep your place."
       : sel.focus==="progress"
         ? "Weights are optional. Exercises using only your body and workouts without weights still count toward your first six workouts."
         : sel.experience==="new"
           ? "Only add legs if your legs feel ready after the first two Legs workouts. The normal Pull workout still counts in full."
-          : "Add legs is optional at workout six, only when your legs feel ready. The normal Pull workout still counts in full.";
+          : "Add legs is optional at Rung 6, only when your legs feel ready. The normal Pull workout still counts in full.";
   var resolved=obResolveStart(sel);
   var startDay=sel.startDay || resolved.startDay;
   var startStep=sel.startStep || resolved.startStep;
@@ -14758,7 +14779,7 @@ function obMilestoneState(raw){
     state.total=6;
     state.progress=Math.min(6,currentCounts.push+currentCounts.legs+currentCounts.pull);
     state.title=completedClarity ? "Know what to do this cycle" : "Complete each day twice";
-    state.body="Push, Pull, and Legs each appear twice in the six workouts. Workout six stays Pull unless you choose Add legs.";
+    state.body="Push, Pull, and Legs each appear twice in the six workouts. Rung 6 stays Pull unless you choose Add legs.";
     state.progressText="Push "+Math.min(2,currentCounts.push)+" of 2 \u00b7 Legs "+
       Math.min(2,currentCounts.legs)+" of 2 \u00b7 Pull "+
       Math.min(2,currentCounts.pull)+" of 2";
@@ -14794,8 +14815,8 @@ function obMilestoneState(raw){
     state.progress=legsNow;
     state.title=completedLegs ? "Complete both Legs workouts again" : "Complete both Legs workouts";
     state.body=legsNow>=2
-      ? "Both Legs workouts are complete. At workout six, decide on Add legs only if your legs feel ready. The normal Pull workout counts in full."
-      : "Legs appears twice in the six workouts. Add legs stays optional at workout six, only if your legs feel ready.";
+      ? "Both Legs workouts are complete. At Rung 6, decide on Add legs only if your legs feel ready. The normal Pull workout counts in full."
+      : "Legs appears twice in the six workouts. Add legs stays optional at Rung 6, only if your legs feel ready.";
     state.progressText=legsNow+" of 2 Legs workouts completed";
   }
   return state;
