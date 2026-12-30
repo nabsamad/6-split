@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v138";
+    p.app_version="v139";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17511,14 +17511,14 @@ function render(){
     '<button type="button" id="climbLock">Turn off preview on this device</button></p>';
   panel.innerHTML=html;
   panel.querySelectorAll("[data-climb-range]").forEach(function(b){
-    b.addEventListener("click",function(){ range=+b.dataset.climbRange; render(); });
+    b.addEventListener("click",function(){ range=+b.dataset.climbRange; if(window.sixTrack)window.sixTrack("climb_range_selected",{range:range===30?"30_days":range===90?"3_months":"all"}); render(); });
   });
   var showAllBtn=document.getElementById("climbShowAllRecords");
   if(showAllBtn) showAllBtn.addEventListener("click",function(){
     showAllRecords=!showAllRecords; render(); });
   var pick=document.getElementById("climbLiftPick");
   if(pick) pick.addEventListener("change",function(){
-    chosenLift=pick.value; render();
+    chosenLift=pick.value; if(window.sixTrack)window.sixTrack("climb_lift_selected",{selection:chosenLift==="__all"?"all_lifts":"specific_lift"}); render();
   });
   var form=document.getElementById("climbBwForm");
   if(form) form.addEventListener("submit",function(ev){
@@ -17536,6 +17536,7 @@ function render(){
   });
 }
 function showClimb(){
+  if(window.sixTrack)window.sixTrack("climb_viewed",{preview:true});
   render();
   document.querySelectorAll("[data-tab-panel]").forEach(function(p){ p.hidden=true; });
   panel.hidden=false;
@@ -17605,6 +17606,183 @@ document.addEventListener("click",function(ev){
     }
   }
 });
+})();
+</script>
+<style>
+/* Machine Capture private preview v139: built only when this device
+   is unlocked. Public devices get no button, sheet, or copy. */
+.mc-fab{position:fixed;right:16px;bottom:86px;z-index:60;border:1px solid var(--line);
+ background:var(--panel);color:var(--text);border-radius:999px;padding:11px 16px;
+ font:800 14px Archivo,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.mc-back{position:fixed;inset:0;z-index:90;background:rgba(10,14,12,.58);
+ display:flex;align-items:flex-end;justify-content:center}
+.mc-sheet{background:var(--bg);color:var(--text);width:min(560px,100%);max-height:92dvh;
+ overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px 30px;border:1px solid var(--line)}
+.mc-head{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.mc-pill{display:inline-block;background:var(--sage-btn);color:var(--on-sage-btn);
+ border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;letter-spacing:.08em}
+.mc-sheet h2{font-size:34px;line-height:1.05;margin:10px 0 6px}.mc-frame{height:280px;border-radius:22px;background:var(--panel);border:1px solid var(--line);position:relative;margin:18px 0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px}.mc-frame:before,.mc-frame:after{content:"";position:absolute;width:34px;height:34px;border-color:var(--text);border-style:solid}.mc-frame:before{left:14px;top:14px;border-width:3px 0 0 3px;border-radius:10px 0 0}.mc-frame:after{right:14px;bottom:14px;border-width:0 3px 3px 0;border-radius:0 0 10px}.mc-shutter{width:72px;height:72px;border-radius:50%;background:var(--sage-btn);border:4px solid var(--text);display:block;margin:14px auto 6px;cursor:pointer}.mc-sheet p{line-height:1.55;color:var(--muted)}
+.mc-close{border:1px solid var(--line);background:var(--panel);color:var(--text);
+ border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer;flex:0 0 auto}
+.mc-warn{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px;margin:16px 0}
+.mc-warn b{color:var(--text)}
+.mc-photo{width:100%;max-height:320px;object-fit:contain;background:var(--panel);
+ border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.mc-actions{display:grid;gap:10px;margin:16px 0}
+.mc-btn,.mc-secondary{width:100%;min-height:50px;border-radius:14px;font:850 15px Archivo,sans-serif;cursor:pointer}
+.mc-btn{border:0;background:var(--sage-btn);color:var(--on-sage-btn)}
+.mc-secondary{border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.mc-field{display:grid;gap:7px;margin:14px 0;font-weight:800}
+.mc-field input,.mc-field select{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;
+ border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 16px Archivo,sans-serif}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mc-check{display:flex;gap:10px;align-items:flex-start;line-height:1.45;margin:14px 0;color:var(--muted)}
+.mc-check input{width:22px;height:22px;flex:0 0 auto}
+.mc-result{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px;margin:16px 0}
+.mc-result h3{font-size:22px;margin:6px 0}.mc-result ul{line-height:1.6;color:var(--muted);padding-left:20px}
+.mc-conf{font-weight:900;color:var(--sage-strong)}
+@media(min-width:640px){.mc-back{align-items:center}.mc-sheet{border-radius:24px}}
+</style>
+<script>
+/* Machine Capture private preview. Same device unlock as Your Climb.
+   Photo is previewed and re-encoded on this device only. It is not
+   uploaded or saved. Accuracy is unproven, so every result is
+   uncertain and nothing logs until Nabhila confirms or edits it. */
+(function(){
+"use strict";
+var FLAG="six.v1.climbPreview",CODE="climb4821",built=false;
+function unlocked(){try{return JSON.parse(localStorage.getItem(FLAG)||"0")===1;}catch(e){return false;}}
+try{var q=new URLSearchParams(location.search);
+ if(q.get("machine")===CODE){localStorage.setItem(FLAG,"1");q.delete("machine");
+  history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function catalog(){
+ var all=(typeof ALL_EXERCISES!=="undefined"?ALL_EXERCISES:[]);
+ return all.filter(function(e){return /machine|cable/i.test(e.equip||"")||
+  /leg press|lat pulldown|seated row|reverse fly|hamstring curl|calf raise/i.test(e.name);});
+}
+var HINTS=[
+ [/lat|pulldown|pull-down/,/Lat Pulldown/i],[/seated row|row machine/,/Seated Row/i],
+ [/leg press/,/Leg Press/i],[/leg extension|quad extension/,/Leg Extension/i],
+ [/hamstring|lying curl|seated curl|leg curl/,/Hamstring Curl/i],
+ [/calf/,/Seated Calf Raise/i],[/reverse fly|rear delt|pec deck/,/Reverse Fly/i],
+ [/face pull/,/Face Pull/i],[/triceps|pushdown/,/Triceps Pushdown/i],
+ [/cable crossover|fly/,/Cable Crossover/i],[/hip abduct|outer thigh/,/Hip Abductor/i],
+ [/hip adduct|inner thigh/,/Hip Adductor/i],[/crunch/,/Cable Crunch/i]];
+function suggest(hint){
+ var cat=catalog(),text=String(hint||"").toLowerCase(),found=null;
+ HINTS.forEach(function(pair){if(!found&&pair[0].test(text))
+  found=cat.filter(function(e){return pair[1].test(e.name);})[0]||null;});
+ if(!found)found=cat.filter(function(e){return text&&e.name.toLowerCase().indexOf(text)>-1;})[0]||null;
+ var today=(typeof state!=="undefined"&&state.session)||"push";
+ var alts=cat.filter(function(e){return !found||e.id!==found.id;})
+  .sort(function(a,b){return (b.day===today)-(a.day===today);}).slice(0,3);
+ return {found:found,alts:alts,today:today};
+}
+function build(){
+ if(built||!unlocked()||!document.body)return;built=true;
+ var fab=document.createElement("button");fab.className="mc-fab";fab.type="button";
+ fab.textContent="Snap machine";fab.setAttribute("aria-haspopup","dialog");
+ document.body.appendChild(fab);
+ var back=null,photoUrl=null,current=null;
+ function close(){if(back)back.remove();back=null;
+  if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;fab.focus();}
+ function open(){
+  back=document.createElement("div");back.className="mc-back";
+  back.innerHTML='<section class="mc-sheet" role="dialog" aria-modal="true" aria-labelledby="mcTitle">'+
+   '<div class="mc-head"><div><span class="mc-pill">PREVIEW · SNAP</span><h2 id="mcTitle">Close up.<br>One machine.</h2>'+
+   '<p>Accuracy is unproven. Check every result before you log it.</p></div>'+
+   '<button class="mc-close" type="button" aria-label="Close">×</button></div>'+
+   '<div class="mc-warn"><b>One empty machine, close up.</b><br>No people, faces, mirrors, or wide gym shots. '+
+   'Fill the frame with the label, pad, pulley, handle, or seat. Your photo stays on this phone. It is not uploaded or saved.</div>'+
+   '<div class="mc-frame">Fill the frame with a label, pad, pulley, or handle.</div><label><span class="mc-shutter" aria-hidden="true"></span><span style="display:block;text-align:center;font-weight:800">Tap to snap</span>'+
+   '<input id="mcCamera" type="file" accept="image/*" capture="environment" hidden></label><div class="mc-actions"><label class="mc-btn" style="display:grid;place-items:center">Take photo'+
+   '<input id="mcCamera" type="file" accept="image/*" capture="environment" hidden></label>'+
+   '<label class="mc-secondary" style="display:grid;place-items:center">Choose photo'+
+   '<input id="mcUpload" type="file" accept="image/*" hidden></label></div>'+
+   '<div id="mcStage"></div></section>';
+  document.body.appendChild(back);
+  back.querySelector(".mc-close").addEventListener("click",close);
+  back.addEventListener("click",function(e){if(e.target===back)close();});
+  back.querySelector("#mcCamera").addEventListener("change",pick);
+  back.querySelector("#mcUpload").addEventListener("change",pick);
+  back.querySelector(".mc-close").focus();
+ }
+ function pick(ev){
+  var file=ev.target.files&&ev.target.files[0];if(!file)return;
+  if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
+  var stage=back.querySelector("#mcStage");
+  stage.innerHTML='<img class="mc-photo" alt="Your empty machine close up">'+
+   '<label class="mc-check"><input id="mcNoPeople" type="checkbox"><span>I checked this photo. '+
+   'It shows one empty machine and no people.</span></label>'+
+   '<label class="mc-field">What does the label say? Optional'+
+   '<input id="mcHint" type="text" autocomplete="off" placeholder="Example: lat pulldown"></label>'+
+   '<button class="mc-btn" id="mcIdentify" type="button">Check this machine</button>'+
+   '<p>Preview only. The suggestion can be wrong, especially with cable stations and look-alike pads.</p>';
+  stage.querySelector("img").src=photoUrl;
+  stage.querySelector("#mcIdentify").addEventListener("click",function(){
+   if(!stage.querySelector("#mcNoPeople").checked){
+    alert("Check the photo first. One empty machine and no people.");return;}
+   var hint=(stage.querySelector("#mcHint").value||"")+" "+file.name.replace(/[-_]/g," ");
+   showResult(suggest(hint));
+  });
+ }
+ function options(selected){
+  return catalog().map(function(e){return '<option value="'+e.id+'"'+
+   (selected&&e.id===selected.id?" selected":"")+'>'+esc(e.name)+'</option>';}).join("");
+ }
+ function showResult(s){if(window.sixTrack)window.sixTrack("machine_capture_result",{preview:true,confidence:s.found?"check_this":"not_sure",fits_today:!!(s.found&&s.found.day===s.today)});
+  current=s.found||s.alts[0];if(!current)return;
+  var stage=back.querySelector("#mcStage"),fits=current.day===s.today;
+  var conf=s.found?"Check this. Low confidence.":"Not sure. Pick the right machine.";
+  stage.innerHTML='<img class="mc-photo" alt="Your empty machine close up">'+
+   '<div class="mc-result"><span class="mc-pill">'+esc((current.day||"").toUpperCase())+'</span> <span class="mc-conf">'+conf+'</span><h3 id="mcName">'+esc(current.name)+'</h3>'+
+   '<p>Trains: '+esc(current.muscle||"Check the machine label")+'</p>'+
+   '<p>'+(fits?"This fits today.":"This does not match today. You can add it as an extra. Your place stays.")+'</p>'+
+   '<p><b>SETUP IN 5 SECONDS</b></p><ul><li>Adjust the seat or pad so the joint lines up with the machine pivot.</li>'+
+   '<li>Start light and check the full path feels smooth.</li>'+
+   '<li>Stop if you feel sharp pain. Ask gym staff if unsure.</li></ul>'+
+   '<p>Other possibilities: '+s.alts.map(function(e){return esc(e.name);}).join(", ")+'.</p></div>'+
+   '<label class="mc-field">Confirm or change exercise<select id="mcExercise">'+options(current)+'</select></label>'+
+   '<div class="mc-grid"><label class="mc-field">Sets<input id="mcSets" type="number" min="1" max="10" value="3"></label>'+
+   '<label class="mc-field">Reps<input id="mcReps" type="number" min="1" max="100" value="10"></label>'+
+   '<label class="mc-field">Weight lb<input id="mcWeight" type="number" min="0" step="any" placeholder="Optional"></label></div>'+
+   '<div class="mc-actions"><button class="mc-btn" id="mcConfirm" type="button">Confirm and add today</button>'+
+   '<button class="mc-secondary" id="mcRetake" type="button">Retake or choose another photo</button></div>'+
+   '<p>Nothing is logged until you tap Confirm. The photo is cleared when this closes.</p>';
+  stage.querySelector("img").src=photoUrl;
+  stage.querySelector("#mcExercise").addEventListener("change",function(e){
+   current=catalog().filter(function(x){return String(x.id)===e.target.value;})[0]||current;if(window.sixTrack)window.sixTrack("machine_capture_corrected",{preview:true});
+   stage.querySelector("#mcName").textContent=current.name;});
+  stage.querySelector("#mcRetake").addEventListener("click",function(){close();open();});
+  stage.querySelector("#mcConfirm").addEventListener("click",confirmLog);
+ }
+ function confirmLog(){
+  var stage=back.querySelector("#mcStage");
+  var sets=Math.max(1,Math.min(10,parseInt(stage.querySelector("#mcSets").value,10)||3));
+  var reps=Math.max(1,Math.min(100,parseInt(stage.querySelector("#mcReps").value,10)||10));
+  var weight=parseFloat(stage.querySelector("#mcWeight").value);
+  var rows=[];for(var i=0;i<sets;i++)rows.push({weight:isFinite(weight)?weight:null,
+   weightUnit:"lb",weightBasis:"total",reps:reps,done:true});
+  try{
+   state.setLogs[current.id]=rows;
+   if(current.day===state.session&&current.day!=="extras")state.done.add(current.id);
+   else state.extrasDone.add(current.id);
+   if(typeof saveSession==="function")saveSession();
+   var learned=[];try{learned=JSON.parse(localStorage.getItem("six.v1.machineLearned")||"[]");}catch(e){}
+   if(learned.indexOf(current.name)<0)learned.push(current.name);
+   localStorage.setItem("six.v1.machineLearned",JSON.stringify(learned));
+   if(typeof renderToday==="function")renderToday();
+   if(typeof renderSessionList==="function")renderSessionList();
+   if(window.sixTrack)window.sixTrack("machine_capture_confirmed",{preview:true,added_as:current.day===state.session?"today":"extra"});if(typeof toast==="function")toast(current.name+" added today.");
+  }catch(e){alert("Could not add it. Your workout was not changed.");return;}
+  close();
+ }
+ fab.addEventListener("click",function(){if(window.sixTrack)window.sixTrack("machine_capture_started",{preview:true});open();});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+setInterval(build,2000);
 })();
 </script>
 </body>
