@@ -8459,11 +8459,49 @@ function customEditButton(ex,context){
   });
   return btn;
 }
+/* v117: expand/collapse is the user's explicit choice and it
+   persists. Keys are scoped to one workout (date + day + exercise),
+   saved on this device, so collapsing an exercise survives
+   rerenders, checking sets, the calculator, navigation, and
+   closing/reopening the app mid-workout. A new workout date starts
+   fresh. Auto-open (done sets) never overrides a saved collapse. */
+var EX_MENU_KEY="six.v1.exMenus.v1";
 var collapsedExMenus={}, expandedExMenus={};
+(function(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(EX_MENU_KEY)||"null");
+    if(raw && typeof raw==="object"){
+      ["collapsed","expanded"].forEach(function(kind){
+        var src=raw[kind];
+        if(!src || typeof src!=="object" || Array.isArray(src)) return;
+        Object.keys(src).slice(0,600).forEach(function(k){
+          if(typeof k==="string" && k.length<120)
+            (kind==="collapsed"?collapsedExMenus:expandedExMenus)[k]=1;
+        });
+      });
+    }
+  }catch(e){}
+})();
+function saveExMenus(){
+  try{
+    /* prune scopes older than 21 days so this never grows forever */
+    var cutoff=new Date(); cutoff.setDate(cutoff.getDate()-21);
+    var cut=cutoff.toISOString().slice(0,10);
+    [collapsedExMenus,expandedExMenus].forEach(function(map){
+      Object.keys(map).forEach(function(k){
+        var m=k.match(/:(\d{4}-\d{2}-\d{2}):/);
+        if(m && m[1]<cut) delete map[k];
+      });
+    });
+    localStorage.setItem(EX_MENU_KEY,JSON.stringify(
+      {collapsed:collapsedExMenus,expanded:expandedExMenus}));
+  }catch(e){}
+}
 function exMenuCollapsed(key){ return !!collapsedExMenus[key]; }
 function setExMenuCollapsed(key,on){
   if(on){ collapsedExMenus[key]=1; delete expandedExMenus[key]; }
   else { delete collapsedExMenus[key]; expandedExMenus[key]=1; }
+  saveExMenus();
 }
 /* v110: expansion is disclosure only. Default open when sets are
    done, closed when none are; the name tap overrides either way
@@ -8541,7 +8579,7 @@ function sessionExerciseRow(ex,reorder,altItems){
   });
   toggle.setAttribute("aria-label",
     masterAriaLabel(swapLabel||displayEx.name,derived));
-  var menuKey="session:"+ex.id;
+  var menuKey="session:"+((state.sessionDate||todayKey()))+":"+state.session+":"+ex.id;
   if(!exMenuExpanded(menuKey,derived)) wrap.classList.add("is-collapsed");
   function syncHeader(){
     var collapsed=wrap.classList.contains("is-collapsed");
@@ -9821,7 +9859,7 @@ function loggerExerciseRow(ex,reorder,altItems){
       if(card) card.scrollTop=st;
     });
   });
-  var menuKey="logger:"+ex.id;
+  var menuKey="logger:"+((loggerState.date||todayKey()))+":"+loggerState.day+":"+ex.id;
   if(!exMenuExpanded(menuKey,derived)) wrap.classList.add("is-collapsed");
   function syncHeader(){
     var collapsed=wrap.classList.contains("is-collapsed");
