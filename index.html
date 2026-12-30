@@ -15438,132 +15438,181 @@ function latestEntry(){
     return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0);
   }).pop();
 }
-function fitText(ctx,text,maxW){
-  if(ctx.measureText(text).width<=maxW) return text;
-  var t=text;
-  while(t.length>4 && ctx.measureText(t+"…").width>maxW) t=t.slice(0,-1);
-  return t+"…";
+function shareItemGroup(entry,item){
+  if(item.day==="core") return "core";
+  if(item.day==="extras") return "extras";
+  if(entry.day==="mixed"){
+    var cats=entry.mixedCategories||["push","pull","legs"];
+    return cats.indexOf(item.day)>-1?"main":"extras";
+  }
+  if(entry.day==="pulllegs") return (item.day==="pull"||item.day==="legs")?"main":"extras";
+  if(entry.day==="core") return "core";
+  return item.day===entry.day?"main":"extras";
+}
+function shareBasisNote(basis){
+  if(basis==="each") return "each hand";
+  if(basis==="pair") return "pair total";
+  if(basis==="added") return "added to bodyweight";
+  if(basis==="assisted") return "assistance";
+  return "";
 }
 function shareSetLine(item){
   var rows=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
   if(rows.length){
-    return rows.map(function(r){
+    var bases=[];
+    rows.forEach(function(r){ if(r.weight!=null && bases.indexOf(r.weightBasis||"total")<0) bases.push(r.weightBasis||"total"); });
+    var oneBasis=bases.length===1?bases[0]:null;
+    var line=rows.map(function(r){
       var reps=r.reps>0?r.reps:"";
       if(r.mode==="bodyweight" && r.weight==null) return "Bodyweight"+(reps?" × "+reps:"");
-      if(r.weight!=null) return weightBasisLabel(r.weight,r.weightUnit,r.weightBasis)+(reps?" × "+reps:"");
+      if(r.weight!=null){
+        var note=oneBasis?"":shareBasisNote(r.weightBasis);
+        return r.weight+(note?" ("+note+")":"")+(reps?" × "+reps:"");
+      }
       return reps?reps+" reps":"Done";
     }).join("  ·  ");
+    var endNote=oneBasis?shareBasisNote(oneBasis):"";
+    return line+(endNote?"  ("+endNote+")":"");
   }
   if(item.actualSets!=null){
     var base=item.actualSets+" × "+item.actualReps;
-    return item.weight!=null?weightBasisLabel(item.weight,item.weightUnit,item.weightBasis)+" · "+base:base;
+    if(item.weight==null) return base;
+    var n=shareBasisNote(item.weightBasis);
+    return item.weight+" · "+base+(n?"  ("+n+")":"");
   }
   return item.sets||"";
+}
+function shareWrap(ctx,text,maxW){
+  var words=String(text||"").split(/\s+/).filter(Boolean), lines=[], line="";
+  words.forEach(function(w){
+    var t=line?line+" "+w:w;
+    if(line && ctx.measureText(t).width>maxW){ lines.push(line); line=w; }
+    else line=t;
+  });
+  if(line) lines.push(line);
+  return lines.length?lines:[""];
+}
+function shareGroups(entry,list){
+  var groups={main:[],core:[],extras:[]};
+  list.forEach(function(item){ groups[shareItemGroup(entry,item)].push(item); });
+  return groups;
+}
+function shareSubtotals(entry,list){
+  var groups=shareGroups(entry,list), planned=plannedExercises(entry.day,entry.core,entry.mixedCategories);
+  var mainPlanned=entry.day==="core"?0:slotTotal(planned.filter(function(e){return shareItemGroup(entry,e)==="main";}));
+  var corePlanned=(entry.core||entry.day==="core")?corePickTotal():0;
+  function doneCount(items){
+    return slotDone(items.map(function(i){return exerciseById(i.id===39?3:i.id)||i;}),function(){return true;});
+  }
+  return {groups:groups,mainDone:doneCount(groups.main),mainTotal:Math.max(mainPlanned,doneCount(groups.main)),
+    coreDone:Math.min(corePlanned||doneCount(groups.core),doneCount(groups.core)),coreTotal:corePlanned,
+    extras:groups.extras.length};
 }
 function drawShareCard(canvas,entry,includeWeights,opts){
   opts=opts||{};
   var listAll=entryExerciseList(entry)||[];
-  var tall=opts.tall===true || (opts.tall!=="standard" && includeWeights && listAll.length>9);
   var dark=opts.theme==="dark";
-  var ctx=canvas.getContext("2d"), W=1080, H=tall?1920:1350;
-  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d"), W=1080;
   var ink=dark?"#f0ede4":"#1c2420", muted=dark?"#aeb8aa":"#6f7a6e",
       hair=dark?"#334139":"#d9d6ca", sage=dark?"#aec7a2":"#7d8c74";
   var light={push:"#a34a36",pull:"#2f6b62",legs:"#8f5f14",core:"#4e5f48",extras:"#8a6d3b",mixed:"#7d8c74",pulllegs:"#2f6b62",rest:"#7d8c74"};
   var darkAcc={push:"#e59a7e",pull:"#74bca9",legs:"#e0b15c",core:"#aec7a2",extras:"#e0b15c",mixed:"#aec7a2",pulllegs:"#74bca9",rest:"#aec7a2"};
   var accent=(dark?darkAcc:light)[entry.day]||sage;
-  var M=84, R=W-M;
+  var M=84, R=W-M, sub=shareSubtotals(entry,listAll), c=entryCounts(entry);
+  var heroTop=includeWeights?252:300, heroSize=includeWeights?128:168;
+  var label=(entry.day==="core"?"Core":DAYS[entry.day].label).toUpperCase();
+  ctx.font="900 "+heroSize+"px Archivo, sans-serif";
+  while(ctx.measureText(label).width>R-M-150 && heroSize>64){ heroSize-=8; ctx.font="900 "+heroSize+"px Archivo, sans-serif"; }
+  var heroBase=heroTop+heroSize*0.92;
+  var summary=entry.day==="rest"?"Intentional rest · rotation waits":
+    "Main "+sub.mainDone+" of "+sub.mainTotal+
+    (sub.coreTotal?"  ·  Core "+sub.coreDone+" of "+sub.coreTotal:"")+
+    (sub.extras?"  ·  Extra "+sub.extras:"")+
+    "  ·  "+entryTotalSets(entry)+" sets";
+  var week=workoutHistory.filter(function(h){var gap=dayDiff(h.date,entry.date);return gap>=0&&gap<7;}).length;
+  var streak=awardState(workoutHistory).stats.current, stats=[];
+  if(entry.day==="pulllegs") stats.push("Pull + Legs");
+  if(entry.day==="mixed"&&mixedCatsLabel(entry.mixedCategories)) stats.push(mixedCatsLabel(entry.mixedCategories));
+  if(latestEntry()===entry&&streak) stats.push(streak+"-workout streak");
+  stats.push(week+" workout"+(week===1?"":"s")+" this week");
+  ctx.font="500 35px Archivo, sans-serif";
+  var summaryLines=shareWrap(ctx,summary,R-M);
+  ctx.font="500 29px Archivo, sans-serif";
+  var statsLines=shareWrap(ctx,stats.join("   ·   "),R-M);
+  var y=heroBase+58+(summaryLines.length-1)*42+(statsLines.length-1)*36+100;
+  var blocks=[];
+  if(includeWeights && listAll.length){
+    var unit=(listAll.some(function(i){return (validSetLog(i.setLog)||[]).some(function(r){return r.weightUnit==="kg"&&r.weight!=null;})||i.weightUnit==="kg";}))?"KG":"LB";
+    blocks.push({kind:"heading",text:"WEIGHT ("+unit+", TOTAL UNLESS NOTED) × REPS, EVERY SET",h:42});
+  }
+  if(!listAll.length){
+    blocks.push({kind:"note",text:entry.day==="rest"?((entry.restTags||[]).join(" · ")||"Rest is part of the climb."):"Full workout done.",h:52});
+  } else {
+    [["main","MAIN WORKOUT"],["core","CORE FINISHER"],["extras","EXTRA"]].forEach(function(g){
+      var items=sub.groups[g[0]]; if(!items.length) return;
+      if(g[0]!=="main" || sub.groups.core.length || sub.groups.extras.length)
+        blocks.push({kind:"group",text:g[1],h:60});
+      items.forEach(function(item){
+        ctx.font="700 31px Archivo, sans-serif";
+        var nameLines=shareWrap(ctx,item.name,R-M);
+        var detail=includeWeights?shareSetLine(item):
+          (item.actualSets!=null?item.actualSets+" × "+item.actualReps:(item.sets||""));
+        ctx.font="500 28px Archivo, sans-serif";
+        var detailLines=shareWrap(ctx,detail,R-M);
+        blocks.push({kind:"item",nameLines:nameLines,detailLines:detailLines,
+          h:nameLines.length*38+detailLines.length*36+24});
+      });
+    });
+  }
+  var contentH=blocks.reduce(function(a,b){return a+b.h;},0);
+  var minH=opts.tall===true?1920:1350;
+  var H=Math.max(minH,Math.ceil(y+contentH+190));
+  canvas.width=W; canvas.height=H;
+  ctx=canvas.getContext("2d");
   ctx.fillStyle=dark?"#14201a":"#f0ede4"; ctx.fillRect(0,0,W,H);
   ctx.textBaseline="alphabetic"; ctx.textAlign="left";
-  ctx.fillStyle=ink; ctx.font="800 42px Archivo, sans-serif";
-  ctx.fillText("6",M,132);
-  var sixW=ctx.measureText("6").width;
-  ctx.fillStyle=sage;
+  ctx.fillStyle=ink; ctx.font="800 42px Archivo, sans-serif"; ctx.fillText("6",M,132);
+  var sixW=ctx.measureText("6").width; ctx.fillStyle=sage;
   [[0,0],[-7,17],[-14,34]].forEach(function(o){
-    ctx.beginPath(); var x=M+sixW+10+o[0], y=94+o[1];
-    ctx.moveTo(x+12,y); ctx.lineTo(x+26,y); ctx.lineTo(x+19,y+15); ctx.lineTo(x+5,y+15);
+    ctx.beginPath(); var x=M+sixW+10+o[0], yy=94+o[1];
+    ctx.moveTo(x+12,yy); ctx.lineTo(x+26,yy); ctx.lineTo(x+19,yy+15); ctx.lineTo(x+5,yy+15);
     ctx.closePath(); ctx.fill();
   });
   ctx.fillStyle=ink; ctx.fillText("SPLIT",M+sixW+42,132);
   ctx.font="600 25px Archivo, sans-serif"; ctx.fillStyle=muted; ctx.textAlign="right";
   ctx.fillText(fmtDate(entry.date).toUpperCase(),R,130); ctx.textAlign="left";
-  ctx.strokeStyle=hair; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(M,178); ctx.lineTo(R,178); ctx.stroke();
-  var c=entryCounts(entry);
-  var heroTop=includeWeights?252:300;
+  ctx.strokeStyle=hair; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(M,178); ctx.lineTo(R,178); ctx.stroke();
   ctx.font="800 26px Archivo, sans-serif"; ctx.fillStyle=muted;
   ctx.fillText("R U N G   B A N K E D",M,heroTop);
-  var label=(entry.day==="core"?"Core":DAYS[entry.day].label).toUpperCase();
-  var heroSize=includeWeights?128:168;
-  ctx.font="900 "+heroSize+"px Archivo, sans-serif";
-  while(ctx.measureText(label).width>R-M-150 && heroSize>64){
-    heroSize-=8; ctx.font="900 "+heroSize+"px Archivo, sans-serif";
-  }
-  ctx.fillStyle=ink; ctx.fillText(label,M,heroTop+heroSize*0.92);
-  var heroBase=heroTop+heroSize*0.92;
+  ctx.font="900 "+heroSize+"px Archivo, sans-serif"; ctx.fillStyle=ink;
+  ctx.fillText(label,M,heroBase);
   [[0,0],[-16,44],[-32,88]].forEach(function(o,i){
     ctx.fillStyle=entry.day==="pulllegs"?(i===1?(dark?"#e0b15c":"#8f5f14"):(dark?"#74bca9":"#2f6b62")):accent;
-    ctx.beginPath(); var x=R-64+o[0], y=heroBase-128+o[1];
-    ctx.moveTo(x+30,y); ctx.lineTo(x+64,y); ctx.lineTo(x+48,y+38); ctx.lineTo(x+14,y+38);
+    ctx.beginPath(); var x=R-64+o[0], yy=heroBase-128+o[1];
+    ctx.moveTo(x+30,yy); ctx.lineTo(x+64,yy); ctx.lineTo(x+48,yy+38); ctx.lineTo(x+14,yy+38);
     ctx.closePath(); ctx.fill();
   });
-  ctx.font="500 35px Archivo, sans-serif"; ctx.fillStyle=muted;
-  ctx.fillText(entry.day==="rest"?"Intentional rest · rotation waits":
-    c.done+" of "+c.total+" exercises"+(c.extras?"  ·  +"+c.extras+" extra":"")+
-    "  ·  "+entryTotalSets(entry)+" sets",M,heroBase+58);
-  var week=workoutHistory.filter(function(h){var gap=dayDiff(h.date,entry.date);return gap>=0&&gap<7;}).length;
-  var streak=awardState(workoutHistory).stats.current;
-  var stats=[];
-  if(entry.day==="pulllegs") stats.push("Pull + Legs");
-  if(entry.day==="mixed"&&mixedCatsLabel(entry.mixedCategories)) stats.push(mixedCatsLabel(entry.mixedCategories));
-  if(latestEntry()===entry&&streak) stats.push(streak+"-workout streak");
-  stats.push(week+" workout"+(week===1?"":"s")+" this week");
+  var sy=heroBase+58; ctx.font="500 35px Archivo, sans-serif"; ctx.fillStyle=muted;
+  summaryLines.forEach(function(line){ ctx.fillText(line,M,sy); sy+=42; });
   ctx.font="500 29px Archivo, sans-serif";
-  ctx.fillText(fitText(ctx,stats.join("   ·   "),R-M),M,heroBase+106);
-  var footerY=H-144;
-  var y=heroBase+158;
+  statsLines.forEach(function(line){ ctx.fillText(line,M,sy+6); sy+=36; });
   ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,y-38); ctx.lineTo(R,y-38); ctx.stroke();
-  if(includeWeights && listAll.length){
-    var unit=(listAll.some(function(i){return (validSetLog(i.setLog)||[]).some(function(r){return r.weightUnit==="kg"&&r.weight!=null;})||i.weightUnit==="kg";}))?"KG":"LB";
-    ctx.font="800 24px Archivo, sans-serif"; ctx.fillStyle=accent;
-    ctx.fillText("WEIGHT ("+unit+") × REPS, EVERY SET",M,y); y+=18;
-  }
-  if(!listAll.length){
-    ctx.font="500 34px Archivo, sans-serif"; ctx.fillStyle=muted;
-    ctx.fillText(entry.day==="rest"?((entry.restTags||[]).join(" · ")||"Rest is part of the climb."):"Full workout done.",M,y+34);
-  } else if(includeWeights){
-    var avail=footerY-y-24, rowH=Math.min(82,avail/listAll.length);
-    var nameSize=rowH<62?27:31, setSize=rowH<62?24:28;
-    listAll.forEach(function(item){
-      y+=nameSize+6;
-      ctx.font="700 "+nameSize+"px Archivo, sans-serif"; ctx.fillStyle=ink;
-      ctx.fillText(fitText(ctx,item.name,R-M),M,y);
-      y+=setSize+8;
-      ctx.font="500 "+setSize+"px Archivo, sans-serif"; ctx.fillStyle=muted;
-      ctx.fillText(fitText(ctx,shareSetLine(item),R-M),M,y);
-      y+=Math.max(8,rowH-nameSize-setSize-14);
-      ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,y); ctx.lineTo(R,y); ctx.stroke();
-    });
-  } else {
-    var list=listAll.slice(0,9);
-    var rowH2=Math.min(74,(footerY-y-30)/Math.max(1,list.length+(listAll.length>9?1:0)));
-    list.forEach(function(item){
-      y+=34;
-      var sets=item.actualSets!=null?item.actualSets+" × "+item.actualReps:(item.sets||"");
-      ctx.font="500 29px Archivo, sans-serif";
-      var rightW=ctx.measureText(sets).width;
-      ctx.font="600 33px Archivo, sans-serif"; ctx.fillStyle=ink;
-      ctx.fillText(fitText(ctx,item.name,R-M-rightW-36),M,y);
-      ctx.font="500 29px Archivo, sans-serif"; ctx.fillStyle=muted; ctx.textAlign="right";
-      ctx.fillText(sets,R,y); ctx.textAlign="left";
-      y+=Math.max(16,rowH2-34);
-      ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,y); ctx.lineTo(R,y); ctx.stroke();
-    });
-    if(listAll.length>9){
+  blocks.forEach(function(b){
+    if(b.kind==="heading"||b.kind==="group"){
+      ctx.font="800 24px Archivo, sans-serif"; ctx.fillStyle=b.kind==="heading"?accent:sage;
+      ctx.fillText(b.text,M,y+(b.kind==="group"?28:8)); y+=b.h;
+    } else if(b.kind==="note"){
+      ctx.font="500 34px Archivo, sans-serif"; ctx.fillStyle=muted;
+      ctx.fillText(b.text,M,y+34); y+=b.h;
+    } else {
+      ctx.font="700 31px Archivo, sans-serif"; ctx.fillStyle=ink;
+      b.nameLines.forEach(function(line){ y+=38; ctx.fillText(line,M,y); });
       ctx.font="500 28px Archivo, sans-serif"; ctx.fillStyle=muted;
-      ctx.fillText("+ "+(listAll.length-9)+" more",M,y+38);
+      b.detailLines.forEach(function(line){ y+=36; ctx.fillText(line,M,y); });
+      y+=24; ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,y-10); ctx.lineTo(R,y-10); ctx.stroke();
     }
-  }
+  });
+  var footerY=H-144;
   ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,footerY); ctx.lineTo(R,footerY); ctx.stroke();
   ctx.font="800 44px Archivo, sans-serif"; ctx.fillStyle=ink;
   ctx.fillText("Climb at your pace.",M,footerY+66);
