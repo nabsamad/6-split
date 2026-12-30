@@ -1737,12 +1737,12 @@
   .bar-total{ font-size:17px; font-weight:900; }
   .inline-calc{ border:1.5px solid var(--dayc,var(--push)); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--panel); }
   .inline-calc .ic-boxes{ display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
-  .inline-calc .ic-sides{ display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:start; }
-  .inline-calc .ic-side{ display:flex; flex-direction:column; gap:8px; min-width:0; }
-  .inline-calc .ic-side-head{ font-size:13px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); text-align:center; }
-  .inline-calc .ic-side .ic-field{ max-width:none; }
-  .inline-calc .ic-plus{ font-size:22px; font-weight:900; padding-top:44px; }
-  .inline-calc .ic-mirror-note{ font-size:12.5px; color:var(--muted); text-align:center; }
+  .inline-calc .ic-sides{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto; gap:8px; align-items:end; width:100%; }
+  .inline-calc .ic-sides .ic-field{ max-width:none; min-width:0; }
+  .inline-calc .ic-plus{ font-size:22px; font-weight:900; padding-bottom:12px; }
+  .inline-calc .ic-base-field{ flex:0 1 104px; max-width:104px; }
+  .inline-calc .ic-base-field input{ min-height:44px; font-size:16px; }
+  .inline-calc .ic-acts .sl-btn{ min-height:44px; }
   .inline-calc .ic-field{ display:flex; flex-direction:column; gap:4px; flex:1 1 76px; max-width:120px; }
   .inline-calc .ic-field label{ font-size:12px; font-weight:800; color:var(--muted); }
   .inline-calc input{ width:100%; min-height:52px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--text); font:inherit; font-size:17px; font-weight:800; text-align:center; box-sizing:border-box; }
@@ -2006,9 +2006,6 @@
   .inline-calc h4{ margin:0; font-size:15px; font-weight:900; }
   .ic-kind{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; }
   .ic-kind .sl-btn{ min-height:38px; }
-  .ic-note{ color:var(--muted); font-size:13px; line-height:1.4; margin:4px 0 8px; }
-  .ic-note.ic-one-side{ color:var(--text); font-size:14px; font-weight:800; border:1px solid var(--dayc,var(--push)); border-radius:12px; padding:9px 10px; background:var(--panel2); }
-  .ic-breakdown{ font-size:13px; line-height:1.45; font-weight:800; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 10px; }
   .session-progress .progress-track{ height:8px; }
   .logger-ex-list{ gap:0; }
   .session-row-wrap{ border:0; border-bottom:1px solid var(--line);
@@ -3425,7 +3422,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v115";
+    p.app_version="v116";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -8945,14 +8942,25 @@ document.getElementById("sessionMinimize").addEventListener("click",minimizeWork
   var body=view?view.querySelector(".session-body"):null;
   function clearFocused(){
     var t=document.activeElement;
-    if(!body||!t||!t.matches||!t.matches(".set-row input,.inline-calc input")) return;
+    if(!t||!t.matches||!t.matches(".set-row input,.inline-calc input")) return;
     var panel=t.closest(".inline-calc");
-    var target=panel||t.closest(".set-row")||t;
+    var target=(panel&&panel.querySelector(".ic-use"))||panel||t.closest(".set-row")||t;
+    var scroller=t.closest(".session-body,.sheet-body")||body;
     var vv=window.visualViewport;
-    var visibleBottom=(vv?vv.offsetTop+vv.height:window.innerHeight)-64;
+    /* visualViewport bottom is above the keyboard; subtract the iOS
+       accessory bar and a margin so Use is fully tappable. */
+    var visibleBottom=(vv?vv.offsetTop+vv.height:window.innerHeight)-76;
     var rect=target.getBoundingClientRect();
-    if(rect.bottom>visibleBottom) body.scrollTop+=rect.bottom-visibleBottom;
-    else if(rect.top<0) body.scrollTop+=rect.top-12;
+    var delta=rect.bottom-visibleBottom;
+    if(delta>0){
+      if(scroller) scroller.scrollTop+=delta;
+      else window.scrollBy(0,delta);
+    } else if(panel){
+      var pr=panel.getBoundingClientRect();
+      var head=view?view.querySelector(".session-head"):null;
+      var topLimit=head?head.getBoundingClientRect().bottom+8:8;
+      if(pr.top<topLimit && scroller) scroller.scrollTop+=pr.top-topLimit;
+    }
   }
   function kbCheck(){
     var vv=window.visualViewport;
@@ -8983,6 +8991,7 @@ document.getElementById("sessionMinimize").addEventListener("click",minimizeWork
       }
       setTimeout(clearFocused,80);
       setTimeout(clearFocused,360);
+      setTimeout(clearFocused,700);
     }
   });
 })();
@@ -13868,7 +13877,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcVals=[""], calcRightVals=[""], calcMirror=true, calcBarOn=false, calcBarVal="", calcKind="total";
+  var calcOpen=false, calcSet=0, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total";
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
   function derivedSig(){
@@ -13953,7 +13962,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   function calcNums(){
     function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
     var vals=calcVals.map(n), base=(calcBarOn&&calcBaseLabel())?n(calcBarVal):0;
-    var right=(calcKind==="side"?(calcMirror?calcVals:calcRightVals):[]).map(n);
+    var right=(calcKind==="side"?calcRightVals.slice(0,1):[]).map(n);
     if(vals.indexOf(null)>-1||right.indexOf(null)>-1||base===null) return null;
     var sum=vals.reduce(function(a,b){return a+b;},0);
     var rightSum=right.reduce(function(a,b){return a+b;},0);
@@ -13963,43 +13972,49 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   function openCalc(idx){
     calcSet=idx; calcOpen=true; calcBarOn=false;
-    calcKind=rows[idx].weightBasis||calcDefaultKind();
+    calcKind=calcDefaultKind()==="side"?"side":(rows[idx].weightBasis||calcDefaultKind());
     calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):"";
     var r=rows[idx], f=(r.weightFormula||"").trim();
     var m, baseOk=function(lbl){ return !lbl || lbl===calcBaseLabel(); };
-    calcMirror=true; calcRightVals=[""];
+    calcRightVals=[""];
+    var sideTotal=function(txt){
+      var sum=String(txt).split("+").reduce(function(a,x){return a+(+x.trim()||0);},0);
+      return String(Math.round(sum*100)/100);
+    };
     if((m=/^(?:\(([^)]*)\)|([0-9.]+)) left \+ (?:\(([^)]*)\)|([0-9.]+)) right(?: \+ (sled|bar) ([0-9.]+))?$/.exec(f)) && mode!=="dumbbell" && baseOk(m[5])){
+      /* old plate lists become the total on each side */
       calcKind="side";
-      calcVals=(m[1]||m[2]).split("+").map(function(x){return x.trim();});
-      calcRightVals=(m[3]||m[4]).split("+").map(function(x){return x.trim();});
-      calcMirror=calcVals.join("+")===calcRightVals.join("+");
+      calcVals=[sideTotal(m[1]||m[2])];
+      calcRightVals=[sideTotal(m[3]||m[4])];
       if(m[6]){ calcBarOn=true; calcBarVal=m[6]; }
     } else if((m=/^2×\(([^)]*)\)(?: \+ (sled|bar) ([0-9.]+))?$/.exec(f)) && mode!=="dumbbell" && baseOk(m[2])){
-      /* old one-side formula converts to the same plates left and right */
       calcKind="side";
-      calcVals=m[1].split("+").map(function(x){return x.trim();});
-      calcRightVals=calcVals.slice(); calcMirror=true;
+      calcVals=[sideTotal(m[1])];
+      calcRightVals=calcVals.slice();
       if(m[3]){ calcBarOn=true; calcBarVal=m[3]; }
     } else if((m=/^2×([0-9.]+)( pair)?$/.exec(f)) && (mode==="dumbbell" ? !!m[2] : !m[2])){
       calcKind=mode==="dumbbell"?"pair":"side"; calcVals=[m[1]];
-      calcRightVals=[m[1]]; calcMirror=true;
+      calcRightVals=[m[1]];
     } else if((m=/^\(([^)]*)\) each$/.exec(f)) && mode==="dumbbell"){
       calcKind="each"; calcVals=m[1].split("+").map(function(x){return x.trim();});
     } else if((m=/^([0-9.]+) each$/.exec(f)) && mode==="dumbbell"){
       calcKind="each"; calcVals=[m[1]];
     } else if((m=/^([0-9.+ ]+?)(?: \+ (sled|bar) ([0-9.]+))?$/.exec(f)) && m[1].indexOf("+")>-1 && baseOk(m[2])){
-      /* legacy plain add-box formula was a total, never per side */
-      calcKind=mode==="dumbbell"?"each":"total";
-      calcVals=m[1].split("+").map(function(x){return x.trim();});
+      if(calcKind==="side"){
+        var legacyTotal=+sideTotal(m[1]);
+        calcVals=[String(Math.round(legacyTotal/2*100)/100)];
+        calcRightVals=calcVals.slice();
+      } else {
+        calcKind=mode==="dumbbell"?"each":"total";
+        calcVals=m[1].split("+").map(function(x){return x.trim();});
+      }
       if(m[3]){ calcBarOn=true; calcBarVal=m[3]; }
     } else if(r.weight!=null){
-      /* an existing plain weight is a total; do not double it by
-         dropping it into a per-side plate box */
-      /* Any plain existing weight is already the total. Open Total so
-         reopening can never turn both sides into one-side plates. */
-      if(calcKind==="side") calcKind="total";
-      calcVals=[shown(r)];
-    } else { calcVals=[""]; }
+      if(calcKind==="side"){
+        var half=String(Math.round((+shown(r))/2*100)/100);
+        calcVals=[half]; calcRightVals=[half];
+      } else calcVals=[shown(r)];
+    } else { calcVals=[""]; calcRightVals=[""]; }
     /* formula numbers were entered in the row unit: convert, never
        reinterpret 180 lb as 180 kg */
     if(r.weightUnit && r.weightUnit!==unit){
@@ -14020,7 +14035,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var kindRow=el("div","ic-kind");
     var kindOpts=mode==="dumbbell"
       ? [["each","Each hand"],["pair","Pair total"]]
-      : [["side","Left + right"],["total","Total"]];
+      : [];
     kindOpts.forEach(function(o){
       var kb=el("button","sl-btn",o[1]); kb.type="button";
       kb.setAttribute("aria-pressed",calcKind===o[0]?"true":"false");
@@ -14033,27 +14048,20 @@ window.sixWeightControl=function(displayEx,planEx,opts){
             var single=(to==="side"||to==="pair")
               ? Math.max(0,(cur.total-base)/2) : cur.total;
             calcVals=[String(Math.round(single*100)/100)];
-            calcRightVals=calcVals.slice(); calcMirror=true;
+            calcRightVals=calcVals.slice();
             if(to==="total"||to==="each") calcBarOn=false;
-          } else { calcVals=[""]; calcRightVals=[""]; calcMirror=true; }
+          } else { calcVals=[""]; calcRightVals=[""]; }
         }
         calcKind=to; if(!calcBaseLabel()) calcBarOn=false; render();
         var f=wrap.querySelector(".ic-first"); if(f){ f.focus({preventScroll:true}); f.select(); }
       });
       kindRow.appendChild(kb);
     });
-    panel.appendChild(kindRow);
-    panel.appendChild(el("p","ic-note"+(calcKind==="side"?" ic-one-side":""),
-      calcKind==="side" ? "Enter the plates on the left. The right side matches until you unmirror it. Left + right = total. Nothing is hidden or doubled." :
-      calcKind==="pair" ? "Enter one dumbbell. 6/SPLIT doubles it for the pair." :
-      calcKind==="each" ? "Enter the weight in one hand. Nothing is doubled." :
-      mode==="cable" ? "Enter the cable stack total. Nothing is doubled." :
-      "Enter the total weight. Nothing is doubled."));
+    if(kindRow.children.length) panel.appendChild(kindRow);
     var boxes=el("div","ic-boxes");
     var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
     var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
     var errEl=el("div","sl-error",""); errEl.hidden=true;
-    var breakdownEl=el("div","ic-breakdown",""); breakdownEl.setAttribute("aria-live","polite");
     function refresh(){
       var res=calcNums();
       if(!res){ totalEl.textContent="?"; useBtn.disabled=true; useBtn.textContent="Use";
@@ -14063,20 +14071,6 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         errEl.textContent="Total must be 1000 or less."; errEl.hidden=false; return; }
       errEl.hidden=true; useBtn.disabled=false;
       useBtn.textContent="Use "+fmtWeight(res.total);
-      var entered=res.vals.filter(function(v){return v>0;}).map(fmtWeight);
-      var sideText=entered.length?entered.join(" + "):"0";
-      var sideSum=res.vals.reduce(function(a,b){return a+b;},0);
-      if(calcKind==="side"){
-        var rightBits=res.right.filter(function(v){return v>0;}).map(fmtWeight);
-        var rightText=rightBits.length?rightBits.join(" + "):"0";
-        breakdownEl.textContent="Left: "+sideText+" "+unit+"  +  Right: "+rightText+" "+unit+
-          (calcBarOn&&calcBaseLabel()?"  +  "+calcBaseLabel()+" "+fmtWeight(res.bar)+" "+unit:"")+
-          "  =  "+fmtWeight(res.total)+" "+unit+" total";
-      } else if(calcKind==="pair"){
-        breakdownEl.textContent="One dumbbell: "+sideText+" "+unit+"  ·  Pair total: "+fmtWeight(res.total)+" "+unit;
-      } else {
-        breakdownEl.textContent="Total entered: "+fmtWeight(res.total)+" "+unit+". Nothing is doubled.";
-      }
     }
     function apply(){
       var res=calcNums(); if(!res||res.total>1000) return;
@@ -14085,18 +14079,15 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       if(!bits.length) bits=["0"];
       var formula;
       if(calcKind==="side"){
-        var rbits=res.right.filter(function(v){return v>0;}).map(fmtWeight);
-        if(!rbits.length) rbits=["0"];
-        var sideFmt=function(b){ return b.length>1?"("+b.join("+")+")":b[0]; };
-        formula=sideFmt(bits)+" left + "+sideFmt(rbits)+" right";
+        formula=fmtWeight(res.vals[0]||0)+" left + "+fmtWeight(res.right[0]||0)+" right";
       }
       else if(calcKind==="pair") formula=bits.length>1?"2×("+bits.join("+")+") pair":"2×"+bits[0]+" pair";
       else if(calcKind==="each") formula=bits.length>1?"("+bits.join("+")+") each":bits[0]+" each";
       else formula=bits.join(" + ");
       if(calcBarOn && calcBaseLabel()) formula+=" + "+calcBaseLabel()+" "+fmtWeight(res.bar);
       setRowWeight(rows[idx],res.total,formula,calcKind);
-      rows[idx].platesPerSide=calcKind==="side"?res.vals.filter(function(v){return v>0;}):[];
-      rows[idx].platesRight=calcKind==="side"?res.right.filter(function(v){return v>0;}):[];
+      rows[idx].platesPerSide=calcKind==="side"&&res.vals[0]>0?[res.vals[0]]:[];
+      rows[idx].platesRight=calcKind==="side"&&res.right[0]>0?[res.right[0]]:[];
       delete rowText[idx]; delete rowErrors[idx];
       calcOpen=false; persist(); render();
     }
@@ -14116,45 +14107,22 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var refs=[];
     if(calcKind==="side"){
       var sides=el("div","ic-sides");
-      function sideColumn(title,vals,isRight){
-        var col=el("div","ic-side");
-        col.appendChild(el("div","ic-side-head",title));
-        vals.forEach(function(val,i){
-          var label="Plate "+(i+1);
-          var ref=field(label,(!isRight&&i===0)?"ic-first":"ic-weight",val,
-            title+" plate "+(i+1)+" in "+unitName,"done",
-            function(v){
-              if(isRight) calcRightVals[i]=v;
-              else { calcVals[i]=v; if(calcMirror) calcRightVals[i]=v; syncRight(); }
-            },
-            function(){ apply(); });
-          if(isRight && calcMirror){ ref.input.readOnly=true;
-            ref.input.setAttribute("aria-label",title+" plate "+(i+1)+", matches left"); }
-          if(i>=1){
-            var rm=el("button","ic-remove","×"); rm.type="button";
-            rm.setAttribute("aria-label","Remove "+title+" plate "+(i+1));
-            rm.addEventListener("click",function(){
-              if(isRight && !calcMirror) calcRightVals.splice(i,1);
-              else { calcVals.splice(i,1); if(calcMirror) calcRightVals.splice(i,1); }
-              render();
-              var f=wrap.querySelector(".ic-first"); if(f) f.focus();
-            });
-            ref.wrap.appendChild(rm);
-          }
-          col.appendChild(ref.wrap);
-          if(isRight) rightRefs.push(ref);
-        });
-        if(isRight && calcMirror)
-          col.appendChild(el("div","ic-mirror-note","Matches left"));
-        return col;
-      }
-      var rightRefs=[];
-      function syncRight(){
-        rightRefs.forEach(function(ref,i){ ref.input.value=calcRightVals[i]||""; });
-      }
-      sides.appendChild(sideColumn("Left side",calcVals,false));
+      var leftRef=field("Left side","ic-first",calcVals[0]||"",
+        "Left side total in "+unitName,"next",
+        function(v){ calcVals[0]=v; },
+        function(){ rightRef.input.focus(); rightRef.input.select(); });
+      var rightRef=field("Right side","ic-weight",calcRightVals[0]||"",
+        "Right side total in "+unitName,"done",
+        function(v){ calcRightVals[0]=v; },
+        function(){ apply(); });
+      sides.appendChild(leftRef.wrap);
       sides.appendChild(el("span","ic-plus","+"));
-      sides.appendChild(sideColumn("Right side",calcMirror?calcVals:calcRightVals,true));
+      sides.appendChild(rightRef.wrap);
+      sides.appendChild(el("span","ic-op","="));
+      var sideTotalWrap=el("div","ic-field");
+      sideTotalWrap.appendChild(el("label",null,"Total ("+unit+")"));
+      sideTotalWrap.appendChild(totalEl);
+      sides.appendChild(sideTotalWrap);
       boxes.appendChild(sides);
     } else {
       calcVals.forEach(function(val,i){
@@ -14182,51 +14150,43 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       });
     }
     var barRef=null;
-    if(calcBarOn){
+    if(calcBarOn && calcKind!=="side"){
       boxes.appendChild(el("span","ic-op","+"));
-      var baseName=calcBaseLabel()==="sled"?"Sled weight":"Bar weight";
+      var baseName=calcBaseLabel()==="sled"?"Sled":"Bar";
       barRef=field(baseName,"ic-bar",calcBarVal,
         baseName+" in "+unitName+", optional, only counted because you added it","done",
         function(v){ calcBarVal=v; },apply);
+      barRef.wrap.classList.add("ic-base-field");
       boxes.appendChild(barRef.wrap);
     }
-    boxes.appendChild(el("span","ic-op","="));
-    var totalWrap=el("div","ic-field");
-    totalWrap.appendChild(el("label",null,calcKind==="side"?"Left + right total ("+unit+")":"Total ("+unit+")"));
-    totalWrap.appendChild(totalEl);
-    boxes.appendChild(totalWrap);
+    if(calcKind!=="side"){
+      boxes.appendChild(el("span","ic-op","="));
+      var totalWrap=el("div","ic-field");
+      totalWrap.appendChild(el("label",null,"Total ("+unit+")"));
+      totalWrap.appendChild(totalEl);
+      boxes.appendChild(totalWrap);
+    }
     panel.appendChild(boxes);
-    panel.appendChild(breakdownEl);
     panel.appendChild(errEl);
     var acts=el("div","ic-acts");
-    var addW=el("button","sl-btn",calcKind==="side"
-      ?(calcMirror?"+ Add plate to both sides":"+ Add plate to left")
-      :"+ Add weight"); addW.type="button";
-    addW.addEventListener("click",function(){
-      calcVals.push(""); if(calcKind==="side"&&calcMirror) calcRightVals.push("");
-      render();
-      var inputs=wrap.querySelectorAll(".ic-sides .ic-side:first-child input, .ic-boxes>.ic-field input");
-      var lastIn=inputs[inputs.length-1];
-      if(lastIn){ lastIn.focus(); lastIn.select(); }
-    });
-    acts.appendChild(addW);
-    if(calcKind==="side"){
-      var mirBtn=el("button","sl-btn",calcMirror?"Unmirror right side":"Mirror right to left");
-      mirBtn.type="button";
-      mirBtn.setAttribute("aria-pressed",calcMirror?"true":"false");
-      mirBtn.addEventListener("click",function(){
-        if(calcMirror){ calcRightVals=calcVals.slice(); calcMirror=false; }
-        else { calcRightVals=calcVals.slice(); calcMirror=true; }
-        render();
+    if(calcKind!=="side"){
+      var addW=el("button","sl-btn","+ Add weight"); addW.type="button";
+      addW.addEventListener("click",function(){
+        calcVals.push(""); render();
+        var inputs=wrap.querySelectorAll(".ic-boxes>.ic-field input");
+        var lastIn=inputs[inputs.length-1];
+        if(lastIn){ lastIn.focus(); lastIn.select(); }
       });
-      acts.appendChild(mirBtn);
-      if(!calcMirror){
-        var addR=el("button","sl-btn","+ Add plate to right"); addR.type="button";
-        addR.addEventListener("click",function(){ calcRightVals.push(""); render(); });
-        acts.appendChild(addR);
-      }
+      acts.appendChild(addW);
     }
-    if(!calcBarOn && calcBaseLabel()){
+    if(calcBarOn && calcKind==="side" && calcBaseLabel()){
+      var sideBaseName=calcBaseLabel()==="sled"?"Sled":"Bar";
+      var sideBarRef=field(sideBaseName,"ic-bar",calcBarVal,
+        sideBaseName+" in "+unitName+", optional, only counted because you added it","done",
+        function(v){ calcBarVal=v; },apply);
+      sideBarRef.wrap.classList.add("ic-base-field");
+      acts.appendChild(sideBarRef.wrap);
+    } else if(!calcBarOn && calcBaseLabel()){
       var addBar=el("button","sl-btn",calcBaseLabel()==="sled"?"+ Add sled":"+ Add bar"); addBar.type="button";
       addBar.addEventListener("click",function(){ calcBarOn=true; render();
         var bi=wrap.querySelector(".ic-bar"); if(bi){ bi.focus(); bi.select(); } });
