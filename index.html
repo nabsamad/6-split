@@ -466,7 +466,6 @@
     text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .toast button.toast-undo{ color:#ff9d8f; }
   :root[data-theme="dark"] .toast button.toast-undo{ color:#b42318; }
-  .session-row-wrap:not(.is-checked) > .remove-today-btn,
   .session-row-wrap.is-collapsed > .remove-today-btn{ display:none; }
   @media (prefers-reduced-motion: reduce){
     .swipe-unit.swipe-settle > .swipe-slide{ transition:none; }
@@ -1712,6 +1711,25 @@
   .sl-btn.bar-calc-link{ color:var(--dayc,var(--push)); background:transparent; }
   @media (max-width:420px){ .set-cols{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-cols.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .sl-formula,.sl-error{ padding-left:82px; } }
   .sl-note{ font-size:13px; color:var(--faint); font-weight:600; line-height:1.45; }
+  /* v109 Option A: one Sets stepper at the top of the expanded exercise */
+  .sets-stepper{ display:flex; align-items:center; gap:10px; }
+  .sets-stepper .ss-label{ font-size:15px; font-weight:800; color:var(--text);
+    margin-right:auto; }
+  .sets-stepper .ss-label small{ display:block; font-size:12.5px;
+    font-weight:600; color:var(--muted); margin-top:1px; }
+  .sets-stepper .ss-btn{ width:48px; height:48px; min-width:48px;
+    border:1px solid var(--line); background:var(--panel); color:var(--text);
+    border-radius:12px; font:inherit; font-size:22px; font-weight:800;
+    cursor:pointer; display:grid; place-items:center; padding:0; }
+  .sets-stepper .ss-btn:disabled{ opacity:.35; cursor:default; }
+  .sets-stepper .ss-btn.ss-armed{ background:var(--danger);
+    border-color:var(--danger); color:var(--on-danger); font-size:13px;
+    width:auto; padding:0 14px; }
+  .sets-stepper .ss-value{ min-width:64px; text-align:center; font-size:17px;
+    font-weight:900; color:var(--text); }
+  .sets-stepper .ss-value small{ display:block; font-size:11px;
+    font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--faint); }
   .bar-calc{ border:1px solid var(--line); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--panel); }
   .bar-calc h4{ margin:0; font-size:15px; font-weight:900; }
   .bar-calc .sl-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
@@ -1729,7 +1747,7 @@
   .inline-calc .ic-use[disabled]{ opacity:.45; }
   .inline-calc .ic-field{ position:relative; }
   .inline-calc .ic-remove{ position:absolute; top:14px; right:-4px; width:28px; height:28px; min-height:28px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--danger); font-size:15px; font-weight:900; line-height:1; cursor:pointer; }
-  @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-row.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .weight-row{ padding-left:0 !important; } }
+  @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-row.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .weight-row{ padding-left:0 !important; } .session-row-wrap>.ham-variant-wrap,.logger-row-wrap>.ham-variant-wrap{ padding-left:0; } .session-row-wrap>.variant-note,.logger-row-wrap>.variant-note{ padding-left:0; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
   .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:16px; }
@@ -1972,10 +1990,25 @@
   /* every alternate row carries visible drag dots; any row's handle
      moves the whole alternate group as one unit */
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
-  .session-row-wrap:not(.is-checked) > .weight-row,
-  .session-row-wrap:not(.is-checked) > .ham-variant-wrap{ display:none; }
   .session-row-wrap.is-collapsed > .weight-row,
   .session-row-wrap.is-collapsed > .ham-variant-wrap{ display:none; }
+  /* v109: partial master (some sets done) shows a dash, never a full check */
+  .logger-ex.is-partial .ex-check{ background:var(--sage-tint);
+    border-color:var(--sage-btn); color:var(--sage-strong); }
+  .logger-ex.is-partial .ex-check svg{ display:none; }
+  .logger-ex.is-partial .ex-check::after{ content:"\2013"; font-size:20px;
+    font-weight:900; line-height:1; }
+  .parse-row.is-partial .parse-check{ background:var(--sage-tint);
+    border-color:var(--sage-btn); color:var(--sage-strong); }
+  .parse-row.is-partial .parse-check svg{ display:none; }
+  .parse-row.is-partial .parse-check::after{ content:"\2013"; font-size:20px;
+    font-weight:900; line-height:1; }
+  .session-ex,.logger-ex{ flex-wrap:wrap; }
+  @media (max-width:420px){
+    .session-row-wrap>.ham-variant-wrap,.logger-row-wrap>.ham-variant-wrap{ padding-left:0; }
+    .logger-ex>*{ min-width:0; }
+    .logger-ex .sets-chip{ font-size:13.5px; padding:10px 2px; white-space:nowrap; }
+  }
   .ex-check-btn{ flex:0 0 auto; min-width:44px; justify-content:center; }
   .ex-header-btn{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px;
     background:none; border:0; padding:4px 2px; text-align:left; min-height:52px; cursor:pointer; }
@@ -2194,7 +2227,7 @@
     .onboard-card *{ transition:none; animation:none; }
   }
 
-  /* ---------- Dedicated first-run setup + onboarding (v108) ---------- */
+  /* ---------- Dedicated first-run setup + onboarding (v109) ---------- */
   body.onboarding-active, body.setup-active{ overflow:hidden; }
   body.onboarding-active #foundingToday,
   body.onboarding-active #todayInstall,
@@ -2992,18 +3025,10 @@
 
 <div class="celebrate adjust-sheet" id="adjustSheet" role="dialog" aria-modal="true" aria-labelledby="adjustTitle">
   <div class="celebrate-card adjust-card">
-    <p class="cel-kicker">Sets / reps for this workout</p>
-    <h2 id="adjustTitle" tabindex="-1">Adjust sets / reps</h2>
-    <p class="cel-sub">Log what you actually did. This changes this workout only, your plan stays exactly as written for next time.</p>
+    <p class="cel-kicker">Reps for this workout</p>
+    <h2 id="adjustTitle" tabindex="-1">Adjust reps</h2>
+    <p class="cel-sub">Log what you actually did. Set count is the Sets plus and minus inside the exercise. This changes this workout only, your plan stays exactly as written for next time.</p>
     <span class="adjust-plan" id="adjustPlan"></span>
-    <div class="stepper-row">
-      <div class="stepper-label"><b>Sets</b><span id="adjustSetsHint"></span></div>
-      <div class="stepper">
-        <button type="button" id="adjustSetsMinus" aria-label="One fewer set">−</button>
-        <span class="stepper-value" aria-live="polite"><span id="adjustSetsValue">3</span><small>sets</small></span>
-        <button type="button" id="adjustSetsPlus" aria-label="One more set">+</button>
-      </div>
-    </div>
     <div class="stepper-row">
       <div class="stepper-label"><b id="adjustRepsLabel">Reps</b><span id="adjustRepsHint"></span></div>
       <div class="stepper">
@@ -3313,7 +3338,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v108",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v109",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3332,7 +3357,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v108";
+    p.app_version="v109";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5269,6 +5294,216 @@ function attachSetLog(item,setLog,fallbackWeight){
   } else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   return item;
 }
+
+/* ---------- v109: set rows are the single source of truth ----------
+   The exercise (master) check is derived from its set rows:
+   0 done = unchecked, some done = partial (dash), all done = checked.
+   state.done / state.extrasDone / loggerState.selected remain as
+   mirrors for counts, banking and transfer compatibility, but every
+   path below recomputes them from rows. Legacy master-checked with
+   no done rows initializes all rows done; rows with done sets always
+   win over an unchecked master, so checked work is never dropped. */
+function setRowState(rows){
+  var list=validSetLog(rows)||[];
+  var done=list.filter(function(r){return r.done;}).length;
+  return { done:done, total:list.length,
+    state:done===0?"none":(done>=list.length?"full":"partial") };
+}
+function sixWeightKey(ex,context){
+  if(ex.id===31) return hamWeightKey(context==="logger"
+    ? (typeof loggerState!=="undefined"&&loggerState.hamVariant)||hamVariantPref()
+    : (typeof state!=="undefined"&&state.hamVariant)||hamVariantPref());
+  if(ex.id===39) return crossWeightKey("low");
+  if(ex.id===3) return crossWeightKey(context==="logger"
+    ? (typeof loggerState!=="undefined"&&loggerState.crossVariant)||crossVariantPref()
+    : (typeof state!=="undefined"&&state.crossVariant)||crossVariantPref());
+  return ex.id;
+}
+function setStoreFor(context){
+  return context==="logger"
+    ? { setLogs:loggerState.setLogs, weights:loggerState.weights,
+        adjustments:loggerState.adjustments, beforeDate:loggerState.date }
+    : { setLogs:state.setLogs, weights:state.weights,
+        adjustments:state.adjustments, beforeDate:null };
+}
+function inferSetMode(displayEx){
+  var eq=((displayEx&&displayEx.equip)||"").toLowerCase();
+  if(eq.indexOf("barbell")>-1) return "barbell";
+  if(eq.indexOf("dumbbell")>-1) return "dumbbell";
+  if(eq.indexOf("cable")>-1) return "cable";
+  if(eq.indexOf("machine")>-1) return "machine";
+  return "bodyweight";
+}
+function defaultSetRow(ex,planEx,displayEx,store){
+  var plan=planOf(planEx), key=sixWeightKey(ex,store.context);
+  var actual=store.adjustments[ex.id]||null;
+  var stored=validWeight(store.weights[key]);
+  var last=(typeof lastTimeFor==="function")
+    ? lastTimeFor(displayEx||ex,planEx,store.beforeDate) : null;
+  var defReps=actual?actual.reps:
+    (last&&last.reps!=null&&validActual(planEx,plan.sets,last.reps)
+      ?last.reps:plan.defaultReps);
+  var modePref=storeGet("six.v1.weightModes",{});
+  var barPref=storeGet("six.v1.barWeights",{});
+  return { weight:stored?stored.value:(last?last.value:null),
+    weightUnit:stored?stored.unit:(last?last.unit:(typeof weightUnit==="function"?weightUnit():"lb")),
+    weightFormula:null, reps:defReps, done:false,
+    mode:modePref[key]||inferSetMode(displayEx||ex),
+    barWeight:barPref[key]!=null?barPref[key]:((typeof weightUnit==="function"&&weightUnit()==="kg")?20:45),
+    platesPerSide:[] };
+}
+function ensureSetRows(context,ex,planEx,displayEx){
+  planEx=planEx||ex;
+  var store=setStoreFor(context); store.context=context;
+  var key=sixWeightKey(ex,context);
+  var plan=planOf(planEx), actual=store.adjustments[ex.id]||null;
+  var rows=validSetLog(store.setLogs[key])||[];
+  var target=Math.max(rows.length, actual?actual.sets:plan.sets);
+  target=Math.min(10,Math.max(1,target));
+  while(rows.length<target)
+    rows.push(defaultSetRow(ex,planEx,displayEx,store));
+  if(rows.length>target) rows=rows.slice(0,target);
+  store.setLogs[key]=rows;
+  return rows;
+}
+function syncAdjustmentCount(context,ex,planEx,count){
+  planEx=planEx||ex;
+  var store=setStoreFor(context), plan=planOf(planEx);
+  var actual=store.adjustments[ex.id]||null;
+  var reps=actual?actual.reps:plan.defaultReps;
+  if(count===plan.sets && reps===plan.defaultReps)
+    delete store.adjustments[ex.id];
+  else store.adjustments[ex.id]={ sets:count, reps:reps };
+}
+function derivedSetState(context,ex,planEx){
+  planEx=planEx||ex;
+  var store=setStoreFor(context), key=sixWeightKey(ex,context);
+  var rows=validSetLog(store.setLogs[key])||[];
+  var actual=store.adjustments[ex.id]||null;
+  var total=Math.max(rows.length, actual?actual.sets:planOf(planEx).sets);
+  var done=rows.filter(function(r){return r.done;}).length;
+  return { done:done, total:total,
+    state:done===0?"none":(done>=total?"full":"partial"), rows:rows };
+}
+function mirrorSetState(context,ex,isExtra,derived){
+  if(context==="logger"){
+    if(derived.done>0) loggerState.selected.add(ex.id);
+    else loggerState.selected.delete(ex.id);
+  } else if(isExtra){
+    if(derived.done>0) state.extrasDone.add(ex.id);
+    else state.extrasDone.delete(ex.id);
+  } else {
+    if(derived.done>0) state.done.add(ex.id);
+    else state.done.delete(ex.id);
+  }
+}
+function reconcileExerciseSets(context,ex,planEx,displayEx,isExtra){
+  planEx=planEx||ex;
+  var store=setStoreFor(context), key=sixWeightKey(ex,context);
+  var masterOn=context==="logger" ? loggerState.selected.has(ex.id)
+    : isExtra ? state.extrasDone.has(ex.id) : state.done.has(ex.id);
+  var rows=validSetLog(store.setLogs[key]);
+  var anyDone=!!(rows&&rows.some(function(r){return r.done;}));
+  if(anyDone){
+    rows=ensureSetRows(context,ex,planEx,displayEx);
+    syncAdjustmentCount(context,ex,planEx,rows.length);
+  } else if(masterOn){
+    /* legacy meaning: master checked = exercise done, all sets done */
+    rows=ensureSetRows(context,ex,planEx,displayEx);
+    rows.forEach(function(r){ r.done=true; });
+    syncAdjustmentCount(context,ex,planEx,rows.length);
+  }
+  var derived=derivedSetState(context,ex,planEx);
+  mirrorSetState(context,ex,isExtra,derived);
+  return derived;
+}
+var sixReconciling=false;
+function reconcileSessionSets(){
+  if(sixReconciling || typeof state==="undefined") return;
+  sixReconciling=true;
+  try{
+    var main=(typeof sessionMainList==="function")?sessionMainList():[];
+    var core=(state.includeCore&&state.session!=="core"&&
+      typeof sessionCoreList==="function")?sessionCoreList():[];
+    var inList={};
+    var allMain=main.concat(core);
+    allMain.forEach(function(ex){
+      inList[ex.id]=1;
+      /* tab variants: only the selected variant's rows count, the
+         other variant keeps its own weight log for switching back */
+      if(isTabAlt(ex.alt)){
+        var sibs=allMain.filter(function(e){
+          return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt); });
+        if(selectedAltEx(sibs,state.done).id!==ex.id){
+          state.done.delete(ex.id); return;
+        }
+      }
+      var planEx=(state.session==="pulllegs"&&comboExerciseById(ex.id))||ex;
+      reconcileExerciseSets("session",ex,planEx,ex,false);
+    });
+    Array.from(state.extrasDone).forEach(function(id){
+      if(inList[id]) return;
+      var ex=exerciseById(id); if(ex)
+        reconcileExerciseSets("session",ex,ex,ex,true);
+    });
+    /* set rows checked in the detail sheet for another day still count */
+    Object.keys(state.setLogs).forEach(function(key){
+      var ex=exerciseById(String(key).split(":")[0]);
+      if(!ex || inList[ex.id] || state.extrasDone.has(ex.id)) return;
+      var rows=validSetLog(state.setLogs[key]);
+      if(rows&&rows.some(function(r){return r.done;}))
+        reconcileExerciseSets("session",ex,ex,ex,
+          ex.day==="extras"||!!ex.custom);
+    });
+  } finally { sixReconciling=false; }
+}
+function reconcileLoggerSets(){
+  if(sixReconciling || typeof loggerState==="undefined") return;
+  sixReconciling=true;
+  try{
+    Array.from(loggerState.selected).forEach(function(id){
+      var ex=exerciseById(id); if(!ex) return;
+      var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(id))||ex;
+      reconcileExerciseSets("logger",ex,planEx,ex,false);
+    });
+  } finally { sixReconciling=false; }
+}
+/* Master tap: unchecked/partial marks every set done (one-tap fast
+   path); checked clears every Done flag, keeps weights/reps/formulas,
+   and offers Undo restoring the exact previous flags. */
+function masterToggleSets(context,ex,planEx,displayEx,isExtra,onChange){
+  planEx=planEx||ex;
+  var derived=reconcileExerciseSets(context,ex,planEx,displayEx,isExtra);
+  var rows=ensureSetRows(context,ex,planEx,displayEx);
+  if(derived.state==="full"){
+    var snapshot=rows.map(function(r){return !!r.done;});
+    rows.forEach(function(r){ r.done=false; });
+    mirrorSetState(context,ex,isExtra,{done:0});
+    playSound("uncheck");
+    if(onChange) onChange();
+    toast(displayEx.name+" sets unchecked",{ label:"Undo", cls:"toast-undo",
+      duration:9000, fn:function(){
+        var cur=ensureSetRows(context,ex,planEx,displayEx);
+        cur.forEach(function(r,i){ r.done=!!snapshot[i]; });
+        mirrorSetState(context,ex,isExtra,
+          derivedSetState(context,ex,planEx));
+        if(onChange) onChange();
+      }});
+  } else {
+    rows.forEach(function(r){ r.done=true; });
+    mirrorSetState(context,ex,isExtra,
+      derivedSetState(context,ex,planEx));
+    playSound("check");
+    if(onChange) onChange();
+  }
+  return derivedSetState(context,ex,planEx);
+}
+function clearSetDoneFlags(context,ex){
+  var store=setStoreFor(context), key=sixWeightKey(ex,context);
+  var rows=validSetLog(store.setLogs[key]);
+  if(rows){ rows.forEach(function(r){ r.done=false; });
+    store.setLogs[key]=rows; }
+}
 function plateTotal(bar,plates){ return Math.round(( (+bar||0) + 2*(plates||[]).reduce(function(a,b){return a+(+b||0);},0) )*2)/2; }
 function platesForTarget(target,bar,unit){
   var avail=unit==="kg"?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5,1.25];
@@ -5357,11 +5592,11 @@ function entryTotalSets(entry){
 }
 function setsChipLabel(ex,actual){
   var p=planOf(ex), unit=p.unit==="sec"?"seconds":"reps";
-  return "Adjust sets and "+(p.unit==="sec"?"seconds":"reps")+" for "+ex.name+
+  return "Adjust "+(p.unit==="sec"?"seconds":"reps")+" for "+ex.name+
     ". Currently "+(actual
       ? actual.sets+" sets of "+actual.reps+" "+unit+", plan "+ex.sets
       : "the plan, "+ex.sets)+
-    ". Tap to log what you actually did this workout.";
+    ". Set count is the Sets plus and minus inside the exercise.";
 }
 function syncSetsChip(chip,ex,actual){
   chip.classList.toggle("adjusted",!!actual);
@@ -5374,7 +5609,7 @@ function setsChip(ex,context,planEx){
   planEx=planEx||ex;
   var chip=el("button","sets-chip"); chip.type="button";
   chip.dataset.day=planEx.day;
-  chip.title="Tap to adjust sets \u00D7 reps for this workout";
+  chip.title="Tap to adjust reps for this workout. Sets are inside the exercise.";
   chip.dataset.setsChip=context; chip.dataset.setsChipId=ex.id;
   chip.dataset.setsChipPlanId=planEx.id;
   chip.dataset.setsChipPlanDay=planEx.day;
@@ -5410,14 +5645,16 @@ function openAdjustEditor(context,exId,chip,planExId,planDay){
   var ex=(planDay==="pulllegs"?comboExerciseById(planExId||exId):null)
     ||exerciseById(planExId||exId); if(!ex) return;
   var current=adjustmentsFor(context)[exId]||defaultActual(ex);
-  adjustState={ context:context, exId:exId, planExId:ex.id, planDay:planDay||ex.day, sets:Math.max(Math.min(3,planOf(ex).sets),current.sets),
+  var baseEx=exerciseById(exId)||ex;
+  adjustState={ context:context, exId:exId, planExId:ex.id, planDay:planDay||ex.day,
+                sets:derivedSetState(context,baseEx,ex).total,
                 reps:current.reps, returnFocus:chip||null };
   var p=planOf(ex);
   document.getElementById("adjustTitle").textContent=ex.name;
   document.getElementById("adjustPlan").textContent=
     "Plan: "+ex.sets+" · "+ex.muscle;
-  document.getElementById("adjustSetsHint").textContent=
-    "Plan is "+p.sets+" sets. "+(p.sets<3?"Flex Combo abbreviation, ":"")+"3 to 10 on standard days. Partial still counts.";
+  document.getElementById("adjustPlan").textContent+=
+    " · Sets: "+adjustState.sets+" this workout";
   document.getElementById("adjustRepsLabel").textContent=
     p.unit==="sec"?"Seconds":"Reps";
   document.getElementById("adjustRepsUnit").textContent=
@@ -5444,10 +5681,7 @@ function syncAdjustEditor(){
   var ex=adjustPlanEx(); if(!ex) return;
   var p=planOf(ex), def=defaultActual(ex);
   var actual={sets:adjustState.sets,reps:adjustState.reps};
-  document.getElementById("adjustSetsValue").textContent=adjustState.sets;
   document.getElementById("adjustRepsValue").textContent=adjustState.reps;
-  document.getElementById("adjustSetsMinus").disabled=adjustState.sets<=Math.min(3,p.sets);
-  document.getElementById("adjustSetsPlus").disabled=adjustState.sets>=10;
   var step=p.unit==="sec"?15:1, max=p.unit==="sec"?300:50, min=p.unit==="sec"?15:1;
   document.getElementById("adjustRepsMinus").disabled=adjustState.reps<=min;
   document.getElementById("adjustRepsPlus").disabled=adjustState.reps>=max;
@@ -5470,9 +5704,7 @@ function syncAdjustEditor(){
 function stepAdjust(field,dir){
   var ex=adjustPlanEx(); if(!ex) return;
   var p=planOf(ex);
-  if(field==="sets"){
-    adjustState.sets=Math.min(10,Math.max(Math.min(3,p.sets),adjustState.sets+dir));
-  } else if(p.unit==="sec"){
+  if(p.unit==="sec"){
     adjustState.reps=Math.min(300,Math.max(15,adjustState.reps+dir*15));
   } else {
     adjustState.reps=Math.min(50,Math.max(1,adjustState.reps+dir));
@@ -5512,14 +5744,12 @@ function saveAdjustEditor(){
   playSound("check");
   closeAdjustEditor();
 }
-document.getElementById("adjustSetsMinus").addEventListener("click",function(){ stepAdjust("sets",-1); });
-document.getElementById("adjustSetsPlus").addEventListener("click",function(){ stepAdjust("sets",1); });
 document.getElementById("adjustRepsMinus").addEventListener("click",function(){ stepAdjust("reps",-1); });
 document.getElementById("adjustRepsPlus").addEventListener("click",function(){ stepAdjust("reps",1); });
 document.getElementById("adjustReset").addEventListener("click",function(){
   var ex=adjustPlanEx(); if(!ex) return;
   var def=defaultActual(ex);
-  adjustState.sets=def.sets; adjustState.reps=def.reps;
+  adjustState.reps=def.reps; /* sets stay as stepped in the exercise */
   playSound("uncheck");
   syncAdjustEditor();
 });
@@ -6060,13 +6290,24 @@ document.getElementById("clearFilters").addEventListener("click",function(){
 
 /* ---------- done / progress ---------- */
 function toggleDone(id){
-  if(state.done.has(id)){ state.done.delete(id); playSound("uncheck"); }
-  else { state.done.add(id); playSound("check"); }
-  saveSession();
-  refreshProgress();
+  var ex=exerciseById(id); if(!ex) return;
+  var planEx=(state.session==="pulllegs"&&comboExerciseById(id))||ex;
+  var displayEx=ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex)
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex):ex;
+  masterToggleSets("session",ex,planEx,displayEx,false,function(){
+    saveSession();
+    if(state.sessionOpen){
+      var sv=document.getElementById("sessionView");
+      var st=sv?sv.scrollTop:0;
+      renderSessionList(); syncSessionUI();
+      if(sv) sv.scrollTop=st;
+    }
+    refreshProgress();
+  });
   /* completing is always an explicit tap on Complete workout */
 }
 function refreshProgress(){
+  reconcileSessionSets();
   canvases.forEach(function(c){
     var done=state.done.has(c.ex.id);
     c.card.classList.toggle("done",done);
@@ -6615,6 +6856,7 @@ function sessionProgress(){
   return { list:c.list, done:c.done, total:c.total, complete:c.complete };
 }
 function sessionCounts(){
+  reconcileSessionSets();
   var main=sessionMainList();
   var core=(state.includeCore && state.session!=="core")
     ? sessionCoreList() : [];
@@ -7155,6 +7397,7 @@ function logRestToday(){
   if(window.sixTrack) sixTrack("rest_logged",{source:"today"});
   state.workout=null; state.editing=null; state.sessionOpen=false;
   state.done.clear(); state.extrasDone.clear(); state.removedToday={};
+  state.adjustments={}; state.weights={}; state.setLogs={};
   saveSession(); refreshProgress(); renderTrophies();
   /* the approved Rest logged card is the confirmation, not a toast
      over a Start button */
@@ -8009,21 +8252,51 @@ function customEditButton(ex,context){
   });
   return btn;
 }
-var collapsedExMenus={};
+var collapsedExMenus={}, expandedExMenus={};
 function exMenuCollapsed(key){ return !!collapsedExMenus[key]; }
-function setExMenuCollapsed(key,on){ if(on) collapsedExMenus[key]=1; else delete collapsedExMenus[key]; }
+function setExMenuCollapsed(key,on){
+  if(on){ collapsedExMenus[key]=1; delete expandedExMenus[key]; }
+  else { delete collapsedExMenus[key]; expandedExMenus[key]=1; }
+}
+/* v109: expansion is disclosure only. Default open when sets are
+   done, closed when none are; the name tap overrides either way
+   and never checks or counts the exercise. */
+function exMenuExpanded(key,derived){
+  if(expandedExMenus[key]) return true;
+  if(collapsedExMenus[key]) return false;
+  return !!(derived&&derived.done>0);
+}
+function masterAriaLabel(name,derived){
+  if(derived.state==="full")
+    return name+", all "+derived.total+" sets done. Mark all sets not done";
+  if(derived.state==="partial")
+    return name+", "+derived.done+" of "+derived.total+
+      " sets done. Mark all sets done";
+  return name+", no sets done. Mark all sets done";
+}
+function setStateMeta(base,derived){
+  if(derived.state==="partial")
+    return derived.done+" of "+derived.total+
+      " sets done \u00B7 counts as 1 exercise";
+  if(derived.state==="full")
+    return "All "+derived.total+" sets done";
+  return base;
+}
 function sessionExerciseRow(ex,reorder,altItems){
   var wrap=el("div","session-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.sessionExId=ex.id;
   var isExtra=ex.day==="extras" || state.extrasDone.has(ex.id);
-  var checked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
-  row.classList.toggle("is-checked",checked);
+  var planEx=(state.session==="pulllegs"&&comboExerciseById(ex.id))||ex;
+  var derived=reconcileExerciseSets("session",ex,planEx,ex,isExtra);
+  var checked=derived.done>0;
+  row.classList.toggle("is-checked",derived.state==="full");
+  row.classList.toggle("is-partial",derived.state==="partial");
   var toggle=el("button","ex-toggle"); toggle.type="button";
   toggle.dataset.sessionToggleId=ex.id;
-  toggle.setAttribute("aria-pressed",checked?"true":"false");
-  toggle.setAttribute("aria-label",
-    (checked?"Mark not done: ":"Mark as done: ")+ex.name);
+  toggle.setAttribute("role","checkbox");
+  toggle.setAttribute("aria-checked",
+    derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   /* aria label is refined below once any reroute swap is known */
   check.setAttribute("aria-hidden","true");
@@ -8036,9 +8309,12 @@ function sessionExerciseRow(ex,reorder,altItems){
     :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant,ex):ex);
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||(ex.id===31&&!checked?ex.name:displayEx.name)));
-  text.appendChild(el("span","ex-meta",displayEx.muscle+
+  var baseMeta=displayEx.muscle+
     (displayEx.alt&&!isTabAlt(displayEx.alt)?" · Alternate, pick one":"")+
-    (displayEx.custom?" · Custom":"")));
+    (displayEx.custom?" · Custom":"");
+  var metaEl=el("span","ex-meta",setStateMeta(baseMeta,derived));
+  metaEl.dataset.baseMeta=baseMeta;
+  text.appendChild(metaEl);
   if(swapLabel) text.appendChild(el("span","swap-line",
     "Swap today for "+ex.name+" · counts as today's workout"));
   toggle.appendChild(check); toggle.classList.add("ex-check-btn");
@@ -8046,33 +8322,28 @@ function sessionExerciseRow(ex,reorder,altItems){
   header.appendChild(text);
   header.appendChild(el("span","ex-collapse-chev","\u2304"));
   toggle.addEventListener("click",function(){
-    if(isExtra){
-      if(state.extrasDone.has(ex.id)){ state.extrasDone.delete(ex.id); playSound("uncheck"); }
-      else { state.extrasDone.add(ex.id); playSound("check"); }
-      saveSession(); refreshProgress();
-    } else {
-      toggleDone(ex.id);
-    }
+    masterToggleSets("session",ex,planEx,displayEx,isExtra,function(){
+      saveSession();
+      var sv=document.getElementById("sessionView");
+      var st=sv?sv.scrollTop:0;
+      renderSessionList(); syncSessionUI();
+      if(sv) sv.scrollTop=st;
+      refreshProgress();
+    });
   });
   toggle.setAttribute("aria-label",
-    (checked?"Mark not done: ":"Mark as done: ")+(swapLabel||displayEx.name));
+    masterAriaLabel(swapLabel||displayEx.name,derived));
   var menuKey="session:"+ex.id;
-  if(exMenuCollapsed(menuKey)) wrap.classList.add("is-collapsed");
+  if(!exMenuExpanded(menuKey,derived)) wrap.classList.add("is-collapsed");
   function syncHeader(){
-    var nowChecked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
-    var collapsed=exMenuCollapsed(menuKey);
-    header.setAttribute("aria-expanded",nowChecked&&!collapsed?"true":"false");
-    header.setAttribute("aria-label",!nowChecked
-      ? "Mark as done and show sets: "+(swapLabel||displayEx.name)
-      : (collapsed?"Show sets for ":"Hide sets for ")+(swapLabel||displayEx.name));
+    var collapsed=wrap.classList.contains("is-collapsed");
+    header.setAttribute("aria-expanded",collapsed?"false":"true");
+    header.setAttribute("aria-label",
+      (collapsed?"Show sets for ":"Hide sets for ")+
+      (swapLabel||displayEx.name));
   }
   header.addEventListener("click",function(){
-    var nowChecked=isExtra?state.extrasDone.has(ex.id):state.done.has(ex.id);
-    if(!nowChecked){
-      setExMenuCollapsed(menuKey,false); wrap.classList.remove("is-collapsed");
-      toggle.click(); syncHeader(); return;
-    }
-    var collapsed=!exMenuCollapsed(menuKey);
+    var collapsed=!wrap.classList.contains("is-collapsed");
     setExMenuCollapsed(menuKey,collapsed);
     wrap.classList.toggle("is-collapsed",collapsed);
     playSound("click"); syncHeader();
@@ -8080,7 +8351,7 @@ function sessionExerciseRow(ex,reorder,altItems){
   syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
   row.appendChild(toggle); row.appendChild(header);
-  row.appendChild(setsChip(ex,"session",displayEx));
+  row.appendChild(setsChip(ex,"session",planEx));
   var demo=el("button","session-demo-btn"); demo.type="button";
   demo.setAttribute("aria-label",displayEx.custom
     ?"View your cues for "+displayEx.name
@@ -8090,7 +8361,8 @@ function sessionExerciseRow(ex,reorder,altItems){
   demo.addEventListener("click",function(){ playSound("click"); openSheet(displayEx.id); });
   row.appendChild(demo);
   if(displayEx.custom) row.appendChild(customEditButton(displayEx,"session"));
-  wrap.classList.toggle("is-checked",checked);
+  wrap.classList.toggle("is-checked",derived.state==="full");
+  wrap.classList.toggle("is-partial",derived.state==="partial");
   wrap.appendChild(row);
   if(ex.id===31 && !swapLabel) wrap.appendChild(hamVariantControl(state.hamVariant,function(v){
     state.hamVariant=v; setHamVariantPref(v); saveSession(); renderSessionList(); syncSessionUI();
@@ -8105,7 +8377,12 @@ function sessionExerciseRow(ex,reorder,altItems){
       saveSession(); renderSessionList(); syncSessionUI();
       renderTrainDays(); applyFilters();
     },"One slot. Pick one variant. Switching keeps your checked sets. Weight is saved separately for each variant."));
-  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex));
+  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,planEx,{
+    context:"session", isExtra:isExtra, planId:ex.id,
+    onRowsChanged:function(){
+      saveSession(); syncSessionUI(); refreshProgress();
+    }
+  }));
   /* plain red button in the expanded view, so removing for today
      never depends on the swipe gesture */
   if(!isExtra && reorder && reorder.dayKey){
@@ -8264,7 +8541,9 @@ function renderSessionList(){
   extrasRoot.appendChild(sixExercisePicker({
     candidates:function(){ return allExtras(); },
     globalCandidates:function(){ return ALL_EXERCISES; },
-    isSelected:function(ex){ return state.extrasDone.has(ex.id); },
+    isSelected:function(ex){
+      return state.extrasDone.has(ex.id) &&
+        derivedSetState("session",ex,ex).done>0; },
     onToggle:function(ex){
       var altMain=isTabAlt(ex.alt)?sessionMainList().concat(
         state.includeCore?sessionCoreList():[]).filter(function(e){
@@ -8273,14 +8552,22 @@ function renderSessionList(){
       if(altMain.length){
         setAltPref(ex.alt,ex.id);
         transferAltState(altMain,ex.id,state.done,state.setLogs,state.adjustments);
+        var rows=ensureSetRows("session",ex,ex,ex);
+        rows.forEach(function(r){ r.done=true; });
         state.done.add(ex.id);
         altMain.forEach(function(e){ state.extrasDone.delete(e.id); });
         playSound("check"); renderSessionList();
       } else if(ex.id===3 && sessionMainList().some(function(e){return e.id===3;})){
+        var rows3=ensureSetRows("session",ex,ex,ex);
+        rows3.forEach(function(r){ r.done=true; });
         state.done.add(3); state.extrasDone.delete(3); playSound("check");
-      } else if(state.extrasDone.has(ex.id)){
-        state.extrasDone.delete(ex.id); playSound("uncheck");
-      } else { state.extrasDone.add(ex.id); playSound("check"); }
+      } else {
+        masterToggleSets("session",ex,ex,ex,true,function(){
+          saveSession(); renderSessionList(); syncSessionUI();
+          refreshProgress();
+        });
+        return;
+      }
       saveSession();
     },
     selectedCard:function(ex){ return sessionExerciseRow(ex); },
@@ -8316,7 +8603,7 @@ function syncSessionUI(){
   }
   document.getElementById("sessionSub").textContent=
     p.done+" of "+p.total+" checked. Partial counts, no timer. "+
-    "Check rows, tap a name to hide or show sets, drag the grip to reorder, swipe left to skip an exercise today."+
+    "Check sets as you go, tap a name to hide or show sets, drag the grip to reorder, swipe left to skip an exercise today."+
     (p.extrasDone?" + "+p.extrasDone+" extra"+(p.extrasDone===1?"":"s")+".":"")+
     (state.editing?" Saving updates today's entry, no double-counting.":"");
   document.getElementById("sessionFill").style.width=
@@ -8343,19 +8630,30 @@ function syncSessionUI(){
   });
   document.querySelectorAll("[data-session-ex-id]").forEach(function(row){
     var id=+row.dataset.sessionExId;
-    var ex=exerciseById(id);
-    var checked=state.extrasDone.has(id)||state.done.has(id);
-    row.classList.toggle("is-checked",checked);
-    if(row.parentElement) row.parentElement.classList.toggle("is-checked",checked);
+    var ex=exerciseById(id); if(!ex) return;
+    var planEx=(state.session==="pulllegs"&&comboExerciseById(id))||ex;
+    var derived=derivedSetState("session",ex,planEx);
+    var checked=derived.done>0;
+    row.classList.toggle("is-checked",derived.state==="full");
+    row.classList.toggle("is-partial",derived.state==="partial");
+    if(row.parentElement){
+      row.parentElement.classList.toggle("is-checked",derived.state==="full");
+      row.parentElement.classList.toggle("is-partial",derived.state==="partial");
+    }
     var nameNode=row.querySelector(".ex-name");
-    if(nameNode && ex && ex.id===31 && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
+    if(nameNode && ex.id===31 && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
       nameNode.textContent=checked?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:ex.name;
+    var metaNode=row.querySelector(".ex-meta");
+    if(metaNode) metaNode.textContent=
+      setStateMeta(metaNode.dataset.baseMeta||"",derived);
     var toggle=row.querySelector("[data-session-toggle-id]");
-    if(toggle && ex){
-      toggle.setAttribute("aria-pressed",checked?"true":"false");
-      toggle.setAttribute("aria-label",
-        (checked?"Mark not done: ":"Mark as done: ")+
-        ((typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:ex.name)));
+    if(toggle){
+      toggle.setAttribute("aria-checked",
+        derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+      toggle.removeAttribute("aria-pressed");
+      toggle.setAttribute("aria-label",masterAriaLabel(
+        (typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:ex.name),
+        derived));
     }
   });
   refreshSetsChips("session");
@@ -8981,6 +9279,7 @@ function loggerCoreList(){
     ? orderedDayList("core",loggerState.coreOrder) : [];
 }
 function loggerCounts(){
+  reconcileLoggerSets();
   if(loggerState.day==="rest")
     return { mainDone:1, mainDoneRaw:0, mainTotal:0, coreDone:0,
              coreTotal:corePickTotal(), done:0, total:0, extrasDone:0 };
@@ -9036,6 +9335,20 @@ function setLoggerFullSelection(){
   if(loggerState.day==="mixed"){ loggerState.selected=new Set(); return; }
   loggerState.selected=new Set(defaultSelection(
     plannedExercises(loggerState.day,loggerState.core)));
+  /* everything starts checked means every set row starts done */
+  loggerState.selected.forEach(function(id){
+    var ex=exerciseById(id); if(!ex) return;
+    var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(id))||ex;
+    ensureSetRows("logger",ex,planEx,ex).forEach(function(r){ r.done=true; });
+  });
+}
+function loggerMarkAllDone(ids){
+  ids.forEach(function(id){
+    var ex=exerciseById(id); if(!ex) return;
+    var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(id))||ex;
+    ensureSetRows("logger",ex,planEx,ex).forEach(function(r){ r.done=true; });
+    loggerState.selected.add(id);
+  });
 }
 function loadLoggerFromExisting(existing){
   var main=existing.filter(function(h){return h.day!=="core";})[0]||existing[0];
@@ -9120,7 +9433,18 @@ function loggerSameAsExisting(list){
     var sl=setLogsFromEntry(h);
     Object.keys(sl).forEach(function(id){ savedSL[id]=sl[id]; });
   });
-  if(JSON.stringify(loggerState.setLogs||{})!==JSON.stringify(savedSL)) same=false;
+  /* v109: rows are truth; legacy entries gain padded rows on load,
+     so compare done-set counts per exercise, not raw log JSON */
+  existingIds.forEach(function(id){
+    var ex=exerciseById(id); if(!ex) return;
+    var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(id))||ex;
+    var nowDone=derivedSetState("logger",ex,planEx).done;
+    var item=(entryExerciseList(list[0])||[]).filter(function(i){
+      return (i.id===39?3:i.id)===id; })[0];
+    var savedDone=item&&item.actualSets!=null?item.actualSets
+      :planOf(planEx).sets;
+    if(nowDone!==savedDone) same=false;
+  });
   /* reorder-only edits count as a change worth replacing for */
   var existingOrder=entryOrderKeys(list[0],list[0].day);
   var currentOrder=loggerState.day==="mixed"
@@ -9169,53 +9493,50 @@ function loggerExerciseRow(ex,reorder,altItems){
   var wrap=el("div","session-row-wrap logger-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
-  var selected=loggerState.selected.has(ex.id);
-  row.classList.toggle("is-checked",selected);
+  var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(ex.id))||ex;
+  var derived=loggerState.selected.has(ex.id)
+    ? reconcileExerciseSets("logger",ex,planEx,displayEx,false)
+    : derivedSetState("logger",ex,planEx);
+  var selected=derived.done>0;
+  row.classList.toggle("is-checked",derived.state==="full");
+  row.classList.toggle("is-partial",derived.state==="partial");
   var toggle=el("button","ex-toggle"); toggle.type="button";
-  toggle.setAttribute("aria-pressed",selected?"true":"false");
-  toggle.setAttribute("aria-label",
-    (selected?"Mark not completed: ":"Mark as completed: ")+displayEx.name);
+  toggle.dataset.loggerToggleId=ex.id;
+  toggle.setAttribute("role","checkbox");
+  toggle.setAttribute("aria-checked",
+    derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+  toggle.setAttribute("aria-label",masterAriaLabel(displayEx.name,derived));
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",ex.id===31&&!selected?ex.name:displayEx.name));
-  text.appendChild(el("span","ex-meta",displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
+  var baseMeta=displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"");
+  var metaEl=el("span","ex-meta",setStateMeta(baseMeta,derived));
+  metaEl.dataset.baseMeta=baseMeta;
+  text.appendChild(metaEl);
   toggle.appendChild(check); toggle.classList.add("ex-check-btn");
   var header=el("button","ex-header-btn"); header.type="button";
   header.appendChild(text);
   header.appendChild(el("span","ex-collapse-chev","\u2304"));
   toggle.addEventListener("click",function(){
-    if(loggerState.selected.has(ex.id)){
-      loggerState.selected.delete(ex.id); playSound("uncheck");
-    } else {
-      loggerState.selected.add(ex.id); playSound("check");
-    }
-    var now=loggerState.selected.has(ex.id);
-    row.classList.toggle("is-checked",now);
-    wrap.classList.toggle("is-checked",now);
-    if(ex.id===31){ var nm=row.querySelector(".ex-name"); if(nm) nm.textContent=now?displayEx.name:ex.name; }
-    toggle.setAttribute("aria-pressed",now?"true":"false");
-    toggle.setAttribute("aria-label",
-      (now?"Mark not completed: ":"Mark as completed: ")+displayEx.name);
     loggerState.removeArmed=false;
-    updateLoggerSummary();
+    masterToggleSets("logger",ex,planEx,displayEx,false,function(){
+      var card=loggerSheet.querySelector(".logger-card");
+      var st=card?card.scrollTop:0;
+      renderLoggerExercises(); updateLoggerSummary();
+      if(card) card.scrollTop=st;
+    });
   });
   var menuKey="logger:"+ex.id;
-  if(exMenuCollapsed(menuKey)) wrap.classList.add("is-collapsed");
+  if(!exMenuExpanded(menuKey,derived)) wrap.classList.add("is-collapsed");
   function syncHeader(){
-    var now=loggerState.selected.has(ex.id);
-    var collapsed=exMenuCollapsed(menuKey);
-    header.setAttribute("aria-expanded",now&&!collapsed?"true":"false");
-    header.setAttribute("aria-label",!now
-      ? "Mark as completed and show sets: "+displayEx.name
-      : (collapsed?"Show sets for ":"Hide sets for ")+displayEx.name);
+    var collapsed=wrap.classList.contains("is-collapsed");
+    header.setAttribute("aria-expanded",collapsed?"false":"true");
+    header.setAttribute("aria-label",
+      (collapsed?"Show sets for ":"Hide sets for ")+displayEx.name);
   }
   header.addEventListener("click",function(){
-    if(!loggerState.selected.has(ex.id)){
-      setExMenuCollapsed(menuKey,false); wrap.classList.remove("is-collapsed");
-      toggle.click(); syncHeader(); return;
-    }
-    var collapsed=!exMenuCollapsed(menuKey);
+    var collapsed=!wrap.classList.contains("is-collapsed");
     setExMenuCollapsed(menuKey,collapsed);
     wrap.classList.toggle("is-collapsed",collapsed);
     playSound("click"); syncHeader();
@@ -9223,7 +9544,7 @@ function loggerExerciseRow(ex,reorder,altItems){
   syncHeader();
   if(reorder && reorder.handle) row.appendChild(reorder.handle);
   row.appendChild(toggle); row.appendChild(header);
-  row.appendChild(setsChip(ex,"logger"));
+  row.appendChild(setsChip(ex,"logger",planEx));
   var eye=el("button","session-demo-btn"); eye.type="button";
   eye.setAttribute("aria-label",ex.custom
     ?"View your cues for "+displayEx.name
@@ -9233,7 +9554,8 @@ function loggerExerciseRow(ex,reorder,altItems){
   eye.addEventListener("click",function(){ playSound("click"); openSheet(ex.id); });
   row.appendChild(eye);
   if(ex.custom) row.appendChild(customEditButton(ex,"logger"));
-  wrap.classList.toggle("is-checked",selected);
+  wrap.classList.toggle("is-checked",derived.state==="full");
+  wrap.classList.toggle("is-partial",derived.state==="partial");
   wrap.appendChild(row);
   if(ex.id===31) wrap.appendChild(hamVariantControl(loggerState.hamVariant,function(v){
     loggerState.hamVariant=v; setHamVariantPref(v); loggerPrefillWeights();
@@ -9252,7 +9574,10 @@ function loggerExerciseRow(ex,reorder,altItems){
       renderLoggerExercises(); updateLoggerSummary();
       renderTrainDays(); applyFilters();
     },"One slot. Pick one variant. Weight is saved separately for each variant."));
-  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,ex,{
+  if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,planEx,{
+    context:"logger", planId:ex.id,
+    onRowsChanged:function(){ loggerState.removeArmed=false;
+      updateLoggerSummary(); },
     beforeDate:loggerState.date, showHint:false,
     get:function(){ return loggerState.weights[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
     set:function(w){
@@ -9351,17 +9676,21 @@ function renderLoggerExercises(){
           return ["push","pull","legs","core"].indexOf(e.day)>-1;
         }).concat(CUSTOM_EXERCISES);
       },
-      isSelected:function(ex){ return loggerState.selected.has(ex.id); },
+      isSelected:function(ex){ return loggerState.selected.has(ex.id) &&
+        derivedSetState("logger",ex,ex).done>0; },
       onToggle:function(ex){
-        if(loggerState.selected.has(ex.id)){
-          loggerState.selected.delete(ex.id); playSound("uncheck");
+        loggerState.removeArmed=false;
+        if(loggerState.selected.has(ex.id) &&
+           derivedSetState("logger",ex,ex).done>0){
+          masterToggleSets("logger",ex,ex,ex,false,function(){
+            renderLoggerExercises(); updateLoggerSummary(); });
         } else {
           if(isTabAlt(ex.alt)){ setAltPref(ex.alt,ex.id);
             altItemsFor(ex).forEach(function(e){
-              if(e.id!==ex.id) loggerState.selected.delete(e.id); }); }
-          loggerState.selected.add(ex.id); playSound("check");
+              if(e.id!==ex.id){ loggerState.selected.delete(e.id);
+                clearSetDoneFlags("logger",e); } }); }
+          loggerMarkAllDone([ex.id]); playSound("check");
         }
-        loggerState.removeArmed=false;
       },
       selectedCard:function(ex){ return loggerExerciseRow(ex); },
       selectedOrder:function(){ return loggerState.mixedOrder; },
@@ -9392,8 +9721,10 @@ function renderLoggerExercises(){
   extrasRoot.appendChild(sixExercisePicker({
     candidates:function(){ return allExtras(); },
     globalCandidates:function(){ return ALL_EXERCISES; },
-    isSelected:function(ex){ return loggerState.selected.has(ex.id); },
+    isSelected:function(ex){ return loggerState.selected.has(ex.id) &&
+      derivedSetState("logger",ex,ex).done>0; },
     onToggle:function(ex){
+      loggerState.removeArmed=false;
       var altMain=isTabAlt(ex.alt)?loggerMainList().concat(loggerCoreList())
         .filter(function(e){
           return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt);
@@ -9402,12 +9733,12 @@ function renderLoggerExercises(){
         setAltPref(ex.alt,ex.id);
         transferAltState(altMain,ex.id,loggerState.selected,
           loggerState.setLogs,loggerState.adjustments);
-        loggerState.selected.add(ex.id); playSound("check");
+        loggerMarkAllDone([ex.id]); playSound("check");
         renderLoggerExercises();
-      } else if(loggerState.selected.has(ex.id)){
-        loggerState.selected.delete(ex.id); playSound("uncheck");
-      } else { loggerState.selected.add(ex.id); playSound("check"); }
-      loggerState.removeArmed=false;
+      } else {
+        masterToggleSets("logger",ex,ex,ex,false,function(){
+          renderLoggerExercises(); updateLoggerSummary(); });
+      }
     },
     selectedCard:function(ex){ return loggerExerciseRow(ex); },
     selectedOrder:function(){ return loggerState.extrasOrder; },
@@ -9429,6 +9760,27 @@ function renderLoggerExercises(){
 }
 function updateLoggerSummary(){
   var c=loggerCounts();
+  document.querySelectorAll("#loggerSheet [data-ex-id]").forEach(function(row){
+    var ex=exerciseById(+row.dataset.exId); if(!ex) return;
+    var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(ex.id))||ex;
+    var derived=derivedSetState("logger",ex,planEx);
+    row.classList.toggle("is-checked",derived.state==="full");
+    row.classList.toggle("is-partial",derived.state==="partial");
+    if(row.parentElement){
+      row.parentElement.classList.toggle("is-checked",derived.state==="full");
+      row.parentElement.classList.toggle("is-partial",derived.state==="partial");
+    }
+    var metaNode=row.querySelector(".ex-meta");
+    if(metaNode) metaNode.textContent=
+      setStateMeta(metaNode.dataset.baseMeta||"",derived);
+    var toggle=row.querySelector("[data-logger-toggle-id]");
+    if(toggle){
+      toggle.setAttribute("aria-checked",
+        derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+      toggle.setAttribute("aria-label",masterAriaLabel(ex.name,derived));
+    }
+  });
+  refreshSetsChips("logger");
   var countEl=document.getElementById("loggerExCount");
   countEl.textContent=loggerState.day==="rest"
     ? "Rest day · rotation waits"
@@ -9669,24 +10021,26 @@ document.getElementById("loggerCore").addEventListener("click",function(){
   loggerState.core=!loggerState.core;
   playSound(loggerState.core?"check":"uncheck");
   if(loggerState.core){
-    defaultSelection(EXERCISES.filter(function(e){return e.day==="core";}))
-      .forEach(function(id){ loggerState.selected.add(id); });
+    loggerMarkAllDone(defaultSelection(
+      EXERCISES.filter(function(e){return e.day==="core";})));
   } else {
     EXERCISES.filter(function(e){return e.day==="core";})
-      .forEach(function(e){ loggerState.selected.delete(e.id); });
+      .forEach(function(e){ loggerState.selected.delete(e.id);
+        clearSetDoneFlags("logger",e); });
   }
   loggerState.removeArmed=false;
   syncLogger();
 });
 document.getElementById("loggerSelectAll").addEventListener("click",function(){
   playSound("check");
-  defaultSelection(plannedExercises(loggerState.day,loggerState.core))
-    .forEach(function(id){ loggerState.selected.add(id); });
+  loggerMarkAllDone(defaultSelection(
+    plannedExercises(loggerState.day,loggerState.core)));
   loggerState.removeArmed=false;
   syncLogger();
 });
 document.getElementById("loggerClearAll").addEventListener("click",function(){
   playSound("uncheck");
+  ALL_EXERCISES.forEach(function(e){ clearSetDoneFlags("logger",e); });
   loggerState.selected.clear();
   loggerState.removeArmed=false;
   syncLogger();
@@ -10119,13 +10473,13 @@ function openSheet(id){
     var actual=state.adjustments[ex.id];
     adjustBtn.innerHTML="";
     var adjMain=el("span","sheet-row-main");
-    adjMain.appendChild(el("b",null,"Sets and reps"));
-    adjMain.appendChild(el("span",null,"Adjust for today, plan stays"));
+    adjMain.appendChild(el("b",null,"Reps"));
+    adjMain.appendChild(el("span",null,"Adjust reps for today, plan stays. Sets are above."));
     adjustBtn.appendChild(adjMain);
     adjustBtn.appendChild(el("span","sheet-row-value",
       actual?formatActual(planEx,actual):planEx.sets));
     adjustBtn.setAttribute("aria-label",
-      "Adjust sets and reps for "+ex.name+", currently "+
+      "Adjust reps for "+ex.name+", currently "+
       (actual?formatActual(planEx,actual):"the plan, "+planEx.sets));
   }
   document.getElementById("sheetCustomActions").hidden=!ex.custom;
@@ -10147,9 +10501,14 @@ function syncSheetDone(){
   if(!cur){ btn.style.display="none"; return; }
   btn.style.display=(cur && cur.extra)?"none":"";
   if(cur && cur.extra) return;
-  var done=state.done.has(state.current);
-  btn.textContent=done?"✓ Done, tap to undo":"Mark as done";
-  btn.classList.toggle("is-done",done);
+  var planEx=(state.session==="pulllegs"&&comboExerciseById(cur.id))||cur;
+  var derived=derivedSetState("session",cur,planEx);
+  btn.textContent=derived.state==="full"?"✓ All sets done, tap to undo"
+    :derived.state==="partial"
+      ? derived.done+" of "+derived.total+" sets done, tap to finish"
+      :"Mark all sets done";
+  btn.classList.toggle("is-done",derived.done>0);
+  btn.setAttribute("aria-label",masterAriaLabel(cur.name,derived));
 }
 function syncPlayBtn(){
   document.getElementById("playPause").textContent=state.playing?"❚❚ Pause demo":"▶ Play demo";
@@ -10759,7 +11118,7 @@ function sixParseWorkoutText(raw){
     var sets=sr&&sr.sets!=null?sr.sets:plan.sets;
     var reps=sr&&sr.reps!=null?sr.reps:plan.defaultReps;
     if(plan.unit!=="sec"&&reps>50) reps=plan.defaultReps;
-    if(sets<Math.min(3,plan.sets)||sets>10) sets=plan.sets;
+    if(sets<1||sets>10) sets=plan.sets; /* partial 1-2 sets record honestly */
     var statedLog=sixParseSetLogIn(w.post)||sixParseSetLogIn(w.pre);
     if(statedLog){ sets=statedLog.length; reps=statedLog[0].reps; }
     var item={ ex:mt.ex, status:status, sets:sets, reps:reps,
@@ -11241,8 +11600,38 @@ function openParseConfirm(parsed,source){
   renderParseConfirm();
   sixOpenSheet("parseSheet");
 }
+/* v109: parse confirm rows derive from set rows like everywhere else */
+function parseSeedRows(row){
+  var plan=planOf(row.ex);
+  var total=Math.min(10,Math.max(row.sets||plan.sets,plan.sets));
+  var doneCount=row.included?Math.min(row.sets||plan.sets,total):0;
+  if(row.status==="partial"&&doneCount>=total)
+    doneCount=Math.max(1,total-1);
+  var w=validWeight(row.weight);
+  row.setLog=[];
+  for(var i=0;i<total;i++) row.setLog.push({
+    weight:w?w.value:null, weightUnit:w?w.unit:(storeGet("six.v1.weightUnit","lb")==="kg"?"kg":"lb"),
+    weightFormula:null, reps:row.reps||plan.defaultReps,
+    done:i<doneCount, mode:inferSetMode(row.ex),
+    barWeight:storeGet("six.v1.weightUnit","lb")==="kg"?20:45, platesPerSide:[] });
+  return row.setLog;
+}
+function parseDeriveRow(row){
+  if(!row.setLog) parseSeedRows(row);
+  var d=setRowState(row.setLog);
+  row.included=d.done>0;
+  row.status=d.done===0?"skipped":d.state==="full"?"done":"partial";
+  if(d.done>0) row.sets=d.done;
+  return d;
+}
+function parseSetAllDone(row,on){
+  if(!row.setLog) parseSeedRows(row);
+  row.setLog.forEach(function(r){ r.done=!!on; });
+  return parseDeriveRow(row);
+}
 function parseSelectedRows(){
-  return parseState.rows.filter(function(r){ return r.included; });
+  return parseState.rows.filter(function(r){
+    return parseDeriveRow(r).done>0; });
 }
 function renderParseConfirm(){
   document.querySelectorAll("[data-parse-day]").forEach(function(c){
@@ -11334,12 +11723,16 @@ function renderParseConfirm(){
       row.variant=row.ex.id===39?"low":crossVariantPref();
     var displayEx=row.ex.id===31?hamDisplayEx(row.ex,row.variant,row.ex)
       :(row.ex.id===3||row.ex.id===39)?crossDisplayEx(row.ex,row.variant,row.ex):row.ex;
-    var div=el("div","parse-row"+(row.included?"":" is-off"));
+    var derived=parseDeriveRow(row);
+    var div=el("div","parse-row"+(row.included?"":" is-off")+
+      (derived.state==="partial"?" is-partial":""));
+    div.dataset.parseExId=row.ex.id;
     var toggle=el("button","parse-toggle");
     toggle.type="button";
-    toggle.setAttribute("aria-pressed",row.included?"true":"false");
-    toggle.setAttribute("aria-label",
-      (row.included?"Exclude ":"Include ")+displayEx.name);
+    toggle.setAttribute("role","checkbox");
+    toggle.setAttribute("aria-checked",
+      derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+    toggle.setAttribute("aria-label",masterAriaLabel(displayEx.name,derived));
     var check=el("span","parse-check");
     check.innerHTML=checkSvg();
     check.setAttribute("aria-hidden","true");
@@ -11348,9 +11741,8 @@ function renderParseConfirm(){
       (row.ex.custom?"Custom":row.ex.day==="extras"?"Extra":DAYS[row.ex.day].label)+" · plan "+row.ex.sets));
     toggle.appendChild(check); toggle.appendChild(name);
     toggle.addEventListener("click",function(){
-      row.included=!row.included;
-      if(row.included&&row.status==="skipped") row.status="done";
-      if(!row.included) row.status="skipped";
+      var now=parseDeriveRow(row);
+      parseSetAllDone(row,now.state!=="full");
       playSound(row.included?"check":"uncheck");
       renderParseConfirm();
     });
@@ -11363,19 +11755,34 @@ function renderParseConfirm(){
       status.appendChild(opt);
     });
     status.addEventListener("change",function(){
-      row.status=status.value;
-      row.included=status.value!=="skipped";
+      if(!row.setLog) parseSeedRows(row);
+      if(status.value==="done") parseSetAllDone(row,true);
+      else if(status.value==="skipped") parseSetAllDone(row,false);
+      else {
+        var d=parseDeriveRow(row);
+        if(d.state==="full") row.setLog[row.setLog.length-1].done=false;
+        else if(d.done===0) row.setLog[0].done=true;
+        parseDeriveRow(row);
+      }
       renderParseConfirm();
     });
     div.appendChild(status);
     var setsWrap=el("span","parse-sets");
     var setsIn=document.createElement("input");
-    setsIn.type="number"; setsIn.min=planOf(row.ex).sets<3?"2":"3"; setsIn.max="10"; setsIn.value=row.sets;
-    setsIn.setAttribute("aria-label","Sets for "+displayEx.name);
+    setsIn.type="number"; setsIn.min="1"; setsIn.max="10"; setsIn.value=row.sets;
+    setsIn.className="parse-sets-in";
+    setsIn.setAttribute("aria-label","Sets done for "+displayEx.name);
     setsIn.addEventListener("change",function(){
       var v=Math.round(+setsIn.value);
-      row.sets=(v>=Math.min(3,planOf(row.ex).sets)&&v<=10)?v:planOf(row.ex).sets;
-      row.explicit=true; setsIn.value=row.sets; renderParseSaveLabel();
+      if(!(v>=1&&v<=10)) v=planOf(row.ex).sets;
+      if(!row.setLog) parseSeedRows(row);
+      while(row.setLog.length<v){
+        var l=row.setLog[row.setLog.length-1];
+        row.setLog.push(Object.assign({},l,{done:false}));
+      }
+      row.setLog.forEach(function(r,i){ r.done=i<v; });
+      row.explicit=true; parseDeriveRow(row);
+      renderParseConfirm();
     });
     var repsIn=document.createElement("input");
     repsIn.type="number"; repsIn.min="1";
@@ -11387,6 +11794,7 @@ function renderParseConfirm(){
       var v=Math.round(+repsIn.value);
       var ok=validActual(row.ex,row.sets,v);
       row.reps=ok?ok.reps:planOf(row.ex).defaultReps;
+      if(row.setLog) row.setLog.forEach(function(r){ r.reps=row.reps; });
       row.explicit=true; repsIn.value=row.reps; renderParseSaveLabel();
     });
     setsWrap.appendChild(setsIn);
@@ -11425,10 +11833,24 @@ function renderParseConfirm(){
     if(row.ex.custom) div.appendChild(customEditButton(row.ex,"parse"));
     if(window.sixWeightControl){
       var wrow=window.sixWeightControl(displayEx,row.ex,{
+        context:"parse",
+        onRowsChanged:function(){
+          var d=parseDeriveRow(row);
+          div.classList.toggle("is-off",!row.included);
+          div.classList.toggle("is-partial",d.state==="partial");
+          toggle.setAttribute("aria-checked",
+            d.state==="partial"?"mixed":d.state==="full"?"true":"false");
+          toggle.setAttribute("aria-label",
+            masterAriaLabel(displayEx.name,d));
+          status.value=row.status;
+          setsIn.value=row.sets;
+          renderParseSaveLabel();
+        },
         beforeDate:parseState.date, showHint:false,
         get:function(){ return row.weight; },
         set:function(w){ row.weight=w; },
-        actual:function(){ return {sets:row.sets,reps:row.reps}; },
+        actual:function(){ return {sets:row.setLog?row.setLog.length:row.sets,
+          reps:row.reps}; },
         getSetLog:function(){ return row.setLog; },
         setSetLog:function(log){ row.setLog=log; },
         onSetLog:function(log){
@@ -11472,15 +11894,15 @@ function renderParseConfirm(){
         row.weight=parseRowWeight(ex,parseState.date,namedCross);
         playSound("check");
       } else if(row){
-        row.included=!row.included;
-        row.status=row.included?"done":"skipped";
+        var nowD=parseDeriveRow(row);
+        parseSetAllDone(row,nowD.state!=="full");
         playSound(row.included?"check":"uncheck");
       } else if(isTabAlt(ex.alt)&&parseState.rows.some(function(r){
           return r.ex.alt&&canonicalAlt(r.ex.alt)===canonicalAlt(ex.alt);
         })){
         parseState.rows.forEach(function(r){
           if(r.ex.alt&&canonicalAlt(r.ex.alt)===canonicalAlt(ex.alt)){
-            r.ex=ex; r.included=true; r.status="done";
+            r.ex=ex; r.included=true; r.status="done"; r.setLog=null;
             r.weight=parseRowWeight(ex,parseState.date,null);
           }
         });
@@ -12245,12 +12667,14 @@ function refreshAfterCustomChange(savedEx,context){
   refreshProgress();
   renderCustomList();
   if(savedEx && context==="session"){
+    var crows=ensureSetRows("session",savedEx,savedEx,savedEx);
+    crows.forEach(function(r){ r.done=true; });
     state.extrasDone.add(savedEx.id);
     state.sessionExtrasOpen=true;
     saveSession();
   }
   if(savedEx && context==="logger"){
-    loggerState.selected.add(savedEx.id);
+    loggerMarkAllDone([savedEx.id]);
     loggerState.extrasOpen=true;
   }
   if(savedEx && typeof parseState!=="undefined"){
@@ -12568,6 +12992,9 @@ function deleteCustomExercise(id,context){
   var snapshot={
     ex:ex, context:context,
     sessionSelected:state.extrasDone.has(id),
+    sessionSetLog:state.setLogs[id]||null,
+    loggerSetLog:typeof loggerState!=="undefined"
+      ? (loggerState.setLogs[id]||null) : null,
     sessionWeight:state.weights[id]||null,
     sessionAdjustment:state.adjustments[id]||null,
     loggerSelected:typeof loggerState!=="undefined" &&
@@ -12586,10 +13013,12 @@ function deleteCustomExercise(id,context){
   CUSTOM_EXERCISES=CUSTOM_EXERCISES.filter(function(e){ return e.id!==id; });
   saveCustomStore();
   state.extrasDone.delete(id);
+  delete state.setLogs[id];
   delete state.weights[id];
   delete state.adjustments[id];
   if(typeof loggerState!=="undefined"){
     loggerState.selected.delete(id);
+    delete loggerState.setLogs[id];
     delete loggerState.weights[id];
     delete loggerState.adjustments[id];
     delete loggerState.weightCleared[id];
@@ -12613,11 +13042,13 @@ function deleteCustomExercise(id,context){
     }
     CUSTOM_EXERCISES.push(ex);
     saveCustomStore();
+    if(snapshot.sessionSetLog) state.setLogs[id]=snapshot.sessionSetLog;
     if(snapshot.sessionSelected) state.extrasDone.add(id);
     if(snapshot.sessionWeight) state.weights[id]=snapshot.sessionWeight;
     if(snapshot.sessionAdjustment)
       state.adjustments[id]=snapshot.sessionAdjustment;
     if(typeof loggerState!=="undefined"){
+      if(snapshot.loggerSetLog) loggerState.setLogs[id]=snapshot.loggerSetLog;
       if(snapshot.loggerSelected) loggerState.selected.add(id);
       if(snapshot.loggerWeight) loggerState.weights[id]=snapshot.loggerWeight;
       if(snapshot.loggerAdjustment)
@@ -13011,8 +13442,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     saveSession();
   };
   var plan=planOf(planEx);
-  var actual=(opts.actual&&opts.actual())||state.adjustments[planEx.id]||null;
-  var setCount=actual?actual.sets:plan.sets;
+  var context=opts.context||"session";
+  var actual=(opts.actual&&opts.actual())||
+    (context==="logger"?loggerState.adjustments[planEx.id]
+      :state.adjustments[planEx.id])||null;
   var stored=validWeight(getW());
   var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
   var defReps=actual?actual.reps:
@@ -13028,6 +13461,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return "bodyweight";
   }
   var existing=validSetLog(getLog());
+  /* v109: one count everywhere. Stored rows win over a stale
+     adjustment; the stepper, chip and totals share rows.length. */
+  var setCount=Math.min(10,Math.max(1,
+    Math.max(existing?existing.length:0, actual?actual.sets:plan.sets)));
   var mode=(existing&&existing[0]&&existing[0].mode)||modePref[weightKey]||inferMode();
   var barPref=storeGet("six.v1.barWeights",{});
   var barWeight=(existing&&existing[0]&&existing[0].barWeight!=null)?existing[0].barWeight
@@ -13075,6 +13512,12 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
   var calcOpen=false, calcSet=0, calcVals=["",""], calcBarOn=false, calcBarVal="";
+  var minusArmed=false;
+  var initialRows=JSON.parse(JSON.stringify(rows));
+  function derivedSig(){
+    return rows.filter(function(r){return r.done;}).length+"/"+rows.length;
+  }
+  var lastSig=derivedSig();
   function persist(){
     rows.forEach(function(r){ r.mode=mode; r.barWeight=barWeight; });
     var bw=mode==="bodyweight";
@@ -13083,7 +13526,13 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }):rows;
     var anyDone=rows.some(function(r){return r.done;});
     var anyWeight=!bw && rows.some(function(r){return r.weight!=null;});
-    setLogStore((anyDone||anyWeight||existing)?validSetLog(storedRows):null);
+    var keepLog=anyDone||anyWeight||existing||rows.length!==plan.sets;
+    setLogStore(keepLog?validSetLog(storedRows):null);
+    existing=keepLog?validSetLog(storedRows):null;
+    if(context==="session"||context==="logger"){
+      syncAdjustmentCount(context,planEx,planEx,rows.length);
+      mirrorSetState(context,planEx,!!opts.isExtra,setRowState(rows));
+    }
     if(bw) setW(null);
     else {
       var best=bestSetWeight(rows);
@@ -13094,6 +13543,16 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       }
     }
     if(opts.onSetLog) opts.onSetLog(validSetLog(storedRows));
+    var sig=derivedSig();
+    if(sig!==lastSig){
+      lastSig=sig;
+      if(opts.onRowsChanged) opts.onRowsChanged(validSetLog(storedRows));
+      else if(context==="session"){
+        saveSession();
+        if(state.sessionOpen) syncSessionUI();
+        refreshProgress();
+      }
+    }
   }
   function shown(r){ return r.weight==null?"":fmtWeight(convertWeight(r.weight,r.weightUnit,unit)); }
   var rowErrors={}, rowText={};
@@ -13232,11 +13691,84 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     refresh();
     return panel;
   }
+  function lastRowEdited(){
+    var idx=rows.length-1, r=rows[idx];
+    if(!r) return false;
+    if(r.done || r.weightFormula || rowText[idx]!=null) return true;
+    var init=initialRows[idx];
+    if(init) return r.weight!==init.weight || r.reps!==init.reps;
+    var prev=rows[idx-1];
+    if(prev) return r.weight!==prev.weight || r.reps!==prev.reps ||
+      (r.weightFormula||null)!==(prev.weightFormula||null);
+    return false;
+  }
+  function addSetRow(){
+    if(rows.length>=10) return;
+    var bw=mode==="bodyweight", l=rows[rows.length-1];
+    rows.push({ weight:bw?null:l.weight, weightUnit:l.weightUnit,
+      weightFormula:bw?null:(l.weightFormula||null), reps:l.reps,
+      done:false, mode:mode, barWeight:barWeight, platesPerSide:[] });
+    minusArmed=false;
+    playSound("step");
+    persist(); render();
+  }
+  function removeSetRow(){
+    if(rows.length<=1) return;
+    var idx=rows.length-1, removed=rows[idx];
+    if(lastRowEdited() && !minusArmed){
+      minusArmed=true; playSound("click"); render();
+      var armedBtn=wrap.querySelector(".ss-armed");
+      if(armedBtn) armedBtn.focus({preventScroll:true});
+      return;
+    }
+    minusArmed=false;
+    rows.pop();
+    delete rowText[idx]; delete rowErrors[idx];
+    if(calcOpen && calcSet>=rows.length) calcOpen=false;
+    playSound("step");
+    persist(); render();
+    toast("Set "+(idx+1)+" removed for "+displayEx.name,
+      { label:"Undo", cls:"toast-undo", duration:9000, fn:function(){
+        rows.splice(Math.min(idx,rows.length),0,removed);
+        persist(); render();
+        if(opts.onRowsChanged) opts.onRowsChanged(validSetLog(rows));
+      }});
+  }
   function render(){
     var bw=mode==="bodyweight";
     field.style.display=bw?"none":"";
     if(lastEl) lastEl.style.display=bw?"none":"";
     wrap.innerHTML="";
+    /* Option A Sets stepper: the one obvious set-count control */
+    var stepper=el("div","sets-stepper");
+    var ssLabel=el("span","ss-label","Sets");
+    ssLabel.appendChild(el("small",null,
+      "This workout only · plan "+plan.sets));
+    stepper.appendChild(ssLabel);
+    var ssMinus=el("button","ss-btn"+(minusArmed?" ss-armed":""),
+      minusArmed?"Remove?":"\u2212");
+    ssMinus.type="button";
+    ssMinus.disabled=rows.length<=1;
+    ssMinus.setAttribute("aria-label",minusArmed
+      ? "Confirm removing set "+rows.length+" for "+displayEx.name+
+        (rows[rows.length-1].done?", it is checked":"")+
+        (rows[rows.length-1].weight!=null
+          ? " at "+shown(rows[rows.length-1])+" "+unit+
+            " \u00D7 "+rows[rows.length-1].reps:"")
+      : "One fewer set for "+displayEx.name);
+    ssMinus.addEventListener("click",removeSetRow);
+    stepper.appendChild(ssMinus);
+    var ssValue=el("span","ss-value",String(rows.length));
+    ssValue.setAttribute("aria-live","polite");
+    ssValue.setAttribute("aria-label",rows.length+" sets");
+    ssValue.appendChild(el("small",null,"sets"));
+    stepper.appendChild(ssValue);
+    var ssPlus=el("button","ss-btn","+"); ssPlus.type="button";
+    ssPlus.disabled=rows.length>=10;
+    ssPlus.setAttribute("aria-label","One more set for "+displayEx.name);
+    ssPlus.addEventListener("click",addSetRow);
+    stepper.appendChild(ssPlus);
+    wrap.appendChild(stepper);
     var head=el("div","setlog-head");
     head.appendChild(el("span","sl-title",bw
       ?"Sets · "+(plan.unit==="sec"?"seconds":"reps")
@@ -13246,6 +13778,13 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
       b.addEventListener("click",function(){
         mode=m[0]; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
+        if(mode==="bodyweight"){
+          /* clear in memory too, so switching back cannot resurrect
+             weights that storage already dropped */
+          rows.forEach(function(r){ r.weight=null; r.weightFormula=null;
+            r.platesPerSide=[]; });
+          rowText={}; rowErrors={}; calcOpen=false;
+        }
         persist(); render();
       });
       head.appendChild(b);
@@ -13332,8 +13871,6 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
       setRowWeight(rows[j],Math.max(0,base-(unit==="kg"?5:20)));
     });
-    act("Add set",function(){ if(rows.length<10){ var l=rows[rows.length-1]; rows.push({weight:bw?null:l.weight,weightUnit:l.weightUnit,weightFormula:bw?null:(l.weightFormula||null),reps:l.reps,done:false,mode:mode,barWeight:barWeight,platesPerSide:[]}); } });
-    if(rows.length>1) act("Remove set",function(){ rows.pop(); });
     if(mode==="barbell"){
       var cb=el("button","sl-btn bar-calc-link",calcOpen?"Hide bar calculator":"Bar calculator (optional) ›"); cb.type="button";
       cb.setAttribute("aria-expanded",calcOpen?"true":"false");
@@ -13346,7 +13883,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v108) ----------
+/* ---------- onboarding + personalization (v109) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
@@ -14672,7 +15209,7 @@ function injectMoreControls(){
 }
 
 
-/* ---------- safer install flow + transfer code (v108) ----------
+/* ---------- safer install flow + transfer code (v109) ----------
    Progress lives in local storage on this device. On iPhone the
    browser copy and the Home Screen copy are separate, so new users
    are guided to install before onboarding, people with browser
