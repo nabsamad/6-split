@@ -1998,6 +1998,9 @@
     .calc-icon-btn{ width:40px; }
   }
   .inline-calc h4{ margin:0; font-size:15px; font-weight:900; }
+  .ic-kind{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; }
+  .ic-kind .sl-btn{ min-height:38px; }
+  .ic-note{ color:var(--muted); font-size:13px; line-height:1.4; margin:4px 0 8px; }
   .session-progress .progress-track{ height:8px; }
   .logger-ex-list{ gap:0; }
   .session-row-wrap{ border:0; border-bottom:1px solid var(--line);
@@ -3402,7 +3405,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v111",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v112",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3421,7 +3424,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v111";
+    p.app_version="v112";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -5293,7 +5296,7 @@ function validSetRow(raw){
   if(!(reps>=0&&reps<=300)) reps=0;
   var plates=Array.isArray(raw.platesPerSide)?raw.platesPerSide.map(Number).filter(function(x){return x>0&&x<=200;}).slice(0,12):[];
   var bar=+raw.barWeight;
-  var formula=(w && typeof raw.weightFormula==="string" && /^[0-9.+\-*\/\u00d7() ]{1,40}$/.test(raw.weightFormula.trim()))
+  var formula=(w && typeof raw.weightFormula==="string" && /^[0-9.+\-*\/\u00d7() a-z]{1,64}$/.test(raw.weightFormula.trim()))
     ? raw.weightFormula.trim() : null;
   return { weight:w?w.value:null, weightUnit:w?w.unit:(raw.weightUnit==="kg"?"kg":"lb"),
     weightFormula:formula,
@@ -13622,7 +13625,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
   wrap.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
-  var calcOpen=false, calcSet=0, calcVals=["",""], calcBarOn=false, calcBarVal="";
+  var calcOpen=false, calcSet=0, calcVals=["",""], calcBarOn=false, calcBarVal="", calcKind="total";
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
   function derivedSig(){
@@ -13682,21 +13685,59 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
 
+  function calcDefaultKind(){
+    var name=((displayEx&&displayEx.name)||"")+" "+((planEx&&planEx.name)||"");
+    if(mode==="dumbbell") return "each";
+    if(mode==="barbell") return "side";
+    if(mode==="machine" && /leg press|hack/i.test(name)) return "side";
+    return "total";
+  }
+  function calcBaseLabel(){
+    var name=((displayEx&&displayEx.name)||"")+" "+((planEx&&planEx.name)||"");
+    if(mode==="barbell") return "bar";
+    if(mode==="machine" && /leg press|hack/i.test(name)) return "sled";
+    return null;
+  }
   function calcNums(){
     function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
-    var vals=calcVals.map(n), bar=calcBarOn?n(calcBarVal):0;
-    if(vals.indexOf(null)>-1||bar===null) return null;
+    var vals=calcVals.map(n), base=(calcBarOn&&calcBaseLabel())?n(calcBarVal):0;
+    if(vals.indexOf(null)>-1||base===null) return null;
     var sum=vals.reduce(function(a,b){return a+b;},0);
-    return {vals:vals,bar:bar,total:Math.round((sum+bar)*100)/100};
+    var mult=(calcKind==="side"||calcKind==="pair")?2:1;
+    return {vals:vals,bar:base,total:Math.round((sum*mult+base)*100)/100};
   }
   function openCalc(idx){
-    calcSet=idx; calcOpen=true; calcBarOn=false; calcBarVal=unit==="kg"?"20":"45";
-    var r=rows[idx], f=r.weightFormula||"";
-    var parts=f?f.split("+").map(function(x){return x.trim();}):[];
-    var plain=parts.length>=2&&parts.every(function(x){return /^\d+(\.\d+)?$/.test(x);});
-    if(plain){ calcVals=parts.slice(); }
-    else if(r.weight!=null){ calcVals=[shown(r),""]; }
-    else { calcVals=["",""]; }
+    calcSet=idx; calcOpen=true; calcBarOn=false; calcKind=calcDefaultKind();
+    calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):"";
+    var r=rows[idx], f=(r.weightFormula||"").trim();
+    var m, baseOk=function(lbl){ return !lbl || lbl===calcBaseLabel(); };
+    if((m=/^2×\(([^)]*)\)(?: \+ (sled|bar) ([0-9.]+))?$/.exec(f)) && mode!=="dumbbell" && baseOk(m[2])){
+      calcKind="side";
+      calcVals=m[1].split("+").map(function(x){return x.trim();});
+      if(m[3]){ calcBarOn=true; calcBarVal=m[3]; }
+    } else if((m=/^2×([0-9.]+)( pair)?$/.exec(f)) && (mode==="dumbbell" ? !!m[2] : !m[2])){
+      calcKind=mode==="dumbbell"?"pair":"side"; calcVals=[m[1],""];
+    } else if((m=/^\(([^)]*)\) each$/.exec(f)) && mode==="dumbbell"){
+      calcKind="each"; calcVals=m[1].split("+").map(function(x){return x.trim();});
+    } else if((m=/^([0-9.]+) each$/.exec(f)) && mode==="dumbbell"){
+      calcKind="each"; calcVals=[m[1],""];
+    } else if((m=/^([0-9.+ ]+?)(?: \+ (sled|bar) ([0-9.]+))?$/.exec(f)) && m[1].indexOf("+")>-1 && baseOk(m[2])){
+      /* legacy plain add-box formula was a total, never per side */
+      calcKind=mode==="dumbbell"?"each":"total";
+      calcVals=m[1].split("+").map(function(x){return x.trim();});
+      if(m[3]){ calcBarOn=true; calcBarVal=m[3]; }
+    } else if(r.weight!=null){
+      /* an existing plain weight is a total; do not double it by
+         dropping it into a per-side plate box */
+      if(calcKind==="side" && mode==="machine"){
+        /* Leg Press/Hack: show the same total as one-side plates */
+        calcVals=[fmtWeight(convertWeight(r.weight,r.weightUnit,unit)/2),""];
+      } else {
+        if(calcKind==="side") calcKind="total";
+        calcVals=[shown(r),""];
+      }
+    } else { calcVals=["",""]; }
+    if(calcVals.length<2) calcVals.push("");
     render();
     var first=wrap.querySelector(".ic-first");
     if(first){ first.focus({preventScroll:true}); first.select(); }
@@ -13706,6 +13747,26 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var panel=el("div","inline-calc");
     panel.setAttribute("aria-label","Calculator for set "+(idx+1));
     panel.appendChild(el("h4",null,"Set "+(idx+1)+" calculator"));
+    var kindRow=el("div","ic-kind");
+    var kindOpts=mode==="dumbbell"
+      ? [["each","Each hand"],["pair","Pair total"]]
+      : [["side","Per side"],["total","Total"]];
+    kindOpts.forEach(function(o){
+      var kb=el("button","sl-btn",o[1]); kb.type="button";
+      kb.setAttribute("aria-pressed",calcKind===o[0]?"true":"false");
+      kb.addEventListener("click",function(){
+        calcKind=o[0]; if(!calcBaseLabel()) calcBarOn=false; render();
+        var f=wrap.querySelector(".ic-first"); if(f){ f.focus({preventScroll:true}); f.select(); }
+      });
+      kindRow.appendChild(kb);
+    });
+    panel.appendChild(kindRow);
+    panel.appendChild(el("p","ic-note",
+      calcKind==="side" ? "Enter plates on one side. 6/SPLIT doubles them." :
+      calcKind==="pair" ? "Enter one dumbbell. 6/SPLIT doubles it for the pair." :
+      calcKind==="each" ? "Enter the weight in one hand. Nothing is doubled." :
+      mode==="cable" ? "Enter the cable stack total. Nothing is doubled." :
+      "Enter the total weight. Nothing is doubled."));
     var boxes=el("div","ic-boxes");
     var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
     var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
@@ -13722,10 +13783,17 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     function apply(){
       var res=calcNums(); if(!res||res.total>1000) return;
-      var bits=res.vals.map(fmtWeight);
-      if(calcBarOn) bits.push(fmtWeight(res.bar));
-      setRowWeight(rows[idx],res.total,bits.join(" + "));
-      rows[idx].platesPerSide=[]; delete rowText[idx]; delete rowErrors[idx];
+      var bits=res.vals.filter(function(v){return v>0;}).map(fmtWeight);
+      if(!bits.length) bits=["0"];
+      var formula;
+      if(calcKind==="side") formula="2×("+bits.join("+")+")";
+      else if(calcKind==="pair") formula=bits.length>1?"2×("+bits.join("+")+") pair":"2×"+bits[0]+" pair";
+      else if(calcKind==="each") formula=bits.length>1?"("+bits.join("+")+") each":bits[0]+" each";
+      else formula=bits.join(" + ");
+      if(calcBarOn && calcBaseLabel()) formula+=" + "+calcBaseLabel()+" "+fmtWeight(res.bar);
+      setRowWeight(rows[idx],res.total,formula);
+      rows[idx].platesPerSide=calcKind==="side"?res.vals.filter(function(v){return v>0;}):[];
+      delete rowText[idx]; delete rowErrors[idx];
       calcOpen=false; persist(); render();
     }
     function field(labelText,cls,val,aria,hint,onInput,onEnter){
@@ -13745,8 +13813,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     calcVals.forEach(function(val,i){
       if(i>0) boxes.appendChild(el("span","ic-op","+"));
       var isLast=i===calcVals.length-1 && !calcBarOn;
-      var ref=field("Weight "+(i+1),i===0?"ic-first":"ic-weight",val,
-        "Weight "+(i+1)+" in "+unitName,isLast?"done":"next",
+      var boxLabel=calcKind==="side"?"Plate "+(i+1)+" per side":
+        (mode==="dumbbell"?"Dumbbell weight":"Weight "+(i+1));
+      var ref=field(boxLabel,i===0?"ic-first":"ic-weight",val,
+        boxLabel+" in "+unitName,isLast?"done":"next",
         function(v){ calcVals[i]=v; },
         function(){
           var next=refs[i+1]||barRef;
@@ -13755,7 +13825,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       refs.push(ref);
       if(i>=2){
         var rm=el("button","ic-remove","×"); rm.type="button";
-        rm.setAttribute("aria-label","Remove Weight "+(i+1));
+        rm.setAttribute("aria-label","Remove box "+(i+1));
         rm.addEventListener("click",function(){
           calcVals.splice(i,1); render();
           var f=wrap.querySelector(".ic-first"); if(f) f.focus();
@@ -13767,8 +13837,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var barRef=null;
     if(calcBarOn){
       boxes.appendChild(el("span","ic-op","+"));
-      barRef=field("Bar weight","ic-bar",calcBarVal,
-        "Bar weight in "+unitName+", optional","done",
+      var baseName=calcBaseLabel()==="sled"?"Sled weight":"Bar weight";
+      barRef=field(baseName,"ic-bar",calcBarVal,
+        baseName+" in "+unitName+", optional, only counted because you added it","done",
         function(v){ calcBarVal=v; },apply);
       boxes.appendChild(barRef.wrap);
     }
@@ -13780,7 +13851,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     panel.appendChild(boxes);
     panel.appendChild(errEl);
     var acts=el("div","ic-acts");
-    var addW=el("button","sl-btn","+ Add weight"); addW.type="button";
+    var addW=el("button","sl-btn",calcKind==="side"?"+ Add plate":"+ Add weight"); addW.type="button";
     addW.addEventListener("click",function(){
       calcVals.push(""); render();
       var inputs=wrap.querySelectorAll(".ic-weight");
@@ -13788,8 +13859,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       if(lastIn){ lastIn.focus(); lastIn.select(); }
     });
     acts.appendChild(addW);
-    if(!calcBarOn){
-      var addBar=el("button","sl-btn","+ Add bar"); addBar.type="button";
+    if(!calcBarOn && calcBaseLabel()){
+      var addBar=el("button","sl-btn",calcBaseLabel()==="sled"?"+ Add sled":"+ Add bar"); addBar.type="button";
       addBar.addEventListener("click",function(){ calcBarOn=true; render();
         var bi=wrap.querySelector(".ic-bar"); if(bi){ bi.focus(); bi.select(); } });
       acts.appendChild(addBar);
@@ -13892,7 +13963,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       var b=el("button","sl-btn",m[1]); b.type="button";
       b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
       b.addEventListener("click",function(){
-        mode=m[0]; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
+        mode=m[0]; calcKind=calcDefaultKind(); calcBarOn=false; calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):""; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
         if(mode==="bodyweight"){
           /* clear in memory too, so switching back cannot resurrect
              weights that storage already dropped */
@@ -13906,7 +13977,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     });
     wrap.appendChild(head);
     if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
-    var cols=el("div","set-cols"+(bw?" is-bodyweight":"")+(mode==="barbell"?" has-calc":"")); cols.setAttribute("aria-hidden","true");
+    var cols=el("div","set-cols"+(bw?" is-bodyweight":"")+(!bw?" has-calc":"")); cols.setAttribute("aria-hidden","true");
     cols.appendChild(el("span",null,""));
     if(!bw){
       cols.appendChild(el("span",null,""));
@@ -13917,10 +13988,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     cols.appendChild(el("span",null,plan.unit==="sec"?"Seconds":"Reps"));
     cols.appendChild(el("span",null,"Done"));
-    if(mode==="barbell") cols.appendChild(el("span",null,""));
+    if(!bw) cols.appendChild(el("span",null,""));
     wrap.appendChild(cols);
     rows.forEach(function(r,idx){
-      var line=el("div","set-row"+(bw?" is-bodyweight":"")+(r.done?" is-done":"")+(mode==="barbell"?" has-calc":"")+((calcOpen&&idx===calcSet)?" calc-target":""));
+      var line=el("div","set-row"+(bw?" is-bodyweight":"")+(r.done?" is-done":"")+(!bw?" has-calc":"")+((calcOpen&&idx===calcSet)?" calc-target":""));
       line.appendChild(el("span","sl-num","Set "+(idx+1)));
       if(!bw){
       var minus=el("button","sl-step","−"); minus.type="button";
@@ -13962,7 +14033,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         r.done=!r.done; persist(); render();
       });
       line.appendChild(check);
-      if(mode==="barbell"){
+      if(!bw){
         var calcBtn=el("button","calc-icon-btn");
         calcBtn.type="button";
         calcBtn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>';
@@ -13978,7 +14049,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       if(!bw && rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
       else if(!bw && r.weightFormula && r.weight!=null)
         wrap.appendChild(el("div","sl-formula",r.weightFormula+" = "+fmtWeight(convertWeight(r.weight,r.weightUnit,unit))+" "+unit));
-      if(calcOpen && mode==="barbell" && idx===calcSet) wrap.appendChild(renderInlineCalc(idx));
+      if(calcOpen && !bw && idx===calcSet) wrap.appendChild(renderInlineCalc(idx));
     });
     var actions=el("div","setlog-head");
     function act(label,fn){
@@ -14006,7 +14077,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   return row;
 };
 
-/* ---------- onboarding + personalization (v110) ----------
+/* ---------- onboarding + personalization (v112) ----------
    Three questions build Your starting climb. Training level sets the
    workload, focus sets the first milestone and guidance, and start
    sets the first rung when there is no history. Skip keeps the
