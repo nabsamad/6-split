@@ -1941,7 +1941,7 @@
   .rotation-row .rot-main{ flex:1 1 auto; min-width:0; }
   .rotation-row .rot-title{ display:block; font-size:19px; font-weight:900; line-height:1.2; }
   .rotation-row .note{ display:block; margin-top:2px; }
-  .rotation-row .rot-count{ flex:0 0 auto; color:var(--muted); font-weight:800; font-size:15px; }
+  .rotation-row .rot-count{ flex:0 0 auto; min-width:104px; text-align:right; color:var(--muted); font-weight:800; font-size:15px; white-space:nowrap; }
   .rotation-row.rest{ grid-column:auto; border-style:solid; }
   .browse-label{ margin-top:34px; }
   .toolbar{ margin-top:10px; }
@@ -2514,7 +2514,7 @@
     </div>
     <h1 aria-label="6/SPLIT">6<svg class="ladder-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false"><polygon points="22.7,0 38,0 31.2,21.7 15.9,21.7"/><polygon points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/><polygon points="6.8,50.3 22.1,50.3 15.3,72 0,72"/></svg>SPLIT</h1>
     <p class="byline"><span class="w-push">Push.</span> <span class="w-pull">Pull.</span> <span class="w-legs">Legs.</span> Know today&rsquo;s workout.</p>
-    <p class="ladder-line">The slash is a ladder. Every workout is a rung. Log what actually happened. Partial counts, rest never loses your place, no timer.</p>
+    <p class="ladder-line">The slash is a ladder. Every workout is a rung.</p>
     <p class="hero-personal" id="heroPersonal" hidden></p>
   </header>
   <div id="onboardingMount"></div>
@@ -2648,14 +2648,14 @@
   </div>
   <section class="rotation-list" aria-labelledby="rotationListTitle">
     <p class="group-label" id="rotationListTitle">The rotation</p>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span></button>
     <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 2 · Legs</span><span class="note">First leg day</span></span><span class="rot-count">11 exercises</span></button>
     <button class="week-day rotation-row" type="button" data-focus="pull" data-goto="pull"><span class="rot-main"><span class="rot-title">Rung 3 · Pull</span><span class="note">Back, rear delts, biceps</span></span><span class="rot-count">11 exercises</span></button>
     <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 4 · Legs</span><span class="note">Second leg day</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="rot-main"><span class="rot-title">Rung 6 · Pull</span><span class="note">Optional third leg day: Pull + Legs</span></span><span class="rot-count">Pull, or Pull + Legs</span></button>
-    <div class="week-day rotation-row rest"><span class="rot-main"><span class="rot-title">Anytime · Rest</span><span class="note">Recover, eat, sleep</span></span><span class="rot-count">Rest</span></div>
-    <button class="week-day rotation-row" type="button" data-focus="core" data-goto="core"><span class="rot-main"><span class="rot-title">Core finisher</span><span class="note">3 exercises, pick one option in each, not a day</span></span><span class="rot-count">2–3</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span></button>
+    <button class="week-day rotation-row" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="rot-main"><span class="rot-title">Rung 6 · Pull</span><span class="note">Optional third leg day: Pull + Legs</span></span><span class="rot-count">11 exercises</span></button>
+    <div class="week-day rotation-row rest"><span class="rot-main"><span class="rot-title">Anytime · Rest</span><span class="note">Recover, eat, sleep</span></span><span class="rot-count" aria-hidden="true">—</span></div>
+    <button class="week-day rotation-row" type="button" data-focus="core" data-goto="core"><span class="rot-main"><span class="rot-title">Core finisher</span><span class="note">3 exercises, pick one option in each, not a day</span></span><span class="rot-count">3 exercises</span></button>
   </section>
   <section class="branch-card" aria-label="How the rotation works">
     <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Rung 6 is Pull.</b> Rest whenever you need it. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Rung 6 is Pull, and standard Pull already completes the cycle.</b> Want a third leg day this cycle? Add legs and it becomes <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 3 core exercises and picking one option in each, it never changes the rotation.</p>
@@ -3421,7 +3421,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v127";
+    p.app_version="v128";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -14853,16 +14853,8 @@ function personalize(raw){
     if(!ob || ob.skipped || ob.existing){
       line.hidden=true; line.textContent="";
     }else{
-      var bits=[];
-      if(typeof OB_FOCUS!=="undefined" && OB_FOCUS[ob.focus]) bits.push(OB_FOCUS[ob.focus].hero);
-      if(ob.experience==="new")
-        bits.push("Beginner level: a lighter workload, same split. Tap the eye on any exercise for its animated demo and form cues, and stop with 2 to 3 good reps left.");
-      else if(ob.experience==="mid")
-        bits.push("Some experience level: between Beginner and the full plan. Same split, a little less volume.");
-      else if(ob.experience==="exp")
-        bits.push("Experienced level: the full plan. Log optional weights in a session and last time shows up next round.");
-      line.textContent=bits.join(" ");
-      line.hidden=!bits.length;
+      line.textContent="Log weights if you want. Next time, the app shows what you lifted last time.";
+      line.hidden=false;
     }
   }
   renderFocusMilestone();
