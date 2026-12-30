@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v137";
+    p.app_version="v138";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17032,21 +17032,16 @@ document.addEventListener("keydown",function(e){
   font-weight:750; color:var(--text); background:var(--bg);
   border:1px solid var(--line); border-radius:999px; padding:8px 12px;
   min-height:40px; }
-.climb-lift-rows{ margin:8px 0 0; }
-.climb-lift-row{ width:100%; display:grid; grid-template-columns:minmax(0,1fr) 92px 14px;
-  align-items:center; gap:12px; padding:13px 0; border:0; border-top:1px solid var(--line);
-  background:none; color:var(--text); font-family:inherit; text-align:left; cursor:pointer; }
-.climb-lift-row:first-child{ border-top:0; }
-.climb-lift-row:focus-visible{ outline:2px solid var(--sage-strong); outline-offset:3px;
-  border-radius:8px; }
-.climb-lift-main{ min-width:0; }
-.climb-lift-name{ display:block; font-size:14.5px; font-weight:750; line-height:1.3;
-  overflow-wrap:anywhere; }
-.climb-lift-best{ display:block; margin-top:3px; font-size:13px; font-weight:650;
-  color:var(--muted); line-height:1.35; }
-.climb-spark{ width:92px; height:34px; display:block; }
-.climb-lift-chevron{ color:var(--muted); font-size:20px; font-weight:650; line-height:1;
-  text-align:right; }
+.climb-all-chart{ width:100%; height:132px; display:block; margin-top:12px; }
+.climb-legend{ list-style:none; margin:14px 0 0; padding:0; }
+.climb-legend li{ display:grid; grid-template-columns:10px minmax(0,1fr) auto;
+  align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line);
+  font-size:14px; color:var(--text); font-weight:650; line-height:1.35; }
+.climb-legend li:first-child{ border-top:0; padding-top:2px; }
+.climb-legend .dot{ width:9px; height:9px; border-radius:50%; }
+.climb-legend .lname{ min-width:0; overflow-wrap:anywhere; }
+.climb-legend .lval{ color:var(--muted); font-weight:800; white-space:nowrap;
+  text-align:right; font-variant-numeric:tabular-nums; }
 .climb-fine{ font-size:12.5px; color:var(--muted); line-height:1.45; margin:8px 0 0; }
 .climb-muscle{ display:grid; grid-template-columns:58px 1fr 58px; align-items:center;
   gap:11px; margin-top:13px; font-size:14px; }
@@ -17362,46 +17357,49 @@ function render(){
           " ("+o.sessions+" session"+(o.sessions===1?"":"s")+")</option>";
       }).join("")+"</select></label>";
     if(lift.name==="__all"){
-      /* All lifts: one clean row per exercise. Each mini chart uses
-         that exercise's own scale, so light and heavy lifts both read
-         clearly. Tap a row for the full detail. */
+      /* All lifts: same chart and legend setup, cleaned up. One line
+         or dot per lift, full names in the legend, weights aligned. */
       var shown=lift.series;
-      function rowColor(name){
-        var base=/squat|lunge|leg press|leg extension|calf/i.test(name)
-          ?"var(--legs)":/row|pull|deadlift|biceps|curl|shrugs/i.test(name)
-          ?"var(--pull)":"var(--push)";
-        return "color-mix(in srgb, "+base+" 78%, var(--panel))";
-      }
-      html+='<p class="climb-note">Tap one for detail.</p>';
-      html+='<div class="climb-lift-rows">'+shown.map(function(sr){
-        var lp=sr.pts[sr.pts.length-1], color=rowColor(sr.name);
-        var vals=sr.pts.map(function(pt){ return pt.lb; });
-        var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
-        if(hi-lo<10){ hi+=5; lo=Math.max(0,lo-5); }
-        var xy2=sr.pts.map(function(pt,i){
-          return [sr.pts.length===1?46:5+82*i/(sr.pts.length-1),
-                  29-24*(pt.lb-lo)/(hi-lo)]; });
-        var spark='<svg class="climb-spark" viewBox="0 0 92 34" aria-hidden="true" focusable="false">';
-        if(xy2.length===1){
-          spark+='<line x1="5" y1="'+xy2[0][1].toFixed(1)+'" x2="87" y2="'+
-            xy2[0][1].toFixed(1)+'" stroke="var(--line)" stroke-width="1.5" '+
-            'stroke-dasharray="4 5" stroke-linecap="round"/>';
-        }else{
-          spark+='<polyline fill="none" stroke="'+color+'" stroke-width="2.25" '+
-            'stroke-linejoin="round" stroke-linecap="round" points="'+
-            xy2.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+'"/>';
-        }
-        spark+=xy2.map(function(q){ return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
-          q[1].toFixed(1)+'" r="3" fill="'+color+'"/>'; }).join("")+"</svg>";
-        return '<button type="button" class="climb-lift-row" data-climb-lift="'+
-          esc(sr.name)+'" aria-label="Show '+esc(sr.name)+' detail">'+
-          '<span class="climb-lift-main"><span class="climb-lift-name">'+esc(sr.name)+
-          '</span><span class="climb-lift-best">Best set '+fmtW(lp.lb,sr.unit)+
-          (lp.reps?" × "+lp.reps:"")+" · "+sr.sessions+" session"+
-          (sr.sessions===1?"":"s")+"</span></span>"+spark+
-          '<span class="climb-lift-chevron" aria-hidden="true">›</span></button>';
-      }).join("")+"</div>";
-      html+='<p class="climb-fine">Each mini chart uses that exercise’s own scale. As more data is gathered, it will be charted here.</p>';
+      var palette=["var(--push)","var(--legs)","var(--pull)","var(--sage)",
+        "color-mix(in srgb, var(--push) 55%, var(--pull))",
+        "color-mix(in srgb, var(--legs) 55%, var(--sage))",
+        "color-mix(in srgb, var(--pull) 55%, var(--legs))",
+        "color-mix(in srgb, var(--push) 60%, var(--sage))"];
+      function pal(i){ return palette[i%palette.length]; }
+      var allPts=[]; shown.forEach(function(sr){ sr.pts.forEach(function(pt){ allPts.push(pt); }); });
+      var AW=320,AH=132,amax=Math.max.apply(null,allPts.map(function(pt){return pt.lb;}))*1.12;
+      var dates=allPts.map(function(pt){return pt.date;}).sort();
+      var d0=parseKey(dates[0]).getTime(),d1=parseKey(dates[dates.length-1]).getTime();
+      if(d1===d0){ d0-=86400000; d1+=86400000; }
+      html+='<p class="climb-note">Best set each session. Choose one above for detail.</p>';
+      html+='<svg class="climb-all-chart" viewBox="0 0 '+AW+" "+AH+
+        '" role="img" aria-label="All lifts chart: '+
+        esc(shown.map(function(sr){return sr.name;}).join(", "))+'">';
+      html+='<line x1="14" y1="'+(AH-16)+'" x2="'+(AW-14)+'" y2="'+(AH-16)+
+        '" stroke="var(--line)" stroke-width="1"/>';
+      shown.forEach(function(sr,i){
+        var xy2=sr.pts.map(function(pt){
+          return [14+(AW-28)*(parseKey(pt.date).getTime()-d0)/(d1-d0),
+                  AH-16-(AH-34)*pt.lb/amax]; });
+        if(xy2.length>1) html+='<polyline fill="none" stroke="'+pal(i)+
+          '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="'+
+          xy2.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+'"/>';
+        html+=xy2.map(function(q){ return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
+          q[1].toFixed(1)+'" r="3.5" fill="'+pal(i)+
+          '" stroke="var(--panel)" stroke-width="1.5"/>'; }).join("");
+      });
+      html+="</svg>";
+      html+='<div class="climb-chart-labels"><span>'+
+        parseKey(dates[0]).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+        "</span><span>"+
+        parseKey(dates[dates.length-1]).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+        "</span></div>";
+      html+='<ul class="climb-legend">'+shown.map(function(sr,i){
+        var lp=sr.pts[sr.pts.length-1];
+        return '<li><span class="dot" style="background:'+pal(i)+'"></span>'+
+          '<span class="lname">'+esc(sr.name)+'</span><span class="lval">'+
+          fmtW(lp.lb,sr.unit)+"</span></li>"; }).join("")+"</ul>";
+      html+='<p class="climb-fine">As more data is gathered, each line will be charted here.</p>';
     }else{
     html+='<div class="climb-lift-big"><span class="num">'+fmtW(lastP.lb,lift.unit)+"</span>"+
       (pts.length>1?'<span class="delta">'+(delta>=0?"+":"-")+fmtW(Math.abs(delta),lift.unit)+
@@ -17521,13 +17519,6 @@ function render(){
   var pick=document.getElementById("climbLiftPick");
   if(pick) pick.addEventListener("change",function(){
     chosenLift=pick.value; render();
-  });
-  panel.querySelectorAll("[data-climb-lift]").forEach(function(b){
-    b.addEventListener("click",function(){
-      chosenLift=b.dataset.climbLift; render();
-      var card=panel.querySelector('[aria-label="Lift progress"]');
-      if(card) card.scrollIntoView({block:"start"});
-    });
   });
   var form=document.getElementById("climbBwForm");
   if(form) form.addEventListener("submit",function(ev){
