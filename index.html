@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v141";
+    p.app_version="v143";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17622,9 +17622,8 @@ document.addEventListener("click",function(ev){
  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
  transition:transform .28s cubic-bezier(.32,.72,.24,1),bottom .28s cubic-bezier(.32,.72,.24,1)}
 .mc-fab svg{flex:0 0 auto}
-.mc-fab .mc-handle{flex:0 0 auto;width:34px;height:34px;margin-left:-10px;
- border-radius:10px;overflow:hidden;display:block}
-.mc-fab .mc-handle img{width:48px;height:48px;margin:-7px;display:block}
+.mc-fab .mc-handle{flex:0 0 auto;width:26px;height:42px;margin-left:-8px;display:grid;place-items:center;background:#e8eae3;border-radius:9px}
+.mc-fab .mc-handle img{width:20px;height:38px;object-fit:contain;display:block}
 .mc-fab.mc-dragging{transition:none}
 .mc-fab.mc-tucked{transform:translateX(calc(100% - 30px))}
 .mc-back{position:fixed;inset:0;z-index:90;background:rgba(10,14,12,.58);
@@ -17658,9 +17657,11 @@ document.addEventListener("click",function(ev){
 </style>
 <script>
 /* Machine Capture private preview. Same device unlock as Your Climb.
-   Photo is previewed and re-encoded on this device only. It is not
-   uploaded or saved. Accuracy is unproven, so every result is
-   uncertain and nothing logs until Nabhila confirms or edits it. */
+   When the private backend is connected on this device, the photo is
+   downscaled and re-encoded here (EXIF stripped), sent once to the
+   Cloudflare Worker for identification, and not stored. Without a
+   connected backend it stays on this phone and uses the label hint.
+   Nothing logs until Nabhila confirms or edits it. */
 (function(){
 "use strict";
 var FLAG="six.v1.climbPreview",CODE="climb4821",built=false;
@@ -17672,8 +17673,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function catalog(){
  var all=(typeof ALL_EXERCISES!=="undefined"?ALL_EXERCISES:[]);
- return all.filter(function(e){return /machine|cable/i.test(e.equip||"")||
-  /leg press|lat pulldown|seated row|reverse fly|hamstring curl|calf raise/i.test(e.name);});
+ var ids=[2,3,5,6,7,8,10,11,12,13,14,17,18,20,25,26,27,28,29,31,32,33,34,37,39,41,43,47,49,50,54];
+ return all.filter(function(e){return ids.indexOf(e.id)>-1;});
 }
 var HINTS=[
  [/lat|pulldown|pull-down/,/Lat Pulldown/i],[/seated row|row machine/,/Seated Row/i],
@@ -17683,6 +17684,60 @@ var HINTS=[
  [/face pull/,/Face Pull/i],[/triceps|pushdown/,/Triceps Pushdown/i],
  [/cable crossover|fly/,/Cable Crossover/i],[/hip abduct|outer thigh/,/Hip Abductor/i],
  [/hip adduct|inner thigh/,/Hip Adductor/i],[/crunch/,/Cable Crunch/i]];
+function backend(){try{return {endpoint:localStorage.getItem("six.v1.machineEndpoint")||"",
+ token:localStorage.getItem("six.v1.machineToken")||""};}catch(e){return {endpoint:"",token:""};}}
+function connectBackend(){
+ var b=backend();
+ var endpoint=window.prompt("Private backend address",b.endpoint||"https://six-split-machine-capture.YOUR-SUBDOMAIN.workers.dev");
+ if(endpoint===null)return false;
+ var token=window.prompt("Private backend token",b.token||"");
+ if(token===null)return false;
+ try{localStorage.setItem("six.v1.machineEndpoint",endpoint.trim().replace(/\/$/,""));
+  localStorage.setItem("six.v1.machineToken",token.trim());}catch(e){}
+ return !!(endpoint.trim()&&token.trim());
+}
+function downscale(file){
+ return new Promise(function(resolve,reject){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+   try{
+    var scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    URL.revokeObjectURL(url);
+    resolve(canvas.toDataURL("image/jpeg",0.82).split(",")[1]);
+   }catch(e){URL.revokeObjectURL(url);reject(e);}
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("image"));};
+  img.src=url;
+ });
+}
+function identify(file,hint){
+ var b=backend();
+ if(!b.endpoint||!b.token)return Promise.resolve(null);
+ return downscale(file).then(function(base64){
+  return fetch(b.endpoint+"/identify",{method:"POST",
+   headers:{"Content-Type":"application/json","X-Six-Preview":b.token},
+   body:JSON.stringify({image_base64:base64,hint:hint||""})});
+ }).then(function(r){
+  if(!r.ok)throw new Error("backend "+r.status);
+  return r.json();
+ }).then(function(data){
+  var cat=catalog(),today=(typeof state!=="undefined"&&state.session)||"push";
+  var picks=(data.top||[]).map(function(item){
+   var ex=cat.filter(function(e){return e.id===item.id;})[0];
+   return ex?{exercise:ex,confidence:item.confidence,label:item.label,cues:item.cues||[],setup:item.setup||""}:null;
+  }).filter(Boolean);
+  return {found:picks.length?picks[0].exercise:null,
+   alts:picks.slice(1).map(function(x){return x.exercise;}),
+   today:today,backend:true,people:!!data.people_visible,
+   confidence:picks.length?picks[0].confidence:null,
+   label:picks.length?picks[0].label:"not_sure",
+   cues:picks.length?picks[0].cues:[],setup:picks.length?picks[0].setup:""};
+ });
+}
 function suggest(hint){
  var cat=catalog(),text=String(hint||"").toLowerCase(),found=null;
  HINTS.forEach(function(pair){if(!found&&pair[0].test(text))
@@ -17696,7 +17751,7 @@ function suggest(hint){
 function build(){
  if(built||!unlocked()||!document.body)return;built=true;
  var fab=document.createElement("button");fab.className="mc-fab";fab.type="button";
- fab.innerHTML='<span class="mc-handle" aria-hidden="true"><img src="icon-ladder-1024.png" alt="" draggable="false"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>Snap machine';fab.setAttribute("aria-haspopup","dialog");
+ fab.innerHTML='<span class="mc-handle" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD8AAAB3CAYAAAC0VJjeAAAP4UlEQVR42u1dW2xUV5Zd+5z7cD1sbMA25q2QdILdpJuETsiQBpsOTZwECAGTnow66h5pNJrH34xGmvlIub7mcxSN1CPNR2dmuns6uIAQwiOBNDbETBNeadK84jQhNATC088qV917z9nzUVWIJATKcE+Vo5krlWTJKt+77l5nn7323mebMI4uZiYiwt4jeyerXDr2h3PnhxwrSxgO6QbVgBdU8bSpk+qEIs8aT+A7OzuJQPrQkd5fZL3Motyol2aCBId0g2sAM+trVyM1jQ1NfztuwCcSCZFMJnX3b3fM3newty3n5xxBIk4AQOHdR0iC7wcDU+pnbx8/lm+FQBJ85tyny23XckZzowHCtDoAJijHsmQ8Ej/cvqT94vgB3wMNgAcG+1d5ngdBggBQmFYHGI7jUCwa2wVmEuOJ8ocP907N5kaX5HIeAIT+bKxZsuJgxqxZm0HEYpzYXQDA7z4+ulxYFIWGCnelAwCU4zrk2O4HTy9a1QdAjAvwJ06cYAAYHBlaHgQB8owPfRtlx7ERi1VvJCJOdCfGBXhKpVKKmaPZ7Ohiz/NhwOoAILRiNXFCzTsA0HKlpfK0TyQSEgD9R+pnbRDcpJVWBta7sm1LSJLHOp79yYcAaN26dari4E+0nGAAPDA0sEazBhFx6JQHs+M6iEWjm4lIF164EXqNifIA+OrVqzX/vv7Vj7K57BTWrMO2PDNzJBIJHpr1re+tWfHyUWYWRKQravmuri4BAO/2bntMSDklCILQgYOghRRkS/viC8/9+BQAEJE2speO5Tp+/DgBwNWha6uVClgKoQ14ee26LqLR2NtElEskEtYX9tdKUT6ZTAbMHBkZGVqRy+UIMBB0MUgIiYbahg0A0NLSwhUHX6T8+jf/83sMPUMpZYryUkCcX7TgB/sAoGNdh644+CLl+4cHljGYi+vQBOUjkcj2adOmZRKJhEWgiluekkhqZpZDI/3tvu+RkWdhEBEhGo1v+zLlKwY+kUgQktCbdq6f6/vBI57nM4HC3nZZSCFZ8eVF89q6AaCjo0NXHDxa8/e9ePHc89ISREShCxkGK8dxEI1EdsydO3c4kUhYXw6gREUo35ZUzEyj2ewLOc8DGfLyUgrU1dRtuq2ULDvlAX73ve0P+MqbF/gBG4g0GYCApsx3HnjiMAB0dnaqioMvUv7sZ5+sFJIswIh2147rUJUT6Z0/f/5niURC3EozlB98DzQz08DI0Jpczsu7YyPa3UFtbe2Gm194RcEX01W7/2f3zOxo5lE/r92FAcpLVkjPnjFrBwB0tn6V8uW3fN4CdOaPJ9ukLW0QAlOUt6V8v23hM+e/jvJlB3/iZ0Xt3r8yCAIQG6A8mG3bQiQW33InjKKclE+lUurQqUOTc15uqed5ABmJ6qQOODtrysy3ikyoOPiWlhYCQEcO71suLDGBNRvK0NpkW9b7zy1b+0nRx1QcfAopAOCsl10TBAEbSVcVvHx1rGYrAPo6L19u8JRal1JnzpypTWfSiz3PIzCkgfUutAZPnTK1FwC3XGnhioMvavd9H3YvJUmTtGIVfiGKtW1Zwhb2qZXLXjyIQoa24uALlMe1q1fXBYHPQoRPeQDarXJRE4+/SUQq0Z24I7NEuSjPzJH06PBiz/ONaHdmFtCkmiY2bQLyRYmKgy9S/vXNr80HcX0QKI+ZlWYdhPVhZk9KqQH6dEX7ix+UQnkAsAqtIGwKfDFddbn/yl/Ea2IWkYAIuRanNSMaj0AHtIWIgkQiYSWTyeCOlOw91DvnyQVPnr7TnngPdCQi4l9tfu1HVa5zX2Y0q8HhlcmIBAOAtCQz26+9tOqlS6Ua1Bq4PuAYXfCFh/iz53/6etmyJSUy2cpkMrocD9TV1SXr6+sJ6DGmmlpbW9WYlnB3d/e46sj6/6tcy8PkHy82FSIBSiBh5B4mnPQ3yHo0vixf3Gq6D22ZfOSD32/MjA6zUjeyNqHEFKIg1OPRePQ73318xbLHl10ba8xixNl19nRKAMHp05+tZqEXK60hLauAO5z3zVqjqspBoIKDTz321EAhXTWmJWDG0/dAEwgjI4MvZNIZpQKtlO+FLWED27HsiTUT1xeEjIUkdKVpTwCYL3Lsnze88oesn53Cijl0CcvM0UhE3TfrWwt+dFOryViXjgkhQz/v+bc2kpiilTai3S3bIiGsYy+t+snRfFA39hK3AVWXT1cNjgysUdpMdxUA7boOYpHYG1prlKLdy0B7JoC4r29/Tdc7W/s8P9fIzBocfndVVVVEPzin+ZGOZ1768G4oH7rlu7pSAgAOnjj+mJSiUSkVOnCg0F1l2RfWtv/pRwUhc1eBjjBAefQPFBsKDXRXFdJVsVh825e7qyoJntbl01VVw5nh53K5nBGfwloLSQKTJ07eCHy11aQi4Ivpql9vee37ID1dKaUpfPBaWlIQ5LkXn315HwCUkq4yDv54fT5dNTg4uILzPbRmKO+6iLiRHUQ0mkgsuacgTTBzOB6/J6mZWQyODPyJ5/sgCAN1dy0EEeLR2NY85f/mnrZREcY+nOCESCahN2//VYvSwXzf8xngcMNZgpZSCla49Gzb2lt2V40Z/KuvvvookK+i3kMsLwDg/OWLq4UUotBdFbLVoR3HQSRS9XZjY+PIrbqrxgz+0NFDCcuykEwm7/oPJduSSgiBTDb9fP5wEAkTlJdSYuKEug0A6F68/A3wH58+vXTzO5tnAeC7sX7hO7xt16YHA6W+HfgBk4HuKiGEYMXXWx97ch8AvlfKA4DoHxyK7d65+5m79v6FMvBnl8+vlBbZMNFdxdCObaOqKnpg1qyH+2/XajIm8Ol0GufOn3tKCHHjlNNYvbwggcHhgUJ3lTDTauI4qKuu3YQS6u4lg/c9D9eu9z+qlHJTqZQaS2dYvsoDvX335odyvveI53nhe3mAQZCseeTh++dtA8CF05chpMKIMDA42HDw4N4GAHjllVfEGClPZy58slwI2ITwvTzyXp4iTvTAgke/fyHMspogQHueH+ndf+ABADhx4kTppi+cf81k0svzgY2p7iobEcd9k8GhlrctItJB4IvPL12ZBQDNzc0lAShkSvWRI3vrd+zb+YTv+ya6qxgEqQOVnTlj9pZ8hIvQwmZLEMHzA3x+9XINAPT09JT0xc7OfIb28KnfLZeWqOVRViQo7PWuHceWtmW/3972wqdgUJLCK1IIEEFrhXg02jyWLxaDjMHhwbWBChjCUHeV7SBePWETwJToSYT6ci0CgTVjaGhIj+GhiIhUX19f/Yadv1yazeaIELrVmcFSBVpNmzT9N2F6+a9IWqVKN1yB8rT/+N7FQlI1GAZOSoBtyyLbsvtWPr32FPJH0cIGzwABjuPQGCnP/QPXOwIVACYytMyF7qoJm0vtrhoz7RkAkUAsFvPGQvljx45NfGtP17JcLgeCmYZCaOgpjdNK7q66m2QGpJRIp4ePlZSiTBUytB/tewKEiVppDQNt45aUwhLWmVXL1h6513TVbcE7to0Z02dkAaC1tfX26apCd1V6eGgps/aJyGPmIOSP57quct2qtwpHvo3UFC1mlpZlYVpTw6lChMd3onzvyd7q93bv/HNpSzsWi9phB3bMbDmOg9q6+tTN22rYFzXOns4zZ0wf3rL9l/c3Vd9/+XY17uLvdu3qmnBhaOCfwFpoHe7kDWZi27ZFzvMu/LTjL/8FAIz1CU6ZPZ2Xr2g/zswWKj9MoKyX5bouJk2etJ+IgiVLllh79uwJSvliojthtourByili/KewMfjMcyePXN70dnt2bOn1Lxd8I03/fefar00MDBQV1zT/6doP/fBBzfW1dX1l9LTkkgkRBJJdLR0EAB0hPQQqZt/XpfSALgs6Lds2fAQALqnvP039CqJ5h1dHTK1LqV//vq//nBoNP0Pg4MD14hIhKaxBEBMqiriuPFI9cm/evnv/rFwT2WU9iX1ruV5yUOZzN9ng8xSIQgkRKgRvVYKlmuDhDwKAM31zcb9zx1LPsWo7uTJk9WbfvPfzblcVjGz5lBjAgYYPJrO6ocf/nbXTflBs+BLFDLqwLHuJUJgqtZaEZEdrllIWba0JMQHyxavPl5IVxl3end0cjemmgwNrVGsGSZnV8Wr39Csi+mqyoNPJpOKmSO5XHaplzN0GJBZaMVonNSwEyUcBiwL+K6uLgmA12/7r0VMPFMppYnMaHcprHNrn/3x0YJ21xUHX6T8tetX1ikdGGs1cVwX8Xj8LSLKFl94xcEXKE8jmfQi3zcy5QCsmaSQmFxXv63cQY643ToEwOu3/uLhwPcfCHzFBka6aGkJqQP1+ZIFP9xTTsrfFnxnZ6cAgCtXL60WFtkgmIi2tOs6qHIjO5qamtIdXR1lo/ydaKzzg3xGn/E8Q0VIZhJCorZu0ta8UOooK+2tWz9UQhAl9cJlCx9UOviu73lMJEKvyBCR1IFOP/LAvN6Cg+WKr/nOnnx/3vmzH6+GgA1DdXfbsRGNxN6bP//Jy6aOs46d9m3QRMTDmZF23zczyEdDs+s6mFBTu5mZEVaryT3Rvlh3f/e3bzbuP3Rwnu8HJrY4JiIZeCo7rXHqznIJmTtavliE/OSTs8stS9QZmmqiHccmS9r7n17y/JlKUP6W4AtFCx7JjDzvq8CYkLFtB7U1dW8wmCpB+a/Qvqjdz579sO7XWzcu9rIeGShCMhhS+YpnTJn5LgzU3e/K8oXDgNhz+MBTkJhkiPJs2RY5jnuy/Qer+pCvu3PFwRdmV2Fw8PraIPBhqNVEu66DmpqaNwojHsoa1X0t+FQqpfr6+tyR9MgCQ14eDBaswQ219W8D5oqQYwJfkJI48OHexzXp+4IgMHJMxLIsQaDTq9tf2l9uIfO14G/MnR64toYIhrQ7a9d1OBaN3ZhqUinKfwF8Qbtbnp9d5pn6hxrMAkw0qW7yjkpT/gbAYvbkrXc3zVesHvKDQIeu3QlaCiEI4trCea0HK035G+CLlP/s0rkOJiYTlIcGO67D0Wj8nTlz5gyWW7t/LfhkMqkAYCQ91Obnh/CGL2RYw7ZsmhifsBUAmo83V7wiLIrHRLbu2nBfzvNafC9gE0JGSCEDXw3OnffILgBIovKDPkQxrv7jhbMrpUWRQrrKgJBx4Dru7gUPLbja0dEhxzrlwAz4QlydyY6u8P3AVLoKlmWhtqZuCwBq/uvmcdEEkf83afu7p/uBt9DQFscApPJVMGf2nJ5KCpmvgGdm+vTsqXaSFDXRQAxA246FSFXkYOvCp89WSrvfEjwR8fDI0LNB4CuSpJA/GhbKh8GamZXrujyhuvYNIuJKafdb6vl39m1sOHD48BIQS8uSMlzDM5jZAQhNTdPevlk5jgvwmf7RqQ0TGz7K+b4WBrZ313VELpc78lzrC78vJkvGC3j64o9hz9nPj8fhfCAX2miosK7/BYCzs2PD5VnZAAAAAElFTkSuQmCC" alt="" draggable="false"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>Snap machine';fab.setAttribute("aria-haspopup","dialog");
  document.body.appendChild(fab);
  var back=null,photoUrl=null,current=null;
  function close(){if(back)back.remove();back=null;
@@ -17708,16 +17763,18 @@ function build(){
    '<p>Accuracy is unproven. Check every result before you log it.</p></div>'+
    '<button class="mc-close" type="button" aria-label="Close">×</button></div>'+
    '<div class="mc-warn"><b>One empty machine, close up.</b><br>No people, faces, mirrors, or wide gym shots. '+
-   'Fill the frame with the label, pad, pulley, handle, or seat. Your photo stays on this phone. It is not uploaded or saved.</div>'+
+   'Fill the frame with the label, pad, pulley, handle, or seat. '+(backend().endpoint?'Your photo is sent once to the private preview backend to identify the machine. It is not stored.':'Your photo stays on this phone until the private backend is connected.')+'</div>'+
    '<div class="mc-frame">Fill the frame with a label, pad, pulley, or handle.</div><label><span class="mc-shutter" aria-hidden="true"></span><span style="display:block;text-align:center;font-weight:800">Tap to snap</span>'+
    '<input id="mcCamera" type="file" accept="image/*" capture="environment" hidden></label><div class="mc-actions"><label class="mc-btn" style="display:grid;place-items:center">Take photo'+
    '<input id="mcCamera" type="file" accept="image/*" capture="environment" hidden></label>'+
    '<label class="mc-secondary" style="display:grid;place-items:center">Choose photo'+
    '<input id="mcUpload" type="file" accept="image/*" hidden></label></div>'+
+   '<button class="mc-secondary" id="mcConnect" type="button">'+(backend().endpoint?'Private backend connected. Tap to change':'Connect private backend')+'</button>'+
    '<div id="mcStage"></div></section>';
   document.body.appendChild(back);
   back.querySelector(".mc-close").addEventListener("click",close);
   back.addEventListener("click",function(e){if(e.target===back)close();});
+  back.querySelector("#mcConnect").addEventListener("click",function(){if(connectBackend()){close();open();}});
   back.querySelector("#mcCamera").addEventListener("change",pick);
   back.querySelector("#mcUpload").addEventListener("change",pick);
   back.querySelector(".mc-close").focus();
@@ -17738,22 +17795,31 @@ function build(){
    if(!stage.querySelector("#mcNoPeople").checked){
     alert("Check the photo first. One empty machine and no people.");return;}
    var hint=(stage.querySelector("#mcHint").value||"")+" "+file.name.replace(/[-_]/g," ");
-   showResult(suggest(hint));
+   var btn=stage.querySelector("#mcIdentify");btn.disabled=true;btn.textContent="Checking machine...";
+   identify(file,stage.querySelector("#mcHint").value||"").then(function(result){
+    showResult(result||suggest(hint));
+   }).catch(function(){
+    btn.disabled=false;btn.textContent="Check this machine";
+    alert("Private backend did not answer. Check the address and token, then try again.");
+   });
   });
  }
  function options(selected){
   return catalog().map(function(e){return '<option value="'+e.id+'"'+
    (selected&&e.id===selected.id?" selected":"")+'>'+esc(e.name)+'</option>';}).join("");
  }
- function showResult(s){if(window.sixTrack)window.sixTrack("machine_capture_result",{preview:true,confidence:s.found?"check_this":"not_sure",fits_today:!!(s.found&&s.found.day===s.today)});
+ function showResult(s){if(window.sixTrack)window.sixTrack("machine_capture_result",{preview:true,backend:!!s.backend,confidence:s.label||(s.found?"check_this":"not_sure"),fits_today:!!(s.found&&s.found.day===s.today)});
   current=s.found||s.alts[0];if(!current)return;
   var stage=back.querySelector("#mcStage"),fits=current.day===s.today;
-  var conf=s.found?"Check this. Low confidence.":"Not sure. Pick the right machine.";
+  var conf=s.people?"Person visible. Retake with one empty machine.":
+   s.label==="clear_match"?"Clear match. Still check it.":
+   s.label==="check_this"?"Check this.":s.found?"Not sure. Check this carefully.":"Not sure. Pick the right machine.";
   stage.innerHTML='<img class="mc-photo" alt="Your empty machine close up">'+
    '<div class="mc-result"><span class="mc-pill">'+esc((current.day||"").toUpperCase())+'</span> <span class="mc-conf">'+conf+'</span><h3 id="mcName">'+esc(current.name)+'</h3>'+
    '<p>Trains: '+esc(current.muscle||"Check the machine label")+'</p>'+
    '<p>'+(fits?"This fits today.":"This does not match today. You can add it as an extra. Your place stays.")+'</p>'+
-   '<p><b>SETUP IN 5 SECONDS</b></p><ul><li>Adjust the seat or pad so the joint lines up with the machine pivot.</li>'+
+   (s.cues&&s.cues.length?'<p>Seen in photo: '+s.cues.map(esc).join(", ")+'.</p>':"")+
+   '<p><b>SETUP IN 5 SECONDS</b></p><ul>'+(s.setup?'<li>'+esc(s.setup)+'</li>':"")+'<li>Adjust the seat or pad so the joint lines up with the machine pivot.</li>'+
    '<li>Start light and check the full path feels smooth.</li>'+
    '<li>Stop if you feel sharp pain. Ask gym staff if unsure.</li></ul>'+
    '<p>Other possibilities: '+s.alts.map(function(e){return esc(e.name);}).join(", ")+'.</p></div>'+
@@ -17763,7 +17829,7 @@ function build(){
    '<label class="mc-field">Weight lb<input id="mcWeight" type="number" min="0" step="any" placeholder="Optional"></label></div>'+
    '<div class="mc-actions"><button class="mc-btn" id="mcConfirm" type="button">Confirm and add today</button>'+
    '<button class="mc-secondary" id="mcRetake" type="button">Retake or choose another photo</button></div>'+
-   '<p>Nothing is logged until you tap Confirm. The photo is cleared when this closes.</p>';
+   '<p>Nothing is logged until you tap Confirm. The photo is not stored and is cleared when this closes.</p>';
   stage.querySelector("img").src=photoUrl;
   stage.querySelector("#mcExercise").addEventListener("change",function(e){
    current=catalog().filter(function(x){return String(x.id)===e.target.value;})[0]||current;if(window.sixTrack)window.sixTrack("machine_capture_corrected",{preview:true});
