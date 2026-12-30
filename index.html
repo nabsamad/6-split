@@ -13882,6 +13882,16 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
     if(!rows[i].reps) rows[i].reps=defReps;
   }
+  /* empty set after a checked set shows the carried weight right away */
+  for(var ci=1;ci<rows.length;ci++){
+    if(!rows[ci].done && rows[ci].weight==null && rows[ci-1].done && rows[ci-1].weight!=null){
+      rows[ci].weight=rows[ci-1].weight; rows[ci].weightUnit=rows[ci-1].weightUnit;
+      rows[ci].weightFormula=rows[ci-1].weightFormula||null;
+      rows[ci].weightBasis=rows[ci-1].weightBasis||null;
+      rows[ci].platesPerSide=(rows[ci-1].platesPerSide||[]).slice();
+      rows[ci].platesRight=(rows[ci-1].platesRight||[]).slice();
+    }
+  }
   var row=el("div","weight-row");
   var unit=weightUnit();
   var field=el("label","weight-field");
@@ -13980,9 +13990,32 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     delete rowErrors[idx]; delete rowText[idx];
     var basis=(r.weightBasis==="added"||r.weightBasis==="assisted")?r.weightBasis:null;
     setRowWeight(r,res.value,basis?(basis==="added"?"bodyweight + "+res.value:"bodyweight, "+res.value+" assist"):res.formula,basis||undefined);
+    if(idx+1<rows.length) carryFromPrev(idx+1);
     return true;
   }
   function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
+  /* v118 carry-forward: an empty, unchecked set with nothing typed
+     inherits the nearest previous set that has a weight (entered or
+     checked), total and formula together. Typed or checked sets are
+     never overwritten. +/- then adjusts the carried value. */
+  function carryFromPrev(idx){
+    var r=rows[idx];
+    if(!r || r.done || r.weight!=null) return false;
+    if(rowText[idx]!=null && String(rowText[idx]).trim()!=="") return false;
+    for(var j=idx-1;j>=0;j--){
+      var prev=rows[j];
+      if(prev.weight==null) continue;
+      r.weight=prev.weight; r.weightUnit=prev.weightUnit;
+      r.weightFormula=prev.weightFormula||null;
+      r.weightBasis=prev.weightBasis||null;
+      r.platesPerSide=(prev.platesPerSide||[]).slice();
+      r.platesRight=(prev.platesRight||[]).slice();
+      r.mode=prev.mode;
+      delete rowErrors[idx];
+      return true;
+    }
+    return false;
+  }
 
   function calcDefaultKind(){
     var name=((displayEx&&displayEx.name)||"")+" "+((planEx&&planEx.name)||"");
@@ -14009,6 +14042,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return {vals:vals,right:right,bar:base,total:Math.round(total*100)/100};
   }
   function openCalc(idx){
+    carryFromPrev(idx);
     calcSet=idx; calcOpen=true; calcBarOn=false;
     calcKind=calcDefaultKind()==="side"?"side":(rows[idx].weightBasis||calcDefaultKind());
     calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):"";
@@ -14398,8 +14432,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       var minus=el("button","sl-step","−"); minus.type="button";
       minus.setAttribute("aria-label","Lower set "+(idx+1)+" weight");
       minus.addEventListener("click",function(){
+        carryFromPrev(idx);
         var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
-        setRowWeight(r,Math.max(0,cur-(unit==="kg"?2.5:5)*(r.weightBasis==="side"||r.weightBasis==="pair"?2:1)),null,r.weightBasis||undefined); persist(); render();
+        setRowWeight(r,Math.max(0,cur-(unit==="kg"?2.5:5)),null,r.weightBasis||undefined); persist(); render();
       });
       line.appendChild(minus);
       var wi=document.createElement("input");
@@ -14416,8 +14451,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       var plus=el("button","sl-step","+"); plus.type="button";
       plus.setAttribute("aria-label","Raise set "+(idx+1)+" weight");
       plus.addEventListener("click",function(){
+        carryFromPrev(idx);
         var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
-        setRowWeight(r,cur+(unit==="kg"?2.5:5)*(r.weightBasis==="side"||r.weightBasis==="pair"?2:1),null,r.weightBasis||undefined); persist(); render();
+        setRowWeight(r,cur+(unit==="kg"?2.5:5),null,r.weightBasis||undefined); persist(); render();
       });
       line.appendChild(plus);
       }
@@ -14436,7 +14472,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       check.setAttribute("aria-label",(r.done?"Mark set ":"Check set ")+(idx+1)+(r.done?" not done":" done"));
       check.addEventListener("click",function(){
         if(!bw && rowText[idx]!=null) evaluateRow(r,idx,rowText[idx]);
-        r.done=!r.done; persist(); render();
+        r.done=!r.done;
+        if(r.done && idx+1<rows.length) carryFromPrev(idx+1);
+        persist(); render();
       });
       line.appendChild(check);
       if(!bw){
