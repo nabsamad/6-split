@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v130";
+    p.app_version="v131";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -16957,6 +16957,467 @@ document.addEventListener("keydown",function(e){
   if(e.shiftKey && (document.activeElement===first || !dlg.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey && (document.activeElement===last || !dlg.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
 });
+</script>
+<style>
+/* Your Climb private preview (v131): hidden unless unlocked on this
+   device. Layout matches approved mockup-v2 exactly. */
+.bottom-nav.climb-unlocked{ grid-template-columns:repeat(5,1fr); }
+#panel-climb{ padding-top:6px; }
+.climb-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.climb-brand{ font-weight:900; font-size:15px; letter-spacing:.01em; color:var(--text); }
+.climb-pill{ background:var(--sage-btn); color:var(--on-sage-btn); font-size:11px;
+  font-weight:900; letter-spacing:.08em; padding:5px 12px; border-radius:999px; }
+.climb-title{ margin:14px 0 0; font-size:27px; font-weight:900; letter-spacing:-.015em;
+  color:var(--text); text-transform:none; line-height:1.05; }
+.climb-sub{ margin:5px 0 0; font-size:14.5px; color:var(--muted); }
+.climb-ranges{ display:flex; gap:8px; margin:14px 0 16px; }
+.climb-range{ border:1px solid var(--line); background:var(--panel); color:var(--text);
+  font-family:inherit; font-size:13px; font-weight:800; padding:8px 18px;
+  border-radius:999px; cursor:pointer; min-height:38px; }
+.climb-range[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn);
+  border-color:var(--sage-btn); }
+.climb-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:16px; margin:0 0 12px; box-shadow:var(--shadow); }
+.climb-card h3{ margin:0; font-size:16.5px; font-weight:900; color:var(--text); }
+.climb-kicker{ font-size:11px; font-weight:900; letter-spacing:.09em; color:var(--sage-strong);
+  text-transform:uppercase; }
+.climb-vs{ float:right; font-size:10.5px; font-weight:800; letter-spacing:.07em;
+  color:var(--muted); text-transform:uppercase; }
+.climb-bullets{ list-style:none; margin:12px 0 0; padding:0; }
+.climb-bullets li{ position:relative; padding-left:18px; margin:0 0 12px; }
+.climb-bullets li:last-child{ margin-bottom:2px; }
+.climb-bullets li::before{ content:""; position:absolute; left:0; top:6px; width:8px;
+  height:8px; border-radius:50%; background:var(--sage); }
+.climb-bullets b{ display:block; font-size:15px; font-weight:850; color:var(--text); }
+.climb-bullets span{ display:block; font-size:13px; color:var(--muted); margin-top:2px;
+  line-height:1.45; }
+.climb-empty-title{ font-size:17px; font-weight:900; color:var(--text); margin:8px 0 0; }
+.climb-note{ font-size:13.5px; color:var(--muted); line-height:1.5; margin:8px 0 0; }
+.climb-comeback{ background:var(--sage-btn); border-color:var(--sage-btn); }
+.climb-comeback .climb-kicker{ color:var(--on-sage-btn); opacity:.85; }
+.climb-comeback h3{ color:var(--on-sage-btn); font-size:19px; margin-top:5px; }
+.climb-comeback .climb-note{ color:var(--on-sage-btn); }
+.climb-bars{ display:flex; align-items:flex-end; gap:6px; height:64px; margin:14px 0 4px; }
+.climb-bar{ flex:1 1 0; min-width:8px; max-width:34px; border-radius:4px 4px 2px 2px; }
+.climb-lift-big{ display:flex; align-items:baseline; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.climb-lift-big .num{ font-size:30px; font-weight:900; color:var(--text); letter-spacing:-.02em; }
+.climb-lift-big .delta{ font-size:13.5px; font-weight:800; color:var(--sage-strong); }
+.climb-chart{ width:100%; height:92px; display:block; margin-top:8px; }
+.climb-chart-labels{ display:flex; justify-content:space-between; font-size:12px;
+  color:var(--muted); margin-top:4px; }
+.climb-muscle{ display:grid; grid-template-columns:52px 1fr 52px; align-items:center;
+  gap:10px; margin-top:11px; font-size:13.5px; }
+.climb-muscle .mname{ font-weight:700; color:var(--text); }
+.climb-muscle .msets{ font-weight:850; text-align:right; }
+.climb-track{ position:relative; height:11px; border-radius:6px; background:var(--track);
+  overflow:hidden; }
+.climb-guide{ position:absolute; top:0; bottom:0; left:50%; width:30%;
+  background:var(--sage-tint); }
+.climb-fill{ position:absolute; top:0; bottom:0; left:0; border-radius:6px; }
+.climb-records{ list-style:none; margin:10px 0 0; padding:0; }
+.climb-records li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0;
+  border-top:1px solid var(--line); font-size:14px; color:var(--text); }
+.climb-records li:first-child{ border-top:0; }
+.climb-records .rdate{ color:var(--muted); font-size:12.5px; white-space:nowrap; }
+.climb-bw-form{ display:flex; gap:8px; margin-top:12px; }
+.climb-bw-form input{ flex:1; min-width:0; font-family:inherit; font-size:16px;
+  padding:10px 12px; border-radius:12px; border:1px solid var(--line);
+  background:var(--bg); color:var(--text); }
+.climb-bw-form button{ font-family:inherit; font-size:14px; font-weight:850;
+  padding:10px 16px; border-radius:12px; border:0; background:var(--sage-btn);
+  color:var(--on-sage-btn); cursor:pointer; min-height:44px; }
+.climb-lock-note{ font-size:12.5px; color:var(--muted); text-align:center; margin:16px 0 4px;
+  line-height:1.5; }
+.climb-lock-note button{ font-family:inherit; font-size:12.5px; font-weight:800;
+  background:none; border:0; color:var(--sage-strong); text-decoration:underline;
+  cursor:pointer; padding:4px; }
+</style>
+<script>
+/* Your Climb private preview. Hidden on public devices: no tab, no
+   panel, no copy until unlocked on this device with the private code.
+   Reads only this device's logged history. Nothing is sent anywhere. */
+(function(){
+"use strict";
+var CODE="climb4821", FLAG="six.v1.climbPreview", BWKEY="six.v1.climbBodyWeight";
+function lsGet(k,f){ try{ var v=localStorage.getItem(k); return v==null?f:JSON.parse(v); }catch(e){ return f; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function unlocked(){ return lsGet(FLAG,0)===1; }
+try{
+  var q=new URLSearchParams(location.search);
+  if(q.get("climb")===CODE){ lsSet(FLAG,1);
+    q.delete("climb");
+    try{ window.history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
+  }
+}catch(e){}
+var range=30, panel=null, navBtn=null;
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return (n<10?"0":"")+n; }
+function keyOf(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseKey(k){ var p=String(k).split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function daysAgo(n){ var d=new Date(); d.setDate(d.getDate()-n); return keyOf(d); }
+function history(){
+  var h=lsGet("six.v1.history",[]);
+  if(!Array.isArray(h)) return [];
+  return h.filter(function(e){ return e&&typeof e.date==="string"&&e.day; })
+    .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); });
+}
+function items(e){ return Array.isArray(e.exercises)?e.exercises.filter(function(i){
+  return i&&typeof i==="object"&&i.name; }):[]; }
+function setCount(it){
+  if(Array.isArray(it.setLog)){
+    var done=it.setLog.filter(function(r){ return r&&r.done; }).length;
+    if(done) return done;
+  }
+  if(+it.actualSets>=1) return Math.round(+it.actualSets);
+  var m=String(it.sets||"").match(/^\s*(\d+)/);
+  return m?+m[1]:0;
+}
+function area(it){
+  var n=String(it.name||"").toLowerCase();
+  if(/crunch|knee tuck|bicycle|woodchopper|mountain climber|hanging knee|reverse crunch/.test(n)) return "core";
+  if(/calf/.test(n)) return "calves";
+  if(/bench|push-up|pushup|crossover|dip|fly/.test(n)&&!/reverse fly/.test(n)) return "chest";
+  if(/squat|lunge|leg press|leg extension|hack/.test(n)) return "quads";
+  if(/deadlift|row|pull-up|pullup|pulldown|face pull|reverse fly|shrug|back extension|lat /.test(n)) return "back";
+  if(it.day==="legs") return "legs";
+  if(it.day==="pull") return "back";
+  if(it.day==="push") return "chest";
+  if(it.day==="core") return "core";
+  return "other";
+}
+function bestSet(it){
+  var best=null;
+  (Array.isArray(it.setLog)?it.setLog:[]).forEach(function(r){
+    if(!r||!r.done||r.weight==null||!(+r.weight>0)) return;
+    var lb=r.weightUnit==="kg"?+r.weight/0.45359237:+r.weight;
+    if(!best||lb>best.lb+0.001||(Math.abs(lb-best.lb)<=0.001&&+r.reps>best.reps))
+      best={lb:lb,value:+r.weight,unit:r.weightUnit==="kg"?"kg":"lb",reps:+r.reps||0};
+  });
+  if(!best&&+it.weight>0)
+    best={lb:it.weightUnit==="kg"?+it.weight/0.45359237:+it.weight,
+      value:+it.weight,unit:it.weightUnit==="kg"?"kg":"lb",reps:+it.actualReps||0};
+  return best;
+}
+function fmtW(lb,unit){
+  var v=unit==="kg"?lb*0.45359237:lb;
+  return (Math.round(v*2)/2).toString().replace(/\.0$/,"")+" "+unit;
+}
+function inRange(e,r){ return r===0||e.date>=daysAgo(r-1); }
+function prevRange(e,r){ return r>0&&e.date>=daysAgo(2*r-1)&&e.date<daysAgo(r-1); }
+function rangeLabel(){ return range===30?"30 days":range===90?"3 months":"all time"; }
+function vsLabel(){ return range===30?"VS LAST 30 DAYS":range===90?"VS LAST 3 MONTHS":"ALL TIME"; }
+function muscleSets(entries){
+  var out={chest:0,back:0,quads:0,calves:0,core:0,legs:0,other:0};
+  entries.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ var a=area(it); out[a]=(out[a]||0)+setCount(it); }); });
+  return out;
+}
+function cycleEntries(all){
+  /* current cycle: entries after the last completed six, else last six mains */
+  var mains=all.filter(function(e){ return ["push","pull","legs","pulllegs"].indexOf(e.day)>-1; });
+  var counts={push:0,pull:0,legs:0}, start=0;
+  mains.forEach(function(e,i){
+    var d=e.day==="pulllegs"?"pull":e.day;
+    if(counts[d]<2) counts[d]++;
+    if(counts.push>=2&&counts.pull>=2&&counts.legs>=2){
+      counts={push:0,pull:0,legs:0}; start=i+1;
+    }
+  });
+  var cur=mains.slice(start);
+  if(!cur.length) cur=mains.slice(-6);
+  var from=cur.length?cur[0].date:null;
+  return from?all.filter(function(e){ return e.date>=from; }):all.slice(-6);
+}
+function liftSeries(entries){
+  var byName={};
+  entries.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ var b=bestSet(it); if(!b)return;
+      (byName[it.name]=byName[it.name]||[]).push({date:e.date,lb:b.lb,unit:b.unit,reps:b.reps});
+    }); });
+  var prio=["Flat Bench Press","Barbell Squat","Deadlift or Romanian Deadlift",
+    "Incline Barbell Bench Press","Seated Row","Pull-Up"];
+  var names=Object.keys(byName).sort(function(a,b){
+    var pa=prio.indexOf(a),pb=prio.indexOf(b);
+    return byName[b].length-byName[a].length||
+      ((pa<0?99:pa)-(pb<0?99:pb))||
+      byName[b][byName[b].length-1].lb-byName[a][byName[a].length-1].lb; });
+  if(!names.length) return null;
+  var pts=byName[names[0]].slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  /* one point per date, best that day */
+  var byDate={}; pts.forEach(function(p){ if(!byDate[p.date]||p.lb>byDate[p.date].lb) byDate[p.date]=p; });
+  pts=Object.keys(byDate).sort().map(function(d){ return byDate[d]; });
+  return {name:names[0],pts:pts,unit:pts[pts.length-1].unit};
+}
+function records(all){
+  var best={};
+  all.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ var b=bestSet(it); if(!b)return;
+      if(!best[it.name]||b.lb>best[it.name].lb)
+        best[it.name]={name:it.name,lb:b.lb,unit:b.unit,reps:b.reps,date:e.date};
+    }); });
+  return Object.keys(best).map(function(k){ return best[k]; })
+    .sort(function(a,b){ return b.lb-a.lb; }).slice(0,5);
+}
+function completion(e){
+  if(e.day==="rest") return 0;
+  if(typeof e.completion==="number") return e.completion;
+  if(+e.exerciseTotal>0&&+e.exerciseDone>=0) return e.exerciseDone/e.exerciseTotal;
+  return 1;
+}
+function render(){
+  if(!panel) return;
+  var all=history(), cur=all.filter(function(e){ return inRange(e,range); }),
+      prev=all.filter(function(e){ return prevRange(e,range); });
+  var mains=cur.filter(function(e){ return e.day!=="rest"; }),
+      rests=cur.filter(function(e){ return e.day==="rest"; }).length,
+      partials=mains.filter(function(e){ return completion(e)<0.999; }).length;
+  var lift=liftSeries(cur), mus=muscleSets(cycleEntries(all)),
+      musCur=muscleSets(cur), musPrev=muscleSets(prev);
+  var html="";
+  html+='<div class="climb-top"><span class="climb-brand">6/SPLIT</span>'+
+    '<span class="climb-pill">PREVIEW</span></div>';
+  html+='<h2 class="climb-title">Your Climb</h2><p class="climb-sub">See progress. No pressure.</p>';
+  html+='<div class="climb-ranges" role="group" aria-label="Time range">'+
+    [[30,"30 days"],[90,"3 months"],[0,"All"]].map(function(r){
+      return '<button type="button" class="climb-range" data-climb-range="'+r[0]+
+        '" aria-pressed="'+(range===r[0])+'">'+r[1]+"</button>"; }).join("")+"</div>";
+  /* What changed, answer first */
+  html+='<section class="climb-card" aria-label="What changed"><span class="climb-vs">'+
+    vsLabel()+'</span><span class="climb-kicker">What changed</span>';
+  if(mains.length<1){
+    html+='<p class="climb-empty-title">Your answer starts here</p>'+
+      '<p class="climb-note">Log weights for 3 sessions. Then this card says what changed, compared with before. Nothing is graded before then.</p>';
+  }else{
+    var bullets=[];
+    if(lift&&lift.pts.length>1){
+      var first=lift.pts[0],last=lift.pts[lift.pts.length-1],d=last.lb-first.lb;
+      bullets.push([esc(lift.name.replace(/ \(Warm-Up\)/,""))+" "+
+        (d>0?"up "+fmtW(d,lift.unit):d<0?"down "+fmtW(-d,lift.unit):"held")+", still moving",
+        fmtW(first.lb,lift.unit)+" to "+fmtW(last.lb,lift.unit)+
+        (range?" in "+rangeLabel()+".":".")]);
+    }else if(lift){
+      bullets.push([esc(lift.name)+" is on the chart",
+        "Best set "+fmtW(lift.pts[0].lb,lift.unit)+". One more session starts the line."]);
+    }
+    var areas=[["Chest","chest"],["Back","back"],["Quads","quads"],["Calves","calves"]];
+    var sorted=areas.slice().sort(function(a,b){ return musCur[b[1]]-musCur[a[1]]; });
+    if(sorted[0]&&musCur[sorted[0][1]]>0){
+      var lead=sorted[0],light=sorted[sorted.length-1];
+      var up=musCur[lead[1]]-musPrev[lead[1]];
+      bullets.push([lead[0]+" leads, "+light[0].toLowerCase()+" light",
+        lead[0]+" "+musCur[lead[1]]+" sets"+(range?", "+(up>=0?"up "+up:"down "+(-up)):"")+
+        ". "+light[0]+" "+musCur[light[1]]+" sets."]);
+    }
+    bullets.push(["Rest kept your place",
+      mains.length+" workout"+(mains.length===1?"":"s")+", "+rests+" rest day"+
+      (rests===1?"":"s")+", "+partials+" partial"+(partials===1?"":"s")+" counted."]);
+    html+='<ul class="climb-bullets">'+bullets.slice(0,3).map(function(b){
+      return "<li><b>"+b[0]+"</b><span>"+esc(b[1])+"</span></li>"; }).join("")+"</ul>";
+  }
+  html+="</section>";
+  /* Comeback card, only after a real gap */
+  var mainAll=all.filter(function(e){ return e.day!=="rest"; });
+  if(mainAll.length>1){
+    var lastE=mainAll[mainAll.length-1],prevE=mainAll[mainAll.length-2];
+    var gap=Math.round((parseKey(lastE.date)-parseKey(prevE.date))/86400000);
+    if(gap>=7){
+      var held=liftSeries([lastE]);
+      html+='<section class="climb-card climb-comeback" aria-label="Comeback card">'+
+        '<span class="climb-kicker">Comeback card</span><h3>Back on the ladder.</h3>'+
+        '<p class="climb-note">'+gap+" days away. Place kept."+
+        (held?" "+esc(held.name)+" held at "+fmtW(held.pts[0].lb,held.unit)+".":"")+
+        "</p></section>";
+    }
+  }
+  /* Ladder Timeline */
+  html+='<section class="climb-card" aria-label="Ladder Timeline"><h3>Ladder Timeline</h3>';
+  var tl=cur.slice(-12);
+  if(!tl.length){
+    html+='<p class="climb-note">Your first workouts appear here as rungs. Partial counts.</p>';
+  }else{
+    var colors={push:"var(--push)",pull:"var(--pull)",legs:"var(--legs)",
+      pulllegs:"var(--pull)",core:"var(--core)",mixed:"var(--sage)",rest:"var(--sage)"};
+    html+='<div class="climb-bars" role="img" aria-label="Workout timeline, last '+
+      tl.length+' entries">'+tl.map(function(e){
+        var h=e.day==="rest"?6:completion(e)>=0.999?62:Math.max(18,Math.round(62*completion(e)));
+        return '<span class="climb-bar" title="'+esc(e.date+" "+e.day)+
+          '" style="height:'+h+"px;background:"+(colors[e.day]||"var(--sage)")+'"></span>';
+      }).join("")+"</div>";
+    html+='<p class="climb-note">Full, half partial, flat rest, sage mixed.</p>';
+  }
+  html+="</section>";
+  /* Lift progress */
+  html+='<section class="climb-card" aria-label="Lift progress">'+
+    '<span class="climb-vs">Best set, a fact</span><h3>Lift progress</h3>';
+  if(!lift){
+    html+='<p class="climb-note">No lift weights yet. Add one weight and your first chart starts. Body weight is not required.</p>';
+  }else{
+    var pts=lift.pts,lastP=pts[pts.length-1],firstP=pts[0],delta=lastP.lb-firstP.lb;
+    html+='<p class="climb-note" style="margin-top:6px">'+esc(lift.name)+"</p>";
+    html+='<div class="climb-lift-big"><span class="num">'+fmtW(lastP.lb,lift.unit)+"</span>"+
+      (pts.length>1?'<span class="delta">'+(delta>=0?"+":"-")+fmtW(Math.abs(delta),lift.unit)+
+        (range?" in "+rangeLabel():"")+"</span>":"")+"</div>";
+    if(lastP.reps>=1&&lastP.reps<=10){
+      var orm=lastP.lb*(1+lastP.reps/30);
+      html+='<p class="climb-note">Estimate: One Rep Max '+fmtW(orm,lift.unit)+", labelled</p>";
+    }
+    var W=320,H=92,max=Math.max.apply(null,pts.map(function(p){return p.lb;})),
+        min=Math.min.apply(null,pts.map(function(p){return p.lb;}));
+    if(max-min<10){ max+=5; min=Math.max(0,min-5); }
+    var xy=pts.map(function(p,i){
+      return [pts.length===1?W/2:8+(W-16)*i/(pts.length-1),
+              H-10-(H-24)*(p.lb-min)/(max-min)]; });
+    html+='<svg class="climb-chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+
+      esc(lift.name)+' best set chart">';
+    if(xy.length>1) html+='<polyline fill="none" stroke="var(--push)" stroke-width="3" '+
+      'stroke-linejoin="round" stroke-linecap="round" points="'+
+      xy.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ")+'"/>';
+    html+=xy.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+
+      p[1].toFixed(1)+'" r="4.5" fill="var(--push)"/>'; }).join("")+"</svg>";
+    html+='<div class="climb-chart-labels"><span>'+fmtW(firstP.lb,lift.unit)+
+      ' first</span><span>'+fmtW(lastP.lb,lift.unit)+" latest</span></div>";
+  }
+  html+="</section>";
+  /* Muscles, this cycle */
+  html+='<section class="climb-card" aria-label="Muscles, this cycle">'+
+    "<h3>Muscles, this cycle</h3>"+
+    '<p class="climb-note">Pale band is a guide, not a grade.</p>';
+  var rows=[["Chest","chest","var(--push)"],["Back","back","var(--pull)"],
+            ["Quads","quads","var(--legs)"],["Calves","calves","var(--legs)"]];
+  if(rows.every(function(r){ return !mus[r[1]]; })){
+    html+='<p class="climb-note">After Push, Pull, and Legs, sets per muscle appear with a guide band.</p>';
+  }else{
+    html+=rows.map(function(r){
+      var v=mus[r[1]]||0,pct=Math.min(100,v/20*100);
+      return '<div class="climb-muscle"><span class="mname">'+r[0]+
+        '</span><span class="climb-track"><span class="climb-guide"></span>'+
+        '<span class="climb-fill" style="width:'+pct+"%;background:"+r[2]+
+        '"></span></span><span class="msets" style="color:'+r[2]+'">'+v+" sets</span></div>";
+    }).join("");
+  }
+  html+="</section>";
+  /* Personal Records */
+  var recs=records(all);
+  html+='<section class="climb-card" aria-label="Personal Records"><h3>Personal Records</h3>';
+  if(!recs.length){
+    html+='<p class="climb-note">Your first record appears after your first weighted session.</p>';
+  }else{
+    html+='<ul class="climb-records">'+recs.map(function(r){
+      return "<li><span>"+esc(r.name)+" · <b>"+fmtW(r.lb,r.unit)+
+        (r.reps?" × "+r.reps:"")+'</b></span><span class="rdate">'+
+        parseKey(r.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+        "</span></li>"; }).join("")+"</ul>";
+  }
+  html+="</section>";
+  /* Body weight, private */
+  var bw=lsGet(BWKEY,[]); if(!Array.isArray(bw)) bw=[];
+  html+='<section class="climb-card" aria-label="Body weight, private">'+
+    "<h3>Body weight, private</h3>";
+  if(bw.length){
+    var lastBw=bw[bw.length-1];
+    html+='<p class="climb-note">Latest: <b>'+esc(lastBw.value)+" "+esc(lastBw.unit)+
+      "</b> on "+esc(lastBw.date)+". It never appears on share cards.</p>";
+  }else{
+    html+='<p class="climb-note">Optional. Add it only for the private trend. It never appears on share cards.</p>';
+  }
+  html+='<form class="climb-bw-form" id="climbBwForm">'+
+    '<input id="climbBwInput" type="number" inputmode="decimal" step="0.1" min="0" '+
+    'placeholder="Body weight (lb)" aria-label="Body weight in pounds">'+
+    '<button type="submit">Save</button></form></section>';
+  html+='<p class="climb-lock-note">Preview only. Not live yet. This testing view is '+
+    "unlocked on this device only and reads your logged workouts automatically.<br>"+
+    '<button type="button" id="climbLock">Turn off preview on this device</button></p>';
+  panel.innerHTML=html;
+  panel.querySelectorAll("[data-climb-range]").forEach(function(b){
+    b.addEventListener("click",function(){ range=+b.dataset.climbRange; render(); });
+  });
+  var form=document.getElementById("climbBwForm");
+  if(form) form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var v=parseFloat(document.getElementById("climbBwInput").value);
+    if(!(v>0)) return;
+    var list=lsGet(BWKEY,[]); if(!Array.isArray(list)) list=[];
+    list.push({date:keyOf(new Date()),value:v,unit:"lb"});
+    lsSet(BWKEY,list.slice(-365)); render();
+  });
+  var lock=document.getElementById("climbLock");
+  if(lock) lock.addEventListener("click",function(){
+    try{ localStorage.removeItem(FLAG); }catch(e){}
+    location.hash="#today"; location.reload();
+  });
+}
+function showClimb(){
+  render();
+  document.querySelectorAll("[data-tab-panel]").forEach(function(p){ p.hidden=true; });
+  panel.hidden=false;
+  document.querySelectorAll("[data-nav-tab]").forEach(function(b){
+    if(b===navBtn) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  document.body.dataset.tab="climb";
+  try{ window.history.pushState({sixTab:"climb"},"","#climb"); }catch(e){ location.hash="climb"; }
+  window.scrollTo(0,0);
+}
+function build(){
+  if(panel) return;
+  panel=document.createElement("div");
+  panel.className="tab-panel"; panel.id="panel-climb";
+  panel.setAttribute("data-tab-panel","climb");
+  panel.setAttribute("role","tabpanel"); panel.setAttribute("aria-label","Your Climb");
+  panel.hidden=true;
+  var hist=document.getElementById("panel-history");
+  hist.parentNode.insertBefore(panel,hist);
+  navBtn=document.createElement("button");
+  navBtn.className="bottom-nav-btn"; navBtn.type="button";
+  navBtn.setAttribute("data-nav-tab","climb");
+  navBtn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" '+
+    'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" '+
+    'stroke-linejoin="round" aria-hidden="true"><path d="M4 19 9 12l4 3 7-9"/>'+
+    '<path d="M15 6h5v5"/></svg><span>Climb</span>';
+  var nav=document.getElementById("bottomNav");
+  nav.insertBefore(navBtn,nav.children[2]);
+  nav.classList.add("climb-unlocked");
+  navBtn.addEventListener("click",function(){
+    if(!panel.hidden){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    showClimb();
+  });
+  nav.querySelectorAll("[data-nav-tab]").forEach(function(b){
+    if(b===navBtn) return;
+    b.addEventListener("click",function(){ panel.hidden=true; });
+  });
+  window.addEventListener("hashchange",function(){
+    if(location.hash==="#climb"&&panel.hidden) showClimb();
+    else if(location.hash!=="#climb") panel.hidden=true;
+  });
+  window.addEventListener("popstate",function(){
+    if(location.hash==="#climb") showClimb(); else panel.hidden=true;
+  });
+  if(location.hash==="#climb") showClimb(); else render();
+}
+if(unlocked()){
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",build);
+  else build();
+}
+/* Hidden unlock inside the installed app: tap Your progress in More
+   five times, enter the private code once. No visible change for
+   anyone else. */
+var taps=0,tapTimer=null;
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest?ev.target.closest("#moreProgressTitle"):null;
+  if(!t||unlocked()) return;
+  taps++; clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){ taps=0; },2500);
+  if(taps>=5){
+    taps=0;
+    var code=window.prompt("Enter preview code");
+    if(code&&code.trim().toLowerCase()===CODE){
+      lsSet(FLAG,1); build(); showClimb();
+    }
+  }
+});
+})();
 </script>
 </body>
 </html>
