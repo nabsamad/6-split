@@ -2415,6 +2415,42 @@
   }
   .flex-focus-label{ color:var(--sage-strong) !important; font-weight:800; }
 
+
+  /* v111 iOS ghosting fix: session is three stable regions.
+     Header/footer never composite over scrolling rows; only body scrolls. */
+  .session-view{ overflow:hidden; background:var(--bg); }
+  .session-inner{ height:100%; min-height:0; padding:0; box-sizing:border-box; }
+  .session-head{ position:relative; top:auto; z-index:2; flex:0 0 auto;
+    margin:0; padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;
+    background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .session-kicker,.session-sub{ display:none; }
+  .session-title{ font-size:22px; margin-top:8px; }
+  .session-progress{ margin-top:8px; }
+  .session-fill{ transition:none; }
+  .session-body{ flex:1 1 auto; min-height:0; overflow-y:auto;
+    overscroll-behavior:contain; padding:8px 18px calc(28px + env(safe-area-inset-bottom,0px));
+    scroll-padding-top:12px; scroll-padding-bottom:132px; background:var(--bg); }
+  .session-foot{ position:relative; bottom:auto; z-index:2; flex:0 0 auto;
+    margin:0; background:var(--bg); box-shadow:none; }
+  .session-view.kb-open .session-body{ padding-bottom:132px; }
+  .session-row-wrap{ transition:none; background:var(--bg); }
+  .swipe-unit > .swipe-slide{ background:var(--bg); will-change:auto; }
+  .swipe-unit.swiping > .swipe-slide,.swipe-unit.swipe-settle > .swipe-slide{ will-change:transform; }
+  .setlog,.set-row,.set-cols,.inline-calc{ max-width:100%; box-sizing:border-box; }
+  .setlog-head{ min-width:0; }
+  .setlog-head .sl-btn{ padding-left:11px; padding-right:11px; }
+  .set-row.has-calc,.set-cols.has-calc{
+    grid-template-columns:30px 36px minmax(0,1fr) 36px minmax(0,.65fr) 44px 40px; gap:3px; }
+  .set-row input,.inline-calc input{ scroll-margin-top:12px; scroll-margin-bottom:132px; }
+  .inline-calc{ background:var(--panel); }
+  .inline-calc .ic-field{ min-width:0; }
+  @media (max-width:360px){
+    .session-head,.session-body,.session-foot{ padding-left:14px; padding-right:14px; }
+    .set-row.has-calc,.set-cols.has-calc{
+      grid-template-columns:28px 34px minmax(0,1fr) 34px minmax(0,.6fr) 42px 38px; gap:2px; }
+    .calc-icon-btn{ width:38px; }
+    .setlog-head .sl-btn{ font-size:12.5px; padding-left:9px; padding-right:9px; }
+  }
 </style>
 </head>
 <body>
@@ -3366,7 +3402,7 @@ window.SIX_CONFIG = {
     var level=ob&&ob.experience==="new"?"beginner":(ob&&ob.experience==="mid"?"some_experience":(ob&&ob.experience==="exp"?"experienced":"unset"));
     var base={"$token":CFG.mixpanelToken,"$distinct_id":anonId,"$ip":"0"};
     var once=Object.assign({},base,{"$set_once":{first_seen:firstSeen||today}});
-    var set=Object.assign({},base,{"$set":{app_version:"v110",last_seen:today,training_level:level}});
+    var set=Object.assign({},base,{"$set":{app_version:"v111",last_seen:today,training_level:level}});
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify([once,set]))));
     fetch(CFG.mixpanelHost.replace(/\/$/,"")+"/engage?ip=0&verbose=1", {
       method:"POST",
@@ -3385,7 +3421,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v110";
+    p.app_version="v111";
     if(firstSeen) p.first_seen=firstSeen;
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
@@ -7872,12 +7908,12 @@ function openSessionView(){
   document.body.style.overflow="hidden";
   renderSessionList();
   syncSessionUI();
-  sessionView.scrollTop=sessionScrollTop;
+  var sb=sessionView.querySelector(".session-body"); if(sb) sb.scrollTop=sessionScrollTop;
   document.getElementById("sessionTitle").focus({preventScroll:true});
 }
 function closeSessionView(){
   if(!state.sessionOpen && sessionView.hidden) return;
-  sessionScrollTop=sessionView.scrollTop;
+  var sb=sessionView.querySelector(".session-body"); sessionScrollTop=sb?sb.scrollTop:0;
   state.sessionOpen=false;
   sessionView.hidden=true;
   document.getElementById("homeView").hidden=false;
@@ -8738,31 +8774,51 @@ function discardWorkout(){
 }
 document.getElementById("startBtn").addEventListener("click",startWorkout);
 document.getElementById("sessionMinimize").addEventListener("click",minimizeWorkout);
-/* v110: compact header once scrolled; keyboard hides sticky footer
-   so inputs are never covered, and the focused row scrolls clear */
+/* v111: stable header/footer, body-only scroll. Keyboard clearance
+   accounts for the iOS accessory bar; no smooth-scroll repaint chase. */
 (function(){
   var view=document.getElementById("sessionView");
-  var head=view?view.querySelector(".session-head"):null;
-  if(view&&head) view.addEventListener("scroll",function(){
-    head.classList.toggle("is-compact",view.scrollTop>90);
-  },{passive:true});
+  var body=view?view.querySelector(".session-body"):null;
+  function clearFocused(){
+    var t=document.activeElement;
+    if(!body||!t||!t.matches||!t.matches(".set-row input,.inline-calc input")) return;
+    var panel=t.closest(".inline-calc");
+    var target=panel||t.closest(".set-row")||t;
+    var vv=window.visualViewport;
+    var visibleBottom=(vv?vv.offsetTop+vv.height:window.innerHeight)-64;
+    var rect=target.getBoundingClientRect();
+    if(rect.bottom>visibleBottom) body.scrollTop+=rect.bottom-visibleBottom;
+    else if(rect.top<0) body.scrollTop+=rect.top-12;
+  }
   function kbCheck(){
     var vv=window.visualViewport;
-    var open=!!(vv&&vv.height<window.innerHeight*0.78);
+    var active=document.activeElement; var open=!!((vv&&vv.height<window.innerHeight*0.78)||(active&&active.matches&&active.matches(".set-row input,.inline-calc input")&&window.matchMedia&&window.matchMedia("(pointer:coarse)").matches));
     document.body.classList.toggle("kb-open",open);
     if(view) view.classList.toggle("kb-open",open);
-    if(head&&open) head.classList.add("is-compact");
+    requestAnimationFrame(clearFocused);
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize",kbCheck);
+    window.visualViewport.addEventListener("scroll",kbCheck);
   }
+  document.addEventListener("focusout",function(){
+    setTimeout(function(){
+      var t=document.activeElement;
+      if(!t||!t.matches||!t.matches(".set-row input,.inline-calc input")){
+        document.body.classList.remove("kb-open");
+        if(view) view.classList.remove("kb-open");
+      }
+    },120);
+  });
   document.addEventListener("focusin",function(ev){
     var t=ev.target;
     if(t&&t.matches&&t.matches(".set-row input,.inline-calc input")){
-      setTimeout(function(){
-        if(document.activeElement===t)
-          t.scrollIntoView({block:"center",behavior:"smooth"});
-      },320);
+      if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches){
+        document.body.classList.add("kb-open");
+        if(view) view.classList.add("kb-open");
+      }
+      setTimeout(clearFocused,80);
+      setTimeout(clearFocused,360);
     }
   });
 })();
@@ -13643,8 +13699,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     else { calcVals=["",""]; }
     render();
     var first=wrap.querySelector(".ic-first");
-    if(first){ first.focus({preventScroll:true}); first.select();
-      first.scrollIntoView({block:"nearest"}); }
+    if(first){ first.focus({preventScroll:true}); first.select(); }
   }
   function renderInlineCalc(idx){
     var unitName=unit==="kg"?"kilograms":"pounds";
@@ -13792,7 +13847,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       }});
   }
   function render(){
-    var scrollers=[document.getElementById("sessionView"),
+    var scrollers=[document.querySelector(".session-body"),
       document.querySelector(".sheet-body"),document.scrollingElement]
       .filter(Boolean).map(function(e){ return [e,e.scrollTop]; });
     var bw=mode==="bodyweight";
