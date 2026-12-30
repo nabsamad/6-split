@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v139";
+    p.app_version="v140";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -5037,6 +5037,7 @@ workoutHistory=workoutHistory.filter(function(h){ return h && typeof h.date==="s
 function saveSession(){
   return storeSet("six.v1.session",{ date:(typeof state!=="undefined"&&state.sessionDate)||todayKey(), done:Array.from(state.done),
     session:state.session, includeCore:state.includeCore,
+    includeCoreDate:state.includeCore?((typeof state!=="undefined"&&state.includeCoreDate)||todayKey()):null,
     flexChoice:state.flexChoice||null,
     extrasDone:Array.from(state.extrasDone||[]),
     adjustments:state.adjustments||{}, weights:state.weights||{}, setLogs:state.setLogs||{},
@@ -6140,7 +6141,9 @@ if(savedSession && (savedSession.date===todayKey() ||
   });
   if(DAYS[savedSession.session] && savedSession.session!=="extras" && savedSession.session!=="mixed") state.session=savedSession.session;
   if(isFlexOption(savedSession.flexChoice)) state.flexChoice=savedSession.flexChoice;
-  state.includeCore=!!savedSession.includeCore && state.session!=="core";
+  state.includeCore=!!savedSession.includeCore && state.session!=="core" &&
+    (savedSession.includeCoreDate===todayKey() || !!savedSession.workout);
+  state.includeCoreDate=state.includeCore?(savedSession.includeCoreDate||todayKey()):null;
   state.adjustments=validateAdjustments(savedSession.adjustments);
   state.weights=validateWeights(savedSession.weights);
   state.setLogs=validateSetLogs(savedSession.setLogs);
@@ -17611,9 +17614,12 @@ document.addEventListener("click",function(ev){
 <style>
 /* Machine Capture private preview v139: built only when this device
    is unlocked. Public devices get no button, sheet, or copy. */
-.mc-fab{position:fixed;right:16px;bottom:86px;z-index:60;border:1px solid var(--line);
- background:var(--panel);color:var(--text);border-radius:999px;padding:11px 16px;
- font:800 14px Archivo,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.mc-fab{position:fixed;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:70;
+ display:inline-flex;align-items:center;gap:9px;min-height:54px;
+ border:2px solid var(--sage-strong);background:var(--sage-btn);color:var(--on-sage-btn);
+ border-radius:999px;padding:13px 20px;font:900 16px Archivo,sans-serif;
+ box-shadow:0 12px 32px rgba(0,0,0,.38);cursor:pointer}
+.mc-fab svg{flex:0 0 auto}
 .mc-back{position:fixed;inset:0;z-index:90;background:rgba(10,14,12,.58);
  display:flex;align-items:flex-end;justify-content:center}
 .mc-sheet{background:var(--bg);color:var(--text);width:min(560px,100%);max-height:92dvh;
@@ -17683,7 +17689,7 @@ function suggest(hint){
 function build(){
  if(built||!unlocked()||!document.body)return;built=true;
  var fab=document.createElement("button");fab.className="mc-fab";fab.type="button";
- fab.textContent="Snap machine";fab.setAttribute("aria-haspopup","dialog");
+ fab.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>Snap machine';fab.setAttribute("aria-haspopup","dialog");
  document.body.appendChild(fab);
  var back=null,photoUrl=null,current=null;
  function close(){if(back)back.remove();back=null;
