@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v140";
+    p.app_version="v141";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17618,8 +17618,15 @@ document.addEventListener("click",function(ev){
  display:inline-flex;align-items:center;gap:9px;min-height:54px;
  border:2px solid var(--sage-strong);background:var(--sage-btn);color:var(--on-sage-btn);
  border-radius:999px;padding:13px 20px;font:900 16px Archivo,sans-serif;
- box-shadow:0 12px 32px rgba(0,0,0,.38);cursor:pointer}
+ box-shadow:0 12px 32px rgba(0,0,0,.38);cursor:pointer;touch-action:none;
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+ transition:transform .28s cubic-bezier(.32,.72,.24,1),bottom .28s cubic-bezier(.32,.72,.24,1)}
 .mc-fab svg{flex:0 0 auto}
+.mc-fab .mc-handle{flex:0 0 auto;width:34px;height:34px;margin-left:-10px;
+ border-radius:10px;overflow:hidden;display:block}
+.mc-fab .mc-handle img{width:48px;height:48px;margin:-7px;display:block}
+.mc-fab.mc-dragging{transition:none}
+.mc-fab.mc-tucked{transform:translateX(calc(100% - 30px))}
 .mc-back{position:fixed;inset:0;z-index:90;background:rgba(10,14,12,.58);
  display:flex;align-items:flex-end;justify-content:center}
 .mc-sheet{background:var(--bg);color:var(--text);width:min(560px,100%);max-height:92dvh;
@@ -17689,7 +17696,7 @@ function suggest(hint){
 function build(){
  if(built||!unlocked()||!document.body)return;built=true;
  var fab=document.createElement("button");fab.className="mc-fab";fab.type="button";
- fab.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>Snap machine';fab.setAttribute("aria-haspopup","dialog");
+ fab.innerHTML='<span class="mc-handle" aria-hidden="true"><img src="icon-ladder-1024.png" alt="" draggable="false"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>Snap machine';fab.setAttribute("aria-haspopup","dialog");
  document.body.appendChild(fab);
  var back=null,photoUrl=null,current=null;
  function close(){if(back)back.remove();back=null;
@@ -17785,7 +17792,52 @@ function build(){
   }catch(e){alert("Could not add it. Your workout was not changed.");return;}
   close();
  }
- fab.addEventListener("click",function(){if(window.sixTrack)window.sixTrack("machine_capture_started",{preview:true});open();});
+ /* Swipe right to tuck Snap machine to the edge, leaving a small
+    handle. Tap the handle (or swipe it left) to bring it back.
+    Drag up or down to move it. Position and tucked state persist
+    on this device only. A plain tap still opens capture. */
+ var POSKEY="six.v1.snapFabPos",pos={tucked:false,bottom:104};
+ try{var saved=JSON.parse(localStorage.getItem(POSKEY)||"null");
+  if(saved&&typeof saved.bottom==="number")pos=saved;}catch(e){}
+ function clampBottom(b){return Math.max(96,Math.min(window.innerHeight-170,b));}
+ function applyPos(){pos.bottom=clampBottom(pos.bottom);
+  fab.style.bottom="calc("+pos.bottom+"px + env(safe-area-inset-bottom,0px))";
+  fab.classList.toggle("mc-tucked",!!pos.tucked);
+  fab.setAttribute("aria-label",pos.tucked?"Show Snap machine":"Snap machine. Swipe right to tuck it away.");
+  fab.title=pos.tucked?"Show Snap machine":"Swipe right to tuck away";}
+ function savePos(){try{localStorage.setItem(POSKEY,JSON.stringify(pos));}catch(e){}}
+ applyPos();
+ window.addEventListener("resize",applyPos);
+ var drag=null,suppressClickUntil=0;
+ fab.addEventListener("pointerdown",function(ev){
+  drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:0,dy:0,moved:false,t:Date.now()};
+  try{fab.setPointerCapture(ev.pointerId);}catch(e){}});
+ fab.addEventListener("pointermove",function(ev){
+  if(!drag||ev.pointerId!==drag.id)return;
+  drag.dx=ev.clientX-drag.x;drag.dy=ev.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(drag.dx,drag.dy)<9)return;
+  drag.moved=true;fab.classList.add("mc-dragging");
+  var base=pos.tucked?"calc(100% - 30px)":"0px";
+  fab.style.transform="translate(calc("+base+" + "+drag.dx+"px),"+drag.dy+"px)";
+  ev.preventDefault();});
+ function endDrag(ev){
+  if(!drag||ev.pointerId!==drag.id)return;
+  var d=drag;drag=null;fab.classList.remove("mc-dragging");fab.style.transform="";
+  if(!d.moved)return;
+  suppressClickUntil=Date.now()+400;
+  pos.bottom=clampBottom(pos.bottom-d.dy);
+  if(pos.tucked){if(d.dx<-36)pos.tucked=false;}
+  else if(d.dx>56)pos.tucked=true;
+  applyPos();savePos();}
+ fab.addEventListener("pointerup",endDrag);
+ fab.addEventListener("pointercancel",endDrag);
+ fab.addEventListener("keydown",function(ev){
+  if(ev.key==="ArrowRight"&&!pos.tucked){pos.tucked=true;applyPos();savePos();ev.preventDefault();}
+  if(ev.key==="ArrowLeft"&&pos.tucked){pos.tucked=false;applyPos();savePos();ev.preventDefault();}});
+ fab.addEventListener("click",function(){
+  if(Date.now()<suppressClickUntil)return;
+  if(pos.tucked){pos.tucked=false;applyPos();savePos();return;}
+  if(window.sixTrack)window.sixTrack("machine_capture_started",{preview:true});open();});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 setInterval(build,2000);
