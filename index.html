@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v133";
+    p.app_version="v134";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -16959,97 +16959,106 @@ document.addEventListener("keydown",function(e){
 });
 </script>
 <style>
-/* Your Climb private preview (v133): hidden unless unlocked on this
-   device. Scale and density match approved mockup-v2 at phone width:
-   compact type, cards and pills, premium minimal, no cartoon drift. */
+/* Your Climb private preview (v134): hidden unless unlocked on this
+   device. Readable scale per Nabhila: larger type, wider labelled
+   timeline bars, clear heading spacing, premium minimal. */
 .bottom-nav.climb-unlocked{ grid-template-columns:repeat(5,1fr); }
-.bottom-nav.climb-unlocked .bottom-nav-btn{ font-size:11.5px; font-weight:700;
-  min-height:48px; border-radius:999px; padding:5px 2px 4px; gap:2px; }
-.bottom-nav.climb-unlocked .bottom-nav-btn svg{ width:19px; height:19px; }
+.bottom-nav.climb-unlocked .bottom-nav-btn{ font-size:12.5px; font-weight:700;
+  min-height:52px; border-radius:999px; padding:5px 2px 4px; gap:2px; }
+.bottom-nav.climb-unlocked .bottom-nav-btn svg{ width:21px; height:21px; }
 .bottom-nav.climb-unlocked .bottom-nav-btn[aria-current="page"]{
   background:var(--sage-tint); color:var(--sage-strong); box-shadow:none;
   border-radius:14px; margin:0 8px; }
-#panel-climb{ max-width:430px; margin:0 auto; padding-top:10px; }
+#panel-climb{ max-width:430px; margin:0 auto; padding-top:12px; }
 .climb-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .climb-brand{ display:inline-flex; align-items:center; gap:7px; font-weight:850;
-  font-size:13px; letter-spacing:.02em; color:var(--text); line-height:1; }
-.climb-brand img{ width:18px; height:18px; border-radius:2px; display:block; }
+  font-size:14px; letter-spacing:.02em; color:var(--text); line-height:1; }
+.climb-brand img{ width:20px; height:20px; border-radius:2px; display:block; }
 .climb-lockup{ display:inline-flex; align-items:center; gap:1px; }
-.climb-brand .ladder-slash{ display:inline-block; width:5px; height:11px;
+.climb-brand .ladder-slash{ display:inline-block; width:5px; height:12px;
   vertical-align:baseline; margin:0; }
 .climb-brand .ladder-slash polygon{ fill:var(--sage); }
-.climb-pill{ background:var(--sage-btn); color:var(--on-sage-btn); font-size:9px;
-  font-weight:800; letter-spacing:.12em; padding:3px 8px; border-radius:999px; }
-.climb-title{ margin:12px 0 0; font-size:24px; font-weight:800; letter-spacing:-.03em;
+.climb-pill{ background:var(--sage-btn); color:var(--on-sage-btn); font-size:10.5px;
+  font-weight:800; letter-spacing:.12em; padding:4px 10px; border-radius:999px; }
+.climb-title{ margin:14px 0 0; font-size:29px; font-weight:800; letter-spacing:-.03em;
   color:var(--text); text-transform:none; line-height:1.05; }
-.climb-sub{ margin:2px 0 0; font-size:12.5px; color:var(--muted); }
-.climb-ranges{ display:flex; gap:5px; margin:11px 0 12px; }
+.climb-sub{ margin:4px 0 0; font-size:15px; color:var(--muted); }
+.climb-ranges{ display:flex; gap:6px; margin:14px 0 14px; }
 .climb-range{ border:1px solid var(--line); background:var(--panel); color:var(--text);
-  font-family:inherit; font-size:11.5px; font-weight:750; padding:4px 12px;
-  border-radius:999px; cursor:pointer; min-height:30px; }
+  font-family:inherit; font-size:13.5px; font-weight:750; padding:6px 15px;
+  border-radius:999px; cursor:pointer; min-height:37px; }
 .climb-range[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn);
   border-color:var(--sage-btn); }
-.climb-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px;
-  padding:14px 15px; margin:0 0 8px; box-shadow:none; }
-.climb-card h3{ margin:0; font-size:14px; font-weight:800; letter-spacing:-.01em; color:var(--text); }
-.climb-kicker{ font-size:9.5px; font-weight:800; letter-spacing:.13em; color:var(--sage-strong);
+.climb-card{ background:var(--panel); border:1px solid var(--line); border-radius:18px;
+  padding:18px; margin:0 0 10px; box-shadow:none; }
+.climb-card h3{ margin:0 0 4px; font-size:17px; font-weight:800; letter-spacing:-.01em;
+  color:var(--text); line-height:1.25; }
+.climb-kicker{ font-size:11px; font-weight:800; letter-spacing:.13em; color:var(--sage-strong);
   text-transform:uppercase; }
-.climb-vs{ float:right; font-size:9px; font-weight:800; letter-spacing:.07em;
-  color:var(--muted); text-transform:uppercase; }
-.climb-bullets{ list-style:none; margin:9px 0 0; padding:0; }
-.climb-bullets li{ position:relative; padding-left:15px; margin:0 0 9px; }
-.climb-bullets li:last-child{ margin-bottom:1px; }
-.climb-bullets li::before{ content:""; position:absolute; left:0; top:5px; width:5px;
-  height:5px; border-radius:50%; background:var(--sage); }
-.climb-bullets b{ display:block; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--text); }
-.climb-bullets span{ display:block; font-size:11.5px; color:var(--muted); margin-top:1px;
-  line-height:1.4; }
-.climb-empty-title{ font-size:15px; font-weight:850; color:var(--text); margin:6px 0 0; }
-.climb-note{ font-size:11.5px; color:var(--muted); line-height:1.45; margin:6px 0 0; }
+.climb-vs{ float:right; font-size:10.5px; font-weight:800; letter-spacing:.07em;
+  color:var(--muted); text-transform:uppercase; padding-top:2px; }
+.climb-bullets{ list-style:none; margin:12px 0 0; padding:0; }
+.climb-bullets li{ position:relative; padding-left:17px; margin:0 0 12px; }
+.climb-bullets li:last-child{ margin-bottom:2px; }
+.climb-bullets li::before{ content:""; position:absolute; left:0; top:7px; width:6px;
+  height:6px; border-radius:50%; background:var(--sage); }
+.climb-bullets b{ display:block; font-size:15.5px; font-weight:800; letter-spacing:-.01em; color:var(--text); line-height:1.3; }
+.climb-bullets span{ display:block; font-size:13.5px; color:var(--muted); margin-top:2px;
+  line-height:1.45; }
+.climb-empty-title{ font-size:17px; font-weight:850; color:var(--text); margin:8px 0 0; }
+.climb-note{ font-size:13.5px; color:var(--muted); line-height:1.5; margin:6px 0 0; }
 .climb-comeback{ background:var(--sage-btn); border-color:var(--sage-btn); }
 .climb-comeback .climb-kicker{ color:var(--on-sage-btn); opacity:.85; }
-.climb-comeback h3{ color:var(--on-sage-btn); font-size:17px; margin-top:4px; }
+.climb-comeback h3{ color:var(--on-sage-btn); font-size:20px; margin-top:5px; }
 .climb-comeback .climb-note{ color:var(--on-sage-btn); }
-.climb-bars{ display:flex; align-items:flex-end; gap:7px; height:42px; margin:12px 0 5px; }
-.climb-bar{ flex:0 0 23px; width:23px; border-radius:4px 4px 2px 2px; }
-.climb-lift-big{ display:flex; align-items:baseline; gap:8px; margin-top:6px; flex-wrap:wrap; }
-.climb-lift-big .num{ font-size:25px; font-weight:800; color:var(--text); letter-spacing:-.02em; }
-.climb-lift-big .delta{ font-size:12px; font-weight:800; color:var(--sage-strong); }
-.climb-chart{ width:100%; height:76px; display:block; margin-top:6px; }
-.climb-chart-labels{ display:flex; justify-content:space-between; font-size:11px;
-  color:var(--muted); margin-top:3px; }
+.climb-bars{ display:flex; align-items:flex-start; gap:8px; margin:16px 0 4px; }
+.climb-barcol{ flex:1 1 0; min-width:0; display:flex; flex-direction:column;
+  align-items:center; gap:7px; }
+.climb-barwrap{ height:62px; width:100%; display:flex; align-items:flex-end;
+  justify-content:center; }
+.climb-bar{ width:100%; max-width:42px; border-radius:7px 7px 3px 3px; display:block; }
+.climb-barlabel{ font-size:12px; font-weight:800; color:var(--text);
+  line-height:1.15; text-align:center; white-space:nowrap; }
+.climb-bardate{ font-size:11px; font-weight:650; color:var(--muted);
+  line-height:1.15; text-align:center; white-space:nowrap; margin-top:-4px; }
+.climb-lift-big{ display:flex; align-items:baseline; gap:9px; margin-top:8px; flex-wrap:wrap; }
+.climb-lift-big .num{ font-size:32px; font-weight:800; color:var(--text); letter-spacing:-.02em; }
+.climb-lift-big .delta{ font-size:14px; font-weight:800; color:var(--sage-strong); }
+.climb-chart{ width:100%; height:88px; display:block; margin-top:8px; }
+.climb-chart-labels{ display:flex; justify-content:space-between; font-size:12.5px;
+  color:var(--muted); margin-top:4px; }
 .climb-lift-pick{ display:flex; flex-direction:column; align-items:stretch;
-  gap:5px; margin-top:9px; font-size:11px; font-weight:750;
+  gap:6px; margin-top:11px; font-size:12.5px; font-weight:750;
   letter-spacing:.04em; color:var(--muted); }
-.climb-lift-pick select{ flex:1; min-width:0; font-family:inherit; font-size:12.5px;
+.climb-lift-pick select{ flex:1; min-width:0; font-family:inherit; font-size:14.5px;
   font-weight:750; color:var(--text); background:var(--bg);
-  border:1px solid var(--line); border-radius:999px; padding:6px 10px;
-  min-height:34px; }
-.climb-fine{ font-size:11px; color:var(--muted); line-height:1.4; margin:6px 0 0; }
-.climb-muscle{ display:grid; grid-template-columns:50px 1fr 50px; align-items:center;
-  gap:10px; margin-top:10px; font-size:12px; }
+  border:1px solid var(--line); border-radius:999px; padding:8px 12px;
+  min-height:40px; }
+.climb-fine{ font-size:12.5px; color:var(--muted); line-height:1.45; margin:8px 0 0; }
+.climb-muscle{ display:grid; grid-template-columns:58px 1fr 58px; align-items:center;
+  gap:11px; margin-top:13px; font-size:14px; }
 .climb-muscle .mname{ font-weight:650; color:var(--text); }
 .climb-muscle .msets{ font-weight:750; text-align:right; }
-.climb-track{ position:relative; height:9px; border-radius:5px; background:var(--track);
+.climb-track{ position:relative; height:11px; border-radius:6px; background:var(--track);
   overflow:hidden; }
 .climb-guide{ position:absolute; top:0; bottom:0; left:50%; width:30%;
   background:var(--sage-tint); }
-.climb-fill{ position:absolute; top:0; bottom:0; left:0; border-radius:5px; }
-.climb-records{ list-style:none; margin:7px 0 0; padding:0; }
-.climb-records li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0;
-  border-top:1px solid var(--line); font-size:12.5px; color:var(--text); }
+.climb-fill{ position:absolute; top:0; bottom:0; left:0; border-radius:6px; }
+.climb-records{ list-style:none; margin:9px 0 0; padding:0; }
+.climb-records li{ display:flex; justify-content:space-between; gap:12px; padding:10px 0;
+  border-top:1px solid var(--line); font-size:14.5px; color:var(--text); line-height:1.35; }
 .climb-records li:first-child{ border-top:0; }
-.climb-records .rdate{ color:var(--muted); font-size:11.5px; white-space:nowrap; }
-.climb-bw-form{ display:flex; gap:7px; margin-top:9px; }
+.climb-records .rdate{ color:var(--muted); font-size:13px; white-space:nowrap; }
+.climb-bw-form{ display:flex; gap:8px; margin-top:11px; }
 .climb-bw-form input{ flex:1; min-width:0; font-family:inherit; font-size:16px;
-  padding:8px 10px; border-radius:10px; border:1px solid var(--line);
+  padding:10px 12px; border-radius:12px; border:1px solid var(--line);
   background:var(--bg); color:var(--text); }
-.climb-bw-form button{ font-family:inherit; font-size:13px; font-weight:850;
-  padding:8px 14px; border-radius:10px; border:0; background:var(--sage-btn);
-  color:var(--on-sage-btn); cursor:pointer; min-height:40px; }
-.climb-lock-note{ font-size:11.5px; color:var(--muted); text-align:center; margin:12px 0 4px;
-  line-height:1.45; }
-.climb-lock-note button{ font-family:inherit; font-size:11.5px; font-weight:800;
+.climb-bw-form button{ font-family:inherit; font-size:14.5px; font-weight:850;
+  padding:10px 16px; border-radius:12px; border:0; background:var(--sage-btn);
+  color:var(--on-sage-btn); cursor:pointer; min-height:44px; }
+.climb-lock-note{ font-size:13px; color:var(--muted); text-align:center; margin:14px 0 4px;
+  line-height:1.5; }
+.climb-lock-note button{ font-family:inherit; font-size:13px; font-weight:800;
   background:none; border:0; color:var(--sage-strong); text-decoration:underline;
   cursor:pointer; padding:4px; }
 </style>
@@ -17296,20 +17305,30 @@ function render(){
   }
   /* Ladder Timeline */
   html+='<section class="climb-card" aria-label="Ladder Timeline"><h3>Ladder Timeline</h3>';
-  var tl=cur.slice(-12);
+  var tl=cur.slice(-8);
   if(!tl.length){
     html+='<p class="climb-note">Your first workouts appear here as rungs. Partial counts.</p>';
   }else{
     var colors={push:"var(--push)",pull:"var(--pull)",legs:"var(--legs)",
       pulllegs:"var(--pull)",core:"var(--core)",mixed:"var(--sage)",
       rest:"var(--sage)"};
+    var dayLabel={push:"Push",pull:"Pull",legs:"Legs",rest:"Rest",
+      pulllegs:"Pull+Legs",core:"Core",mixed:"Mixed"};
     html+='<div class="climb-bars" role="img" aria-label="Workout timeline, last '+
-      tl.length+' entries">'+tl.map(function(e){
-        var h=e.day==="rest"?4:completion(e)>=0.999?40:Math.max(13,Math.round(40*completion(e)));
-        return '<span class="climb-bar" title="'+esc(e.date+" "+e.day)+
-          '" style="height:'+h+"px;background:"+(colors[e.day]||"var(--sage)")+'"></span>';
+      tl.length+' entries: '+tl.map(function(e){
+        return (dayLabel[e.day]||e.day)+" "+
+          parseKey(e.date).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+      }).join(", ")+'">'+tl.map(function(e){
+        var h=e.day==="rest"?6:completion(e)>=0.999?62:Math.max(20,Math.round(62*completion(e)));
+        return '<span class="climb-barcol"><span class="climb-barwrap">'+
+          '<span class="climb-bar" style="height:'+h+"px;background:"+
+          (colors[e.day]||"var(--sage)")+'"></span></span>'+
+          '<span class="climb-barlabel">'+esc(dayLabel[e.day]||e.day)+"</span>"+
+          '<span class="climb-bardate">'+
+          parseKey(e.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+          "</span></span>";
       }).join("")+"</div>";
-    html+='<p class="climb-note">Full, half partial, flat rest, sage mixed.</p>';
+    html+='<p class="climb-note">Taller bar, more of the workout done. Flat bar is rest.</p>';
   }
   html+="</section>";
   /* Lift progress */
@@ -17381,16 +17400,17 @@ function render(){
   /* Muscles, this cycle */
   html+='<section class="climb-card" aria-label="Muscles, this cycle">'+
     "<h3>Muscles, this cycle</h3>"+
-    '<p class="climb-note">Completed sets this cycle. Pale band is a guide, not a grade.</p>';
-  /* guide band: 16 to 26 completed sets a cycle, calves 8 to 14,
-     on a 32 set scale. Guidance only, not a grade. */
-  var rows=[["Chest","chest","var(--push)",50,31],["Back","back","var(--pull)",50,31],
-            ["Quads","quads","var(--legs)",50,31],["Calves","calves","var(--legs)",25,19]];
+    '<p class="climb-note">Completed sets this cycle, added across both days for each area. Pale band is a guide, not a grade.</p>';
+  /* guide band: 20 to 32 completed sets a cycle (two days per area,
+     so a full chest cycle is about 26 to 32 sets), calves 8 to 14,
+     on a 36 set scale. Guidance only, not a grade. */
+  var rows=[["Chest","chest","var(--push)",56,33],["Back","back","var(--pull)",56,33],
+            ["Quads","quads","var(--legs)",56,33],["Calves","calves","var(--legs)",22,17]];
   if(rows.every(function(r){ return !mus[r[1]]; })){
     html+='<p class="climb-note">After Push, Pull, and Legs, sets per muscle appear with a guide band.</p>';
   }else{
     html+=rows.map(function(r){
-      var v=mus[r[1]]||0,pct=Math.min(100,v/32*100);
+      var v=mus[r[1]]||0,pct=Math.min(100,v/36*100);
       return '<div class="climb-muscle"><span class="mname">'+r[0]+
         '</span><span class="climb-track"><span class="climb-guide" '+
         'style="left:'+r[3]+"%;width:"+r[4]+'%"></span>'+
