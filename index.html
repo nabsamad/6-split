@@ -3421,7 +3421,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v125";
+    p.app_version="v126";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -5215,8 +5215,10 @@ function suggestionReason(sug){
   var why;
   if(sug.flexDue){
     why="<b>Rung 6 is Pull.</b> Standard Pull already completes the cycle. "+
-      "Want a third leg day this cycle? That is optional: <b>Pull + Legs together</b>, "+
-      comboCounts().sets+" sets total at your level. Either way, <b>Push</b> starts the next cycle.";
+      (legsTrainedYesterday() ? "" :
+        "Want a third leg day this cycle? That is optional: <b>Pull + Legs together</b>, "+
+        comboCounts().sets+" sets total at your level. ")+
+      "Either way, <b>Push</b> starts the next cycle.";
   } else if(sug.last.day==="legs"){
     var otherDone=sug.day==="push" ? sug.lastPush : sug.lastPull;
     why=otherDone
@@ -6159,6 +6161,10 @@ function recentLegsInfo(){
   if(!latest) return null;
   var ago=dayDiff(latest,todayKey());
   return ago<=2 ? {date:latest,ago:ago} : null;
+}
+function legsTrainedYesterday(){
+  var recent=recentLegsInfo();
+  return !!(recent && recent.ago===1);
 }
 function flexChoiceToday(){
   if(isFlexOption(state.flexChoice)) return state.flexChoice;
@@ -7707,6 +7713,10 @@ function renderFlexChoice(){
     (state.session==="pull" && flexChoiceToday()==="pulllegs");
   var pref=storeGet(STEP6_PREF_KEY,null);
   var remember=!!(pref && pref.remember && isFlexOption(pref.choice));
+  /* Smart Rung 6 rule: Legs yesterday means no Add legs suggestion
+     today. If it is already on by the lifter's own choice, the switch
+     stays visible so they can turn it off. */
+  var hideAddLegs=legsTrainedYesterday() && !addLegs;
   mount.innerHTML="";
   mount.appendChild(el("h3",null,"Rung 6 · Pull"));
   mount.appendChild(el("p","flex-sub",
@@ -7720,7 +7730,8 @@ function renderFlexChoice(){
   if(focusFirst==="clarity" || focusFirst==="flexibility" || focusFirst==="progress"){
     var focusNote=el("p","flex-focus-note");
     focusNote.innerHTML=focusFirst==="clarity"
-      ? "<b>Your focus: know what to do daily.</b> Rung 6 stays Pull. Add legs only if you choose it."
+      ? "<b>Your focus: know what to do daily.</b> Rung 6 stays Pull."+
+        (hideAddLegs ? "" : " Add legs only if you choose it.")
       : focusFirst==="flexibility"
         ? "<b>Your focus: fit training around life.</b> The normal Pull workout counts in full. Rest and doing part of a workout keep your place."
         : "<b>Your focus: see that you are improving.</b> Add weights when you can. The normal Pull workout counts in full.";
@@ -7767,7 +7778,7 @@ function renderFlexChoice(){
     chooseToday(next,true);
   });
   toggleRow.appendChild(toggle);
-  mount.appendChild(toggleRow);
+  if(!hideAddLegs) mount.appendChild(toggleRow);
   if(addLegs){
     var summary=el("div","flex-summary");
     summary.appendChild(el("p","group-label","Pull + Legs together"));
@@ -7781,7 +7792,9 @@ function renderFlexChoice(){
   if(state.session==="legs"){
     mount.appendChild(el("p","flex-note",
       "Legs today is a switch for an extra leg day. It does not complete Rung 6, "+
-      "Pull stays up next. Turn Add legs on to make Rung 6 Pull + Legs together instead."));
+      "Pull stays up next."+
+      (hideAddLegs ? "" :
+        " Turn Add legs on to make Rung 6 Pull + Legs together instead.")));
   }
   var label=el("label","flex-remember");
   var box=document.createElement("input");
@@ -7797,9 +7810,10 @@ function renderFlexChoice(){
     "Remember my Rung 6 choice. Pull on its own is the default."));
   var rememberState=el("span","flex-remember-state",remember?"On":"Off");
   label.appendChild(rememberState);
-  mount.appendChild(label);
-  mount.appendChild(el("p","flex-note",
-    "Pull stays in either way. Push starts the next cycle."));
+  if(!hideAddLegs) mount.appendChild(label);
+  mount.appendChild(el("p","flex-note",hideAddLegs
+    ? "Push starts the next cycle."
+    : "Pull stays in either way. Push starts the next cycle."));
 }
 function renderToday(){
   syncPendingToday();
@@ -7819,7 +7833,7 @@ function renderToday(){
   var coreOnlyChip=document.querySelector('.chip[data-session="core"]');
   if(coreOnlyChip) coreOnlyChip.hidden=!!state.includeCore;
   var switchNote=document.getElementById("switchNote");
-  if(switchNote) switchNote.textContent=isStep6Due()
+  if(switchNote) switchNote.textContent=isStep6Due() && !legsTrainedYesterday()
     ? "Pull is today. Add legs only if you want a third leg day"
     : "Switch for today only";
   if(completed && !state.editing){
