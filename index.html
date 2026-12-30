@@ -3421,7 +3421,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v126";
+    p.app_version="v127";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -7721,22 +7721,6 @@ function renderFlexChoice(){
   mount.appendChild(el("h3",null,"Rung 6 · Pull"));
   mount.appendChild(el("p","flex-sub",
     "Standard Pull already completes the cycle."));
-  var focusRaw=storeGet("six.v1.onboarding",null)||{};
-  var focusFirst=["clarity","flexibility","progress","legs"].indexOf(focusRaw.focus)>-1
-    ? focusRaw.focus
-    : focusRaw.focus==="even" || focusRaw.goal==="balanced" ? "clarity"
-    : focusRaw.focus==="consistent" || focusRaw.goal==="consistent" ? "flexibility"
-    : focusRaw.goal==="legs" ? "legs" : null;
-  if(focusFirst==="clarity" || focusFirst==="flexibility" || focusFirst==="progress"){
-    var focusNote=el("p","flex-focus-note");
-    focusNote.innerHTML=focusFirst==="clarity"
-      ? "<b>Your focus: know what to do daily.</b> Rung 6 stays Pull."+
-        (hideAddLegs ? "" : " Add legs only if you choose it.")
-      : focusFirst==="flexibility"
-        ? "<b>Your focus: fit training around life.</b> The normal Pull workout counts in full. Rest and doing part of a workout keep your place."
-        : "<b>Your focus: see that you are improving.</b> Add weights when you can. The normal Pull workout counts in full.";
-    mount.appendChild(focusNote);
-  }
   var pullCard=el("div","flex-pull-card");
   var pullMain=el("span","flex-card-main");
   pullMain.appendChild(el("b",null,"Pull"));
@@ -7756,14 +7740,6 @@ function renderFlexChoice(){
     (recentLegs && !addLegs
       ? " You trained legs "+(recentLegs.ago===1?"yesterday":recentLegs.ago+" days ago")+"."
       : "")));
-  if(focusFirst==="legs"){
-    toggleMain.appendChild(el("span","flex-focus-label",
-      "Your focus: bring my legs up"));
-    toggleMain.appendChild(el("span",null,
-      trainingLevel()==="new"
-        ? "Only add legs if the first two Legs workouts felt recoverable."
-        : "Add legs only if recovery allows. Standard Pull counts in full."));
-  }
   toggleRow.appendChild(toggleMain);
   var toggle=el("button","flex-switch"); toggle.type="button";
   toggle.setAttribute("role","switch");
