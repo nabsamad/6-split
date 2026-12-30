@@ -1943,6 +1943,26 @@
   .rotation-row .note{ display:block; margin-top:2px; }
   .rotation-row .rot-count{ flex:0 0 auto; min-width:104px; text-align:right; color:var(--muted); font-weight:800; font-size:15px; white-space:nowrap; }
   .rotation-row.rest{ grid-column:auto; border-style:solid; }
+  .rot-item{ border-bottom:1px solid var(--line); }
+  .rot-item .rotation-row{ border-bottom:0; }
+  .rot-chevron{ flex:0 0 auto; width:22px; text-align:center; color:var(--muted);
+    font-size:20px; font-weight:900; transition:transform .18s ease; }
+  .rotation-row[aria-expanded="true"] .rot-chevron{ transform:rotate(180deg); }
+  .rot-panel{ padding:2px 2px 18px 16px; }
+  .rot-panel[hidden]{ display:none; }
+  .rot-panel .day{ margin-top:6px; }
+  .rot-panel .day-head h2{ font-size:22px; }
+  .rot-today{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px;
+    background:var(--sage-btn); color:var(--on-sage,#fff); font-size:11px; font-weight:900;
+    letter-spacing:.06em; text-transform:uppercase; vertical-align:2px; }
+  .rest-tips{ margin:6px 0 0; padding-left:20px; color:var(--muted); line-height:1.6; font-size:15px; }
+  .rest-tips li{ margin:6px 0; }
+  .rest-tips b{ color:var(--text); }
+  .train-details{ border-bottom:1px solid var(--line); padding:14px 2px; }
+  .train-details summary{ cursor:pointer; font-weight:900; font-size:17px; list-style:none; }
+  .train-details summary::-webkit-details-marker{ display:none; }
+  .train-details summary::after{ content:"⌄"; float:right; color:var(--muted); font-size:20px; }
+  .train-details[open] summary::after{ transform:rotate(180deg); }
   .browse-label{ margin-top:34px; }
   .toolbar{ margin-top:10px; }
   .toolbar-inner{ align-items:stretch; }
@@ -2644,30 +2664,40 @@
   <div class="panel-head">
     <p class="rung-kicker">The plan</p>
     <h2>Train</h2>
-    <p class="panel-sub">Push, Legs, Pull, Legs, Push, Pull. Rest anytime. Browse the exercises below, tap one for the animated demo and form cues. Browsing never changes today's suggested workout.</p>
+    <p class="panel-sub">Tap a rung to see its exercises. Tap an exercise for the animated demo and form cues. Browsing never changes today's suggested workout.</p>
   </div>
   <section class="rotation-list" aria-labelledby="rotationListTitle">
     <p class="group-label" id="rotationListTitle">The rotation</p>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 2 · Legs</span><span class="note">First leg day</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="pull" data-goto="pull"><span class="rot-main"><span class="rot-title">Rung 3 · Pull</span><span class="note">Back, rear delts, biceps</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="legs" data-goto="legs"><span class="rot-main"><span class="rot-title">Rung 4 · Legs</span><span class="note">Second leg day</span></span><span class="rot-count">11 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="push" data-goto="push"><span class="rot-main"><span class="rot-title">Rung 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span></button>
-    <button class="week-day rotation-row" type="button" data-focus="pulllegs" data-goto="pulllegs"><span class="rot-main"><span class="rot-title">Rung 6 · Pull</span><span class="note">Optional third leg day: Pull + Legs</span></span><span class="rot-count">11 exercises</span></button>
-    <div class="week-day rotation-row rest"><span class="rot-main"><span class="rot-title">Anytime · Rest</span><span class="note">Recover, eat, sleep</span></span><span class="rot-count" aria-hidden="true">—</span></div>
-    <button class="week-day rotation-row" type="button" data-focus="core" data-goto="core"><span class="rot-main"><span class="rot-title">Core finisher</span><span class="note">3 exercises, pick one option in each, not a day</span></span><span class="rot-count">3 exercises</span></button>
+    <div class="rot-item" data-rot-item="rung1"><button class="week-day rotation-row" type="button" data-panel="rung1" aria-expanded="false" aria-controls="panel-rung1"><span class="rot-main"><span class="rot-title">Rung 1 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung1" data-rot-panel="rung1" hidden></div></div>
+    <div class="rot-item" data-rot-item="rung2"><button class="week-day rotation-row" type="button" data-panel="rung2" aria-expanded="false" aria-controls="panel-rung2"><span class="rot-main"><span class="rot-title">Rung 2 · Legs</span><span class="note">First leg day</span></span><span class="rot-count">11 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung2" data-rot-panel="rung2" hidden></div></div>
+    <div class="rot-item" data-rot-item="rung3"><button class="week-day rotation-row" type="button" data-panel="rung3" aria-expanded="false" aria-controls="panel-rung3"><span class="rot-main"><span class="rot-title">Rung 3 · Pull</span><span class="note">Back, rear delts, biceps</span></span><span class="rot-count">11 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung3" data-rot-panel="rung3" hidden></div></div>
+    <div class="rot-item" data-rot-item="rung4"><button class="week-day rotation-row" type="button" data-panel="rung4" aria-expanded="false" aria-controls="panel-rung4"><span class="rot-main"><span class="rot-title">Rung 4 · Legs</span><span class="note">Second leg day</span></span><span class="rot-count">11 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung4" data-rot-panel="rung4" hidden></div></div>
+    <div class="rot-item" data-rot-item="rung5"><button class="week-day rotation-row" type="button" data-panel="rung5" aria-expanded="false" aria-controls="panel-rung5"><span class="rot-main"><span class="rot-title">Rung 5 · Push</span><span class="note">Chest, triceps, shoulders</span></span><span class="rot-count">9 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung5" data-rot-panel="rung5" hidden></div></div>
+    <div class="rot-item" data-rot-item="rung6"><button class="week-day rotation-row" type="button" data-panel="rung6" aria-expanded="false" aria-controls="panel-rung6"><span class="rot-main"><span class="rot-title">Rung 6 · Pull</span><span class="note">Optional third leg day: Pull + Legs</span></span><span class="rot-count">11 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rung6" data-rot-panel="rung6" hidden></div></div>
+    <div class="rot-item" data-rot-item="rest"><button class="week-day rotation-row rest" type="button" data-panel="rest" aria-expanded="false" aria-controls="panel-rest"><span class="rot-main"><span class="rot-title">Anytime · Rest</span><span class="note">Recover, eat, sleep</span></span><span class="rot-count" aria-hidden="true">—</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-rest" data-rot-panel="rest" hidden>
+      <ul class="rest-tips">
+        <li><b>Sleep:</b> aim for a full night. Sleep supports recovery, performance, and appetite control.</li>
+        <li><b>Protein:</b> spread protein across the day. Muscle repair continues on rest days, not only training days.</li>
+        <li><b>Food:</b> eat enough. Rest days are not a reason to under-fuel the next workout.</li>
+        <li><b>Walk:</b> an easy walk adds movement without spending tomorrow's legs.</li>
+        <li><b>Mobility:</b> ten quiet minutes is plenty. Gentle range of motion, nothing forced.</li>
+        <li><b>Still flat or sore?</b> Rest again or go partial next workout. Your place is kept.</li>
+      </ul>
+    </div></div>
+    <div class="rot-item" data-rot-item="core"><button class="week-day rotation-row" type="button" data-panel="core" aria-expanded="false" aria-controls="panel-core"><span class="rot-main"><span class="rot-title">Core finisher</span><span class="note">3 exercises, pick one option in each, not a day</span></span><span class="rot-count">3 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-core" data-rot-panel="core" hidden></div></div>
+    <div class="rot-item" data-rot-item="extras"><button class="week-day rotation-row" type="button" data-panel="extras" aria-expanded="false" aria-controls="panel-extras"><span class="rot-main"><span class="rot-title">Extras</span><span class="note">Optional add-ons, outside the split</span></span><span class="rot-count" id="extrasRotCount">14 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-extras" data-rot-panel="extras" hidden></div></div>
   </section>
-  <section class="branch-card" aria-label="How the rotation works">
+  <details class="train-details"><summary>How the rotation works</summary>
     <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Rung 6 is Pull.</b> Rest whenever you need it. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Rung 6 is Pull, and standard Pull already completes the cycle.</b> Want a third leg day this cycle? Add legs and it becomes <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 3 core exercises and picking one option in each, it never changes the rotation.</p>
     <p class="week-legend"><b>About Pull + Legs together:</b> Pull and leg exercises take turns so grip and lower-back tiredness spread out. One hinge only, no barbell squat and deadlift stacked on the same day, no Back Extension on the combined day, rest after. Some exercises use 2 sets on purpose to control total work. Standard days keep every exercise at 3 sets or more. It is a third leg day when recovery, sleep and food are in place, never a requirement: standard Pull already trains every major muscle twice in the cycle. Keep 1–3 reps in reserve, and if performance drops, soreness carries into Push, or sleep and food are off, turn Add legs off next cycle. The optional core finisher can be skipped when Add legs is on.</p>
     <p class="week-legend">Tap a rung to browse its exercises, browsing never changes today's suggested workout. Exercises marked <b>Alternate: pick one</b> share one slot: choose either, both is bonus, neither choice is punished. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split, they don't count toward the plan, the progress bar, or the copied workout.</p>
-  </section>
+  </details>
 
-  <section class="branch-card" aria-label="Effort, rest and progression">
+  <details class="train-details"><summary>Effort, rest and progression</summary>
     <p class="week-sub"><b>How hard, how long, how to progress.</b> Warm up with 3–4 ramp sets on your first compound, then start later compounds ready to work, none needed on isolation. Most working sets end with <b>0–3 reps in reserve</b> (compounds 1–3, isolation 0–2; beginners keep 2–3 while form settles). Rest about <b>2–3 minutes</b> on compounds and <b>60–90 seconds</b> on isolation, guidance, not a timer: go when breathing and performance are back. Hit the top of a rep range clean on every set, then add a rep or the smallest load. Alternate exercises are pick-one choices, core is 3 exercises, pick one option in each, and a partial still counts. Sharp pain means stop that exercise.</p>
     <p class="week-legend">Evidence frame: ACSM Position Stand 2026, <i>Medicine &amp; Science in Sports &amp; Exercise</i>; Schoenfeld et al. 2017 and 2019, <i>Journal of Sports Sciences</i>; Robinson et al. 2024, <i>Sports Medicine</i> (effort near failure); Nunes et al. 2021, <i>European Journal of Sport Science</i> (exercise order).</p>
-  </section>
-  <p class="group-label browse-label">Exercises</p>
+  </details>
+  <p class="group-label browse-label">Find an exercise</p>
   <div class="train-add-row">
     <button class="add-custom-btn" id="addCustomTrainBtn" type="button">+ Add your own exercise</button>
     <p>Swap or movement not in the list? Add it once and it joins search, logging, voice and screenshot import.</p>
@@ -2697,7 +2727,7 @@
     </div>
   </div>
 
-  <main id="days"></main>
+  <div id="days" hidden></div>
   <div class="empty" id="empty" hidden>
     <h3>No exercises match that</h3>
     <p>Try a different search or muscle group, or add the movement yourself.</p>
@@ -3421,7 +3451,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v128";
+    p.app_version="v129";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -6312,17 +6342,38 @@ function buildExerciseCard(ex,dayKey,altItems){
   canvases.push({canvas:canvas,ctx:canvas.getContext("2d"),ex:ex,altItems:altItems||[ex],visible:false,scale:2,card:card});
   return card;
 }
-function renderTrainDays(){
-  daysRoot.innerHTML="";
-  canvases=[];
-  ["push","pull","legs","pulllegs","core","extras"].forEach(function(dayKey){
+var trainExpanded=new Set();
+var TRAIN_PANELS=[
+  {panel:"rung1",day:"push"},{panel:"rung2",day:"legs"},
+  {panel:"rung3",day:"pull"},{panel:"rung4",day:"legs"},
+  {panel:"rung5",day:"push"},{panel:"rung6",day:"pull"},
+  {panel:"core",day:"core"},{panel:"extras",day:"extras"}];
+function syncTrainPanels(){
+  document.querySelectorAll("[data-rot-panel]").forEach(function(panel){
+    var open=trainExpanded.has(panel.dataset.rotPanel);
+    panel.hidden=!open;
+    var btn=document.querySelector('.rotation-row[data-panel="'+panel.dataset.rotPanel+'"]');
+    if(btn) btn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  /* Today badge on the current rung, all rows stay collapsed by default */
+  try{
+    var info=(typeof nextRungInfo==="function")?nextRungInfo():null;
+    document.querySelectorAll(".rot-today").forEach(function(b){ b.remove(); });
+    if(info && !info.awaitingRest){
+      var btn=document.querySelector('.rotation-row[data-panel="rung'+info.rung+'"] .rot-title');
+      if(btn){ var badge=el("span","rot-today","Today"); btn.appendChild(badge); }
+    }
+  }catch(e){}
+}
+function buildDaySection(dayKey,panelKey,firstOfDay){
     var day=DAYS[dayKey];
-    var section=el("section","day"); section.dataset.day=dayKey; section.id="day-"+dayKey;
+    var section=el("section","day"); section.dataset.day=dayKey;
+    section.id=firstOfDay?("day-"+dayKey):("day-"+panelKey+"-"+dayKey);
     var head=el("div","day-head");
     head.appendChild(el("h2",null,day.label));
     head.appendChild(el("span","day-sub",day.sub));
     head.appendChild(el("span","spacer"));
-    var count=el("span","day-count"); count.id="count-"+dayKey; head.appendChild(count);
+    var count=el("span","day-count"); if(firstOfDay) count.id="count-"+dayKey; head.appendChild(count);
     if(dayKey!=="extras"){
       var copyBtn=el("button","copy-day"); copyBtn.type="button";
       copyBtn.innerHTML=copySvg()+" Copy "+day.label+(dayKey==="core"?" finisher":" day");
@@ -6373,11 +6424,26 @@ function renderTrainDays(){
       });
     });
     section.appendChild(grid);
-    daysRoot.appendChild(section);
+    return section;
+}
+function renderTrainDays(){
+  canvases=[];
+  var seenDay={};
+  TRAIN_PANELS.forEach(function(cfg){
+    var mount=document.querySelector('[data-rot-panel="'+cfg.panel+'"]');
+    if(!mount) return;
+    mount.innerHTML="";
+    var first=!seenDay[cfg.day]; seenDay[cfg.day]=true;
+    mount.appendChild(buildDaySection(cfg.day,cfg.panel,first));
+    if(cfg.panel==="rung6")
+      mount.appendChild(buildDaySection("pulllegs","rung6",false));
   });
   var stat=document.getElementById("extrasStatCount");
   if(stat) stat.textContent=EXTRAS.length+" optional add-ons"+
     (CUSTOM_EXERCISES.length?" + "+CUSTOM_EXERCISES.length+" yours":"");
+  var rotCount=document.getElementById("extrasRotCount");
+  if(rotCount) rotCount.textContent=allExtras().length+" exercises";
+  syncTrainPanels();
 }
 renderTrainDays();
 
@@ -6405,28 +6471,39 @@ function matches(ex){
   if(state.day!=="all" && ex.day!==state.day) return false;
   if(state.muscle && groupsOf(ex).indexOf(state.muscle)===-1) return false;
   if(state.query &&
-     sixExerciseSearchScore(ex,state.query+" "+groupsOf(ex).join(" "))<105)
+     sixExerciseSearchScore(ex,state.query)<105 &&
+     groupsOf(ex).join(" ").toLowerCase().indexOf(state.query)===-1)
     return false;
   return true;
 }
 function applyFilters(){
-  var anyVisible=false;
-  ["push","pull","legs","pulllegs","core","extras"].forEach(function(dayKey){
-    var section=document.getElementById("day-"+dayKey), shown=0;
-    canvases.forEach(function(c){
-      if(c.ex.day!==dayKey) return;
-      var show=matches(c.ex)||(c.altItems||[]).some(function(m){
-        return matches(Object.assign({},m,{day:dayKey}));
-      });
-      if(dayKey==="pulllegs" && state.day==="all" && !state.query && !state.muscle)
-        show=false; /* combo lives under its own tab, All stays the plan */
-      c.card.style.display=show?"":"none";
-      if(show) shown++;
+  var filtering=!!(state.query||state.muscle||state.day!=="all");
+  var shownByPanel={}, anyVisible=false;
+  canvases.forEach(function(c){
+    var panelEl=c.card.closest("[data-rot-panel]");
+    var panelKey=panelEl?panelEl.dataset.rotPanel:"";
+    var show=matches(c.ex)||(c.altItems||[]).some(function(m){
+      return matches(Object.assign({},m,{day:c.ex.day}));
     });
-    section.hidden=shown===0;
-    if(shown) anyVisible=true;
+    if(!filtering) show=true;
+    c.card.style.display=show?"":"none";
+    if(show){ shownByPanel[panelKey]=(shownByPanel[panelKey]||0)+1; anyVisible=true; }
   });
-  document.getElementById("empty").hidden=anyVisible;
+  document.querySelectorAll("[data-rot-item]").forEach(function(item){
+    var key=item.dataset.rotItem;
+    if(filtering){
+      var has=!!shownByPanel[key];
+      item.hidden=!has;
+      var panel=item.querySelector("[data-rot-panel]");
+      if(panel) panel.hidden=!has;
+      var btn=item.querySelector(".rotation-row");
+      if(btn) btn.setAttribute("aria-expanded",has?"true":"false");
+    }else{
+      item.hidden=false;
+    }
+  });
+  if(!filtering) syncTrainPanels();
+  document.getElementById("empty").hidden=!filtering||anyVisible;
 }
 function setDay(day){
   document.querySelectorAll(".tab").forEach(function(t){
@@ -6445,16 +6522,27 @@ document.querySelectorAll(".tab").forEach(function(tab){
     applyFilters();
   });
 });
-document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
-  card.addEventListener("click",function(){
+document.querySelectorAll(".rotation-row[data-panel]").forEach(function(row){
+  row.addEventListener("click",function(){
     playSound("click");
-    var day=card.dataset.goto;
-    setDay(day);
-    if(state.muscle){ state.muscle=""; muscleSel.value=""; }
+    var key=row.dataset.panel;
+    if(trainExpanded.has(key)) trainExpanded.delete(key);
+    else trainExpanded.add(key);
+    if(state.query||state.muscle||state.day!=="all"){
+      state.query=""; state.muscle=""; setDay("all");
+      document.getElementById("search").value=""; muscleSel.value="";
+    }
     applyFilters();
-    document.getElementById("day-"+day).scrollIntoView({behavior:"smooth",block:"start"});
   });
 });
+window.sixExpandTrainPanel=function(day){
+  var cfg=TRAIN_PANELS.filter(function(c){return c.day===day;})[0];
+  if(day==="pulllegs") cfg={panel:"rung6"};
+  if(!cfg) return;
+  trainExpanded.add(cfg.panel); syncTrainPanels();
+  var row=document.querySelector('.rotation-row[data-panel="'+cfg.panel+'"]');
+  if(row) row.scrollIntoView({behavior:"smooth",block:"start"});
+};
 document.getElementById("search").addEventListener("input",function(ev){
   state.query=ev.target.value.trim().toLowerCase(); applyFilters();
 });
@@ -13742,7 +13830,8 @@ function deleteCustomExercise(id,context){
   /* cross-tab jumps that used to scroll within one long page */
   document.querySelectorAll(".week-day[data-goto]").forEach(function(card){
     card.addEventListener("click",function(){
-      showTab("train",{scrollTo:"day-"+card.dataset.goto});
+      showTab("train");
+      if(window.sixExpandTrainPanel) window.sixExpandTrainPanel(card.dataset.goto);
     });
   });
   ["statTrophiesBtn","celTrophies"].forEach(function(id){
