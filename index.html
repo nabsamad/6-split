@@ -1997,6 +1997,7 @@
   .day{ margin-top:34px; }
   .day-head h2{ text-transform:none; font-size:clamp(26px,5vw,36px); }
   .grid{ display:block; }
+  body.train-searching .grid{ display:flex; flex-direction:column; }
   .card.train-row{ display:flex; align-items:center; gap:4px; border:0;
     border-bottom:1px solid var(--line); border-radius:0; background:transparent;
     box-shadow:none; overflow:visible; }
@@ -2593,6 +2594,9 @@
       <span class="today-count" id="todayCount"></span>
     </div>
     <div class="rest-card" id="restCard" hidden></div>
+    <!-- v183: Rung 6 Add legs lives on the Today card, above Start,
+         not buried in Adjust today below the install and founding cards -->
+    <div class="flex-choice" id="flexChoice" hidden></div>
     <div class="primary-actions">
       <button class="start-btn" id="startBtn" type="button"></button>
     </div>
@@ -2639,7 +2643,6 @@
       </div>
       <span class="switch-note" id="switchNote">Switch for today only</span>
     </div>
-    <div class="flex-choice" id="flexChoice" hidden></div>
     <p class="override-note" id="overrideNote" hidden>
       <span>Switched. This stays your next workout until you log it, the rotation itself doesn't change.</span>
       <button type="button" id="backToSuggested"></button>
@@ -3489,7 +3492,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v182";
+    p.app_version="v183";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3651,6 +3654,9 @@ window.SIX_CONFIG = {
     var st=foundingState();
     if(st.status==="dismissed" || st.status==="subscribed"){ card.hidden=true; return; }
     var hist=lsGet("six.v1.history", []);
+    /* v183: never two founding cards on Today at once */
+    var todayCard=document.getElementById("foundingToday");
+    if(todayCard && !todayCard.hidden){ card.hidden=true; return; }
     if(Array.isArray(hist) && hist.length>=1) card.hidden=false;
   }
   window.sixMaybeShowFounding = maybeShowAfterWorkout;
@@ -4511,6 +4517,11 @@ function transferAltState(items,newId,doneSet,setLogs,adjustments){
      if(!oldLog&&setLogs[e.id]) oldLog=setLogs[e.id];
      if(!oldAdj&&adjustments[e.id]) oldAdj=adjustments[e.id];
      doneSet.delete(e.id);
+     /* v183: the old way's set rows move to the new way below.
+        Leaving them behind let reconcile re-check the old way, so
+        both ways banked and sets double-counted. */
+     delete setLogs[e.id];
+     delete adjustments[e.id];
    }
  });
  if(wasDone) doneSet.add(newId);
@@ -5688,6 +5699,19 @@ function bestSetWeight(setLog){
 }
 function attachSetLog(item,setLog,fallbackWeight){
   var log=validSetLog(setLog);
+  if(log){
+    /* v183: a checked set with blank reps was done as planned, so it
+       banks the low end of the plan range, never 0 reps. A bar weight
+       only belongs on barbell sets. */
+    var planLow=0, pm=String(item.sets||"").match(/[×x]\s*(\d+)/);
+    if(pm) planLow=+pm[1];
+    log=log.map(function(r){
+      var c=Object.assign({},r);
+      if(c.done && !c.reps && planLow) c.reps=planLow;
+      if(c.mode!=="barbell") c.barWeight=null;
+      return c;
+    });
+  }
   if(log && log.some(function(r){return r.done;})){
     item.setLog=log;
     var done=log.filter(function(r){return r.done;});
@@ -6715,7 +6739,8 @@ function matches(ex){
 }
 function applyFilters(){
   var filtering=!!(state.query||state.muscle||state.day!=="all");
-  var shownByPanel={}, anyVisible=false;
+  document.body.classList.toggle("train-searching",!!state.query);
+  var shownByPanel={}, anyVisible=false, seenEx={};
   canvases.forEach(function(c){
     var panelEl=c.card.closest("[data-rot-panel]");
     var panelKey=panelEl?panelEl.dataset.rotPanel:"";
@@ -6723,6 +6748,21 @@ function applyFilters(){
       return matches(Object.assign({},m,{day:c.ex.day}));
     });
     if(!filtering) show=true;
+    /* v183: searching shows each exercise once, best match first.
+       The same exercise lives in several rung panels, and panel
+       order buried the exact match under its whole day. */
+    if(filtering && show && state.query){
+      if(seenEx[c.ex.id]) show=false;
+      else{
+        seenEx[c.ex.id]=1;
+        var sc=sixExerciseSearchScore(c.ex,state.query);
+        (c.altItems||[]).forEach(function(m){
+          sc=Math.max(sc,sixExerciseSearchScore(
+            Object.assign({},m,{day:c.ex.day}),state.query));
+        });
+        c.card.style.order=String(1000-sc);
+      }
+    } else c.card.style.order="";
     c.card.style.display=show?"":"none";
     if(show){ shownByPanel[panelKey]=(shownByPanel[panelKey]||0)+1; anyVisible=true; }
   });
@@ -7542,22 +7582,28 @@ function sessionCounts(){
     ? Math.max(0,corePickTotal()-removedKeysFor("core").length) : 0;
   /* one representative per unpicked core slot for the skipped list,
      never every variant tab */
-  var coreSkipped=[], coreSeen={};
-  core.forEach(function(e){
-    if(!e.alt || coreSeen[e.alt]) return;
-    coreSeen[e.alt]=1;
-    var items=core.filter(function(x){return x.alt===e.alt;});
-    if(!items.some(function(x){return state.done.has(x.id);}))
-      coreSkipped.push(selectedAltEx(items));
-  });
+  /* v183: skipped covers every unpicked slot, core included.
+     The old core list only counted tab-variant slots, so done plus
+     skipped did not add up to the total. */
+  var coreSkipped=slotSkipped(core,function(e){return state.done.has(e.id);});
   var extrasList=orderedByIds(
     ALL_EXERCISES.filter(function(e){return state.extrasDone.has(e.id);}),
     state.extrasOrder);
-  var skipped=isCoreDay?[]
-    :slotSkipped(main,function(e){return state.done.has(e.id);})
+  var skipped=slotSkipped(main,function(e){return state.done.has(e.id);})
       .concat(coreSkipped);
+  /* one banked exercise per tab-variant slot: only the way done */
+  var doneSeen={}, doneList=[];
+  list.forEach(function(e){
+    if(!state.done.has(e.id)) return;
+    if(e.alt){
+      if(doneSeen[e.alt]) return;
+      doneSeen[e.alt]=1;
+      var items=list.filter(function(x){return x.alt===e.alt;});
+      doneList.push(selectedAltEx(items,state.done));
+    } else doneList.push(e);
+  });
   return { main:main, core:core, list:list,
-    doneList:list.filter(function(e){return state.done.has(e.id);}),
+    doneList:doneList,
     skipped:skipped,
     mainDone:mainDone, mainDoneRaw:mainDoneRaw, mainTotal:mainTotal,
     coreDone:coreDone, coreTotal:coreTotal,
@@ -8131,7 +8177,7 @@ function renderRestCard(){
   if(!restToday && storeGet("six.v1.restPlanned",null)===todayKey() && !todayMainEntry()){
     mount.hidden=false; mount.innerHTML="";
     mount.appendChild(el("h3",null,"Rest planned today"));
-    mount.appendChild(el("p",null,"You planned rest after your cycle. Log it when you are ready, your place is kept and "+DAYS[suggestedToday().day].label+" waits."));
+    mount.appendChild(el("p",null,"You planned rest after your cycle. Log it when you are ready. Your place is kept and "+DAYS[suggestedToday().day].label+" waits."));
     var pa=el("div","rest-actions");
     var pl=el("button","btn primary-attract","Log rest day"); pl.type="button";
     pl.addEventListener("click",function(){ storeSet("six.v1.restPlanned",null); logRestToday(); });
@@ -8172,7 +8218,7 @@ function renderRestCard(){
   mount.appendChild(el("h3",null,"Cycle complete. Rest suggested"));
   mount.appendChild(el("p",null,
     "Six rungs banked, including Rung 6. Rest today if you can. "+
-    "your place is kept and Push opens the next cycle whenever you're ready."));
+    "Your place is kept and Push opens the next cycle whenever you're ready."));
   var tip=REST_TIPS[Math.abs(dayDiff(flex.date,todayKey()))%REST_TIPS.length];
   var tipEl=el("p","rest-tip",tip); mount.appendChild(tipEl);
   var actions=el("div","rest-actions");
@@ -8659,7 +8705,9 @@ function sixExerciseSearchScore(ex,query){
   qToks.forEach(function(t){
     if(textToks.indexOf(t)>-1){ matched++; score+=70; return; }
     var fuzzy=textToks.some(function(x){
-      return x.indexOf(t)===0 || t.indexOf(x)===0 ||
+      /* v183: one direction only. t.indexOf(x)===0 made "pushdown"
+         match every Push exercise through the day label. */
+      return x.indexOf(t)===0 ||
         (t.length>=5 && sixEditDistance(t,x)<=1);
     });
     if(fuzzy){ matched++; score+=38; }
@@ -8674,6 +8722,11 @@ function sixExerciseSearchScore(ex,query){
   if(wantsSingle && !isSingle) score-=170;
   if(qToks.indexOf("straight")>-1 && /straight arm/.test(text)) score+=150;
   if(qToks.indexOf("straight")>-1 && !/straight arm/.test(text)) score-=120;
+  /* v183: a match only in the option note (Pull-Ups mentions a lat
+     pulldown swap) never outranks the exercise actually named */
+  var nameToks=sixSearchTokens(name+" "+aliases.join(" "));
+  var nameMatched=qToks.filter(function(t){ return nameToks.indexOf(t)>-1; }).length;
+  if(!nameMatched) score=Math.min(score,150);
   if(qToks.indexOf("seated")>-1 && /seated/.test(text)) score+=70;
   if(qToks.indexOf("lying")>-1 && /lying/.test(text)) score+=70;
   return Math.min(score,900);
@@ -11696,7 +11749,7 @@ function render(ts){
 var themeMq=window.matchMedia("(prefers-color-scheme: dark)");
 function syncThemeUI(){
   var pref=document.documentElement.dataset.themePref||"auto";
-  document.querySelectorAll("[data-theme-pref]").forEach(function(b){
+  document.querySelectorAll("button[data-theme-pref]").forEach(function(b){
     b.setAttribute("aria-pressed", b.dataset.themePref===pref?"true":"false");
   });
 }
@@ -11724,7 +11777,10 @@ function applyTheme(pref,save){
     drawFigure(c.ctx,c.ex,0.65);
   });
 }
-document.querySelectorAll("[data-theme-pref]").forEach(function(b){
+/* button scope matters: <html> also carries data-theme-pref, and an
+   unscoped selector put this handler on <html>, so every tap in the
+   app re-applied the theme and rebuilt Today under the finger */
+document.querySelectorAll("button[data-theme-pref]").forEach(function(b){
   b.addEventListener("click",function(){ playSound("click"); applyTheme(b.dataset.themePref,true); });
 });
 if(themeMq.addEventListener) themeMq.addEventListener("change",function(){
@@ -11754,7 +11810,7 @@ var SIX_ALIASES={
  "Flat Bench Press":["flat bench press","bench press","benchpress","flat bench","barbell bench","dumbbell bench","db bench","bench"],
  "Seated / Standing Shoulder Press":["seated shoulder press","standing shoulder press","shoulder press","overhead press","overhead shoulder press","military press","ohp","seated press","standing press"],
  "Cable Crossover":["high to low cable crossover","high to low crossover","high cable fly","high pulley fly","decline cable fly","lower chest cable fly","mid cable crossover","mid height crossover","mid height cable crossover","mid pulley fly","chest height cable fly","standing cable fly","mid chest fly","low to high cable crossover","low to high cable fly","low cable fly","low pulley fly","incline cable fly","upper chest cable fly","low to high fly","cable crossover","cable crossovers","crossover","crossovers","cable fly","cable flys","cable flies","flys","flies","fly"],
- "Incline Barbell Bench Press":["incline barbell bench press","incline bench press","incline bench","incline press","incline barbell"],
+ "Incline Barbell Bench Press":["incline barbell bench press","incline bench press","incline bench","incline press","incline barbell","incline"],
  "Side Lateral Raise":["side lateral raise","side lateral raises","lateral raise","lateral raises","side laterals","laterals","side raise","side raises"],
  "Triceps Pushdown":["straight bar triceps pushdown","straight bar tricep pushdown","rope triceps pushdown","rope tricep pushdown","triceps pushdown","tricep pushdown","tri pushdown","tri pushdowns","triceps pushdowns","cable pushdown","rope pushdown","straight bar pushdown","pushdown","pushdowns"],
  "Overhead Triceps Extension":["overhead triceps extension","overhead tricep extension","overhead extension","overhead triceps","tri extension","triceps extension","tricep extension"],
@@ -12136,6 +12192,13 @@ function sixParseSetLogIn(text){
       weightFormula:"bodyweight, "+sv+" assist",weightBasis:"assisted",
       reps:+(m[3]||m[6]),done:true,mode:"bodyweight",barWeight:null,platesPerSide:[]});
   }
+  /* dumbbell shorthand: "curls 30s for 12" is 30 in each hand */
+  var shortRe=/(\d+(?:\.\d+)?)s\s*(?:x|by|for)\s*(\d{1,3})\b/g;
+  while((m=shortRe.exec(t))!==null){
+    push([m.index,m.index+m[0].length],{weight:+m[1],weightUnit:"lb",
+      weightFormula:m[1]+" each",weightBasis:"each",reps:+m[2],done:true,
+      mode:"dumbbell",barWeight:null,platesPerSide:[]});
+  }
   var re=/(\d+(?:\.\d+)?)\s*(lb|lbs|pounds?|kg|kilos?)?\s*(?:x|by|for)\s*(\d{1,3})\s*(?:reps?)?\b/g;
   while((m=re.exec(t))!==null){
     var at=m.index;
@@ -12284,6 +12347,44 @@ function sixParseWorkoutText(raw){
     if(sets<1||sets>10) sets=plan.sets; /* partial 1-2 sets record honestly */
     var statedLog=sixParseSetLogIn(w.post)||sixParseSetLogIn(w.pre);
     if(statedLog){ sets=statedLog.length; reps=statedLog[0].reps; }
+    /* v183: weight stated beside sets x reps ("squat 225 4x8",
+       "squat 4x8 225", "bench 3 by 8 at 135", "bench done 135")
+       was silently dropped. A bare number in the clause that is not
+       part of the sets x reps pair is the weight. */
+    var clause=w.pre+" "+w.post;
+    var explicitSets=clause.match(/(\d+)\s*sets?\b/);
+    if(statedLog && statedLog.length===1 && explicitSets &&
+       +explicitSets[1]>1 && +explicitSets[1]<=10){
+      var proto=statedLog[0]; statedLog=[];
+      for(var si=0;si<+explicitSets[1];si++)
+        statedLog.push(Object.assign({},proto));
+      sets=statedLog.length;
+    }
+    if(!statedLog){
+      var bareWeight=null, bareUnit="lb";
+      var atM=clause.match(/\bat\s+(\d+(?:\.\d+)?)\s*(lb|lbs|pounds?|kg|kilos?)?\b/) ||
+        clause.match(/(\d+(?:\.\d+)?)\s*(lb|lbs|pounds?|kg|kilos?)?\s+for\s+\d+\b/);
+      if(atM && +atM[1]>10 && +atM[1]<=1000){
+        bareWeight=+atM[1]; bareUnit=/kg|kilo/.test(atM[2]||"")?"kg":"lb";
+      } else {
+        var stripped=clause
+          .replace(/(\d+)\s*(?:x|by)\s*(\d+)/g," ")
+          .replace(/(\d+)\s*sets?\s*(?:of|x|by)?\s*(\d+)?\s*(?:reps?|seconds?|secs?)?/g," ")
+          .replace(/(\d+)\s*(?:reps?|seconds?|secs?)\b/g," ");
+        var numM=stripped.match(/(\d+(?:\.\d+)?)\s*(lb|lbs|pounds?|kg|kilos?)?\b/);
+        if(numM && +numM[1]<=1000 &&
+           (+numM[1]>50 || numM[2] || plan.unit==="sec" && +numM[1]>10)){
+          bareWeight=+numM[1]; bareUnit=/kg|kilo/.test(numM[2]||"")?"kg":"lb";
+        }
+      }
+      if(bareWeight){
+        statedLog=[];
+        for(var bi=0;bi<sets;bi++)
+          statedLog.push({weight:bareWeight,weightUnit:bareUnit,
+            weightBasis:"total",reps:reps,done:true,mode:null,
+            barWeight:null,platesPerSide:[]});
+      }
+    }
     var item={ ex:mt.ex, status:status, sets:sets, reps:reps,
                  explicit:!!(sr&&sr.explicit)||!!statedLog, included:status!=="skipped",
                  setLog:statedLog,
@@ -13433,6 +13534,9 @@ document.getElementById("voiceParseBtn").addEventListener("click",function(){
 document.getElementById("voiceCancel").addEventListener("click",function(){
   stopVoice();
   sixBackdateDate=null;
+  /* v183: cancelled text does not wait around to be logged twice */
+  document.getElementById("voiceText").value="";
+  sixVoiceBase="";
   sixCloseSheet("voiceSheet");
 });
 
@@ -14811,6 +14915,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   function shown(r){ return r.weight==null?"":fmtWeight(convertWeight(r.weight,r.weightUnit,unit)); }
   var rowErrors={}, rowText={};
+  /* v183: leaving a weight field must not rebuild the set rows under
+     the finger. The old blur render destroyed the reps field (or Done
+     button) being tapped, so the first tap after typing weight was
+     eaten. The blur handler below saves and updates its note in place. */
   function setRowWeight(r,v,formula,basis){
     if(v==null||!(v>0)){ r.weight=null; r.platesPerSide=[]; r.weightFormula=null; r.weightBasis=null; }
     else { var w=validWeight({value:v,unit:unit});
@@ -15136,11 +15244,13 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(rows.length>=10) return;
     var bw=mode==="bodyweight", l=rows[rows.length-1];
     var bwLoad=bw&&(l.weightBasis==="added"||l.weightBasis==="assisted");
-    rows.push({ weight:(bw&&!bwLoad)?null:l.weight, weightUnit:l.weightUnit,
-      weightFormula:(bw&&!bwLoad)?null:(l.weightFormula||null),
-      weightBasis:(bw&&!bwLoad)?null:(l.weightBasis||null), reps:l.reps,
+    /* v183: an added set starts blank like every other set. Copy to
+       set is the explicit way to carry numbers down. */
+    rows.push({ weight:null, weightUnit:l.weightUnit,
+      weightFormula:null,
+      weightBasis:bwLoad?l.weightBasis:null, reps:0,
       done:false, mode:l.mode||mode, barWeight:l.barWeight!=null?l.barWeight:barWeight,
-      platesPerSide:bw?[]:(l.platesPerSide||[]).slice(), platesRight:bw?[]:(l.platesRight||[]).slice() });
+      platesPerSide:[], platesRight:[] });
     minusArmed=false;
     playSound("step");
     persist(); render();
@@ -15334,7 +15444,20 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       wi.addEventListener("input",function(){ rowText[idx]=wi.value; });
       wi.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); evaluateRow(r,idx,wi.value); persist(); render(); } });
       wi.addEventListener("blur",function(){
-        if(rowText[idx]!=null && rowText[idx]!==shown(r)){ evaluateRow(r,idx,wi.value); persist(); render(); }
+        if(rowText[idx]!=null && rowText[idx]!==shown(r)){
+          var okEval=evaluateRow(r,idx,wi.value); persist();
+          if(okEval) wi.value=shown(r);
+          /* update the formula/error line in place: a full render here
+             would destroy whatever field or button was just tapped */
+          var sib=line.nextElementSibling;
+          if(sib && (sib.classList.contains("sl-error")||sib.classList.contains("sl-formula")))
+            sib.remove();
+          var note=null;
+          if(rowErrors[idx]) note=el("div","sl-error",rowErrors[idx]);
+          else if(r.weightFormula && r.weight!=null)
+            note=el("div","sl-formula",r.weightFormula+" = "+fmtWeight(convertWeight(r.weight,r.weightUnit,unit))+" "+unit);
+          if(note) line.after(note);
+        }
       });
       line.appendChild(wi);
       var plus=el("button","sl-step","+"); plus.type="button";
@@ -15812,11 +15935,11 @@ function obRenderResult(skipped){
   if(copy.why) firstMain.appendChild(el("p","onboard-first-why",copy.why));
   first.appendChild(firstMain);
   first.appendChild(el("span","onboard-first-sets",
-    "Step "+copy.startStep+" of 6 \u00b7 "+copy.sets+" sets"));
+    "Rung "+copy.startStep+" of 6 \u00b7 "+copy.sets+" sets"));
   card.appendChild(first);
   card.appendChild(el("p","onboard-small-label","Your six workouts in order"));
   var ladder=el("div","onboard-ladder");
-  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is Step "+copy.startStep+", "+DAYS[copy.startDay].label+".");
+  ladder.setAttribute("aria-label","Your ladder: 1 Push, 2 Legs, 3 Pull, 4 Legs, 5 Push, 6 Pull. First rung is Rung "+copy.startStep+", "+DAYS[copy.startDay].label+".");
   ["push","legs","pull","legs","push","pull"].forEach(function(day,i){
     var filled=i===copy.startStep-1;
     var rung=el("div","onboard-rung "+day+(filled?" filled":""));
@@ -19387,7 +19510,14 @@ document.addEventListener("click",function(ev){
     taps=0;
     var code=window.prompt("Enter preview code");
     if(code&&code.trim().toLowerCase()===CODE){
-      lsSet(FLAG,1); build(); showClimb();
+      /* v183: reload so every preview module builds, not just Climb.
+         Before this, Snap, account, and notifications silently stayed
+         missing until a manual reload. */
+      lsSet(FLAG,1);
+      try{ location.hash="#climb"; }catch(e){}
+      location.reload();
+    } else if(code){
+      if(typeof toast==="function") toast("That code did not match. Nothing changed.");
     }
   }
 });
@@ -20783,6 +20913,8 @@ function requestCode(){
   var input=document.getElementById("acctEmail");
   if(input) state.email=input.value.trim();
   if(!state.email){ state.err="Enter your email first."; render(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)){
+    state.err="That email does not look complete. Check it and try again."; render(); return; }
   state.err=""; state.msg=""; setBusy(true);
   api("/auth/request","POST",{email:state.email}).then(function(r){
     state.busy=false; state.view="code"; state.code=r.testCode||"";
