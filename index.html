@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v161";
+    p.app_version="v162";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -15996,6 +15996,7 @@ function drawShareCard(canvas,entry,includeWeights,opts){
   return canvas;
 }
 var shareObj=null, shareEntry=null, shareCreatedTracked=false;
+var shareFileCache=null, shareFileKey="";
 function openShare(entry){
   shareEntry=entry||latestEntry();
   if(!shareEntry){ toast("Complete a workout first, then your card is ready to share"); return; }
@@ -16032,9 +16033,13 @@ function openShare(entry){
     });
     shareObj.body.appendChild(options);
     var actions=el("div","attract-actions");
+    var shareHint=el("p","progress-hint",
+      "Share card opens your phone options, like Save Image, Instagram, and Snap. The card is a JPG image.");
+    shareHint.style.margin="0";
+    actions.appendChild(shareHint);
     var shareBtn=el("button","btn primary-attract","Share card"); shareBtn.type="button";
     shareBtn.addEventListener("click",function(){ shareCardFile("share"); });
-    var dlBtn=el("button","btn","Download PNG"); dlBtn.type="button";
+    var dlBtn=el("button","btn","Download JPG"); dlBtn.type="button";
     dlBtn.addEventListener("click",function(){ shareCardFile("download"); });
     actions.appendChild(shareBtn); actions.appendChild(dlBtn);
     shareObj.body.appendChild(actions);
@@ -16048,37 +16053,71 @@ function renderShare(){
   var box=document.getElementById("shareWeights");
   var themeBtn=document.querySelector('.share-options [data-group="shareTheme"][aria-pressed="true"]');
   var sizeBtn=document.querySelector('.share-options [data-group="shareSize"][aria-pressed="true"]');
-  drawShareCard(canvas,shareEntry,!!(box&&box.checked),{
-    theme:themeBtn?themeBtn.dataset.value:"light",
-    tall:sizeBtn&&sizeBtn.dataset.value==="tall"
-  });
+  var theme=themeBtn?themeBtn.dataset.value:"light";
+  var tall=!!(sizeBtn&&sizeBtn.dataset.value==="tall");
+  var weights=!!(box&&box.checked);
+  drawShareCard(canvas,shareEntry,weights,{theme:theme,tall:tall});
+  prepareShareFile(canvas,theme,tall,weights);
   if(!shareCreatedTracked){
     shareCreatedTracked=true;
-    track("share_card_created",{day:shareEntry.day,include_weights:!!(box&&box.checked)});
+    track("share_card_created",{day:shareEntry.day,include_weights:weights});
   }
+}
+function shareFileName(){
+  return "6split-"+shareEntry.day+"-card.jpg";
+}
+function currentShareKey(theme,tall,weights){
+  return [shareEntry.date,shareEntry.day,shareEntry.ts||0,theme,tall?"tall":"standard",weights?"weights":"plain"].join("|");
+}
+/* Build the JPG as soon as the preview is drawn, not after the Share tap.
+   Phones only open the share sheet from a real tap, and waiting to make
+   the image first can use up that tap, so Share would do nothing. */
+function prepareShareFile(canvas,theme,tall,weights){
+  var key=currentShareKey(theme,tall,weights);
+  shareFileKey=key; shareFileCache=null;
+  canvas.toBlob(function(blob){
+    if(!blob || shareFileKey!==key) return;
+    try{
+      shareFileCache=new File([blob],shareFileName(),{type:"image/jpeg"});
+    }catch(e){ shareFileCache=null; }
+  },"image/jpeg",0.92);
+}
+function downloadShareJpg(file,note){
+  var url=URL.createObjectURL(file);
+  var a=document.createElement("a");
+  a.href=url; a.download=shareFileName(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  track("share_card_shared",{method:"download_jpg",day:shareEntry.day});
+  toast(note||"Rung card JPG downloaded, post it wherever you climb");
 }
 function shareCardFile(method){
   var canvas=document.getElementById("shareCanvas");
   if(!canvas||!shareEntry) return;
+  var file=shareFileCache;
+  if(method==="share" && file && navigator.share && navigator.canShare &&
+     navigator.canShare({files:[file]})){
+    /* Called straight from the tap with the ready JPG, so the phone
+       share sheet opens: Save Image, Instagram, Snap, and more. */
+    navigator.share({files:[file],title:"6/SPLIT rung card",
+      text:"Climb at your pace. @6splitapp"}).then(function(){
+        track("share_card_shared",{method:"native_share_jpg",day:shareEntry.day});
+      }).catch(function(err){
+        if(err && err.name==="AbortError") return;
+        downloadShareJpg(file,"Share did not open, so the JPG downloaded instead");
+      });
+    return;
+  }
+  if(file){ downloadShareJpg(file,
+    method==="share" ? "Sharing is not available here, so the JPG downloaded instead" : null);
+    return; }
   canvas.toBlob(function(blob){
     if(!blob){ toast("Card export didn't work on this device"); return; }
-    var name="6split-"+shareEntry.day+"-card.png";
-    var file=null;
-    try{ file=new File([blob],name,{type:"image/png"}); }catch(e){}
-    if(method==="share" && file && navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:"6/SPLIT rung card",
-        text:"Climb at your pace. @6splitapp"}).then(function(){
-          track("share_card_shared",{method:"web_share",day:shareEntry.day});
-        }).catch(function(){});
-      return;
-    }
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement("a");
-    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
-    track("share_card_shared",{method:"download",day:shareEntry.day});
-    toast("Rung card downloaded, post it wherever you climb");
-  },"image/png");
+    var fallback=null;
+    try{ fallback=new File([blob],shareFileName(),{type:"image/jpeg"}); }
+    catch(e){ fallback=blob; }
+    downloadShareJpg(fallback,
+      method==="share" ? "Sharing is not available here, so the JPG downloaded instead" : null);
+  },"image/jpeg",0.92);
 }
 window.sixOpenShareCard=openShare;
 window.sixDrawShareCard=drawShareCard;
