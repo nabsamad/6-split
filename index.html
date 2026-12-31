@@ -1836,7 +1836,20 @@
   @media (max-width:420px){ .set-row{ grid-template-columns:34px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px; gap:4px; } .set-row.is-bodyweight{ grid-template-columns:34px minmax(64px,140px) 48px; } .weight-row{ padding-left:0 !important; } .session-row-wrap>.ham-variant-wrap,.logger-row-wrap>.ham-variant-wrap{ padding-left:0; } .session-row-wrap>.variant-note,.logger-row-wrap>.variant-note{ padding-left:0; } }
   .last-time{ font-size:13px; color:var(--faint); font-weight:600; }
   .progress-hint{ font-size:12.5px; color:var(--faint); line-height:1.45; flex:1 1 100%; }
-  .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:16px; }
+  .share-card-nav{ display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center; gap:10px; margin-top:16px; }
+  .share-card-nav button{ min-height:44px; padding:10px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--text);
+    font:700 14px Archivo,sans-serif; cursor:pointer; white-space:nowrap; }
+  .share-card-nav button:first-child{ justify-self:start; }
+  .share-card-nav button:last-child{ justify-self:end; }
+  .share-card-nav button:disabled{ opacity:.38; cursor:default; }
+  .share-card-current{ min-width:0; text-align:center; }
+  .share-card-current b{ display:block; color:var(--text); font-size:15px;
+    line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .share-card-current span{ display:block; color:var(--muted); font-size:12.5px;
+    line-height:1.35; margin-top:2px; white-space:nowrap; }
+  .share-preview{ width:100%; height:auto; border-radius:16px; border:1px solid var(--line); display:block; margin-top:12px; }
   .share-toggle{ display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--muted);
     font-size:14.5px; font-weight:600; min-height:44px; cursor:pointer; }
   .share-toggle input{ width:22px; height:22px; accent-color:var(--sage-dark); }
@@ -3589,7 +3602,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v191";
+    p.app_version="v192";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -16849,6 +16862,43 @@ function latestEntry(){
     return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0);
   }).pop();
 }
+/* Every saved workout keeps its card. The share sheet opens on the
+   latest one, then Previous walks back through history newest first,
+   so yesterday's Pull card is still there after today's Push. */
+function shareEntries(){
+  return workoutHistory.slice().sort(function(a,b){
+    return a.date>b.date?-1:a.date<b.date?1:(b.ts||0)-(a.ts||0);
+  });
+}
+function shareEntryIndex(entry,list){
+  var idx=list.indexOf(entry);
+  if(idx>-1) return idx;
+  for(var i=0;i<list.length;i++){
+    if(list[i].date===entry.date && list[i].day===entry.day &&
+       (list[i].ts||0)===(entry.ts||0)) return i;
+  }
+  return 0;
+}
+function updateShareNav(){
+  var list=shareEntries(), idx=shareEntryIndex(shareEntry,list);
+  var prev=document.getElementById("sharePrevCard");
+  var next=document.getElementById("shareNextCard");
+  var title=document.getElementById("shareCardCurrentTitle");
+  var meta=document.getElementById("shareCardCurrentMeta");
+  var preview=document.getElementById("sharePreview");
+  if(prev) prev.disabled=idx>=list.length-1;
+  if(next) next.disabled=idx<=0;
+  if(title) title.textContent=entryDayLabel(shareEntry,true);
+  if(meta) meta.textContent=fmtDate(shareEntry.date)+" · "+(idx+1)+" of "+list.length;
+  if(preview) preview.alt="Preview of your "+entryDayLabel(shareEntry,true)+
+    " rung card from "+fmtDate(shareEntry.date);
+}
+function moveShareEntry(delta){
+  var list=shareEntries(), idx=shareEntryIndex(shareEntry,list)+delta;
+  if(idx<0 || idx>=list.length) return;
+  shareEntry=list[idx];
+  renderShare();
+}
 function shareItemGroup(entry,item){
   if(item.day==="core") return "core";
   if(item.day==="extras") return "extras";
@@ -17111,7 +17161,25 @@ function openShare(entry){
   if(!shareEntry){ toast("Complete a workout first, then your card is ready to share"); return; }
   if(!shareObj){
     shareObj=makeSheet("shareSheet","Share the climb","Your rung card",
-      "Preview first. No name, no location. Weights stay off unless you turn them on.");
+      "Preview first. Use Previous to view an earlier workout card. No name, no location. Weights stay off unless you turn them on.");
+    var cardNav=el("div","share-card-nav");
+    cardNav.setAttribute("aria-label","Choose a workout card");
+    var prevCard=el("button",null,"← Previous"); prevCard.type="button";
+    prevCard.id="sharePrevCard";
+    prevCard.setAttribute("aria-label","View previous workout card");
+    prevCard.addEventListener("click",function(){ moveShareEntry(1); });
+    var currentCard=el("div","share-card-current");
+    currentCard.setAttribute("aria-live","polite");
+    var currentTitle=el("b"); currentTitle.id="shareCardCurrentTitle";
+    var currentMeta=el("span"); currentMeta.id="shareCardCurrentMeta";
+    currentCard.appendChild(currentTitle); currentCard.appendChild(currentMeta);
+    var nextCard=el("button",null,"Next →"); nextCard.type="button";
+    nextCard.id="shareNextCard";
+    nextCard.setAttribute("aria-label","View next workout card");
+    nextCard.addEventListener("click",function(){ moveShareEntry(-1); });
+    cardNav.appendChild(prevCard); cardNav.appendChild(currentCard);
+    cardNav.appendChild(nextCard);
+    shareObj.body.appendChild(cardNav);
     var canvas=document.createElement("canvas");
     canvas.id="shareCanvas"; canvas.width=1080; canvas.height=1350;
     canvas.hidden=true;
@@ -17165,6 +17233,7 @@ function renderShare(){
   var theme=themeBtn?themeBtn.dataset.value:"light";
   var tall=!!(sizeBtn&&sizeBtn.dataset.value==="tall");
   var weights=!!(box&&box.checked);
+  updateShareNav();
   drawShareCard(canvas,shareEntry,weights,{theme:theme,tall:tall});
   prepareShareFile(canvas,theme,tall,weights);
   if(!shareCreatedTracked){
@@ -17173,7 +17242,7 @@ function renderShare(){
   }
 }
 function shareFileName(){
-  return "6split-"+shareEntry.day+"-card.jpg";
+  return "6split-"+shareEntry.day+"-"+shareEntry.date+"-card.jpg";
 }
 function currentShareKey(theme,tall,weights){
   return [shareEntry.date,shareEntry.day,shareEntry.ts||0,theme,tall?"tall":"standard",weights?"weights":"plain"].join("|");
@@ -17269,7 +17338,7 @@ function refreshHistoryShare(){
     var e=latestEntry();
     sub.textContent=e
       ? "Latest workout: "+entryDayLabel(e,true)+
-        ", "+fmtDate(e.date)+". Preview the card, weights off by default, then Share Via."
+        ", "+fmtDate(e.date)+". Open the card, then use Previous to view earlier workout cards. Weights off by default."
       : "Complete your first workout and your card appears here, ready to post. No name, no location, weights off by default.";
   }
 }
@@ -17293,7 +17362,7 @@ function injectShareEntryPoints(){
     sec.innerHTML='<p class="founding-kicker">Share the climb</p>'+
       '<h2 id="historyShareTitle">Your rung card</h2>'+
       '<p id="historyShareSub"></p>';
-    var btn=el("button","import-open-btn","Preview and share rung card");
+    var btn=el("button","import-open-btn","View rung cards");
     btn.type="button"; btn.id="historyShareBtn";
     btn.addEventListener("click",function(){ openShare(latestEntry()); });
     sec.appendChild(btn);
