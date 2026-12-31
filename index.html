@@ -3589,7 +3589,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v188";
+    p.app_version="v189";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18421,11 +18421,12 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-changed-info li+li{ margin-top:8px; }
 .climb-changed-info b{ font-weight:850; }
 .climb-changed-info span{ color:var(--climb-panel-muted); }
-/* What Changed whole-widget stack (v188): Apple widget-stack
-   physics, contained in the box. The outgoing page shrinks and
-   fades in place while the next page scales up underneath it.
-   Nothing travels outside the frame and the page never scrolls. */
+/* What Changed whole-widget stack (v189): Apple widget-stack
+   transition. Pages are fully opaque and clipped by the frame;
+   the outgoing page slides out as the next slides in, edge to
+   edge, with no fade, scale, or double text. */
 .climb-stack{ position:relative; height:386px; margin:20px 0 0;
+  overflow:hidden; background:var(--climb-panel);
   touch-action:none; overscroll-behavior:contain; isolation:isolate;
   border-radius:24px; cursor:grab; outline:none;
   -webkit-tap-highlight-color:transparent; }
@@ -18435,7 +18436,7 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
   background:var(--climb-panel); color:var(--climb-panel-ink);
   border-radius:24px; padding:18px; box-sizing:border-box;
   touch-action:none; transform-origin:50% 50%;
-  will-change:transform,opacity; user-select:none;
+  will-change:transform; user-select:none;
   -webkit-user-select:none; pointer-events:none; }
 .climb-stack-dots{ position:absolute; right:-13px; top:50%;
   transform:translateY(-50%); display:flex; flex-direction:column;
@@ -20062,11 +20063,10 @@ function render(){
     '<button type="button" id="climbLock">'+
     "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
-  /* Whole-widget stack swipe (v188): Apple widget-stack physics.
-     Contained in the box: the outgoing page shrinks toward the
-     centre and fades while the incoming page scales up underneath.
-     No page ever leaves the frame, and the gesture is captured so
-     the page behind never scrolls. Settle is velocity aware. */
+  /* Whole-widget stack swipe (v189): Apple widget-stack slide.
+     Opaque pages clipped by the frame slide edge to edge with the
+     finger; no fade or scale, so text never doubles. The gesture
+     is captured so the page behind never scrolls. */
   (function(){
     var stack=panel.querySelector("[data-climb-stack]");
     if(!stack) return;
@@ -20096,28 +20096,24 @@ function render(){
           i===changedPage?"true":"false"); });
     }
     /* p is 0..1 from `from` to `to`; dir -1 is swipe up (next),
-       dir 1 is swipe down (previous). Both pages stay inside the
-       frame at every p: max travel 16px while scaled to .92,
-       which leaves a margin larger than the travel. */
+       dir 1 is swipe down (previous). Pages are opaque and the
+       frame clips them: outgoing slides fully out one edge while
+       incoming slides in the opposite edge, sharing one seam. */
     function apply(from,to,p,dir){
+      var h=stack.clientHeight||tallest;
       pageEls.forEach(function(el,i){
+        el.style.opacity="1";
         if(i===from&&i===to){
-          el.style.transform="translateY(0px) scale(1)";
-          el.style.opacity="1"; el.style.visibility="visible";
-          el.style.zIndex="2";
+          el.style.transform="translateY(0px)";
+          el.style.visibility="visible"; el.style.zIndex="2";
         }else if(i===from){
-          el.style.transform="translateY("+(dir*16*p).toFixed(2)+
-            "px) scale("+(1-0.08*p).toFixed(4)+")";
-          el.style.opacity=Math.max(0,1-1.25*p).toFixed(3);
+          el.style.transform="translateY("+(dir*h*p).toFixed(2)+"px)";
           el.style.visibility="visible"; el.style.zIndex="2";
         }else if(i===to){
-          el.style.transform="translateY("+(-dir*10*(1-p)).toFixed(2)+
-            "px) scale("+(0.92+0.08*p).toFixed(4)+")";
-          el.style.opacity="1";
+          el.style.transform="translateY("+(-dir*h*(1-p)).toFixed(2)+"px)";
           el.style.visibility="visible"; el.style.zIndex="1";
         }else{
-          el.style.opacity="0"; el.style.visibility="hidden";
-          el.style.zIndex="0";
+          el.style.visibility="hidden"; el.style.zIndex="0";
         }
       });
     }
@@ -20163,7 +20159,7 @@ function render(){
     function dragState(){
       var dir=dragY<0?-1:1;
       var to=changedPage+(dir<0?1:-1);
-      var p=Math.min(1,Math.abs(dragY)/150);
+      var p=Math.min(1,Math.abs(dragY)/(stack.clientHeight||tallest));
       return {dir:dir,to:to,p:p,
         valid:to>=0&&to<pageEls.length};
     }
@@ -20189,8 +20185,7 @@ function render(){
         var pull=Math.max(-14,Math.min(14,dragY*0.12));
         pageEls.forEach(function(el,i){
           if(i===changedPage){
-            el.style.transform="translateY("+pull.toFixed(2)+
-              "px) scale("+(1-Math.min(0.02,Math.abs(dragY)/4000)).toFixed(4)+")";
+            el.style.transform="translateY("+pull.toFixed(2)+"px)";
             el.style.opacity="1"; el.style.visibility="visible";
             el.style.zIndex="2";
           }else{
