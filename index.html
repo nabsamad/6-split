@@ -3558,7 +3558,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v183";
+    p.app_version="v185";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18886,11 +18886,32 @@ function render(){
     html+='<p><b>Your first cycle starts here.</b> Log a workout and '+
       'this panel counts it. A shorter workout still counts.</p>';
   }else{
+    /* v185 fair scope: this cycle is usually part done, last cycle
+       is full, so the labels say so and every comparison is made
+       at the same point. Muscle areas are only judged once their
+       day has come up this cycle: chest can lead simply because
+       Legs has not happened yet, and calves are never called
+       light for that. Muscle and lift numbers are scoped to this
+       cycle, never the 30 day range. */
+    var doneCycle=!!cyc.justCompleted;
+    var dayCounts={push:0,pull:0,legs:0};
+    cyc.current.forEach(function(e){
+      if(dayCounts[e.rotDay]!=null) dayCounts[e.rotDay]++; });
+    var pendingDays=["push","pull","legs"].filter(function(d){
+      return dayCounts[d]===0; });
+    var pendingNames=pendingDays.map(function(d){
+      return d.charAt(0).toUpperCase()+d.slice(1); });
+    function spanEntries(seg){
+      if(!seg||!seg.length) return [];
+      var from=seg[0].date,to=seg[seg.length-1].date;
+      return all.filter(function(e){
+        return e.date>=from&&e.date<=to; }); }
     html+='<div class="climb-cycle-cols"><div>'+
-      '<div class="climb-cycle-lab">This cycle</div>'+
+      '<div class="climb-cycle-lab">'+
+      (doneCycle?"Cycle just finished":"This cycle so far")+'</div>'+
       '<div class="climb-cycle-big">'+curStats.workouts+
       '<small>workout'+(curStats.workouts===1?"":"s")+'</small></div></div>'+
-      '<div><div class="climb-cycle-lab">Last cycle</div>'+
+      '<div><div class="climb-cycle-lab">Last cycle, full</div>'+
       (lastStats?'<div class="climb-cycle-last">'+lastStats.workouts+
         ' workouts<small>'+lastStats.sets+' sets · '+
         lastStats.exercises+' exercises · '+lastStats.days+' day'+
@@ -18900,7 +18921,8 @@ function render(){
     var streakNow=0;
     try{ if(typeof statsFrom==="function")
       streakNow=statsFrom(all).current||0; }catch(e){}
-    html+='<div class="climb-statgrid" aria-label="This cycle totals">'+
+    html+='<div class="climb-statgrid" aria-label="'+
+      (doneCycle?"Finished cycle totals":"This cycle so far totals")+'">'+
       [[curStats.sets,"Sets"],[curStats.exercises,"Exercises"],
        [curStats.days,"Days"],[curStats.rests,"Rest"],
        [streakNow,"Streak"]].map(function(s){
@@ -18911,37 +18933,127 @@ function render(){
         curStats.partials+" workout"+(curStats.partials===1?"":"s")+
         ", and the "+curStats.partialSets+" set"+
         (curStats.partialSets===1?"":"s")+" you did are included "+
-        "above. A workout does not need to be finished in full "+
-        "for it to count."
-      :"<b>Every workout counts</b> in this total.")+"</p>";
+        "in the counts above. A workout does not need to be "+
+        "finished in full for it to count."
+      :"<b>Every workout counts</b> in the counts above.")+
+      " Sets, exercises, days and rest cover "+
+      (doneCycle?"the cycle you just finished.":
+        "this cycle so far only, not the full six workouts yet.")+
+      " Streak is your current workout streak, across cycles.</p>";
     var info=[];
-    var leadLift=lift?(lift.name==="__all"?lift.series[0]:lift):null;
-    if(leadLift&&leadLift.pts.length>1){
-      var firstP=leadLift.pts[0],
-          lastP=leadLift.pts[leadLift.pts.length-1],
-          liftDelta=lastP.lb-firstP.lb;
-      info.push("<b>"+esc(leadLift.name)+" "+
-        (liftDelta>0?"up "+fmtW(liftDelta,leadLift.unit):
-         liftDelta<0?"down "+fmtW(-liftDelta,leadLift.unit):"held")+
-        ", still moving.</b> <span>"+fmtW(firstP.lb,leadLift.unit)+
-        " to "+fmtW(lastP.lb,leadLift.unit)+".</span>");
-    }else if(leadLift&&leadLift.pts.length){
-      info.push("<b>"+esc(leadLift.name)+" starting point "+
-        fmtW(leadLift.pts[0].lb,leadLift.unit)+".</b> "+
-        "<span>One more session starts the line.</span>");
+    if(lastStats&&cyc.last){
+      if(doneCycle){
+        var fullDiff=curStats.sets-lastStats.sets;
+        info.push("<b>Full cycle against full cycle.</b> <span>"+
+          curStats.sets+" sets this cycle, "+lastStats.sets+
+          " sets last cycle"+
+          (fullDiff?", "+Math.abs(fullDiff)+" sets "+
+            (fullDiff>0?"more":"fewer")+".":", the same total.")+
+          "</span>");
+      }else{
+        var sameSeg=cyc.last.slice(0,curStats.workouts);
+        var sameStats=cycleStats(sameSeg,all);
+        if(sameStats){
+          var setDiff=curStats.sets-sameStats.sets;
+          info.push("<b>Same point last cycle.</b> <span>After "+
+            curStats.workouts+" workout"+
+            (curStats.workouts===1?"":"s")+" last cycle you had "+
+            sameStats.sets+" sets and "+sameStats.exercises+
+            " exercises. This cycle: "+curStats.sets+" sets and "+
+            curStats.exercises+" exercises"+
+            (setDiff?", "+Math.abs(setDiff)+" sets "+
+              (setDiff>0?"more":"fewer")+".":", the same sets.")+
+            "</span>");
+        }
+      }
     }
-    var musCur=muscleSets(cur);
-    var areas=[["Chest","chest"],["Back","back"],["Quads","quads"],
-      ["Calves","calves"]];
-    var sortedAreas=areas.slice().sort(function(a,b){
-      return musCur[b[1]]-musCur[a[1]]; });
-    if(sortedAreas[0]&&musCur[sortedAreas[0][1]]>0){
-      var leadArea=sortedAreas[0],
-          lightArea=sortedAreas[sortedAreas.length-1];
-      info.push("<b>"+leadArea[0]+" leads, "+
-        lightArea[0].toLowerCase()+" light.</b> <span>"+
-        leadArea[0]+" "+musCur[leadArea[1]]+" sets so far. "+
-        lightArea[0]+" "+musCur[lightArea[1]]+" sets.</span>");
+    function bestInSpan(seg,name){
+      var best=null;
+      spanEntries(seg).forEach(function(e){ if(e.day==="rest")return;
+        items(e).forEach(function(it){ if(it.name!==name)return;
+          var b=bestSet(it); if(!b)return;
+          if(!best||b.lb>best.lb) best=b; }); });
+      return best;
+    }
+    var liftNames=["Flat Bench Press","Barbell Squat","Deadlift",
+      "Romanian Deadlift","Incline Barbell Bench Press","Seated Row",
+      "Pull-Ups"];
+    var leadName=null,leadCur=null,leadLast=null;
+    for(var li=0;li<liftNames.length&&!leadCur;li++){
+      var cb=bestInSpan(cyc.current,liftNames[li]);
+      if(cb){ leadName=liftNames[li]; leadCur=cb;
+        leadLast=cyc.last?bestInSpan(cyc.last,liftNames[li]):null; }
+    }
+    if(leadCur&&leadLast){
+      var liftDelta=leadCur.lb-leadLast.lb;
+      info.push("<b>"+esc(displayLift(leadName))+" best "+
+        (doneCycle?"this cycle ":"so far this cycle ")+
+        fmtW(leadCur.lb,leadCur.unit)+
+        (liftDelta>0.01?", up "+fmtW(liftDelta,leadCur.unit)+".":
+         liftDelta<-0.01?", down "+fmtW(-liftDelta,leadCur.unit)+
+           " so far.":
+         ", matching last cycle.")+"</b> <span>Last cycle's best "+
+        "was "+fmtW(leadLast.lb,leadLast.unit)+".</span>");
+    }else if(leadCur){
+      info.push("<b>"+esc(displayLift(leadName))+" best "+
+        (doneCycle?"this cycle ":"so far this cycle ")+
+        fmtW(leadCur.lb,leadCur.unit)+".</b> <span>No "+
+        esc(displayLift(leadName))+" logged last cycle to "+
+        "compare with yet.</span>");
+    }
+    var musCur=mus;
+    var areaDay=[["Chest","chest","push"],
+      ["Shoulders","shoulders","push"],["Back","back","pull"],
+      ["Quads","quads","legs"],["Calves","calves","legs"]];
+    var trainedAreas=areaDay.filter(function(a){
+      return dayCounts[a[2]]>0&&musCur[a[1]]>0; })
+      .sort(function(a,b){ return musCur[b[1]]-musCur[a[1]]; });
+    if(trainedAreas.length){
+      var leadArea=trainedAreas[0];
+      if(pendingDays.length){
+        var pendingAreas={push:"chest and shoulders",pull:"back",
+          legs:"quads and calves"};
+        var notCounted=pendingDays.map(function(d){
+          return pendingAreas[d]; }).join(", ");
+        info.push("<b>"+leadArea[0]+" leads the work done so far, "+
+          musCur[leadArea[1]]+" sets this cycle.</b> <span>"+
+          pendingNames.join(" and ")+
+          (pendingNames.length===1?" has":" have")+
+          (doneCycle?" not come up in that cycle, so ":
+            " not come up yet this cycle, so ")+
+          notCounted+" are not counted yet. No area is called "+
+          "light until its day has had a turn.</span>");
+      }else if(lastStats&&cyc.last){
+        var sameMus=muscleSets(spanEntries(
+          doneCycle?cyc.last:cyc.last.slice(0,curStats.workouts)));
+        var gainArea=null,dropArea=null;
+        trainedAreas.forEach(function(a){
+          var d=musCur[a[1]]-(sameMus[a[1]]||0);
+          if(d>0&&(!gainArea||d>gainArea.d)) gainArea={a:a,d:d};
+          if(d<0&&(!dropArea||d<dropArea.d)) dropArea={a:a,d:d};
+        });
+        var musLine="<b>Every day has had a turn"+
+          (doneCycle?" this cycle.":" so far this cycle.")+"</b> <span>";
+        if(gainArea)
+          musLine+=gainArea.a[0]+" "+musCur[gainArea.a[1]]+
+            " sets, "+gainArea.d+" more than at this point last "+
+            "cycle. ";
+        if(dropArea)
+          musLine+=dropArea.a[0]+" "+musCur[dropArea.a[1]]+
+            " sets, "+Math.abs(dropArea.d)+" fewer than at this "+
+            "point last cycle. ";
+        if(!gainArea&&!dropArea)
+          musLine+="Area set counts match this point last cycle. ";
+        musLine+="Areas get different set counts in the plan, so "+
+          "these are counts, not grades.</span>";
+        info.push(musLine);
+      }else{
+        info.push("<b>Every day has had a turn"+
+          (doneCycle?" this cycle.":" so far this cycle.")+
+          "</b> <span>Most sets so far: "+leadArea[0]+", "+
+          musCur[leadArea[1]]+". Areas get different set counts "+
+          "in the plan, so this is a count, not a grade.</span>");
+      }
     }
     if(info.length)
       html+='<ul class="climb-changed-info">'+info.map(function(line){
@@ -19468,7 +19580,12 @@ function render(){
     (photoErr?'<p class="climb-error">'+esc(photoErr)+"</p>":""));
   html+=row("muscles","Muscles, this cycle",
     topMus||"Sets per area this cycle",
-    '<p class="climb-note">Completed sets this cycle.</p>'+
+    '<p class="climb-note">Completed sets this cycle.'+
+    (typeof pendingNames!=="undefined"&&pendingNames.length?
+      " "+pendingNames.join(" and ")+
+      (pendingNames.length===1?" has":" have")+
+      " not come up yet this cycle, so those areas read low "+
+      "until their day has had a turn.":"")+"</p>"+
     musRows.map(function(r){
       var v=mus[r[1]]||0;
       return '<div class="climb-muscle"><span class="mname">'+r[0]+
