@@ -3078,7 +3078,7 @@
         <span class="logger-label" id="loggerExLabel">Exercises completed</span>
         <span class="logger-ex-count" id="loggerExCount" aria-live="polite"></span>
       </div>
-      <p class="logger-ex-hint">Everything starts checked, a full workout is one tap. Uncheck the exercises you skipped, drag the grip to match the order you actually trained, tap sets × reps if you did more or less than the plan, and add optional weights where you remember them, last time is prefilled. A partial workout still counts, it just logs honestly.</p>
+      <p class="logger-ex-hint">Everything starts checked, a full workout is one tap. Uncheck the exercises you skipped, drag the grip to match the order you actually trained, tap sets × reps if you did more or less than the plan, and add optional weights where you remember them. Sets start blank; last time is shown only as a reference. A partial workout still counts, it just logs honestly.</p>
       <div class="logger-ex-quick">
         <button type="button" id="loggerSelectAll">Select all</button>
         <button type="button" id="loggerClearAll">Clear</button>
@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v176";
+    p.app_version="v177";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -5709,16 +5709,11 @@ function inferSetMode(displayEx){
 function defaultSetRow(ex,planEx,displayEx,store){
   var plan=planOf(planEx), key=sixWeightKey(ex,store.context);
   var actual=store.adjustments[ex.id]||null;
-  var stored=validWeight(store.weights[key]);
-  var last=(typeof lastTimeFor==="function")
-    ? lastTimeFor(displayEx||ex,planEx,store.beforeDate) : null;
-  var defReps=actual?actual.reps:
-    (last&&last.reps!=null&&validActual(planEx,plan.sets,last.reps)
-      ?last.reps:plan.defaultReps);
+  var defReps=actual?actual.reps:plan.defaultReps;
   var modePref=storeGet("six.v1.weightModes",{});
   var barPref=storeGet("six.v1.barWeights",{});
-  return { weight:stored?stored.value:(last?last.value:null),
-    weightUnit:stored?stored.unit:(last?last.unit:(typeof weightUnit==="function"?weightUnit():"lb")),
+  return { weight:null,
+    weightUnit:(typeof weightUnit==="function"?weightUnit():"lb"),
     weightFormula:null, reps:defReps, done:false,
     mode:modePref[key]||inferSetMode(displayEx||ex),
     barWeight:barPref[key]!=null?barPref[key]:((typeof weightUnit==="function"&&weightUnit()==="kg")?20:45),
@@ -9947,22 +9942,11 @@ var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
                   rotationDay:null, note:"", restTags:[] };
-/* new backdate: prefill each exercise with its last logged weight before
-   that date (editable, clearable, only saved for checked exercises).
+/* New backdate sets start blank. Last time stays a reference only.
    Editing an existing day restores its exact saved weights instead. */
 function loggerPrefillWeights(){
-  if(!window.sixLastWeightFor) return;
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
   if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
-  EXERCISES.concat(allExtras()).forEach(function(ex){
-    var key=sixWeightKey(ex,"logger");
-    if(loggerState.weights[key] || loggerState.weightCleared[key]) return;
-    var disp=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
-      :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex)
-      :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"logger")):ex;
-    var w=window.sixLastWeightFor(disp,loggerState.date);
-    if(w) loggerState.weights[key]=w;
-  });
 }
 var loggerSheet=document.getElementById("loggerSheet");
 function loggerMainList(){
@@ -12365,9 +12349,7 @@ function parseRowWeight(ex,date,variant){
     var w=weightsFromEntry(existing[i])[key];
     if(w) return w;
   }
-  var disp=ex.id===31?hamDisplayEx(ex,variant||hamVariantPref(),ex)
-    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,variant||crossVariantPref(),ex):ex;
-  return window.sixLastWeightFor?window.sixLastWeightFor(disp,date):null;
+  return null;
 }
 function openParseConfirm(parsed,source){
   parseState={ source:source, day:parsed.day, date:parsed.date,
@@ -14277,11 +14259,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var actual=(opts.actual&&opts.actual())||
     (context==="logger"?loggerState.adjustments[planEx.id]
       :state.adjustments[planEx.id])||null;
-  var stored=validWeight(getW());
   var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
-  var defReps=actual?actual.reps:
-    (last&&last.reps!=null&&validActual(planEx,plan.sets,last.reps)
-      ?last.reps:plan.defaultReps);
+  var defReps=actual?actual.reps:plan.defaultReps;
   var modePref=storeGet("six.v1.weightModes",{});
   function inferMode(){
     var name=((displayEx.name||"")+" "+(planEx.name||"")).toLowerCase();
@@ -14327,13 +14306,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var rows=[];
   for(var i=0;i<setCount;i++){
     var r=existing&&existing[i]?Object.assign({},existing[i]):null;
-    var lastRow=last&&last.setLog&&last.setLog[i]?last.setLog[i]:null;
-    rows.push(r||{weight:lastRow?lastRow.weight:(i===0?(stored?stored.value:(last?last.value:null)):null),
-      weightUnit:lastRow?(lastRow.weightUnit||"lb"):(stored?stored.unit:(last?last.unit:weightUnit())),
-      weightFormula:lastRow?(lastRow.weightFormula||null):null,
-      weightBasis:lastRow?(lastRow.weightBasis||null):null,
-      reps:lastRow&&lastRow.reps?lastRow.reps:defReps,done:false,mode:mode,barWeight:barWeight,
-      platesPerSide:lastRow?(lastRow.platesPerSide||[]):[]});
+    rows.push(r||{weight:null,weightUnit:weightUnit(),
+      weightFormula:null,weightBasis:null,
+      reps:defReps,done:false,mode:mode,barWeight:barWeight,
+      platesPerSide:[]});
     if(!rows[i].mode) rows[i].mode=mode;
     if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
     if(!rows[i].reps) rows[i].reps=defReps;
