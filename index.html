@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v158";
+    p.app_version="v159";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17261,6 +17261,20 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
   color:var(--climb-panel-muted); margin-top:4px; letter-spacing:0; }
 .climb-changed p{ margin:16px 0 0; font-size:14px; line-height:1.45; }
 .climb-changed p b{ font-weight:850; }
+.climb-statgrid{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px;
+  margin-top:18px; padding-top:16px;
+  border-top:1px solid color-mix(in srgb,
+    var(--climb-panel-ink) 18%, transparent); }
+.climb-stat b{ display:block; font-size:23px; font-weight:850;
+  letter-spacing:-.03em; line-height:1; }
+.climb-stat span{ display:block; margin-top:5px; font-size:10.5px;
+  font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--climb-panel-muted); }
+.climb-changed-info{ margin:16px 0 0; padding:0; list-style:none; }
+.climb-changed-info li{ font-size:14px; line-height:1.45; }
+.climb-changed-info li+li{ margin-top:8px; }
+.climb-changed-info b{ font-weight:850; }
+.climb-changed-info span{ color:var(--climb-panel-muted); }
 .climb-sec{ margin-top:20px; }
 .climb-sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .climb-sec h3{ margin:0; font-size:21px; font-weight:850; letter-spacing:-.02em;
@@ -17556,16 +17570,29 @@ function cycles(all){
   return {current:current,last:last,justCompleted:!segment.length&&
     completed.length>0};
 }
+function entrySets(e){
+  var seen={},total=0;
+  items(e).forEach(function(it){
+    var k=(it.id!=null?it.id:"")+"|"+String(it.name||"").toLowerCase();
+    var n=setCount(it);
+    if(seen[k]!=null&&seen[k]>=n) return;
+    if(seen[k]!=null) total-=seen[k];
+    seen[k]=n; total+=n;
+  });
+  return total;
+}
 function cycleStats(seg,all){
   if(!seg||!seg.length) return null;
-  var exercises=0,partials=0;
+  var exercises=0,partials=0,sets=0,partialSets=0;
   seg.forEach(function(e){ exercises+=doneTotal(e).done;
-    if(completion(e)<0.999) partials++; });
+    var doneSets=entrySets(e); sets+=doneSets;
+    if(completion(e)<0.999){ partials++; partialSets+=doneSets; } });
   var from=seg[0].date,to=seg[seg.length-1].date;
   var days=Math.round((parseKey(to)-parseKey(from))/86400000)+1;
   var rests=all.filter(function(e){ return e.day==="rest"&&
     e.date>=from&&e.date<=to; }).length;
-  return {workouts:seg.length,exercises:exercises,partials:partials,
+  return {workouts:seg.length,exercises:exercises,sets:sets,
+    partials:partials,partialSets:partialSets,
     days:days,rests:rests,from:from,to:to};
 }
 function muscleSets(entries){
@@ -17703,16 +17730,58 @@ function render(){
       '<small>workout'+(curStats.workouts===1?"":"s")+'</small></div></div>'+
       '<div><div class="climb-cycle-lab">Last cycle</div>'+
       (lastStats?'<div class="climb-cycle-last">'+lastStats.workouts+
-        ' workouts<small>'+lastStats.exercises+' exercises in '+
-        lastStats.days+' day'+(lastStats.days===1?"":"s")+'</small></div>'
+        ' workouts<small>'+lastStats.sets+' sets · '+
+        lastStats.exercises+' exercises · '+lastStats.days+' day'+
+        (lastStats.days===1?"":"s")+' · '+lastStats.rests+' rest</small></div>'
         :'<div class="climb-cycle-first">First cycle</div>')+
       "</div></div>";
-    html+="<p>"+curStats.exercises+" exercise"+
-      (curStats.exercises===1?"":"s")+" in "+curStats.days+" day"+
-      (curStats.days===1?"":"s")+". Partial counts: <b>"+
-      (curStats.partials?curStats.partials+" shorter workout"+
-        (curStats.partials===1?"":"s")+" still banked it."
-        :"every workout banked in full.")+"</b></p>";
+    var streakNow=0;
+    try{ if(typeof statsFrom==="function")
+      streakNow=statsFrom(all).current||0; }catch(e){}
+    html+='<div class="climb-statgrid" aria-label="This cycle totals">'+
+      [[curStats.sets,"Sets"],[curStats.exercises,"Exercises"],
+       [curStats.days,"Days"],[curStats.rests,"Rest"],
+       [streakNow,"Streak"]].map(function(s){
+        return '<div class="climb-stat"><b>'+s[0]+"</b><span>"+
+          s[1]+"</span></div>"; }).join("")+"</div>";
+    html+="<p>"+(curStats.partials?
+      "<b>Partial counts too.</b> "+curStats.partialSets+" set"+
+        (curStats.partialSets===1?"":"s")+" from "+curStats.partials+
+        " partial workout"+(curStats.partials===1?"":"s")+
+        " are in this total."
+      :"<b>Every workout counts</b> in this total.")+"</p>";
+    var info=[];
+    var leadLift=lift?(lift.name==="__all"?lift.series[0]:lift):null;
+    if(leadLift&&leadLift.pts.length>1){
+      var firstP=leadLift.pts[0],
+          lastP=leadLift.pts[leadLift.pts.length-1],
+          liftDelta=lastP.lb-firstP.lb;
+      info.push("<b>"+esc(leadLift.name)+" "+
+        (liftDelta>0?"up "+fmtW(liftDelta,leadLift.unit):
+         liftDelta<0?"down "+fmtW(-liftDelta,leadLift.unit):"held")+
+        ", still moving.</b> <span>"+fmtW(firstP.lb,leadLift.unit)+
+        " to "+fmtW(lastP.lb,leadLift.unit)+".</span>");
+    }else if(leadLift&&leadLift.pts.length){
+      info.push("<b>"+esc(leadLift.name)+" starting point "+
+        fmtW(leadLift.pts[0].lb,leadLift.unit)+".</b> "+
+        "<span>One more session starts the line.</span>");
+    }
+    var musCur=muscleSets(cur);
+    var areas=[["Chest","chest"],["Back","back"],["Quads","quads"],
+      ["Calves","calves"]];
+    var sortedAreas=areas.slice().sort(function(a,b){
+      return musCur[b[1]]-musCur[a[1]]; });
+    if(sortedAreas[0]&&musCur[sortedAreas[0][1]]>0){
+      var leadArea=sortedAreas[0],
+          lightArea=sortedAreas[sortedAreas.length-1];
+      info.push("<b>"+leadArea[0]+" leads, "+
+        lightArea[0].toLowerCase()+" light.</b> <span>"+
+        leadArea[0]+" "+musCur[leadArea[1]]+" sets so far. "+
+        lightArea[0]+" "+musCur[lightArea[1]]+" sets.</span>");
+    }
+    if(info.length)
+      html+='<ul class="climb-changed-info">'+info.map(function(line){
+        return "<li>"+line+"</li>"; }).join("")+"</ul>";
     var mainsAll=all.filter(function(e){ return e.day!=="rest"; });
     if(mainsAll.length>1){
       var gap=Math.round((parseKey(mainsAll[mainsAll.length-1].date)-
