@@ -3472,7 +3472,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v169";
+    p.app_version="v170";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -19186,6 +19186,29 @@ setInterval(build,2000);
 .acct-privacy summary{ cursor:pointer; font-weight:800; color:var(--text); min-height:36px; }
 .acct-email-frame{ width:100%; height:420px; border:1px solid var(--line);
   border-radius:14px; background:#e8eae3; margin-top:12px; }
+
+.acct-notif{ margin-top:18px; border-top:1px solid var(--line); padding-top:16px; }
+.acct-notif h4{ margin:0 0 6px; font-size:18px; }
+.acct-notif .acct-toggle-row{ margin-top:12px; }
+.acct-notif .acct-toggle-row b{ font-size:15px; }
+.acct-notif .acct-sub{ margin:3px 0 0; font-size:14px; }
+.acct-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.acct-chip{ border:1px solid var(--line); background:var(--panel2); color:var(--text);
+  border-radius:999px; padding:9px 14px; font:inherit; font-weight:800; cursor:pointer; }
+.acct-chip[aria-pressed="true"]{ background:var(--sage); color:var(--bg); border-color:var(--sage); }
+.acct-time-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.acct-time-row label{ font-size:13px; font-weight:900; display:block; }
+.acct-time-row input{ width:100%; box-sizing:border-box; margin-top:6px; min-height:48px;
+  border-radius:12px; border:1px solid var(--line); background:var(--panel2);
+  color:var(--text); font:inherit; padding:10px 12px; }
+.acct-test-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.acct-test-grid button{ min-height:46px; border-radius:12px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); font:inherit; font-weight:800; cursor:pointer;
+  padding:10px; }
+.acct-example{ background:var(--panel2); border:1px solid var(--line); border-radius:16px;
+  padding:13px 15px; margin:12px 0; line-height:1.45; }
+.acct-example b{ display:block; }
+.acct-example span{ color:var(--muted); }
 .cycle-share{ margin-top:16px; background:var(--panel2); border:1px solid var(--line);
   border-radius:16px; padding:16px; text-align:left; }
 .cycle-share h3{ margin:0 0 6px; font-size:20px; }
@@ -19215,7 +19238,7 @@ function unlocked(){ return lsGet(FLAG,0)===1; }
 if(!unlocked()) return;
 var API="https://six-split-accounts-preview.6splitapp.workers.dev";
 var SKEY="six.v1.accountSession", UKEY="six.v1.accountUser",
-    PKEY="six.v1.accountProfile";
+    PKEY="six.v1.accountProfile", NKEY="six.v1.notifDismissed";
 /* Default climber avatar: exact approved default-avatar-v4.png,
    proportionally scaled to 384px only, embedded so it always shows. */
 var DEFAULT_AVATAR="data:image/png;base64," +
@@ -19800,7 +19823,7 @@ var state={ view:"home", email:"", code:"", purpose:"verify",
   emailPreview:null, welcomePreview:null, msg:"", err:"",
   busy:false, counts:null, confirmDelete:false, confirmRestore:false,
   showConfirm:false, confirmTimer:null, profileName:"", profilePhoto:null,
-  profileDirty:false, profileBusy:false };
+  profileDirty:false, profileBusy:false, notif:null, notifBusy:false, notifDismissed:false };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function previewToken(){
@@ -19961,6 +19984,7 @@ function render(){
       '<p class="acct-msg" style="color:var(--sage-strong)">Updates '+(u.updates?"on":"off")+'</p></div>'+
       '<button class="acct-toggle" id="acctUpdates" type="button" role="switch" '+
       'aria-checked="'+(u.updates?"true":"false")+'" aria-label="Founding updates"></button></div>'+
+      notifSection()+
       '<button class="acct-btn" id="acctBackup" type="button"'+(state.busy?" disabled":"")+'>'+
       (state.busy?"Working":"Back up now")+'</button>'+
       '<button class="acct-btn secondary" id="acctRestore" type="button">Restore from cloud</button>';
@@ -19997,11 +20021,13 @@ function render(){
   html+='<details class="acct-privacy"><summary>Privacy, plainly</summary>'+
     '<p>Private preview on this phone only. Saved in the test database: your email, '+
     'founding status, update choice, the workout backup you send, and your profile '+
-    'name and photo only if you add them. Sign-in codes '+
+    'name and photo only if you add them, and notification settings if you turn them on. Sign-in codes '+
     'and sessions are stored only as hashes. Codes expire in 15 minutes. No location, '+
     'no contacts, no ads, nothing sold. Progress photos never leave this phone and '+
     'are not in the backup. A profile photo is saved only when you add one and tap '+
-    'Save profile. Delete account removes the account, profile, backup, and sessions. '+
+    'Save profile. Phone notifications are optional and off unless you turn them on; '+
+    'the phone subscription and settings save on your account. '+
+    'Delete account removes the account, profile, backup, notifications, and sessions. '+
     'Before public release: real email delivery and a published privacy policy.</p></details>';
   card.innerHTML=html;
   var frame=card.querySelector(".acct-email-frame");
@@ -20151,8 +20177,208 @@ function handlePhotoFile(file){
     img.src=url;
   }
 }
+
+/* Phone notifications, private preview. Off unless turned on here.
+   The phone permission pop-up only fires after Turn on is tapped. */
+var NOTIF_TYPES=[["workout","Workout reminder","Only if nothing is logged that day."],
+  ["rest","Rest day","Rest keeps your place. No workout needed."],
+  ["cycle","Cycle complete","Six workouts done. Share it if you want."],
+  ["features","New features","What is new and major changes, first."],
+  ["welcome","Welcome back","One gentle note after a break. Never a series."]];
+function notifDefaults(){ return {enabled:false,
+  types:{workout:true,rest:true,cycle:true,features:true,welcome:false},
+  frequency:"gentle",reminderTime:"17:00",quietStart:"22:00",quietEnd:"08:00",
+  timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Halifax")}; }
+function loadNotif(){
+  if(!session()) return Promise.resolve();
+  return api("/notifications","GET").then(function(r){
+    state.notif={settings:r.settings,subscribed:!!r.subscribed,
+      pushConnected:!!r.pushConnected,vapidPublicKey:r.vapidPublicKey||null};
+    render();
+  }).catch(function(){});
+}
+function notifSection(){
+  var n=state.notif;
+  var dismissed=false;
+  try{ dismissed=localStorage.getItem(NKEY)==="1"; }catch(e){}
+  if(!n) return '<div class="acct-notif"><h4>Phone notifications</h4>'+
+    '<p class="acct-sub">Loading your notification settings.</p></div>';
+  var set=n.settings, html='<div class="acct-notif"><h4>Phone notifications</h4>';
+  if(!set.enabled && !n.subscribed){
+    if(dismissed && !state.notifDismissed)
+      return html+'<p class="acct-sub">Off. Turn them on anytime.</p>'+
+        '<button class="acct-btn secondary" id="notifShow" type="button">Turn on notifications</button></div>';
+    return html+'<p class="acct-sub">Gentle notifications?</p>'+
+      '<div class="acct-example"><b>6/SPLIT</b>'+
+      '<span>Push is up next. Start when you are ready. Partial counts too.</span></div>'+
+      '<p class="acct-sub">Miss a day and nothing happens. No warning, no lost place, '+
+      'no second reminder that day. Off unless you turn them on.</p>'+
+      '<button class="acct-btn" id="notifEnable" type="button"'+(state.notifBusy?" disabled":"")+'>'+
+      (state.notifBusy?"Turning on":"Turn on notifications")+'</button>'+
+      '<button class="acct-btn secondary" id="notifLater" type="button">Not now</button></div>';
+  }
+  html+='<div class="acct-toggle-row"><div><b>Phone notifications</b>'+
+    '<p class="acct-sub">'+(n.subscribed?"On for this phone.":"Settings saved. This phone is not subscribed yet.")+
+    '</p></div><button class="acct-toggle" id="notifMaster" type="button" role="switch" '+
+    'aria-checked="'+(set.enabled?"true":"false")+'" aria-label="Phone notifications"></button></div>';
+  NOTIF_TYPES.forEach(function(t){
+    html+='<div class="acct-toggle-row"><div><b>'+t[1]+'</b>'+
+      '<p class="acct-sub">'+t[2]+'</p></div>'+
+      '<button class="acct-toggle notif-type" data-type="'+t[0]+'" type="button" role="switch" '+
+      'aria-checked="'+(set.types[t[0]]?"true":"false")+'" aria-label="'+t[1]+'"></button></div>';
+  });
+  html+='<p class="acct-sub" style="margin-top:16px"><b style="color:var(--text)">How often</b></p>'+
+    '<div class="acct-chips">'+
+    [["gentle","Gentle"],["daily","Every day"],["weekly","Weekly"]].map(function(f){
+      return '<button class="acct-chip notif-freq" data-freq="'+f[0]+'" type="button" '+
+        'aria-pressed="'+(set.frequency===f[0]?"true":"false")+'">'+f[1]+'</button>';
+    }).join("")+'</div>'+
+    '<p class="acct-sub">Gentle means at most one a day, workout reminders up to 3 times a week.</p>'+
+    '<div class="acct-time-row">'+
+    '<label>Reminder time<input id="notifTime" type="time" value="'+esc(set.reminderTime)+'"></label>'+
+    '<label>Quiet from<input id="notifQuietStart" type="time" value="'+esc(set.quietStart)+'"></label>'+
+    '<label>Quiet until<input id="notifQuietEnd" type="time" value="'+esc(set.quietEnd)+'"></label>'+
+    '</div>'+
+    '<p class="acct-sub" style="margin-top:12px">Send a test to this phone:</p>'+
+    '<div class="acct-test-grid">'+
+    NOTIF_TYPES.map(function(t){
+      return '<button class="notif-test" data-type="'+t[0]+'" type="button"'+
+        (state.notifBusy?" disabled":"")+'>Test '+t[1].toLowerCase()+'</button>';
+    }).join("")+'</div></div>';
+  return html;
+}
+function saveNotifSettings(patch){
+  if(!state.notif) return Promise.resolve();
+  var next=Object.assign({},state.notif.settings,patch||{});
+  next.timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||next.timeZone;
+  state.notif.settings=next; render();
+  return api("/notifications/settings","POST",next).then(function(r){
+    state.notif.settings=r.settings; state.notif.subscribed=!!r.subscribed; render();
+  }).catch(function(e){ state.err=friendly(e); render(); });
+}
+function urlB64ToUint8(base64){
+  var pad="=".repeat((4-base64.length%4)%4);
+  var raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+function enableNotifications(){
+  state.err=""; state.msg="";
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||
+     !("PushManager" in window)){
+    state.err="Notifications need the installed Home Screen app. Open 6/SPLIT from your Home Screen, then try again.";
+    render(); return;
+  }
+  state.notifBusy=true; render();
+  Notification.requestPermission().then(function(perm){
+    if(perm!=="granted") throw new Error("notif_denied");
+    return navigator.serviceWorker.ready;
+  }).then(function(reg){
+    return api("/notifications","GET").then(function(r){
+      if(!r.pushConnected||!r.vapidPublicKey) throw new Error("push_not_connected");
+      return reg.pushManager.getSubscription().then(function(existing){
+        if(existing) return existing;
+        return reg.pushManager.subscribe({userVisibleOnly:true,
+          applicationServerKey:urlB64ToUint8(r.vapidPublicKey)});
+      });
+    });
+  }).then(function(sub){
+    var settings=Object.assign({},state.notif?state.notif.settings:notifDefaults(),
+      {enabled:true,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+    return api("/notifications/subscribe","POST",
+      {subscription:sub.toJSON(),settings:settings});
+  }).then(function(r){
+    state.notifBusy=false;
+    state.notif={settings:r.settings,subscribed:true,pushConnected:true,
+      vapidPublicKey:state.notif?state.notif.vapidPublicKey:null};
+    try{ localStorage.removeItem(NKEY); }catch(e){}
+    state.msg="Notifications on. Send a test below.";
+    render();
+    if(window.sixTrack) sixTrack("notifications_enabled",{preview:true});
+  }).catch(function(e){
+    state.notifBusy=false;
+    state.err=(e&&e.message==="notif_denied")
+      ? "Notifications are blocked for this app. Allow them in your phone Settings, then try again."
+      : (e&&e.message==="push_not_connected")
+      ? "Notification sending is not connected on the backend yet."
+      : "Notifications did not turn on. Check your connection and try again.";
+    render();
+  });
+}
+function disableNotifications(){
+  state.notifBusy=true; render();
+  var done=function(){
+    api("/notifications/unsubscribe","POST",{}).then(function(r){
+      state.notifBusy=false;
+      if(state.notif){ state.notif.settings=r.settings; state.notif.subscribed=false; }
+      state.msg="Notifications off. Silence.";
+      render();
+    }).catch(function(e){ state.notifBusy=false; state.err=friendly(e); render(); });
+  };
+  if("serviceWorker" in navigator)
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription();
+    }).then(function(sub){ return sub?sub.unsubscribe():true; })
+      .then(done).catch(done);
+  else done();
+}
+function testNotification(type){
+  state.err=""; state.msg=""; state.notifBusy=true; render();
+  api("/notifications/test","POST",{type:type}).then(function(){
+    state.notifBusy=false;
+    state.msg="Test sent. Check your notifications.";
+    render();
+    if(window.sixTrack) sixTrack("notification_test",{preview:true,type:type});
+  }).catch(function(e){
+    state.notifBusy=false;
+    var m=String(e&&e.message||e);
+    state.err=m==="type_off"?"That type is off. Turn it on first, then test."
+      :m==="notifications_off"?"Notifications are off. Turn them on first."
+      :m==="no_subscription"?"This phone is not subscribed yet. Turn notifications on first."
+      :m==="too_many_tests"?"Too many tests for now. Wait a bit."
+      :"The test did not send. Check your connection and try again.";
+    render();
+  });
+}
 function bind(){
   function on(id,fn){ var b=document.getElementById(id); if(b) b.addEventListener("click",fn); }
+
+  on("notifEnable",enableNotifications);
+  on("notifLater",function(){
+    try{ localStorage.setItem(NKEY,"1"); }catch(e){}
+    state.notifDismissed=false; render();
+  });
+  on("notifShow",function(){ state.notifDismissed=true; render(); });
+  on("notifMaster",function(){
+    if(!state.notif) return;
+    if(state.notif.settings.enabled) disableNotifications();
+    else enableNotifications();
+  });
+  card.querySelectorAll(".notif-type").forEach(function(b){
+    b.addEventListener("click",function(){
+      var types=Object.assign({},state.notif.settings.types);
+      types[b.getAttribute("data-type")]=!types[b.getAttribute("data-type")];
+      saveNotifSettings({types:types});
+    });
+  });
+  card.querySelectorAll(".notif-freq").forEach(function(b){
+    b.addEventListener("click",function(){
+      saveNotifSettings({frequency:b.getAttribute("data-freq")});
+    });
+  });
+  [["notifTime","reminderTime"],["notifQuietStart","quietStart"],
+   ["notifQuietEnd","quietEnd"]].forEach(function(pair){
+    var input=document.getElementById(pair[0]);
+    if(input) input.addEventListener("change",function(){
+      var patch={}; patch[pair[1]]=input.value; saveNotifSettings(patch);
+    });
+  });
+  card.querySelectorAll(".notif-test").forEach(function(b){
+    b.addEventListener("click",function(){
+      testNotification(b.getAttribute("data-type"));
+    });
+  });
   on("acctAvatarBtn",pickPhoto);
   on("acctPhotoBtn",pickPhoto);
   on("acctSaveProfile",saveProfile);
@@ -20181,7 +20407,7 @@ function bind(){
     state.err=""; state.msg=""; setBusy(true);
     api("/auth/verify","POST",{email:state.email,code:code}).then(function(r){
       try{ localStorage.setItem(SKEY,r.session); }catch(e){}
-      saveUser(r.user); applyProfile(r.profile||{name:"",photo:null});
+      saveUser(r.user); applyProfile(r.profile||{name:"",photo:null}); loadNotif();
       state.view="home";
       state.welcomePreview=r.welcomePreview||null;
       if(window.sixTrack) sixTrack("account_verified",{preview:true,first:!!r.firstVerify});
@@ -20224,7 +20450,7 @@ function bind(){
   on("acctSignOut",function(){
     api("/signout","POST",{}).catch(function(){}).then(function(){
       try{ localStorage.removeItem(SKEY); localStorage.removeItem(UKEY); }catch(e){}
-      clearProfile(); stopConfirm();
+      clearProfile(); stopConfirm(); state.notif=null;
       state.view="home"; state.welcomePreview=null; state.msg="Signed out. Progress stays on this phone.";
       render();
     });
@@ -20235,7 +20461,7 @@ function bind(){
     state.err=""; setBusy(true);
     api("/account","DELETE").then(function(){
       try{ localStorage.removeItem(SKEY); localStorage.removeItem(UKEY); }catch(e){}
-      clearProfile(); stopConfirm();
+      clearProfile(); stopConfirm(); state.notif=null;
       state.busy=false; state.confirmDelete=false; state.view="home";
       state.welcomePreview=null;
       state.msg="Account deleted. Progress on this phone stays.";
@@ -20259,6 +20485,7 @@ function buildCard(){
         if(!state.profileDirty) applyProfile(r.profile);
         render();
       }).catch(function(){});
+    loadNotif();
   }
 }
 

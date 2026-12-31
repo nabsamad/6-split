@@ -1,4 +1,4 @@
-const CACHE = "six-split-v169";
+const CACHE = "six-split-v170";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
@@ -89,3 +89,27 @@ self.addEventListener("fetch", (e) => {
 /* v107 rung signature copy, plain workout wording */
 
 /* v109 canonical ladder proportions, Today icon and hero slash */
+
+/* Phone notifications, private preview. The backend sends web
+   push; this shows the normal banner and lock-screen note. */
+self.addEventListener("push", (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {}
+  const title = data.title || "6/SPLIT";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: data.body || "Climb at your pace.",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: "six-split-" + (data.type || "note"),
+    data: { url: data.url || "./" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then((list) => {
+      for (const c of list) if ("focus" in c) return c.focus();
+      return clients.openWindow(url);
+    }));
+});
