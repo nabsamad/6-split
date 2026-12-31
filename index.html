@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v146";
+    p.app_version="v147";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17923,17 +17923,26 @@ function build(){
     handle. Tap the handle (or swipe it left) to bring it back.
     Drag up or down to move it. Position and tucked state persist
     on this device only. A plain tap still opens capture. */
- var POSKEY="six.v1.snapFabPos",pos={tucked:false,bottom:104};
+ var POSKEY="six.v1.snapFabPos",TUCKKEY="six.v1.snapTucked",pos={tucked:false,bottom:104};
  try{var saved=JSON.parse(localStorage.getItem(POSKEY)||"null");
-  if(saved&&typeof saved.bottom==="number")pos=saved;}catch(e){}
+  if(saved){if(typeof saved.bottom==="number")pos.bottom=saved.bottom;
+   if(typeof saved.tucked==="boolean")pos.tucked=saved.tucked;}
+  var savedTuck=localStorage.getItem(TUCKKEY);
+  if(savedTuck==="1"||savedTuck==="0")pos.tucked=savedTuck==="1";
+  else{var cm=document.cookie.match(/(?:^|; )sixSnapTucked=([01])(?:;|$)/);
+   if(cm)pos.tucked=cm[1]==="1";}}catch(e){}
  function clampBottom(b){return Math.max(96,Math.min(window.innerHeight-170,b));}
  function applyPos(){pos.bottom=clampBottom(pos.bottom);
   fab.style.bottom="calc("+pos.bottom+"px + env(safe-area-inset-bottom,0px))";
   fab.classList.toggle("mc-tucked",!!pos.tucked);
   fab.setAttribute("aria-label",pos.tucked?"Show Snap machine":"Snap machine. Swipe right to tuck it away.");
   fab.title=pos.tucked?"Show Snap machine":"Swipe right to tuck away";}
- function savePos(){try{localStorage.setItem(POSKEY,JSON.stringify(pos));}catch(e){}}
- applyPos();
+ function savePos(){try{localStorage.setItem(TUCKKEY,pos.tucked?"1":"0");}catch(e){}
+  try{localStorage.setItem(POSKEY,JSON.stringify(pos));}catch(e){}
+  try{document.cookie="sixSnapTucked="+(pos.tucked?"1":"0")+";path=/;max-age=31536000;SameSite=Lax";}catch(e){}}
+ applyPos();savePos();
+ document.addEventListener("visibilitychange",function(){if(document.hidden)savePos();});
+ window.addEventListener("pagehide",savePos);
  window.addEventListener("resize",applyPos);
  var drag=null,suppressClickUntil=0;
  fab.addEventListener("pointerdown",function(ev){
@@ -17944,6 +17953,8 @@ function build(){
   drag.dx=ev.clientX-drag.x;drag.dy=ev.clientY-drag.y;
   if(!drag.moved&&Math.hypot(drag.dx,drag.dy)<9)return;
   drag.moved=true;fab.classList.add("mc-dragging");
+  if(!pos.tucked&&drag.dx>56){pos.tucked=true;savePos();}
+  else if(pos.tucked&&drag.dx<-36){pos.tucked=false;savePos();}
   var base=pos.tucked?"calc(100% - 44px)":"0px";
   fab.style.transform="translate(calc("+base+" + "+drag.dx+"px),"+drag.dy+"px)";
   ev.preventDefault();});
