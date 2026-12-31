@@ -3472,7 +3472,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v170";
+    p.app_version="v171";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -19823,6 +19823,7 @@ var state={ view:"home", email:"", code:"", purpose:"verify",
   emailPreview:null, welcomePreview:null, msg:"", err:"",
   busy:false, counts:null, confirmDelete:false, confirmRestore:false,
   showConfirm:false, confirmTimer:null, profileName:"", profilePhoto:null,
+  savedProfileName:"", savedProfilePhoto:null,
   profileDirty:false, profileBusy:false, notif:null, notifBusy:false, notifDismissed:false };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -19837,12 +19838,16 @@ function applyProfile(p){
   if(!p) return;
   state.profileName=typeof p.name==="string"?p.name:"";
   state.profilePhoto=typeof p.photo==="string"?p.photo:null;
+  state.savedProfileName=state.profileName;
+  state.savedProfilePhoto=state.profilePhoto;
   state.profileDirty=false;
   try{ localStorage.setItem(PKEY,JSON.stringify(
     {name:state.profileName,photo:state.profilePhoto})); }catch(e){}
 }
 function clearProfile(){
-  state.profileName=""; state.profilePhoto=null; state.profileDirty=false;
+  state.profileName=""; state.profilePhoto=null;
+  state.savedProfileName=""; state.savedProfilePhoto=null;
+  state.profileDirty=false;
   try{ localStorage.removeItem(PKEY); }catch(e){}
 }
 (function(){ var p=lsGet(PKEY,null); if(p&&session()) applyProfile(p); })();
@@ -19938,6 +19943,18 @@ function render(){
         '<div class="acct-confirm-timer" aria-hidden="true"><i></i></div></div>';
     } else {
       var hasPhoto=!!state.profilePhoto;
+      var savedName=state.savedProfileName.trim(), savedPhoto=!!state.savedProfilePhoto;
+      var profileSaved=!!(savedName||savedPhoto);
+      var profileHeading=profileSaved?(savedName||"Your profile"):"Make it yours";
+      var profileSub=profileSaved?
+        (savedName&&savedPhoto?"Saved to your account. Change either one anytime.":
+         savedName?"Name saved. Add a photo if you want.":
+         "Photo saved. Add a name if you want."):
+        "Add a name or photo if you want.";
+      var profileNote=state.profileDirty?
+        "Tap Save profile to save your changes.":
+        profileSaved?"You can change either one anytime.":
+        "No photo? This climber stays as your picture. You can change either one anytime.";
       html+='<div class="acct-profile"><div class="acct-profile-top">'+
         '<div class="acct-avatar-wrap">'+
         '<button class="acct-avatar-btn" id="acctAvatarBtn" type="button" '+
@@ -19949,9 +19966,10 @@ function render(){
         '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" '+
         'stroke="currentColor" stroke-width="2.4"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/>'+
         '<circle cx="12" cy="13" r="3.5"/></svg></span></div>'+
-        '<div><p class="acct-kicker">YOUR PROFILE</p><h3>Make it yours</h3>'+
-        '<p class="acct-sub">Add a name or photo if you want.</p></div></div>'+
-        '<label class="acct-name-label" for="acctName">Name <span>· optional</span></label>'+
+        '<div><p class="acct-kicker">YOUR PROFILE</p><h3>'+esc(profileHeading)+'</h3>'+
+        '<p class="acct-sub">'+profileSub+'</p></div></div>'+
+        '<label class="acct-name-label" for="acctName">Name'+
+        (savedName?"":" <span>· optional</span>")+'</label>'+
         '<input class="acct-input" id="acctName" type="text" autocomplete="name" '+
         'maxlength="80" placeholder="Your name" value="'+esc(state.profileName)+'">'+
         '<input id="acctPhotoFile" type="file" accept="image/*" hidden>'+
@@ -19959,12 +19977,13 @@ function render(){
         '<button class="acct-btn secondary" id="acctPhotoBtn" type="button"'+
         (state.profileBusy?" disabled":"")+'>'+(hasPhoto?"Change photo":"Add a photo")+'</button>'+
         '<button class="acct-btn primary" id="acctSaveProfile" type="button"'+
-        (state.profileBusy?" disabled":"")+'>'+
-        (state.profileBusy?"Saving profile":"Save profile")+'</button></div>'+
+        ((state.profileBusy||(profileSaved&&!state.profileDirty))?" disabled":"")+'>'+
+        (state.profileBusy?"Saving profile":
+         (profileSaved&&!state.profileDirty)?"Profile saved":"Save profile")+
+        '</button></div>'+
         (hasPhoto?'<button class="acct-btn secondary acct-remove-photo" '+
           'id="acctRemovePhoto" type="button">Remove photo</button>':"")+
-        '<p class="acct-profile-note">No photo? This climber stays as your picture. '+
-        'You can change either one anytime.</p></div>';
+        '<p class="acct-profile-note">'+profileNote+'</p></div>';
     }
     html+=
       '<div class="acct-rows">'+
@@ -20389,7 +20408,15 @@ function bind(){
   });
   var nameInput=document.getElementById("acctName");
   if(nameInput) nameInput.addEventListener("input",function(){
-    state.profileName=nameInput.value; state.profileDirty=true;
+    state.profileName=nameInput.value;
+    state.profileDirty=nameInput.value.trim()!==state.savedProfileName.trim()||
+      state.profilePhoto!==state.savedProfilePhoto;
+    var saveBtn=document.getElementById("acctSaveProfile");
+    if(saveBtn){
+      var saved=!!(state.savedProfileName.trim()||state.savedProfilePhoto);
+      saveBtn.disabled=saved&&!state.profileDirty;
+      saveBtn.textContent=(saved&&!state.profileDirty)?"Profile saved":"Save profile";
+    }
   });
   var photoFile=document.getElementById("acctPhotoFile");
   if(photoFile) photoFile.addEventListener("change",function(){
