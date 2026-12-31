@@ -2014,8 +2014,8 @@
   .session-view.kb-open .session-body{ padding-bottom:45vh; }
   body.kb-open .complete-bar{ display:none; }
   .set-row input,.inline-calc input{ scroll-margin-top:150px; scroll-margin-bottom:180px; }
-  .set-row:focus-within{ outline:2px solid var(--sage-btn); outline-offset:2px; border-radius:12px; }
-  .set-row.calc-target{ outline:2px solid var(--dayc,var(--sage-btn)); outline-offset:2px; border-radius:12px; }
+  /* v179: no highlight bars on workout fields */
+  .set-row:focus-within,.set-row.calc-target{ outline:none; box-shadow:none; }
   .calc-icon-btn{ width:44px; height:48px; border:1px solid var(--line); border-radius:12px;
     background:var(--panel2); color:var(--muted); display:grid; place-items:center; cursor:pointer; padding:0; }
   .calc-icon-btn[aria-expanded="true"]{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; }
@@ -2506,8 +2506,8 @@
      stretch across empty space to the right edge (video Dec 30). */
   .set-row.is-bodyweight,.set-cols.is-bodyweight{ width:fit-content; max-width:calc(100% - 6px); }
   .set-row{ margin-inline:3px; }
-  .set-row:focus-within{ outline:none; box-shadow:0 0 0 2px var(--sage-btn); border-radius:12px; }
-  .set-row.calc-target{ outline:none; box-shadow:0 0 0 2px var(--dayc,var(--sage-btn)); border-radius:12px; }
+  /* v179: no highlight bars on workout fields */
+  .set-row:focus-within,.set-row.calc-target{ outline:none; box-shadow:none; }
   .set-row input:focus{ outline:none; }
   .session-view.kb-open .session-foot,body.kb-open .complete-bar{ display:none !important; }
 </style>
@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v178";
+    p.app_version="v179";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -5658,7 +5658,7 @@ function attachSetLog(item,setLog,fallbackWeight){
     var bodyweightOnly=done.every(function(r){return r.mode==="bodyweight" &&
       r.weightBasis!=="added" && r.weightBasis!=="assisted";});
     var best=bodyweightOnly?null:bestSetWeight(log);
-    item.actualReps=best?best.reps:(done[0].reps||item.actualReps||1);
+    item.actualReps=best?best.reps:(done[0].reps||0);
     if(best){ item.weight=best.value; item.weightUnit=best.unit; if(best.basis) item.weightBasis=best.basis; }
     else if(fallbackWeight && !bodyweightOnly){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   } else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
@@ -5708,13 +5708,14 @@ function inferSetMode(displayEx){
 }
 function defaultSetRow(ex,planEx,displayEx,store){
   var plan=planOf(planEx), key=sixWeightKey(ex,store.context);
-  var actual=store.adjustments[ex.id]||null;
-  var defReps=actual?actual.reps:plan.defaultReps;
   var modePref=storeGet("six.v1.weightModes",{});
   var barPref=storeGet("six.v1.barWeights",{});
+  /* v179: every field starts empty, weight and reps. No default
+     number to delete before typing your own. Plan range shows as
+     placeholder ghost text only, Last time stays a reference. */
   return { weight:null,
     weightUnit:(typeof weightUnit==="function"?weightUnit():"lb"),
-    weightFormula:null, reps:defReps, done:false,
+    weightFormula:null, reps:0, done:false,
     mode:modePref[key]||inferSetMode(displayEx||ex),
     barWeight:barPref[key]!=null?barPref[key]:((typeof weightUnit==="function"&&weightUnit()==="kg")?20:45),
     platesPerSide:[] };
@@ -5737,8 +5738,8 @@ function syncAdjustmentCount(context,ex,planEx,count){
   planEx=planEx||ex;
   var store=setStoreFor(context), plan=planOf(planEx);
   var actual=store.adjustments[ex.id]||null;
-  var reps=actual?actual.reps:plan.defaultReps;
-  if(count===plan.sets && reps===plan.defaultReps)
+  var reps=actual?actual.reps:0;
+  if(count===plan.sets && !reps)
     delete store.adjustments[ex.id];
   else store.adjustments[ex.id]={ sets:count, reps:reps };
 }
@@ -5761,7 +5762,7 @@ function transferVariantDone(context,exId,fromKey,toKey){
   if(!to){
     var ex=exerciseById(exId), plan=planOf(ex);
     to=[]; for(var i=0;i<plan.sets;i++)
-      to.push({weight:null,weightUnit:"lb",reps:plan.defaultReps,done:false,mode:null,barWeight:null,platesPerSide:[]});
+      to.push({weight:null,weightUnit:"lb",reps:0,done:false,mode:null,barWeight:null,platesPerSide:[]});
   }
   to.forEach(function(r,i){ r.done=i<doneCount; });
   store[toKey]=validSetLog(to);
@@ -10027,7 +10028,7 @@ function describeEntryItem(item){
   var doneSets=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
   if(doneSets.length && doneSets.some(function(r){return r.weight!=null;})){
     return item.name+" "+doneSets.map(function(r){
-      return (r.weight!=null?weightBasisLabel(r.weight,r.weightUnit,r.weightBasis)+" × ":"")+r.reps+
+      return (r.weight!=null?weightBasisLabel(r.weight,r.weightUnit,r.weightBasis)+(r.reps?" × "+r.reps:""):r.reps)+
         (r.weightFormula?" ("+r.weightFormula+")":"");
     }).join(", ");
   }
@@ -14469,11 +14470,15 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var r=existing&&existing[i]?Object.assign({},existing[i]):null;
     rows.push(r||{weight:null,weightUnit:weightUnit(),
       weightFormula:null,weightBasis:null,
-      reps:defReps,done:false,mode:mode,barWeight:barWeight,
+      reps:0,done:false,mode:mode,barWeight:barWeight,
       platesPerSide:[]});
     if(!rows[i].mode) rows[i].mode=mode;
     if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
-    if(!rows[i].reps) rows[i].reps=defReps;
+    /* untouched rows saved before v179 carry the old plan-default
+       reps with no weight and no check: blank them, they were
+       never entered. Done or weighted rows keep their numbers. */
+    if(r&&!r.done&&r.weight==null&&r.reps===defReps&&!actual)
+      rows[i].reps=0;
   }
   if(isBackExt) rows.forEach(function(r){
     r.mode="bodyweight"; r.equipment=equipChoice;
@@ -14484,16 +14489,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       r.weightFormula="bodyweight + "+r.weight;
     } else r.weightBasis="added";
   });
-  /* empty set after a checked set shows the carried weight right away */
-  for(var ci=1;ci<rows.length;ci++){
-    if(!rows[ci].done && rows[ci].weight==null && rows[ci-1].done && rows[ci-1].weight!=null){
-      rows[ci].weight=rows[ci-1].weight; rows[ci].weightUnit=rows[ci-1].weightUnit;
-      rows[ci].weightFormula=rows[ci-1].weightFormula||null;
-      rows[ci].weightBasis=rows[ci-1].weightBasis||null;
-      rows[ci].platesPerSide=(rows[ci-1].platesPerSide||[]).slice();
-      rows[ci].platesRight=(rows[ci-1].platesRight||[]).slice();
-    }
-  }
+  /* v179: fields stay empty until typed. Copy to set is the
+     explicit way to repeat a set, +/- still adjusts from the
+     previous set weight when tapped. */
   var row=el("div","weight-row");
   var unit=weightUnit();
   var field=el("label","weight-field");
@@ -15113,6 +15111,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       }
       var ri=document.createElement("input");
       ri.type="number"; ri.inputMode="numeric"; ri.min="0"; ri.max="300"; ri.value=r.reps||"";
+      ri.placeholder=plan.low===plan.high?String(plan.low):plan.low+"\u2013"+plan.high;
       ri.setAttribute("aria-label","Set "+(idx+1)+" "+(plan.unit==="sec"?"seconds":"reps"));
       ri.addEventListener("input",function(){ r.reps=Math.max(0,Math.min(300,Math.round(+ri.value)||0));
         if(context==="session"||context==="logger"){
