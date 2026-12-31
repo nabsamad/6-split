@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v162";
+    p.app_version="v164";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -16004,11 +16004,13 @@ function openShare(entry){
     shareObj=makeSheet("shareSheet","Share the climb","Your rung card",
       "Preview first. No name, no location. Weights stay off unless you turn them on.");
     var canvas=document.createElement("canvas");
-    canvas.className="share-preview"; canvas.id="shareCanvas";
-    canvas.width=1080; canvas.height=1350;
-    canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label","Preview of your 6/SPLIT rung card");
+    canvas.id="shareCanvas"; canvas.width=1080; canvas.height=1350;
+    canvas.hidden=true;
     shareObj.body.appendChild(canvas);
+    var preview=document.createElement("img");
+    preview.className="share-preview"; preview.id="sharePreview";
+    preview.alt="Preview of your 6/SPLIT rung card";
+    shareObj.body.appendChild(preview);
     var label=el("label","share-toggle");
     var box=document.createElement("input");
     box.type="checkbox"; box.id="shareWeights"; box.checked=false;
@@ -16034,14 +16036,12 @@ function openShare(entry){
     shareObj.body.appendChild(options);
     var actions=el("div","attract-actions");
     var shareHint=el("p","progress-hint",
-      "Share card opens your phone options, like Save Image, Instagram, and Snap. The card is a JPG image.");
+      "Share Via opens your usual phone options, like Save Image, Instagram, and Snap.");
     shareHint.style.margin="0";
     actions.appendChild(shareHint);
-    var shareBtn=el("button","btn primary-attract","Share card"); shareBtn.type="button";
-    shareBtn.addEventListener("click",function(){ shareCardFile("share"); });
-    var dlBtn=el("button","btn","Download JPG"); dlBtn.type="button";
-    dlBtn.addEventListener("click",function(){ shareCardFile("download"); });
-    actions.appendChild(shareBtn); actions.appendChild(dlBtn);
+    var shareBtn=el("button","btn primary-attract","Share Via"); shareBtn.type="button";
+    shareBtn.addEventListener("click",function(){ shareCardFile(); });
+    actions.appendChild(shareBtn);
     shareObj.body.appendChild(actions);
   }
   var wbox=document.getElementById("shareWeights"); if(wbox) wbox.checked=false;
@@ -16069,55 +16069,42 @@ function shareFileName(){
 function currentShareKey(theme,tall,weights){
   return [shareEntry.date,shareEntry.day,shareEntry.ts||0,theme,tall?"tall":"standard",weights?"weights":"plain"].join("|");
 }
-/* Build the JPG as soon as the preview is drawn, not after the Share tap.
-   Phones only open the share sheet from a real tap, and waiting to make
-   the image first can use up that tap, so Share would do nothing. */
+/* Build the JPG the moment the preview is drawn, before any tap.
+   Phones only open the share sheet from a real tap, so the file must
+   already be ready. Building it in the same moment, not in a later
+   callback, means Share Via can never fall back to a download, which
+   on iPhone opens a file preview instead of the share options. */
 function prepareShareFile(canvas,theme,tall,weights){
   var key=currentShareKey(theme,tall,weights);
   shareFileKey=key; shareFileCache=null;
-  canvas.toBlob(function(blob){
-    if(!blob || shareFileKey!==key) return;
-    try{
-      shareFileCache=new File([blob],shareFileName(),{type:"image/jpeg"});
-    }catch(e){ shareFileCache=null; }
-  },"image/jpeg",0.92);
+  var dataUrl=canvas.toDataURL("image/jpeg",0.92);
+  var preview=document.getElementById("sharePreview");
+  if(preview) preview.src=dataUrl;
+  try{
+    var base64=dataUrl.split(",")[1]||"";
+    var binary=atob(base64);
+    var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    shareFileCache=new File([bytes],shareFileName(),{type:"image/jpeg"});
+  }catch(e){ shareFileCache=null; }
 }
-function downloadShareJpg(file,note){
-  var url=URL.createObjectURL(file);
-  var a=document.createElement("a");
-  a.href=url; a.download=shareFileName(); document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
-  track("share_card_shared",{method:"download_jpg",day:shareEntry.day});
-  toast(note||"Rung card JPG downloaded, post it wherever you climb");
-}
-function shareCardFile(method){
-  var canvas=document.getElementById("shareCanvas");
-  if(!canvas||!shareEntry) return;
+function shareCardFile(){
+  if(!shareEntry) return;
   var file=shareFileCache;
-  if(method==="share" && file && navigator.share && navigator.canShare &&
-     navigator.canShare({files:[file]})){
-    /* Called straight from the tap with the ready JPG, so the phone
-       share sheet opens: Save Image, Instagram, Snap, and more. */
-    navigator.share({files:[file],title:"6/SPLIT rung card",
-      text:"Climb at your pace. @6splitapp"}).then(function(){
+  if(file && navigator.share &&
+     (!navigator.canShare || navigator.canShare({files:[file]}))){
+    /* Image file only, straight from the tap. That is what pops up the
+       usual iPhone and Android share options: Save Image, Instagram,
+       Snap, Messages, and more. */
+    navigator.share({files:[file]}).then(function(){
         track("share_card_shared",{method:"native_share_jpg",day:shareEntry.day});
       }).catch(function(err){
         if(err && err.name==="AbortError") return;
-        downloadShareJpg(file,"Share did not open, so the JPG downloaded instead");
+        toast("Share did not open. Press and hold the card to save the image.");
       });
     return;
   }
-  if(file){ downloadShareJpg(file,
-    method==="share" ? "Sharing is not available here, so the JPG downloaded instead" : null);
-    return; }
-  canvas.toBlob(function(blob){
-    if(!blob){ toast("Card export didn't work on this device"); return; }
-    var fallback=null;
-    try{ fallback=new File([blob],shareFileName(),{type:"image/jpeg"}); }
-    catch(e){ fallback=blob; }
-    downloadShareJpg(fallback,
-      method==="share" ? "Sharing is not available here, so the JPG downloaded instead" : null);
-  },"image/jpeg",0.92);
+  toast("Sharing is not available here. Press and hold the card to save the image.");
 }
 window.sixOpenShareCard=openShare;
 window.sixDrawShareCard=drawShareCard;
@@ -16173,7 +16160,7 @@ function refreshHistoryShare(){
     var e=latestEntry();
     sub.textContent=e
       ? "Latest workout: "+entryDayLabel(e,true)+
-        ", "+fmtDate(e.date)+". Preview the card, weights off by default, then share or download."
+        ", "+fmtDate(e.date)+". Preview the card, weights off by default, then Share Via."
       : "Complete your first workout and your card appears here, ready to post. No name, no location, weights off by default.";
   }
 }
