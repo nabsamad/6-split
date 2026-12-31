@@ -2,6 +2,7 @@
   "name": "6/SPLIT",
   "short_name": "6/SPLIT",
   "description": "A 6-day push, pull, legs and core split. Say what happened, it logs your workout. Taken? Reroute.",
+  "categories": ["health & fitness", "fitness"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
