@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v174";
+    p.app_version="v175";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17587,6 +17587,16 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-barwrap{ height:84px; width:100%; display:flex; align-items:flex-end;
   justify-content:center; border-bottom:1px solid var(--climb-line); }
 .climb-bar{ width:100%; max-width:42px; border-radius:9px 9px 3px 3px; display:block; }
+.climb-barcol{ font-family:inherit; background:none; border:0;
+  padding:4px 0 2px; cursor:pointer; border-radius:12px; }
+.climb-barcol[aria-pressed="true"]{ background:var(--climb-tint);
+  box-shadow:inset 0 0 0 1px var(--climb-line); }
+.climb-day-summary{ background:var(--climb-tint);
+  border:1px solid var(--climb-line); border-radius:16px;
+  padding:13px 15px; margin-top:14px; }
+.climb-day-summary b{ font-size:14.5px; font-weight:850; color:var(--text); }
+.climb-day-summary p{ font-size:13px; color:var(--muted);
+  line-height:1.5; margin:5px 0 0; }
 .climb-barlabel{ font-size:12px; font-weight:800; line-height:1.15;
   text-align:center; white-space:nowrap; }
 .climb-pick{ margin-top:14px; }
@@ -17708,7 +17718,8 @@ try{
     try{ window.history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
   }
 }catch(e){}
-var range=30, panel=null, navBtn=null, chosenLift=null, liftView="graph",
+var range=30, panel=null, navBtn=null, chosenLift="__all", liftView="dots",
+    timelinePick=null,
     openSection=null, showAllRecords=false, targetEditing=false,
     bwMsg="", bwErr="", photoMsg="", photoErr="";
 function esc(s){ return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
@@ -17908,9 +17919,7 @@ function liftSeries(entries){
   var series=options.map(function(o){ var sp=dedupe(byName[o.name]);
     return {name:o.name,pts:sp,unit:sp[sp.length-1].unit,
       sessions:o.sessions}; });
-  var pickName=chosenLift;
-  if(!pickName)
-    pickName=byName["Flat Bench Press"]?"Flat Bench Press":"__all";
+  var pickName=chosenLift||"__all";
   if(pickName!=="__all"&&!byName[pickName]) pickName="__all";
   if(pickName==="__all")
     return {name:"__all",pts:[],unit:series[0].unit,options:options,
@@ -17945,8 +17954,15 @@ function loadBw(){
 }
 function loadTarget(){
   var t=lsGet(TARGETKEY,null);
-  if(!t||typeof t!=="object"||!t.lift||!(+t.weight>0)||!t.date)
+  if(!t||typeof t!=="object"||!t.lift||!t.date) return null;
+  if(!t.kind&&+t.weight>0) /* targets saved before v175 */
+    return {lift:t.lift,kind:"weight",value:+t.weight,weight:+t.weight,
+      unit:t.unit==="kg"?"kg":"lb",date:t.date,
+      startValue:t.startLb!=null?+t.startLb:null,setOn:t.setOn||null};
+  if(["weight","reps","seconds"].indexOf(t.kind)<0||!(+t.value>0))
     return null;
+  t.value=+t.value;
+  if(t.kind==="weight") t.weight=t.value;
   return t;
 }
 function loadPhotos(){
@@ -17964,6 +17980,135 @@ function bestForLift(all,name){
       if(!last||e.date>=last.date) last={lb:b.lb,unit:b.unit,date:e.date};
     }); });
   return {best:best,last:last};
+}
+
+/* Smart target (v175): plain rules, no Artificial Intelligence
+   needed. Every exercise in the app can be a target, including
+   ones never logged. The kind follows the exercise: weight for
+   weighted work, clean reps in one set for bodyweight and the
+   Push-Up warm-up, seconds for timed work. Loadable bodyweight
+   work (Pull-Ups, Dip) can use reps or added weight. Suggestions
+   come from the user's own best set, or the plan's rep range for
+   a first time. Nothing is invented for a never-logged weight. */
+var TARGET_VARIANTS={2:["Seated Shoulder Press","Standing Shoulder Press"],
+  3:["High-to-Low Cable Crossover","Mid-Height Cable Crossover",
+     "Low-to-High Cable Crossover"],
+  15:["Deadlift","Romanian Deadlift"],
+  16:["Barbell Row","Dumbbell Row"],
+  24:["Split Squat","Lunge"],
+  29:["Hack Squat","Sumo Squat"],
+  31:["Lying Hamstring Curl","Seated Hamstring Curl"]};
+function targetCatalog(all){
+  var groups=[["push","Push"],["pull","Pull"],["legs","Legs"],
+    ["core","Core"],["extras","Extras"]];
+  var cat=(typeof ALL_EXERCISES!=="undefined"?ALL_EXERCISES:[]);
+  var seen={},out=[];
+  groups.forEach(function(g){
+    var names=[];
+    cat.filter(function(e){ return e.day===g[0]; }).forEach(function(e){
+      (TARGET_VARIANTS[e.id]||[e.name]).forEach(function(n){
+        if(!seen[n]){ seen[n]=e; names.push(n); } });
+    });
+    if(names.length) out.push({label:g[1],names:names});
+  });
+  var extra=[];
+  (all||[]).forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){
+      if(it.name&&!seen[it.name]){ seen[it.name]={name:it.name};
+        extra.push(it.name); } }); });
+  if(extra.length) out.push({label:"Logged by you",names:extra.sort()});
+  return out;
+}
+function targetExercise(name){
+  var cat=(typeof ALL_EXERCISES!=="undefined"?ALL_EXERCISES:[]);
+  for(var i=0;i<cat.length;i++){
+    if(cat[i].name===name) return cat[i];
+    var v=TARGET_VARIANTS[cat[i].id];
+    if(v&&v.indexOf(name)>-1) return cat[i];
+  }
+  return null;
+}
+function targetKinds(name){
+  var ex=targetExercise(name);
+  var equip=String((ex&&ex.equip)||"").toLowerCase();
+  var sets=String((ex&&ex.sets)||"");
+  if(/warm-up/i.test(name)) return ["reps"];
+  if(/\d+\s*s\b/.test(sets)&&/plank/i.test(name)) return ["seconds"];
+  if(/\d+\s*s\b/.test(sets)) return ["weight","seconds"];
+  if(/^(pull-ups|dip|back extension|split squat|lunge)$/i.test(name))
+    return ["reps","weight"];
+  if(equip==="bodyweight"||equip==="bodyweight / bench or box"||
+     equip==="bodyweight / bar") return ["reps"];
+  if(/bodyweight/.test(equip)) return ["weight","reps"];
+  return ["weight","reps"];
+}
+function bestRepsFor(all,name){
+  var best=null;
+  all.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ if(it.name!==name)return;
+      (Array.isArray(it.setLog)?it.setLog:[]).forEach(function(r){
+        if(r&&r.done&&+r.reps>0&&(!best||+r.reps>best.value))
+          best={value:+r.reps,date:e.date}; });
+      if(!best&&+it.actualReps>0)
+        best={value:+it.actualReps,date:e.date};
+    }); });
+  return best;
+}
+function targetNow(all,t){
+  if(t.kind==="weight"){
+    var b=bestForLift(all,t.lift);
+    return b.best?{value:b.best.lb,date:b.best.date}:null;
+  }
+  return bestRepsFor(all,t.lift);
+}
+function targetGoalLb(t){
+  return t.unit==="kg"?+t.value/0.45359237:+t.value;
+}
+function fmtTargetValue(kind,value,unit){
+  if(kind==="weight") return fmtW(value,unit||"lb");
+  var v=Math.round(value*2)/2;
+  return (v%1?v.toFixed(1):String(v))+
+    (kind==="seconds"?" seconds":" reps");
+}
+function smartGoal(all,name,kind,unit){
+  var ex=targetExercise(name);
+  if(kind==="weight"){
+    var b=bestForLift(all,name);
+    if(!b.best) return {value:"",note:"Not logged yet. Pick a "+
+      "weight to reach. Your first logged session becomes your "+
+      "starting point."};
+    var inc=unit==="kg"?2.5:5;
+    var cur=unit==="kg"?b.best.lb*0.45359237:b.best.lb;
+    var goal=Math.ceil((cur+inc)/inc)*inc;
+    return {value:goal,note:"Your best is "+
+      fmtTargetValue("weight",b.best.lb,unit)+". A steady next "+
+      "step is "+goal+" "+unit+"."};
+  }
+  var br=bestRepsFor(all,name);
+  var label=kind==="seconds"?"seconds":"clean reps in one set";
+  if(br){
+    var step=kind==="seconds"?15:2;
+    return {value:br.value+step,note:"Your best is "+br.value+" "+
+      label+". A steady next step is "+(br.value+step)+"."};
+  }
+  var m=String((ex&&ex.sets)||"").match(/(\d+)\s*[\u2013-]\s*(\d+)/);
+  if(m){
+    var top=+m[2];
+    return {value:top,note:"Not logged yet. The plan aims for "+
+      m[1]+" to "+top+" "+label+", so "+top+
+      " is a fair first target."};
+  }
+  return {value:"",note:"Not logged yet. Pick a number to reach. "+
+    "Your first logged session becomes your starting point."};
+}
+function targetKindNote(name,kind){
+  if(/warm-up/i.test(name))
+    return "This is your warm-up, so the target is clean reps in "+
+      "one set, not weight.";
+  if(kind==="reps") return "Target is your best clean set, in reps.";
+  if(kind==="seconds") return "Target is your longest hold or carry, "+
+    "in seconds.";
+  return "Target is the heaviest set you log.";
 }
 function render(){
   if(!panel) return;
@@ -17994,7 +18139,7 @@ function render(){
     '<span class="climb-kicker">What changed</span>';
   if(!curStats){
     html+='<p><b>Your first cycle starts here.</b> Log a workout and '+
-      'this panel counts it. Partial counts.</p>';
+      'this panel counts it. A shorter workout still counts.</p>';
   }else{
     html+='<div class="climb-cycle-cols"><div>'+
       '<div class="climb-cycle-lab">This cycle</div>'+
@@ -18017,10 +18162,12 @@ function render(){
         return '<div class="climb-stat"><b>'+s[0]+"</b><span>"+
           s[1]+"</span></div>"; }).join("")+"</div>";
     html+="<p>"+(curStats.partials?
-      "<b>Partial counts too.</b> "+curStats.partialSets+" set"+
-        (curStats.partialSets===1?"":"s")+" from "+curStats.partials+
-        " partial workout"+(curStats.partials===1?"":"s")+
-        " are in this total."
+      "<b>Shorter workouts still count.</b> You finished part of "+
+        curStats.partials+" workout"+(curStats.partials===1?"":"s")+
+        ", and the "+curStats.partialSets+" set"+
+        (curStats.partialSets===1?"":"s")+" you did are included "+
+        "above. A workout does not need to be finished in full "+
+        "for it to count."
       :"<b>Every workout counts</b> in this total.")+"</p>";
     var info=[];
     var leadLift=lift?(lift.name==="__all"?lift.series[0]:lift):null;
@@ -18063,83 +18210,129 @@ function render(){
     }
   }
   html+="</section>";
-  /* Your target */
+  /* Your target: any exercise, kind follows the exercise */
   html+='<section class="climb-sec" aria-label="Your target">'+
     '<div class="climb-sec-head"><h3>Your target</h3>'+
     '<button type="button" class="climb-link" id="climbTargetChange">'+
-    (targetEditing?"Close":"Change ›")+"</button></div>";
+    (targetEditing?"Close":"Change \u203a")+"</button></div>";
   var suggested=null;
-  if(!target&&liftAll&&liftAll.options.some(function(o){
-      return o.name==="Flat Bench Press"; })){
-    var bench=bestForLift(all,"Flat Bench Press");
-    if(bench.best){
-      var end=new Date(); end.setDate(end.getDate()+32);
-      suggested={lift:"Flat Bench Press",
-        weight:Math.ceil((bench.best.lb+15)/5)*5,unit:"lb",
-        date:keyOf(end),suggested:true};
+  if(!target){
+    var sugNames=["Flat Bench Press","Barbell Squat","Deadlift",
+      "Romanian Deadlift","Seated Row","Leg Press"];
+    for(var si=0;si<sugNames.length&&!suggested;si++){
+      var sb=bestForLift(all,sugNames[si]);
+      if(sb.best){
+        var send=new Date(); send.setDate(send.getDate()+32);
+        var sgoal=Math.ceil((sb.best.lb+15)/5)*5;
+        suggested={lift:sugNames[si],kind:"weight",value:sgoal,
+          weight:sgoal,unit:"lb",date:keyOf(send),suggested:true};
+      }
     }
   }
   var shownTarget=target||suggested;
   if(shownTarget&&!targetEditing){
-    var curBest=bestForLift(all,shownTarget.lift);
-    var nowLb=curBest.best?curBest.best.lb:0;
-    var goalLb=shownTarget.unit==="kg"?
-      +shownTarget.weight/0.45359237:+shownTarget.weight;
-    var toGo=Math.max(0,goalLb-nowLb);
+    var tNow=targetNow(all,shownTarget);
+    var goalVal=shownTarget.kind==="weight"?
+      targetGoalLb(shownTarget):+shownTarget.value;
+    var nowVal=tNow?tNow.value:0;
+    var toGo=Math.max(0,goalVal-nowVal);
     var daysLeft=Math.round((parseKey(shownTarget.date)-
       parseKey(keyOf(new Date())))/86400000);
-    var pct=goalLb?Math.max(0,Math.min(100,nowLb/goalLb*100)):0;
-    var verdict=toGo<=0?"Achieved. Nice work.":
-      daysLeft<0?(toGo<=goalLb*0.05?"Close. Set a new date if you want.":
+    var pct=goalVal?Math.max(0,Math.min(100,nowVal/goalVal*100)):0;
+    var toGoText=shownTarget.kind==="weight"?
+      fmtW(toGo,shownTarget.unit):
+      fmtTargetValue(shownTarget.kind,toGo);
+    var verdict=!tNow?"Not logged yet. First session sets your "+
+        "starting point \u00b7 "+Math.max(0,daysLeft)+" days left":
+      toGo<=0?"Achieved. Nice work.":
+      daysLeft<0?(toGo<=goalVal*0.05?"Close. Set a new date if you want.":
         "Not yet. No penalty, change it anytime."):
-      fmtW(toGo,shownTarget.unit)+" to go · "+daysLeft+" day"+
+      toGoText+" to go \u00b7 "+daysLeft+" day"+
         (daysLeft===1?"":"s")+" left";
+    var pace="";
+    if(tNow&&toGo>0&&daysLeft>6){
+      var perWeek=toGo/(daysLeft/7);
+      var paceVal=Math.ceil(perWeek);
+      pace=" About "+(shownTarget.kind==="weight"?
+        fmtW(perWeek,shownTarget.unit):
+        paceVal+" "+(shownTarget.kind==="seconds"?"seconds":
+          paceVal===1?"rep":"reps"))+
+        " a week gets you there.";
+    }
     html+='<div class="climb-target"><div class="climb-target-title">'+
       esc(displayLift(shownTarget.lift))+" "+
-      esc(shownTarget.weight)+" "+esc(shownTarget.unit)+" by "+
-      fmtDate(shownTarget.date)+"</div>"+
+      esc(fmtTargetValue(shownTarget.kind,goalVal,shownTarget.unit))+
+      " by "+fmtDate(shownTarget.date)+"</div>"+
       '<div class="climb-target-track" role="progressbar" '+
       'aria-label="Target progress" aria-valuemin="0" '+
       'aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'">'+
       '<div class="climb-target-fill" style="width:'+pct+'%"></div></div>'+
       '<div class="climb-target-meta"><b>Now '+
-      (curBest.best?fmtW(nowLb,shownTarget.unit):"not logged yet")+
+      (tNow?esc(fmtTargetValue(shownTarget.kind,nowVal,
+        shownTarget.unit)):"not logged yet")+
       "</b><span>"+esc(verdict)+"</span></div>"+
+      '<p class="climb-note">'+esc(targetKindNote(shownTarget.lift,
+        shownTarget.kind))+esc(pace)+
+      " Change or drop it anytime, no penalty.</p>"+
       (suggested?'<div class="climb-target-actions">'+
         '<button type="button" class="climb-btn" id="climbTargetSet">'+
         "Set this target</button></div>"+
-        '<p class="climb-note">Suggested from your Bench Press. '+
-        "Change it anytime.</p>":"")+
+        '<p class="climb-note">Suggested from your '+
+        esc(displayLift(suggested.lift))+
+        ". Change it to any exercise, even one you have never done.</p>":"")+
       "</div>";
   }else if(!targetEditing){
     html+='<div class="climb-target"><div class="climb-target-title">'+
-      "Pick one lift and a date.</div>"+
-      '<p class="climb-note">Example: Bench Press 150 lb by Jan 31. '+
-      "Climb shows what is left and how many days you have. "+
+      "Pick one exercise and a date.</div>"+
+      '<p class="climb-note">Any exercise in the app, even one you '+
+      "have never done. Weighted work targets weight, bodyweight "+
+      "targets clean reps, timed work targets seconds. "+
       "No penalty if life happens.</p>"+
       '<div class="climb-target-actions">'+
       '<button type="button" class="climb-btn" id="climbTargetChange2">'+
       "Set a target</button></div></div>";
   }
   if(targetEditing){
-    var liftNames=liftAll?liftAll.options.map(function(o){ return o.name; }):
-      ["Flat Bench Press"];
-    if(liftNames.indexOf("Flat Bench Press")<0)
-      liftNames.unshift("Flat Bench Press");
-    var t0=target||suggested||{lift:liftNames[0],weight:"",unit:"lb",
+    var t0=target||suggested||{lift:"Flat Bench Press",kind:"weight",
+      value:"",unit:"lb",
       date:keyOf(new Date(Date.now()+32*86400000))};
+    var tKinds=targetKinds(t0.lift);
+    if(tKinds.indexOf(t0.kind)<0) t0=Object.assign({},t0,{kind:tKinds[0]});
+    var tUnit=t0.unit==="kg"?"kg":"lb";
+    var tSmart=smartGoal(all,t0.lift,t0.kind,tUnit);
+    var tValue=t0.value!=null&&t0.value!==""?
+      (t0.kind==="weight"&&tUnit==="kg"&&target&&target.unit!=="kg"?
+        Math.round(targetGoalLb(t0)*0.45359237*2)/2:t0.value):
+      tSmart.value;
+    var kindLabel={weight:"Weight",reps:"Reps in one set",
+      seconds:"Seconds"};
     html+='<form class="climb-form" id="climbTargetForm">'+
-      '<label>Lift<select id="climbTargetLift">'+
-      liftNames.map(function(n){ return '<option value="'+esc(n)+'"'+
-        (n===t0.lift?" selected":"")+">"+esc(displayLift(n))+
-        "</option>"; }).join("")+"</select></label>"+
-      '<div class="climb-form-row"><label>Target weight'+
-      '<input id="climbTargetWeight" type="number" inputmode="decimal" '+
-      'step="0.5" min="0" required value="'+esc(t0.weight)+'"></label>'+
-      '<label>Unit<select id="climbTargetUnit">'+
-      '<option value="lb"'+(t0.unit!=="kg"?" selected":"")+">lb</option>"+
-      '<option value="kg"'+(t0.unit==="kg"?" selected":"")+">kg</option>"+
-      "</select></label></div>"+
+      '<label>Exercise<select id="climbTargetLift">'+
+      targetCatalog(all).map(function(g){
+        return '<optgroup label="'+esc(g.label)+'">'+
+          g.names.map(function(n){ return '<option value="'+esc(n)+'"'+
+            (n===t0.lift?" selected":"")+">"+esc(displayLift(n))+
+            "</option>"; }).join("")+"</optgroup>"; }).join("")+
+      "</select></label>"+
+      '<p class="climb-note" id="climbTargetNote">'+
+      esc(targetKindNote(t0.lift,t0.kind))+" "+esc(tSmart.note)+"</p>"+
+      '<div class="climb-form-row"><label>Target<select '+
+      'id="climbTargetKind">'+
+      tKinds.map(function(k){ return '<option value="'+k+'"'+
+        (k===t0.kind?" selected":"")+">"+kindLabel[k]+"</option>"; })
+        .join("")+"</select></label>"+
+      '<label><span id="climbTargetValueLabel">'+
+      (t0.kind==="weight"?"Target weight":
+       t0.kind==="seconds"?"Target seconds":"Target reps")+
+      '</span><input id="climbTargetWeight" type="number" '+
+      'inputmode="decimal" step="0.5" min="0" required value="'+
+      esc(tValue)+'"></label></div>'+
+      '<div class="climb-form-row" id="climbTargetUnitRow"'+
+      (t0.kind==="weight"?"":' style="display:none"')+
+      '><label>Unit<select id="climbTargetUnit">'+
+      '<option value="lb"'+(tUnit!=="kg"?" selected":"")+">lb</option>"+
+      '<option value="kg"'+(tUnit==="kg"?" selected":"")+">kg</option>"+
+      "</select></label><span></span></div>"+
       '<label>By date<input id="climbTargetDate" type="date" required '+
       'value="'+esc(t0.date)+'"></label>'+
       '<div class="climb-target-actions">'+
@@ -18149,45 +18342,73 @@ function render(){
       "</div></form>";
   }
   html+="</section>";
-  /* Ladder Timeline */
+  /* Ladder Timeline: tap a bar for that day in plain words */
   var tl=cur.slice(-7);
   html+='<hr class="climb-rule"><section class="climb-sec" '+
     'aria-label="Ladder Timeline"><div class="climb-sec-head">'+
     "<h3>Ladder Timeline</h3>"+
     (tl.length?'<span class="climb-sec-side">'+fmtDate(tl[0].date)+
       " to "+fmtDate(tl[tl.length-1].date)+"</span>":"")+"</div>"+
-    '<p class="climb-note">Taller bar means more done. Numbers show exercises done.</p>';
+    '<p class="climb-note">Taller bar means more done. Numbers show '+
+    "exercises done. Tap a bar for that day.</p>";
   if(!tl.length){
     html+='<p class="climb-note">Your first workouts appear here. '+
-      "Partial counts.</p>";
+      "A shorter workout still counts.</p>";
   }else{
     var colors={push:"var(--push)",pull:"var(--pull)",legs:"var(--legs)",
       pulllegs:"var(--pull)",core:"var(--core)",mixed:"var(--sage)",
       rest:"var(--sage)"};
     var dayLabel={push:"Push",pull:"Pull",legs:"Legs",rest:"Rest",
       pulllegs:"Pull+Legs",core:"Core",mixed:"Mixed"};
-    html+='<div class="climb-bars" role="img" aria-label="Workout '+
-      'timeline: '+esc(tl.map(function(e){
-        var dt=doneTotal(e);
-        return (dayLabel[e.day]||e.day)+(e.day==="rest"?"":
-          " "+dt.done+" of "+dt.total); }).join(", "))+'">'+
-      tl.map(function(e){
+    if(timelinePick!=null&&!tl[timelinePick]) timelinePick=null;
+    html+='<div class="climb-bars" role="group" '+
+      'aria-label="Workout timeline, tap a day">'+
+      tl.map(function(e,i){
         var dt=doneTotal(e);
         var h=e.day==="rest"?5:Math.max(14,Math.round(88*completion(e)));
         var val=e.day==="rest"?"Rest":dt.done+"/"+dt.total;
-        return '<span class="climb-barcol"><span class="climb-barval">'+
+        return '<button type="button" class="climb-barcol" '+
+          'data-climb-day="'+i+'" aria-pressed="'+
+          (timelinePick===i)+'" aria-label="'+
+          esc(fmtDate(e.date)+" "+(dayLabel[e.day]||e.day)+
+            (e.day==="rest"?"":" "+dt.done+" of "+dt.total+
+             " exercises"))+'"><span class="climb-barval">'+
           val+'</span><span class="climb-barwrap">'+
           '<span class="climb-bar" style="height:'+h+"px;background:"+
           (colors[e.day]||"var(--sage)")+'"></span></span>'+
           '<span class="climb-barlabel" style="color:'+
           (colors[e.day]||"var(--sage)")+'">'+
-          esc(dayLabel[e.day]||e.day)+"</span></span>";
+          esc(dayLabel[e.day]||e.day)+"</span></button>";
       }).join("")+"</div>";
+    if(timelinePick!=null){
+      var pe=tl[timelinePick],pdt=doneTotal(pe);
+      var pSets=entrySets(pe);
+      var pItems=items(pe).filter(function(it){ return setCount(it)>0; });
+      var seenNames={},pLines=[];
+      pItems.forEach(function(it){
+        if(seenNames[it.name]) return; seenNames[it.name]=1;
+        var b=bestSet(it);
+        pLines.push(esc(displayLift(it.name))+(b?" "+
+          fmtW(b.lb,b.unit)+(b.reps?" \u00d7 "+b.reps:""):""));
+      });
+      html+='<div class="climb-day-summary" aria-live="polite"><b>'+
+        fmtDate(pe.date)+" \u00b7 "+esc(dayLabel[pe.day]||pe.day)+
+        (pe.day==="rest"?"":", "+pdt.done+" of "+pdt.total+
+          " exercises")+"</b><p>"+
+        (pe.day==="rest"?"Rest day. It kept your place in the cycle, "+
+          "and your streak stayed alive.":
+          pSets+" set"+(pSets===1?"":"s")+" done"+
+          (completion(pe)<0.999?". A shorter workout, and it still "+
+            "counts toward your cycle.":". Full workout done.")+
+          (pLines.length?"<br>"+pLines.join(" \u00b7 "):""))+
+        "</p></div>";
+    }
   }
   html+="</section>";
   /* Lift progress: picker own row, Dots/Graph separate row.
-     Dots is the all-lifts overview. Graph is one selected lift
-     as a line. The two views never show the same thing. */
+     The two choices are independent (v175): All lifts or one lift
+     works in both views. Changing the picker never changes the
+     view, and changing the view never changes the picker. */
   html+='<section class="climb-sec" aria-label="Lift progress">'+
     "<h3>Lift progress</h3>";
   if(!lift){
@@ -18195,20 +18416,18 @@ function render(){
       "and your first chart starts.</p>";
   }else{
     var isAll=lift.name==="__all";
-    var selSeries=isAll?
-      (lift.series.filter(function(sr){
-        return sr.name==="Flat Bench Press"; })[0]||lift.series[0]):
-      lift.series.filter(function(sr){
-        return sr.name===lift.name; })[0];
-    var selName=selSeries.name,selUnit=selSeries.unit;
+    var shownSeries=isAll?lift.series:
+      lift.series.filter(function(sr){ return sr.name===lift.name; });
+    var selSeries=shownSeries[0];
+    var selName=isAll?"__all":selSeries.name,selUnit=selSeries.unit;
     var pts=selSeries.pts,lastP=pts[pts.length-1];
     html+='<div class="climb-pick"><select id="climbLiftPick" '+
       'aria-label="Choose lift">'+
-      '<option value="__all"'+(liftView==="dots"?" selected":"")+
+      '<option value="__all"'+(isAll?" selected":"")+
         ">All lifts</option>"+
       lift.options.map(function(o){
         return '<option value="'+esc(o.name)+'"'+
-          (liftView==="graph"&&o.name===selName?" selected":"")+">"+
+          (!isAll&&o.name===selName?" selected":"")+">"+
           esc(displayLift(o.name))+"</option>"; }).join("")+
       "</select></div>";
     html+='<div class="climb-viewrow" role="group" '+
@@ -18217,7 +18436,7 @@ function render(){
         return '<button type="button" class="climb-view" '+
           'data-climb-view="'+v[0]+'" aria-pressed="'+
           (liftView===v[0])+'">'+v[1]+"</button>"; }).join("")+
-      (liftView==="dots"
+      (isAll
         ?'<span class="climb-view-side">All lifts · '+
           lift.series.length+" lift"+(lift.series.length===1?"":"s")+
           "</span>"
@@ -18229,7 +18448,7 @@ function render(){
         "color-mix(in srgb, var(--legs) 55%, var(--sage))",
         "color-mix(in srgb, var(--pull) 55%, var(--legs))",
         "color-mix(in srgb, var(--push) 60%, var(--sage))"];
-      var allPts=[]; lift.series.forEach(function(sr){
+      var allPts=[]; shownSeries.forEach(function(sr){
         sr.pts.forEach(function(pt){ allPts.push(pt); }); });
       var AW=340,AH=132,
           amax=Math.max.apply(null,allPts.map(function(pt){
@@ -18239,36 +18458,87 @@ function render(){
           d1=parseKey(dates[dates.length-1]).getTime();
       if(d1===d0){ d0-=86400000; d1+=86400000; }
       html+='<svg class="climb-chart" viewBox="0 0 '+AW+" "+AH+
-        '" role="img" aria-label="All lifts overview, dots only">';
+        '" role="img" aria-label="'+
+        (isAll?"All lifts, dots only":
+          esc(displayLift(selName))+", dots only")+'">';
       html+='<line x1="14" y1="'+(AH-16)+'" x2="'+(AW-14)+'" y2="'+
         (AH-16)+'" stroke="var(--climb-line)" stroke-width="1"/>';
-      lift.series.forEach(function(sr,i){
+      shownSeries.forEach(function(sr,i){
         var xy=sr.pts.map(function(pt){
           return [14+(AW-28)*(parseKey(pt.date).getTime()-d0)/(d1-d0),
             AH-16-(AH-34)*pt.lb/amax]; });
+        var ci=lift.series.indexOf(sr);
         html+=xy.map(function(q){
           return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
-            q[1].toFixed(1)+'" r="5" fill="'+palette[i%8]+'"/>';
+            q[1].toFixed(1)+'" r="5" fill="'+palette[ci%8]+'"/>';
         }).join("");
       });
       html+="</svg>";
-      html+='<ul class="climb-legend">'+lift.series.map(function(sr,i){
+      html+='<ul class="climb-legend">'+shownSeries.map(function(sr){
         var lp=sr.pts[sr.pts.length-1];
         return '<li><span class="dot" style="background:'+
-          palette[i%8]+'"></span><span>'+esc(displayLift(sr.name))+
+          palette[lift.series.indexOf(sr)%8]+
+          '"></span><span>'+esc(displayLift(sr.name))+
           '</span><span class="lval">'+fmtW(lp.lb,sr.unit)+
           "</span></li>"; }).join("")+"</ul>";
-      html+='<p class="climb-note">All lifts overview. Each dot is '+
-        "the best set that session. Tap Graph to see one lift as a "+
-        "line.</p>";
+      html+='<p class="climb-note">'+(isAll?"All lifts. ":
+        esc(displayLift(selName))+" only. ")+
+        "Each dot is the best set that session. Graph shows the "+
+        "same choice as a line.</p>";
+    }else if(isAll){
+      var gPalette=["var(--push)","var(--legs)","var(--pull)","var(--sage)",
+        "color-mix(in srgb, var(--push) 55%, var(--pull))",
+        "color-mix(in srgb, var(--legs) 55%, var(--sage))",
+        "color-mix(in srgb, var(--pull) 55%, var(--legs))",
+        "color-mix(in srgb, var(--push) 60%, var(--sage))"];
+      var gPts=[]; shownSeries.forEach(function(sr){
+        sr.pts.forEach(function(pt){ gPts.push(pt); }); });
+      var GW=340,GH=132,gMax=Math.max.apply(null,gPts.map(function(pt){
+        return pt.lb; }))*1.12;
+      var gDates=gPts.map(function(pt){ return pt.date; }).sort();
+      var gd0=parseKey(gDates[0]).getTime(),
+          gd1=parseKey(gDates[gDates.length-1]).getTime();
+      if(gd1===gd0){ gd0-=86400000; gd1+=86400000; }
+      html+='<svg class="climb-chart" viewBox="0 0 '+GW+" "+GH+
+        '" role="img" aria-label="All lifts, one line each">';
+      html+='<line x1="14" y1="'+(GH-16)+'" x2="'+(GW-14)+'" y2="'+
+        (GH-16)+'" stroke="var(--climb-line)" stroke-width="1"/>';
+      shownSeries.forEach(function(sr){
+        var col=gPalette[lift.series.indexOf(sr)%8];
+        var xy=sr.pts.map(function(pt){
+          return [14+(GW-28)*(parseKey(pt.date).getTime()-gd0)/(gd1-gd0),
+            GH-16-(GH-34)*pt.lb/gMax]; });
+        if(xy.length>1)
+          html+='<polyline fill="none" stroke="'+col+
+            '" stroke-width="2.5" stroke-linejoin="round" '+
+            'stroke-linecap="round" points="'+xy.map(function(q){
+              return q[0].toFixed(1)+","+q[1].toFixed(1);
+            }).join(" ")+'"/>';
+        html+=xy.map(function(q){
+          return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
+            q[1].toFixed(1)+'" r="4.5" fill="'+col+
+            '" stroke="var(--bg)" stroke-width="1.5"/>';
+        }).join("");
+      });
+      html+="</svg>";
+      html+='<ul class="climb-legend">'+shownSeries.map(function(sr){
+        var lp=sr.pts[sr.pts.length-1];
+        return '<li><span class="dot" style="background:'+
+          gPalette[lift.series.indexOf(sr)%8]+
+          '"></span><span>'+esc(displayLift(sr.name))+
+          '</span><span class="lval">'+fmtW(lp.lb,sr.unit)+
+          "</span></li>"; }).join("")+"</ul>";
+      html+='<p class="climb-note">All lifts, one line each. '+
+        "Pick one lift above to see it on its own. Dots shows the "+
+        "same choice without lines.</p>";
     }else{
       var liftBase=/squat|lunge|leg press|leg extension|calf/i
             .test(selName)?"var(--legs)":
           /row|pull|deadlift/i.test(selName)?"var(--pull)":"var(--push)";
       var vals=pts.map(function(p){ return p.lb; });
-      var goalForLift=target&&target.lift===selName?
-        (target.unit==="kg"?+target.weight/0.45359237:+target.weight):
-        (suggested&&suggested.lift===selName?+suggested.weight:null);
+      var goalForLift=target&&target.kind==="weight"&&
+          target.lift===selName?targetGoalLb(target):
+        (suggested&&suggested.lift===selName?+suggested.value:null);
       if(goalForLift) vals.push(goalForLift);
       var vmax=Math.max.apply(null,vals),vmin=Math.min.apply(null,vals);
       var step=(vmax-vmin)>90?25:15;
@@ -18364,13 +18634,43 @@ function render(){
         (restColors[d.entry.day]||"var(--sage)")+'">'+dayNum+"</span>":
         '<span class="climb-rest-day hollow">'+dayNum+"</span>";
     }).join("")+"</div>";
-  if(lastRest){
-    html+='<p class="climb-rest-line">Rest '+fmtDate(lastRest.key)+
-      ". Rest keeps your place.</p>";
-  }else{
-    html+='<p class="climb-rest-line">No rest logged in these 9 days. '+
-      "Rest keeps your place.</p>";
+  var workoutsSinceRest=0,betweenRests=[],sinceLast=0,seenRest=false;
+  all.forEach(function(e){
+    if(e.day==="rest"){
+      if(seenRest) betweenRests.push(sinceLast);
+      seenRest=true; sinceLast=0; workoutsSinceRest=0;
+    }else if(["push","pull","legs","pulllegs","mixed","core"]
+        .indexOf(e.day)>-1){ sinceLast++; workoutsSinceRest++; }
+  });
+  var restsAll=all.filter(function(e){ return e.day==="rest"; });
+  var typicalRest=null;
+  if(betweenRests.length){
+    var sortedBetween=betweenRests.slice().sort(function(a,b){
+      return a-b; });
+    typicalRest=sortedBetween[Math.floor(sortedBetween.length/2)];
   }
+  if(lastRest){
+    html+='<p class="climb-rest-line">Last rest '+fmtDate(lastRest.key)+
+      ". "+workoutsSinceRest+" workout"+
+      (workoutsSinceRest===1?"":"s")+" since. "+
+      (typicalRest!=null?"You usually rest after about "+typicalRest+
+        " workouts. ":
+        restsAll.length===1?"One rest logged so far. Your pattern "+
+          "shows here as more cycles build. ":"")+
+      "Rest keeps your place.</p>";
+  }else if(restsAll.length){
+    html+='<p class="climb-rest-line">No rest in these 9 days. '+
+      workoutsSinceRest+" workouts since your last rest on "+
+      fmtDate(restsAll[restsAll.length-1].date)+
+      ". Rest is there when you need it, and it keeps your place.</p>";
+  }else{
+    html+='<p class="climb-rest-line">No rest logged yet. '+
+      "Rest is there when you need it, and it keeps your place "+
+      "in the cycle.</p>";
+  }
+  if(curStats&&curStats.rests===0&&curStats.workouts>=6)
+    html+='<p class="climb-note">No rest in this cycle yet. '+
+      "A rest day now still counts as part of the cycle.</p>";
   html+='<p class="climb-note">Empty circle means nothing was '+
     "logged that day. It is not a rest day.</p>"+
     "</section>";
@@ -18432,15 +18732,14 @@ function render(){
         '"></span></span><span class="msets">'+v+" sets</span></div>";
     }).join(""));
   html+=row("records","Personal Records",
-    recs.length?esc(displayLift(recs[0].name))+" "+
-      fmtW(recs[0].lb,recs[0].unit)+(recs[0].reps?" × "+recs[0].reps:"")+
-      " · "+fmtDate(recs[0].date):"First record after a weighted session",
-    recs.length?'<p class="climb-note">'+(showAllRecords?
-      "All "+recs.length+" lifts, heaviest first.":
-      "Top 5 heaviest, of "+recs.length+" lifts.")+"</p>"+
+    recs.length?"Top "+Math.min(5,recs.length)+" heaviest of "+
+      recs.length+" lifts":"First record after a weighted session",
+    recs.length?'<p class="climb-note">Your heaviest set for each '+
+      "lift, heaviest first. Number 1 is your heaviest lift so far.</p>"+
       '<ul class="climb-records">'+
-      (showAllRecords?recs:recs.slice(0,5)).map(function(r){
-        return "<li><span>"+esc(displayLift(r.name))+" · <b>"+
+      (showAllRecords?recs:recs.slice(0,5)).map(function(r,ri){
+        return "<li><span>"+(ri+1)+". "+esc(displayLift(r.name))+
+          " \u00b7 <b>"+
           fmtW(r.lb,r.unit)+(r.reps?" × "+r.reps:"")+
           '</b></span><span class="rdate">'+fmtDate(r.date)+
           "</span></li>"; }).join("")+"</ul>"+
@@ -18487,10 +18786,13 @@ function render(){
     b.addEventListener("click",function(){
       openSection=openSection===b.dataset.climbRow?null:b.dataset.climbRow;
       render(); }); });
+  panel.querySelectorAll("[data-climb-day]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=+b.dataset.climbDay;
+      timelinePick=timelinePick===i?null:i; render(); }); });
   var pick=document.getElementById("climbLiftPick");
   if(pick) pick.addEventListener("change",function(){
-    if(pick.value==="__all"){ liftView="dots"; }
-    else{ chosenLift=pick.value; liftView="graph"; }
+    chosenLift=pick.value; /* view stays as chosen */
     if(window.sixTrack)window.sixTrack("climb_lift_selected",
       {selection:pick.value==="__all"?"all_lifts":"specific_lift"});
     render(); });
@@ -18503,25 +18805,63 @@ function render(){
       targetEditing=!targetEditing; render(); }); });
   var setBtn=document.getElementById("climbTargetSet");
   if(setBtn&&suggested) setBtn.addEventListener("click",function(){
-    var b=bestForLift(all,suggested.lift);
-    var t={lift:suggested.lift,weight:suggested.weight,unit:"lb",
-      date:suggested.date,startLb:b.best?b.best.lb:null,
+    var nowS=targetNow(all,suggested);
+    var t={lift:suggested.lift,kind:suggested.kind,
+      value:suggested.value,weight:suggested.value,unit:"lb",
+      date:suggested.date,startValue:nowS?nowS.value:null,
       setOn:keyOf(new Date())};
     if(lsSet(TARGETKEY,t)){
       if(window.sixTrack)window.sixTrack("climb_target_set",{preview:true});
     }
     render(); });
+  var tLift=document.getElementById("climbTargetLift"),
+      tKind=document.getElementById("climbTargetKind"),
+      tVal=document.getElementById("climbTargetWeight"),
+      tUnitSel=document.getElementById("climbTargetUnit"),
+      tNote=document.getElementById("climbTargetNote"),
+      tValLabel=document.getElementById("climbTargetValueLabel"),
+      tUnitRow=document.getElementById("climbTargetUnitRow");
+  function refreshTargetForm(resetValue,resetKind){
+    if(!tLift||!tKind) return;
+    var kinds=targetKinds(tLift.value);
+    var kindLabel={weight:"Weight",reps:"Reps in one set",
+      seconds:"Seconds"};
+    var keep=resetKind?kinds[0]:
+      (kinds.indexOf(tKind.value)>-1?tKind.value:kinds[0]);
+    tKind.innerHTML=kinds.map(function(k){
+      return '<option value="'+k+'">'+kindLabel[k]+"</option>";
+    }).join("");
+    tKind.value=keep;
+    var unit=tUnitSel?tUnitSel.value:"lb";
+    var smart=smartGoal(all,tLift.value,tKind.value,unit);
+    if(resetValue) tVal.value=smart.value;
+    if(tNote) tNote.textContent=targetKindNote(tLift.value,
+      tKind.value)+" "+smart.note;
+    if(tValLabel) tValLabel.textContent=tKind.value==="weight"?
+      "Target weight":tKind.value==="seconds"?"Target seconds":
+      "Target reps";
+    if(tUnitRow) tUnitRow.style.display=
+      tKind.value==="weight"?"":"none";
+  }
+  if(tLift) tLift.addEventListener("change",function(){
+    refreshTargetForm(true,true); });
+  if(tKind) tKind.addEventListener("change",function(){
+    refreshTargetForm(true); });
+  if(tUnitSel) tUnitSel.addEventListener("change",function(){
+    refreshTargetForm(true); });
   var tForm=document.getElementById("climbTargetForm");
   if(tForm) tForm.addEventListener("submit",function(ev){
     ev.preventDefault();
-    var liftName=document.getElementById("climbTargetLift").value;
-    var w=parseFloat(document.getElementById("climbTargetWeight").value);
-    var unit=document.getElementById("climbTargetUnit").value;
+    var liftName=tLift.value;
+    var kind=tKind.value;
+    var w=parseFloat(tVal.value);
+    var unit=kind==="weight"?tUnitSel.value:"lb";
     var date=document.getElementById("climbTargetDate").value;
     if(!(w>0)||!date) return;
-    var b=bestForLift(all,liftName);
-    var t={lift:liftName,weight:w,unit:unit,date:date,
-      startLb:b.best?b.best.lb:null,setOn:keyOf(new Date())};
+    var nowT=targetNow(all,{lift:liftName,kind:kind});
+    var t={lift:liftName,kind:kind,value:w,unit:unit,date:date,
+      startValue:nowT?nowT.value:null,setOn:keyOf(new Date())};
+    if(kind==="weight") t.weight=w;
     if(lsSet(TARGETKEY,t)){
       targetEditing=false;
       if(window.sixTrack)window.sixTrack("climb_target_set",{preview:true});
