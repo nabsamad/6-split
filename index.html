@@ -3589,7 +3589,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v187";
+    p.app_version="v188";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18421,20 +18421,22 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-changed-info li+li{ margin-top:8px; }
 .climb-changed-info b{ font-weight:850; }
 .climb-changed-info span{ color:var(--climb-panel-muted); }
-/* What Changed whole-widget stack (v187): the full box swipes
-   vertically like an iPhone widget stack. Every page is the same
-   box, same header and totals, with three insight lines. No inner
-   cards. Dots sit on the right edge. */
+/* What Changed whole-widget stack (v188): Apple widget-stack
+   physics, contained in the box. The outgoing page shrinks and
+   fades in place while the next page scales up underneath it.
+   Nothing travels outside the frame and the page never scrolls. */
 .climb-stack{ position:relative; height:386px; margin:20px 0 0;
-  touch-action:none; cursor:grab; outline:none; }
+  touch-action:none; overscroll-behavior:contain; isolation:isolate;
+  border-radius:24px; cursor:grab; outline:none;
+  -webkit-tap-highlight-color:transparent; }
 .climb-stack:active{ cursor:grabbing; }
-.climb-stack:focus-visible{ box-shadow:0 0 0 3px var(--sage); border-radius:24px; }
+.climb-stack:focus-visible{ box-shadow:0 0 0 3px var(--sage); }
 .climb-stack-page{ position:absolute; inset:0; overflow:hidden;
   background:var(--climb-panel); color:var(--climb-panel-ink);
   border-radius:24px; padding:18px; box-sizing:border-box;
-  transition:transform .38s cubic-bezier(.22,.9,.28,1),opacity .38s ease;
-  will-change:transform,opacity; user-select:none; -webkit-user-select:none; }
-.climb-stack.dragging .climb-stack-page{ transition:none; }
+  touch-action:none; transform-origin:50% 50%;
+  will-change:transform,opacity; user-select:none;
+  -webkit-user-select:none; pointer-events:none; }
 .climb-stack-dots{ position:absolute; right:-13px; top:50%;
   transform:translateY(-50%); display:flex; flex-direction:column;
   gap:2px; z-index:10; }
@@ -18444,8 +18446,7 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
   width:5px; height:5px; border-radius:99px; background:var(--muted);
   opacity:.38; transform:translate(-50%,-50%); }
 .climb-stack-dot.on::after{ background:var(--sage-strong); opacity:1; }
-@media (prefers-reduced-motion:reduce){
-  .climb-stack-page{ transition:none; } }
+
 .climb-sec{ margin-top:20px; }
 .climb-sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .climb-sec h3{ margin:0; font-size:21px; font-weight:850; letter-spacing:-.02em;
@@ -20061,8 +20062,11 @@ function render(){
     '<button type="button" id="climbLock">'+
     "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
-  /* Whole-widget stack swipe (v187): vertical, follows the finger,
-     resists past the first and last page, dots and arrow keys work. */
+  /* Whole-widget stack swipe (v188): Apple widget-stack physics.
+     Contained in the box: the outgoing page shrinks toward the
+     centre and fades while the incoming page scales up underneath.
+     No page ever leaves the frame, and the gesture is captured so
+     the page behind never scrolls. Settle is velocity aware. */
   (function(){
     var stack=panel.querySelector("[data-climb-stack]");
     if(!stack) return;
@@ -20080,30 +20084,71 @@ function render(){
     if(document.fonts&&document.fonts.ready)
       document.fonts.ready.then(function(){
         if(stack.isConnected) measure(); });
-    function place(dragY,animating){
-      var h=stack.clientHeight||tallest;
+    var reduced=window.matchMedia&&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function syncMeta(){
       pageEls.forEach(function(el,i){
-        var y=i===changedPage?dragY:
-          i>changedPage?h+dragY:-h+dragY;
-        var away=Math.min(1,Math.abs(y)/h);
-        el.style.transform="translateY("+y+"px) scale("+
-          (1-away*0.035)+")";
-        var show=i===changedPage||dragY!==0||animating;
-        el.style.opacity=show?"1":"0";
-        el.style.visibility=show?"visible":"hidden";
-        el.style.zIndex=i===changedPage?"2":"1";
         el.setAttribute("aria-hidden",
-          i===changedPage?"false":"true");
-      });
+          i===changedPage?"false":"true"); });
       dotEls.forEach(function(d,i){
         d.classList.toggle("on",i===changedPage);
         d.setAttribute("aria-current",
           i===changedPage?"true":"false"); });
     }
+    /* p is 0..1 from `from` to `to`; dir -1 is swipe up (next),
+       dir 1 is swipe down (previous). Both pages stay inside the
+       frame at every p: max travel 16px while scaled to .92,
+       which leaves a margin larger than the travel. */
+    function apply(from,to,p,dir){
+      pageEls.forEach(function(el,i){
+        if(i===from&&i===to){
+          el.style.transform="translateY(0px) scale(1)";
+          el.style.opacity="1"; el.style.visibility="visible";
+          el.style.zIndex="2";
+        }else if(i===from){
+          el.style.transform="translateY("+(dir*16*p).toFixed(2)+
+            "px) scale("+(1-0.08*p).toFixed(4)+")";
+          el.style.opacity=Math.max(0,1-1.25*p).toFixed(3);
+          el.style.visibility="visible"; el.style.zIndex="2";
+        }else if(i===to){
+          el.style.transform="translateY("+(-dir*10*(1-p)).toFixed(2)+
+            "px) scale("+(0.92+0.08*p).toFixed(4)+")";
+          el.style.opacity="1";
+          el.style.visibility="visible"; el.style.zIndex="1";
+        }else{
+          el.style.opacity="0"; el.style.visibility="hidden";
+          el.style.zIndex="0";
+        }
+      });
+    }
+    function rest(){ apply(changedPage,changedPage,0,-1); syncMeta(); }
+    var raf=0, animating=false;
+    function settle(from,to,p0,dir,commit,velocity){
+      cancelAnimationFrame(raf);
+      if(reduced||from===to){
+        if(commit) changedPage=to;
+        animating=false; rest(); return;
+      }
+      animating=true;
+      var target=commit?1:0;
+      var dist=Math.abs(target-p0);
+      var dur=Math.max(180,Math.min(380,
+        340-dist*90-Math.min(90,Math.abs(velocity||0)*70)));
+      var t0=performance.now();
+      function frame(now){
+        var t=Math.min(1,(now-t0)/dur);
+        var e=1-Math.pow(1-t,4); /* easeOutQuart, Apple-like */
+        apply(from,to,p0+(target-p0)*e,dir);
+        if(t<1){ raf=requestAnimationFrame(frame); return; }
+        if(commit) changedPage=to;
+        animating=false; rest();
+      }
+      raf=requestAnimationFrame(frame);
+    }
     function go(next){
-      changedPage=Math.min(pageEls.length-1,Math.max(0,next));
-      place(0,true);
-      setTimeout(function(){ place(0,false); },420);
+      next=Math.min(pageEls.length-1,Math.max(0,next));
+      if(next===changedPage||animating) return;
+      settle(changedPage,next,0,next>changedPage?-1:1,true,0.6);
     }
     dotEls.forEach(function(d,i){
       d.addEventListener("click",function(){ go(i); }); });
@@ -20113,35 +20158,75 @@ function render(){
       else if(ev.key==="ArrowUp"||ev.key==="ArrowLeft"){
         ev.preventDefault(); go(changedPage-1); }
     });
-    if(pageEls.length<2){ place(0,false); return; }
-    var startY=null,dragY=0;
+    if(pageEls.length<2){ rest(); return; }
+    var startY=null,dragY=0,samples=[];
+    function dragState(){
+      var dir=dragY<0?-1:1;
+      var to=changedPage+(dir<0?1:-1);
+      var p=Math.min(1,Math.abs(dragY)/150);
+      return {dir:dir,to:to,p:p,
+        valid:to>=0&&to<pageEls.length};
+    }
     stack.addEventListener("pointerdown",function(ev){
       if(ev.target.closest&&ev.target.closest("[data-climb-dot]"))
         return;
+      cancelAnimationFrame(raf); animating=false;
       startY=ev.clientY; dragY=0;
+      samples=[{y:ev.clientY,t:performance.now()}];
       stack.classList.add("dragging");
       try{ stack.setPointerCapture(ev.pointerId); }catch(e){}
     });
     stack.addEventListener("pointermove",function(ev){
       if(startY===null) return;
+      ev.preventDefault();
       dragY=ev.clientY-startY;
-      if((changedPage===0&&dragY>0)||
-          (changedPage===pageEls.length-1&&dragY<0))
-        dragY*=0.32;
-      place(dragY,false);
+      var now=performance.now();
+      samples.push({y:ev.clientY,t:now});
+      while(samples.length>2&&now-samples[0].t>90) samples.shift();
+      var st=dragState();
+      if(!st.valid){
+        /* Rubber band at the ends, still contained. */
+        var pull=Math.max(-14,Math.min(14,dragY*0.12));
+        pageEls.forEach(function(el,i){
+          if(i===changedPage){
+            el.style.transform="translateY("+pull.toFixed(2)+
+              "px) scale("+(1-Math.min(0.02,Math.abs(dragY)/4000)).toFixed(4)+")";
+            el.style.opacity="1"; el.style.visibility="visible";
+            el.style.zIndex="2";
+          }else{
+            el.style.opacity="0"; el.style.visibility="hidden";
+          }
+        });
+        return;
+      }
+      apply(changedPage,st.to,st.p,st.dir);
     });
-    function release(){
+    /* Belt and braces for iOS: never let this gesture scroll. */
+    stack.addEventListener("touchmove",function(ev){
+      if(startY!==null) ev.preventDefault();
+    },{passive:false});
+    function release(cancelled){
       if(startY===null) return;
       startY=null;
       stack.classList.remove("dragging");
-      if(dragY<-56) go(changedPage+1);
-      else if(dragY>56) go(changedPage-1);
-      else place(0,false);
-      dragY=0;
+      var st=dragState();
+      var velocity=0;
+      if(samples.length>1){
+        var a=samples[0],b=samples[samples.length-1];
+        if(b.t>a.t) velocity=(b.y-a.y)/(b.t-a.t);
+      }
+      var flick=Math.abs(velocity)>0.45&&Math.abs(dragY)>18&&
+        Math.sign(velocity)===Math.sign(dragY);
+      if(!cancelled&&st.valid&&(Math.abs(dragY)>56||flick))
+        settle(changedPage,st.to,st.p,st.dir,true,velocity);
+      else if(st.valid)
+        settle(changedPage,st.to,st.p,st.dir,false,velocity);
+      else rest();
+      dragY=0; samples=[];
     }
-    stack.addEventListener("pointerup",release);
-    stack.addEventListener("pointercancel",release);
-    place(0,false);
+    stack.addEventListener("pointerup",function(){ release(false); });
+    stack.addEventListener("pointercancel",function(){ release(true); });
+    rest();
   })();
   panel.querySelectorAll("[data-climb-range]").forEach(function(b){
     b.addEventListener("click",function(){ range=+b.dataset.climbRange;
