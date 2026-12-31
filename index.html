@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v153";
+    p.app_version="v154";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3791,7 +3791,7 @@ var EXERCISES = [
   cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down, the stretch is the point."]},
  {day:"pull", id:19, name:"Hammer Curl", option:"Alternate: pick one · or incline curl · brachialis and forearms", alt:"pull-curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
   cues:["Neutral grip the whole way, thumbs pointing up, this hits the brachialis under the biceps plus forearms.","Keep your wrists straight and elbows tucked.","Control the negative, don't just drop the dumbbells."]},
- {day:"pull", id:11, name:"Back Extension", option:"Light finisher last: never before deadlift or rows · bodyweight first, hold a plate, kettlebell, or dumbbell to add load", sets:"3 × 10–15", muscle:"Lower Back / Glutes", equip:"Bench · bodyweight, plate, kettlebell, or dumbbell", pattern:"backext", hl:"lowerbackglutes",
+ {day:"pull", id:11, name:"Back Extension", option:"Light finisher last: never before deadlift or rows · bodyweight first, add load with a plate, kettlebell, dumbbell, barbell, cable, machine, or weight vest", sets:"3 × 10–15", muscle:"Lower Back / Glutes", equip:"Bench · bodyweight or added weight", pattern:"backext", hl:"lowerbackglutes",
   cues:["Pad at your hip crease. Slight upper-back rounding biases glutes; a neutral spine biases spinal erectors, pick one on purpose.","Hinge from the hips and rise only to one straight line, no higher.","Squeeze your glutes at the top. Light and controlled, this finishes Pull, it never starts it."]},
  /* ---- LEGS, 11 exercises, alternate choices listed ---- */
  {day:"legs", id:22, name:"Barbell Squat", sets:"4 × 6–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
@@ -5442,7 +5442,7 @@ function validSetRow(raw){
     weightBasis:["total","side","each","pair","added","assisted"].indexOf(raw.weightBasis)>-1?raw.weightBasis:null,
     reps:reps, done:!!raw.done,
     mode:SETLOG_MODES.indexOf(raw.mode)>-1?raw.mode:null,
-    equipment:["plate","kettlebell","dumbbell","bodyweight"].indexOf(raw.equipment)>-1?raw.equipment:null,
+    equipment:["plate","kettlebell","dumbbell","barbell","cable","machine","vest","bodyweight"].indexOf(raw.equipment)>-1?raw.equipment:null,
     barWeight:(bar>=0&&bar<=200)?Math.round(bar*2)/2:null,
     platesPerSide:plates, platesRight:platesRight };
 }
@@ -14067,8 +14067,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     Math.max(existing?existing.length:0, actual?actual.sets:plan.sets)));
   var mode=(existing&&existing[0]&&existing[0].mode)||modePref[weightKey]||inferMode();
   /* Back Extension (v153): one consolidated equipment dropdown,
-     bodyweight, plate, kettlebell, or dumbbell held at the chest.
-     Never Machine. Default is Bodyweight; added load is entered
+     every weighted option people use: plate, kettlebell,
+     dumbbell, barbell, cable, machine, or weight vest/belt.
+     Default is Bodyweight, never Machine; added load is entered
      as the held weight only, on top of body weight. */
   var isBackExt=planEx.id===11;
   var equipPref=storeGet("six.v1.equipChoice",{});
@@ -14080,7 +14081,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       ((existing&&existing.some(function(r){
         return r.weight!=null&&(r.weightBasis==="added"||r.mode==="machine");
       }))?"plate":"bodyweight");
-    if(["plate","kettlebell","dumbbell","bodyweight"].indexOf(equipChoice)<0)
+    if(["plate","kettlebell","dumbbell","barbell","cable","machine","vest","bodyweight"].indexOf(equipChoice)<0)
       equipChoice="bodyweight";
   }
   var barPref=storeGet("six.v1.barWeights",{});
@@ -14607,7 +14608,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       eqSel.className="equip-select";
       eqSel.setAttribute("aria-label","Back Extension equipment");
       [["bodyweight","Bodyweight"],["plate","Plate"],
-       ["kettlebell","Kettlebell"],["dumbbell","Dumbbell"]].forEach(function(o){
+       ["kettlebell","Kettlebell"],["dumbbell","Dumbbell"],
+       ["barbell","Barbell"],["cable","Cable"],["machine","Machine"],
+       ["vest","Weight vest / belt"]].forEach(function(o){
         var op=document.createElement("option");
         op.value=o[0]; op.textContent=o[1];
         if(o[0]===equipChoice) op.selected=true;
@@ -14660,8 +14663,12 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       bwLoad=lr?lr.weightBasis:null; }
     if(bw&&isBackExt){
       wrap.appendChild(el("div","sl-note",equipChoice==="bodyweight"
-        ?"Just your body weight. Pick Plate, Kettlebell, or Dumbbell above to add load."
-        :"Hold the "+equipChoice+" at your chest. Enter only its weight, your body weight is not counted."));
+        ?"Just your body weight. Pick an equipment option above to add load."
+        :(equipChoice==="cable"||equipChoice==="machine"
+          ?"Enter only the stack weight you set. Your body weight is not counted."
+          :equipChoice==="vest"
+          ?"Enter only the vest or belt weight. Your body weight is not counted."
+          :"Hold the "+equipChoice+" at your chest. Enter only its weight, your body weight is not counted.")));
     } else if(bw){
       var loadRow=el("div","setlog-head");
       loadRow.appendChild(el("span","sl-title","Load"));
