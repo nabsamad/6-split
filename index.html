@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v173";
+    p.app_version="v174";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18689,7 +18689,7 @@ document.addEventListener("click",function(ev){
 .mc-fab svg{flex:0 0 auto}
 .mc-fab .mc-handle{display:none}
 .mc-fab.mc-dragging{transition:none}
-.mc-fab.mc-tucked{right:0;transform:translateX(calc(100% - 44px));background:transparent;border-color:transparent;box-shadow:none;padding:6px 12px 6px 6px}
+.mc-fab.mc-tucked{right:0;transform:translateX(calc(100% - 64px));background:transparent;border-color:transparent;box-shadow:none;padding:28px 12px 6px 26px}
 .mc-fab.mc-tucked svg,.mc-fab.mc-tucked .mc-label{display:none}
 .mc-fab.mc-tucked .mc-handle{flex:0 0 auto;width:26px;height:50px;display:grid;place-items:center;background:transparent;border-radius:0}
 .mc-fab.mc-tucked .mc-handle img{width:24px;height:48px;object-fit:contain;display:block}
@@ -19056,16 +19056,14 @@ function build(){
  window.addEventListener("resize",applyPos);
  var drag=null,suppressClickUntil=0;
  fab.addEventListener("pointerdown",function(ev){
-  drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:0,dy:0,moved:false,t:Date.now()};
+  drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,dx:0,dy:0,moved:false,t:Date.now(),tucked:!!pos.tucked};
   try{fab.setPointerCapture(ev.pointerId);}catch(e){}});
  fab.addEventListener("pointermove",function(ev){
   if(!drag||ev.pointerId!==drag.id)return;
   drag.dx=ev.clientX-drag.x;drag.dy=ev.clientY-drag.y;
-  if(!drag.moved&&Math.hypot(drag.dx,drag.dy)<9)return;
+  if(!drag.moved&&Math.hypot(drag.dx,drag.dy)<5)return;
   drag.moved=true;fab.classList.add("mc-dragging");
-  if(!pos.tucked&&drag.dx>56){pos.tucked=true;savePos();}
-  else if(pos.tucked&&drag.dx<-36){pos.tucked=false;savePos();}
-  var base=pos.tucked?"calc(100% - 44px)":"0px";
+  var base=drag.tucked?"calc(100% - 64px)":"0px";
   fab.style.transform="translate(calc("+base+" + "+drag.dx+"px),"+drag.dy+"px)";
   ev.preventDefault();});
  function endDrag(ev){
@@ -19074,8 +19072,9 @@ function build(){
   if(!d.moved)return;
   suppressClickUntil=Date.now()+400;
   pos.bottom=clampBottom(pos.bottom-d.dy);
-  if(pos.tucked){if(d.dx<-36)pos.tucked=false;}
-  else if(d.dx>56)pos.tucked=true;
+  var velocity=d.dx/Math.max(1,Date.now()-d.t);
+  if(d.tucked){if(d.dx<-18||(d.dx<-10&&velocity<-.3))pos.tucked=false;}
+  else if(d.dx>28||(d.dx>14&&velocity>.3))pos.tucked=true;
   applyPos();savePos();}
  fab.addEventListener("pointerup",endDrag);
  fab.addEventListener("pointercancel",endDrag);
