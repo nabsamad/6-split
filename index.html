@@ -1250,7 +1250,8 @@
      Paced to be read: rungs at .15/.55/.95s with labels held beside
      them, colors settle from 1.6s, lockup from 1.8s, brand message
      from 2.15s, overlay fades out from 3.05s (gone by ~3.4s). */
-  .brand-intro{ position:fixed; inset:0; z-index:200; background:#121814;
+  .brand-intro{ position:fixed; inset:0; z-index:200;
+    background:radial-gradient(circle at 50% 46%, rgba(125,140,116,.17), transparent 36%), #121814;
     display:grid; place-items:center; padding:24px;
     animation:introOut .35s ease 3.05s forwards; }
   .brand-intro-inner{ text-align:center; }
@@ -1264,6 +1265,7 @@
     animation:introSlashShift .5s cubic-bezier(.22,.9,.32,1) 1.72s both; }
   .brand-intro-slash{ display:block; width:100%; height:100%; overflow:visible; }
   .intro-seg{ fill:var(--c);
+    filter:drop-shadow(0 0 .09em color-mix(in srgb, var(--c) 48%, transparent));
     animation:introDrop .5s cubic-bezier(.22,.9,.32,1) both,
               introSettle .45s ease 1.6s both; }
   .seg-legs{ animation-delay:.15s,1.6s; }
@@ -1272,11 +1274,13 @@
   .intro-label{ position:absolute; left:calc(100% + .2em); color:var(--c);
     font-size:clamp(11px,.18em,16px); font-weight:800; letter-spacing:.14em;
     line-height:1; white-space:nowrap; opacity:0;
+    text-shadow:0 0 14px color-mix(in srgb, var(--c) 42%, transparent);
     animation:introLabel ease both; }
   .label-push{ top:13.9%; animation-delay:.95s; animation-duration:1s; }
   .label-pull{ top:50%; animation-delay:.55s; animation-duration:1.4s; }
   .label-legs{ top:86.1%; animation-delay:.15s; animation-duration:1.8s; }
-  .brand-intro-tagline{ margin:22px 0 0; color:#a9bfa1; font-weight:600;
+  .brand-intro-tagline{ margin:22px 0 0; color:#bdd3b2; font-weight:600;
+    text-shadow:0 0 18px rgba(174,199,162,.22);
     font-size:clamp(16px,4.5vw,20px); letter-spacing:-.005em;
     animation:introTagline .3s ease-out 2.15s both; }
   @keyframes introDrop{
@@ -1286,7 +1290,12 @@
     86%{ transform:translateY(-.015em); }
     100%{ opacity:1; transform:translateY(0); }
   }
-  @keyframes introSettle{ from{ fill:var(--c); } to{ fill:#7d8c74; } }
+  @keyframes introSettle{
+    from{ fill:var(--c);
+      filter:drop-shadow(0 0 .09em color-mix(in srgb, var(--c) 48%, transparent)); }
+    to{ fill:#7d8c74;
+      filter:drop-shadow(0 0 .07em color-mix(in srgb, #7d8c74 30%, transparent)); }
+  }
   @keyframes introLabel{
     0%{ opacity:0; transform:translate(-6px,-50%); }
     10%{ opacity:1; transform:translate(0,-50%); }
@@ -1303,7 +1312,8 @@
     .brand-intro{ animation:introOut .18s ease .9s forwards; }
     .brand-intro-six, .brand-intro-split, .brand-intro-tagline,
     .brand-intro-slash-wrap{ animation:none; }
-    .intro-seg{ animation:none; fill:#7d8c74; }
+    .intro-seg{ animation:none; fill:#7d8c74;
+      filter:drop-shadow(0 0 .07em color-mix(in srgb, #7d8c74 30%, transparent)); }
     .intro-label{ display:none; }
   }
 
@@ -2613,10 +2623,10 @@
     <div class="brand-intro-lockup">
       <span class="brand-intro-six">6</span>
       <span class="brand-intro-slash-wrap">
-        <svg class="brand-intro-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false"><polygon class="intro-seg seg-legs" style="--c:#8f5f14" points="6.8,50.3 22.1,50.3 15.3,72 0,72"/><polygon class="intro-seg seg-pull" style="--c:#2f6b62" points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/><polygon class="intro-seg seg-push" style="--c:#a34a36" points="22.7,0 38,0 31.2,21.7 15.9,21.7"/></svg>
-        <span class="intro-label label-push" style="--c:#a34a36">PUSH</span>
-        <span class="intro-label label-pull" style="--c:#2f6b62">PULL</span>
-        <span class="intro-label label-legs" style="--c:#8f5f14">LEGS</span>
+        <svg class="brand-intro-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false"><polygon class="intro-seg seg-legs" style="--c:#d9a441" points="6.8,50.3 22.1,50.3 15.3,72 0,72"/><polygon class="intro-seg seg-pull" style="--c:#4fae9b" points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/><polygon class="intro-seg seg-push" style="--c:#d97b5f" points="22.7,0 38,0 31.2,21.7 15.9,21.7"/></svg>
+        <span class="intro-label label-push" style="--c:#d97b5f">PUSH</span>
+        <span class="intro-label label-pull" style="--c:#4fae9b">PULL</span>
+        <span class="intro-label label-legs" style="--c:#d9a441">LEGS</span>
       </span>
       <span class="brand-intro-split">SPLIT</span>
     </div>
@@ -3602,7 +3612,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v192";
+    p.app_version="v193";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
