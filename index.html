@@ -323,7 +323,8 @@
     text-transform:uppercase; }
   .today-done-title{ margin:0; font-size:34px; font-weight:800; line-height:1.1; color:var(--text); }
   .today-done-title.is-long{ font-size:26px; }
-  .today-done-meta{ margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .today-done-meta{ margin-top:14px; display:flex; flex-direction:column;
+    align-items:flex-start; gap:10px; }
   .today-done-date{ color:var(--muted); font-size:16px; }
   .today-done-line{ margin:14px 0 0; color:var(--body-soft); font-size:17px; line-height:1.45; }
   .today-done-bar{ margin-top:14px; height:8px; border-radius:999px; background:var(--track);
@@ -336,8 +337,8 @@
   .today-done-actions{ margin-top:18px; display:flex; gap:10px; }
   .today-done-actions button{ flex:1 1 0; min-width:0; min-height:52px; border-radius:14px;
     font:inherit; font-size:16px; cursor:pointer; }
-  .today-done-view{ border:0; background:var(--sage-btn); color:var(--on-sage-btn); font-weight:800; }
-  .today-done-edit{ border:1px solid var(--line); background:transparent; color:var(--text);
+  .today-done-actions .today-done-view{ border:0; background:var(--sage-btn); color:var(--on-sage-btn); font-weight:800; }
+  .today-done-actions .today-done-edit{ border:1px solid var(--line); background:transparent; color:var(--text);
     font-weight:700; }
   .today-done-edit[hidden]{ display:none; }
   .today-done-undo{ display:block; margin:6px auto 0; border:0; background:none;
@@ -957,6 +958,24 @@
     font-size:15px; font-weight:800; cursor:pointer; }
   .today-progress[hidden],.adjust-card[hidden],.wedge-row[hidden],
   .finish-btn[hidden]{ display:none; }
+  /* v186 completed workout detail: View workout on the done card
+     opens the workout itself, read only, never the History tab. */
+  .workout-detail-card{ text-align:left; border-color:var(--line); }
+  .workout-detail-card h2{ text-transform:none; }
+  .workout-detail-card .cel-sub{ margin-left:0; margin-right:0; }
+  .wd-stats{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .wd-list{ margin:20px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+  .wd-row{ border:1px solid var(--line); background:var(--panel2);
+    border-radius:14px; padding:12px 16px; font-size:15.5px;
+    line-height:1.45; color:var(--body-soft); }
+  .wd-row b{ color:var(--text); }
+  .wd-row.is-pr{ border-color:rgba(154,116,20,.5);
+    background:rgba(217,182,74,.16); }
+  .wd-note{ color:var(--muted); font-size:14.5px; line-height:1.55;
+    margin:16px 0 0; }
+  .wd-close{ width:100%; min-height:54px; border:0; border-radius:14px;
+    margin-top:22px; background:var(--sage-btn); color:var(--on-sage-btn);
+    font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
 
   .cel-page[hidden]{display:none}
   .cel-cycle{text-align:left}
@@ -3068,6 +3087,18 @@
   </div>
 </div>
 
+<div class="celebrate" id="workoutDetailSheet" role="dialog" aria-modal="true" aria-labelledby="workoutDetailTitle">
+  <div class="celebrate-card workout-detail-card" id="workoutDetailCard">
+    <p class="cel-kicker" id="workoutDetailKicker">Completed workout</p>
+    <h2 id="workoutDetailTitle"></h2>
+    <p class="cel-sub" id="workoutDetailSub"></p>
+    <div class="wd-stats" id="workoutDetailStats"></div>
+    <ul class="wd-list" id="workoutDetailList"></ul>
+    <p class="wd-note" id="workoutDetailNote" hidden></p>
+    <button class="wd-close" id="workoutDetailClose" type="button">Done</button>
+  </div>
+</div>
+
 <div class="celebrate" id="restLoggedSheet" role="dialog" aria-modal="true" aria-labelledby="restLoggedTitle">
   <div class="celebrate-card rest-logged-card">
     <div class="rest-medallion" aria-hidden="true">
@@ -3558,7 +3589,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v185";
+    p.app_version="v186";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -8739,8 +8770,110 @@ document.addEventListener("keydown",function(ev){
   if(ev.key==="Escape" && sheet.classList.contains("open")) closeRestLoggedCard();
 });
 document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
+/* v186: View workout opens the completed workout itself, read
+   only: every exercise done with its sets and weights, anything
+   skipped, new PRs, and the note. It never drops the lifter on
+   the History tab to go find it. Rest keeps View history. */
+function openWorkoutDetail(entry){
+  if(!entry) return;
+  var sheet=document.getElementById("workoutDetailSheet");
+  var color=dayColor(entry.day);
+  var label=entry.day==="core" ? "Core finisher"
+    : entry.day==="mixed" ? "Mix"
+    : entry.day==="pulllegs" ? "Pull + Legs"
+    : DAYS[entry.day].label;
+  var separateCore=entry.day!=="core" && !entry.core
+    ? entriesOn(entry.date).filter(function(h){
+        return h.day==="core"; })[0] : null;
+  var entries=separateCore ? [entry,separateCore] : [entry];
+  var c=entryCounts(entry);
+  var totalSets=entries.reduce(function(sum,h){
+    return sum+entryTotalSets(h); },0);
+  var kicker=document.getElementById("workoutDetailKicker");
+  kicker.textContent="Completed workout";
+  kicker.style.color=color;
+  document.getElementById("workoutDetailTitle").innerHTML=
+    '<span style="color:'+color+'">'+label+"</span> done";
+  document.getElementById("workoutDetailSub").textContent=
+    new Date().toLocaleDateString(undefined,
+      {weekday:"long",month:"long",day:"numeric"})+
+    ". "+c.done+" of "+c.total+" exercises"+
+    (c.extras?" + "+c.extras+" extra"+(c.extras===1?"":"s"):"")+
+    (separateCore?", plus the core finisher":"")+
+    (c.done<c.total?". Shorter workout, still counts.":".")+
+    " Saved to your history.";
+  document.getElementById("workoutDetailStats").innerHTML=
+    '<span class="cel-stat">'+icon("check",16)+" <b>"+c.done+" / "+
+      c.total+"</b> exercises</span>"+
+    '<span class="cel-stat">'+icon("dumbbell",16)+" <b>"+totalSets+
+      "</b> total sets</span>";
+  var list=document.getElementById("workoutDetailList");
+  list.innerHTML="";
+  var detailLists=entries.map(entryExerciseList)
+    .filter(function(l){ return !!l; });
+  if(detailLists.length){
+    var doneItems=[];
+    detailLists.forEach(function(l){ doneItems=doneItems.concat(l); });
+    doneItems.forEach(function(item){
+      var row=el("li","wd-row");
+      row.textContent=describeEntryItem(item);
+      list.appendChild(row);
+    });
+    if(entry.day!=="mixed" && entry.day!=="core"){
+      var doneIds=new Set(doneItems.map(function(i){ return i.id; }));
+      var skipped=slotSkipped(
+        plannedExercises(entry.day,!!entry.core||!!separateCore)
+          .filter(function(e){ return e.day!=="core"; }),
+        function(e){ return doneIds.has(e.id); });
+      if(skipped.length){
+        var skipRow=el("li","wd-row");
+        skipRow.textContent="Skipped: "+
+          skipped.map(function(e){ return e.name; }).join(", ")+".";
+        list.appendChild(skipRow);
+      }
+    }
+  } else {
+    var oldRow=el("li","wd-row",
+      "Logged before exercise detail was tracked, so it counts as a full workout.");
+    list.appendChild(oldRow);
+  }
+  prsForEntry(entry).forEach(function(pr){
+    var row=el("li","wd-row is-pr");
+    row.textContent="New PR: "+pr.name+". "+pr.text;
+    list.appendChild(row);
+  });
+  var note=entries.map(function(h){ return h.note||""; })
+    .filter(Boolean)[0];
+  var noteEl=document.getElementById("workoutDetailNote");
+  noteEl.hidden=!note;
+  noteEl.textContent=note ? "Note: "+note : "";
+  document.getElementById("workoutDetailCard").scrollTop=0;
+  sheet.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("workoutDetailClose").focus();
+}
+function closeWorkoutDetail(){
+  document.getElementById("workoutDetailSheet")
+    .classList.remove("open");
+  document.body.style.overflow="";
+  var view=document.getElementById("todayDoneView");
+  if(view) view.focus();
+}
+document.getElementById("workoutDetailClose")
+  .addEventListener("click",closeWorkoutDetail);
+document.getElementById("workoutDetailSheet")
+  .addEventListener("click",function(ev){
+    if(ev.target===ev.currentTarget) closeWorkoutDetail();
+  });
+document.addEventListener("keydown",function(ev){
+  var sheet=document.getElementById("workoutDetailSheet");
+  if(ev.key==="Escape" && sheet.classList.contains("open"))
+    closeWorkoutDetail();
+});
 document.getElementById("todayDoneView").addEventListener("click",function(){
   playSound("click");
+  var entry=todayDoneEntry();
+  if(entry && entry.day!=="rest"){ openWorkoutDetail(entry); return; }
   if(window.sixShowTab) sixShowTab("history",{scrollTo:"historyStrip"});
 });
 document.getElementById("todayDoneEdit").addEventListener("click",function(){
