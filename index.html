@@ -2482,7 +2482,8 @@
   .session-progress{ margin-top:8px; }
   .session-fill{ transition:none; }
   .session-body{ flex:1 1 auto; min-height:0; overflow-y:auto;
-    overscroll-behavior:contain; padding:8px 18px calc(28px + env(safe-area-inset-bottom,0px));
+    overscroll-behavior:contain; overflow-anchor:none;
+    padding:8px 18px calc(28px + env(safe-area-inset-bottom,0px));
     scroll-padding-top:12px; scroll-padding-bottom:24px; background:var(--bg); }
   .session-foot{ position:relative; bottom:auto; z-index:2; flex:0 0 auto;
     margin:0; background:var(--bg); box-shadow:none; }
@@ -3488,7 +3489,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v181";
+    p.app_version="v182";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -9292,6 +9293,38 @@ function sessionSection(dayKey,title,list){
   return section;
 }
 function renderSessionList(){
+  /* v182: selecting/checking an exercise rerenders the whole list.
+     Wiping the list collapses the scroll height, so the browser
+     clamped .session-body scrollTop and the view jumped back up
+     (video Dec 31). Anchor on the first exercise row at the top of
+     the body and put it back at the exact same offset after the
+     rebuild, whatever height changed above or below it. Focus is
+     restored to the same control without scrolling. */
+  var body=sessionView?sessionView.querySelector(".session-body"):null;
+  var keepTop=body?body.scrollTop:0, anchorId=null, anchorOff=0;
+  var focusSel=null;
+  if(body && state.sessionOpen){
+    var bodyTop=body.getBoundingClientRect().top;
+    var rows=body.querySelectorAll("[data-session-ex-id]");
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i].getBoundingClientRect();
+      if(r.bottom>bodyTop+4){
+        anchorId=rows[i].dataset.sessionExId;
+        anchorOff=r.top-bodyTop;
+        break;
+      }
+    }
+    var ae=document.activeElement;
+    if(ae && body.contains(ae)){
+      if(ae.dataset && ae.dataset.sessionToggleId)
+        focusSel='[data-session-toggle-id="'+ae.dataset.sessionToggleId+'"]';
+      else if(ae.classList && ae.classList.contains("ex-header-btn")){
+        var host=ae.closest("[data-session-ex-id]");
+        if(host) focusSel='[data-session-ex-id="'+
+          host.dataset.sessionExId+'"] .ex-header-btn';
+      }
+    }
+  }
   var p=sessionCounts();
   var root=document.getElementById("sessionExList");
   root.innerHTML="";
@@ -9352,6 +9385,23 @@ function renderSessionList(){
     },
     afterToggle:function(){ syncSessionUI(); }
   }));
+  if(body && state.sessionOpen){
+    body.scrollTop=keepTop;
+    if(anchorId!=null){
+      var next=body.querySelector(
+        '[data-session-ex-id="'+anchorId+'"]');
+      if(next){
+        var delta=(next.getBoundingClientRect().top-
+          body.getBoundingClientRect().top)-anchorOff;
+        if(delta) body.scrollTop=keepTop+delta;
+      }
+    }
+    if(focusSel){
+      var target=body.querySelector(focusSel);
+      if(target && document.activeElement!==target)
+        target.focus({preventScroll:true});
+    }
+  }
 }
 function syncSessionUI(){
   if(!state.sessionOpen) return;
