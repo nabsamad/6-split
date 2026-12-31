@@ -301,6 +301,50 @@
   .today-completed-actions .btn.undo-today{ background:transparent; border-color:var(--danger-border); color:var(--danger); }
   .today-completed-actions .btn.undo-today.armed{ background:var(--danger); border-color:var(--danger); color:var(--on-danger); font-weight:900; }
   .today-completed-actions .btn[hidden]{ display:none; }
+  /* v184 Today done state: once anything is banked today the card
+     reads done until the next day, then the next workout shows.
+     Training controls hide, install and founding cards stay. */
+  .today-done{ display:none; }
+  .today.is-done .today-done{ display:block; }
+  .today.is-done > .rung-kicker, .today.is-done > .today-head,
+  .today.is-done > .today-reason, .today.is-done > .rung-partial,
+  .today.is-done > .today-progress, .today.is-done > .rest-card,
+  .today.is-done > .flex-choice, .today.is-done > .primary-actions,
+  .today.is-done > .say-rest-row, .today.is-done > #adjustTodayLabel,
+  .today.is-done > .adjust-card, .today.is-done > .wedge-row,
+  .today.is-done > .demo-row, .today.is-done > #installCoachMount,
+  .today.is-done > .finish-btn, .today.is-done > .today-note,
+  .today.is-done > .today-completed-actions,
+  .today.is-done > .today-actions{ display:none !important; }
+  .today-done-head{ display:flex; align-items:center; gap:14px; }
+  .today-done-check{ flex:0 0 auto; width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; color:var(--on-accent); }
+  .today-done-kicker{ margin:0; font-size:13px; letter-spacing:.18em; font-weight:700;
+    text-transform:uppercase; }
+  .today-done-title{ margin:0; font-size:34px; font-weight:800; line-height:1.1; color:var(--text); }
+  .today-done-title.is-long{ font-size:26px; }
+  .today-done-meta{ margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .today-done-date{ color:var(--muted); font-size:16px; }
+  .today-done-line{ margin:14px 0 0; color:var(--body-soft); font-size:17px; line-height:1.45; }
+  .today-done-bar{ margin-top:14px; height:8px; border-radius:999px; background:var(--track);
+    overflow:hidden; }
+  .today-done-fill{ height:100%; border-radius:999px; }
+  .today-done-next{ margin:16px 0 0; font-size:17px; line-height:1.45; color:var(--body-soft); }
+  .today-done-tags{ margin-top:14px; }
+  .today-done-tags[hidden]{ display:none; }
+  .today-done-tags .rest-tags{ margin-top:0; }
+  .today-done-actions{ margin-top:18px; display:flex; gap:10px; }
+  .today-done-actions button{ flex:1 1 0; min-width:0; min-height:52px; border-radius:14px;
+    font:inherit; font-size:16px; cursor:pointer; }
+  .today-done-view{ border:0; background:var(--sage-btn); color:var(--on-sage-btn); font-weight:800; }
+  .today-done-edit{ border:1px solid var(--line); background:transparent; color:var(--text);
+    font-weight:700; }
+  .today-done-edit[hidden]{ display:none; }
+  .today-done-undo{ display:block; margin:6px auto 0; border:0; background:none;
+    color:var(--muted); font:inherit; font-size:14px; font-weight:700; min-height:44px;
+    padding:8px 14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .today-done-undo.armed{ color:var(--danger); font-weight:900; }
+  .today-done-undo[hidden]{ display:none; }
   .chip:disabled{ opacity:.5; cursor:default; }
   /* sticky complete bar: appears once Today's Workout scrolls away,
      so finishing is always one tap while training */
@@ -2580,6 +2624,28 @@
   <div id="onboardingMount"></div>
   <div id="focusMilestoneMount"></div>
   <section class="today" id="todaySection" data-day="push" aria-labelledby="todayTitle">
+    <div class="today-done" id="todayDone">
+      <div class="today-done-head">
+        <span class="today-done-check" id="todayDoneCheck" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+        <div>
+          <p class="today-done-kicker" id="todayDoneKicker">Today's rung · Done</p>
+          <h2 class="today-done-title" id="todayDoneTitle"></h2>
+        </div>
+      </div>
+      <div class="today-done-meta">
+        <span class="streak-pill" id="todayDoneStreak"></span>
+        <span class="today-done-date" id="todayDoneDate"></span>
+      </div>
+      <p class="today-done-line" id="todayDoneLine"></p>
+      <div class="today-done-bar" aria-hidden="true"><div class="today-done-fill" id="todayDoneFill"></div></div>
+      <p class="today-done-next" id="todayDoneNext"></p>
+      <div class="today-done-tags" id="todayDoneTags" hidden></div>
+      <div class="today-done-actions">
+        <button class="today-done-view" id="todayDoneView" type="button">View workout</button>
+        <button class="today-done-edit" id="todayDoneEdit" type="button">Edit workout</button>
+      </div>
+      <button class="today-done-undo" id="todayDoneUndo" type="button">Undo workout</button>
+    </div>
     <p class="rung-kicker">Today's rung</p>
     <div class="today-head">
       <h2 id="todayTitle">Today: Push</h2>
@@ -7636,6 +7702,134 @@ function todayCompleted(){
   return null;
 }
 function canCreditSession(){ return !state.editing && !todayCompleted(); }
+/* v184: whatever is banked today is what Today shows, all day.
+   Main workout wins, then a mix, then core on its own, then rest.
+   Tomorrow the entry is no longer today's, so the next workout in
+   the rotation displays on its own. Editing or a workout in
+   progress always takes the card back. */
+function todayDoneEntry(){
+  if(state.editing || state.workout) return null;
+  var list=entriesOn(todayKey());
+  if(!list.length) return null;
+  var main=list.filter(function(h){
+    return isMainDay(h.day)||h.day==="pulllegs"; })
+    .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  if(main.length) return main[main.length-1];
+  var mixed=list.filter(function(h){ return h.day==="mixed"; });
+  if(mixed.length) return mixed[mixed.length-1];
+  var core=list.filter(function(h){ return h.day==="core"; });
+  if(core.length) return core[core.length-1];
+  var rest=list.filter(function(h){ return h.day==="rest"; });
+  return rest.length ? rest[rest.length-1] : null;
+}
+function renderTodayDone(s){
+  var section=document.getElementById("todaySection");
+  var entry=todayDoneEntry();
+  section.classList.toggle("is-done",!!entry);
+  section.setAttribute("aria-labelledby",entry?"todayDoneTitle":"todayTitle");
+  if(!entry) return false;
+  section.dataset.day=entry.day;
+  var color=dayColor(entry.day);
+  var c=entryCounts(entry);
+  var cs=cycleStateFromEntries(rotationEntries(null,todayKey()));
+  var cycleDone=!!(cs.completeLast && cs.lastComplete &&
+    cs.lastComplete.date===todayKey() && entry.day!=="rest" &&
+    entry.day!=="core");
+  var label=entry.day==="core" ? "Core finisher"
+    : entry.day==="mixed" ? "Mix"
+    : entry.day==="pulllegs" ? "Pull + Legs"
+    : DAYS[entry.day].label;
+  var kicker=document.getElementById("todayDoneKicker");
+  kicker.textContent=(entry.day==="rest"||entry.day==="core")
+    ? "Today · Done" : "Today's rung · Done";
+  kicker.style.color=color;
+  document.getElementById("todayDoneCheck").style.background=color;
+  var title=document.getElementById("todayDoneTitle");
+  title.classList.toggle("is-long",
+    cycleDone || (label+" done").length>13);
+  title.innerHTML=cycleDone
+    ? '<span style="color:'+color+'">Cycle</span> complete'
+    : '<span style="color:'+color+'">'+label+'</span> done';
+  document.getElementById("todayDoneStreak").textContent=
+    s.current+"-workout streak";
+  document.getElementById("todayDoneDate").textContent=
+    new Date().toLocaleDateString(undefined,
+      {weekday:"long",month:"long",day:"numeric"});
+  var separateCore=entry.day!=="core" && !entry.core &&
+    entriesOn(todayKey()).some(function(h){ return h.day==="core"; });
+  var line;
+  if(entry.day==="rest"){
+    line="Rest counts. Your place is kept. Saved to your history.";
+  } else {
+    var counts=c.done+" of "+c.total+" exercises"+
+      (c.extras?" + "+c.extras+" extra"+(c.extras===1?"":"s"):"")+
+      (separateCore?", plus the core finisher":"");
+    line=(cycleDone?label+" done. ":"")+
+      (entry.day==="mixed"?entryDayLabel(entry,false)+". ":"")+
+      counts+". "+
+      (c.done<c.total?"Shorter workout, still counts. ":"")+
+      "Saved to your history.";
+  }
+  document.getElementById("todayDoneLine").textContent=line;
+  var fill=document.getElementById("todayDoneFill");
+  fill.style.width=(entry.day==="rest"||!c.total?100
+    :Math.round(c.done/c.total*100))+"%";
+  fill.style.background=color;
+  var nextHtml;
+  if(entry.day==="rest"){
+    var info=nextRungInfo();
+    var nextLabel=info.day==="pulllegs"?"Pull + Legs":DAYS[info.day].label;
+    nextHtml="Tomorrow: <strong style=\"color:"+dayColor(info.day)+"\">"+
+      nextLabel+"</strong>, rung "+info.rung+
+      " of 6. Climb at your pace.";
+  } else if(entry.day==="core"){
+    var upCore=suggestedToday();
+    nextHtml="Up next: <strong style=\"color:"+dayColor(upCore.day)+
+      "\">"+DAYS[upCore.day].label+
+      "</strong>. Still up whenever you are ready. Climb at your pace.";
+  } else {
+    var up=upNextAfterToday();
+    var restLine=cycleDone &&
+      !restBankedState(todayKey()).lastCompleteBanked
+      ? "Rest suggested before the next cycle."
+      : "Rest until then.";
+    nextHtml="Up next: <strong style=\"color:"+dayColor(up.day)+"\">"+
+      DAYS[up.day].label+"</strong>. "+restLine+" Climb at your pace.";
+  }
+  document.getElementById("todayDoneNext").innerHTML=nextHtml;
+  /* rest notes stay editable on the done card, same tags as before */
+  var tagsMount=document.getElementById("todayDoneTags");
+  tagsMount.hidden=entry.day!=="rest";
+  tagsMount.innerHTML="";
+  if(entry.day==="rest"){
+    var tags=el("div","rest-tags");
+    REST_TAGS.forEach(function(t){
+      var lab=el("label"); var box=document.createElement("input");
+      box.type="checkbox";
+      box.checked=(entry.restTags||[]).indexOf(t)>-1;
+      box.addEventListener("change",function(){
+        var cur=entry.restTags||[];
+        entry.restTags=box.checked?cur.concat([t])
+          :cur.filter(function(x){ return x!==t; });
+        saveHistory(); renderTrophies(); playSound("click");
+      });
+      lab.appendChild(box);
+      lab.appendChild(document.createTextNode(t));
+      tags.appendChild(lab);
+    });
+    tagsMount.appendChild(tags);
+  }
+  document.getElementById("todayDoneView").textContent=
+    entry.day==="rest" ? "View history" : "View workout";
+  var editBtn=document.getElementById("todayDoneEdit");
+  editBtn.hidden=entry.day==="mixed";
+  editBtn.textContent=entry.day==="rest" ? "Undo rest day" : "Edit workout";
+  var undoBtn=document.getElementById("todayDoneUndo");
+  undoBtn.hidden=entry.day==="rest";
+  undoBtn.textContent=state.undoArmed ? "Tap again to undo" : "Undo workout";
+  undoBtn.classList.toggle("armed",!!state.undoArmed);
+  return true;
+}
 /* The Switch chips: choosing a different day changes today's target
    for today only and is remembered with today's date, so reopening
    the app today keeps it and tomorrow recomputes from history.
@@ -7732,6 +7926,11 @@ function loadEntryIntoCheckoffs(entry){
 }
 function startEditToday(){
   var done=todayCompleted();
+  if(!done){
+    var banked=todayDoneEntry();
+    if(banked && banked.day!=="rest" && banked.day!=="mixed")
+      done={ entry:banked, viaCore:false };
+  }
   if(!done) return;
   var entry=done.entry;
   state.session=entry.day;
@@ -7766,6 +7965,11 @@ function cancelEditToday(){
 }
 function undoToday(){
   var done=todayCompleted();
+  if(!done){
+    var banked=todayDoneEntry();
+    if(banked && banked.day!=="rest")
+      done={ entry:banked, viaCore:false };
+  }
   if(!done) return;
   if(!state.undoArmed){
     state.undoArmed=true;
@@ -7792,6 +7996,19 @@ function undoToday(){
   workoutHistory=workoutHistory.filter(function(h){ return h!==entry; });
   saveHistory();
   state.undoArmed=false;
+  if(entry.day==="mixed"){
+    /* a mix has no session of its own: back to the rotation's next
+       workout with a clean card, ready to log what happened */
+    state.override=null; state.includeCore=false;
+    state.done.clear(); state.extrasDone.clear(); state.removedToday={};
+    state.adjustments={}; state.weights={}; state.setLogs={};
+    state.session=effectiveTodayDay();
+    saveSession();
+    refreshProgress(); renderTrophies();
+    playSound("uncheck");
+    toast("Undone, "+label+" removed from today");
+    return;
+  }
   /* keep the check-offs so it can be re-completed right away, and keep
      that day as today's target even if it was a switch */
   state.override={ date:todayKey(), day:entry.day };
@@ -8332,7 +8549,10 @@ function renderToday(){
   syncPendingToday();
   var p=sessionCounts();
   var st=awardState(workoutHistory), s=st.stats;
-  var completed=state.editing?null:todayCompleted();
+  var doneEntry=todayDoneEntry();
+  var completed=state.editing?null
+    : doneEntry ? { entry:doneEntry, viaCore:false }
+    : todayCompleted();
   renderRotationHeader(completed);
   renderFlexChoice();
   if(window.sixRenderFocusMilestone) window.sixRenderFocusMilestone();
@@ -8412,6 +8632,7 @@ function renderToday(){
     document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
     document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
     if(typeof renderV24Home==="function") renderV24Home();
+    renderTodayDone(s);
     return;
   }
   if(state.editing){
@@ -8481,6 +8702,7 @@ function renderToday(){
   document.getElementById("statTrophies").innerHTML=icon("trophy",24)+Object.keys(st.earned).length+" / "+AWARDS.length;
   document.getElementById("statTrophies").style.color=isDarkTheme()?"#e3c15e":"#8a6408";
   if(typeof renderV24Home==="function") renderV24Home();
+  renderTodayDone(s);
 }
 document.querySelectorAll(".chip[data-session]").forEach(function(chip){
   chip.addEventListener("click",function(){ playSound("click"); chooseToday(chip.dataset.session,true); });
@@ -8517,6 +8739,17 @@ document.addEventListener("keydown",function(ev){
   if(ev.key==="Escape" && sheet.classList.contains("open")) closeRestLoggedCard();
 });
 document.getElementById("editTodayBtn").addEventListener("click",startEditToday);
+document.getElementById("todayDoneView").addEventListener("click",function(){
+  playSound("click");
+  if(window.sixShowTab) sixShowTab("history",{scrollTo:"historyStrip"});
+});
+document.getElementById("todayDoneEdit").addEventListener("click",function(){
+  var entry=todayDoneEntry();
+  if(!entry) return;
+  if(entry.day==="rest"){ logRestToday(); return; }
+  startEditToday();
+});
+document.getElementById("todayDoneUndo").addEventListener("click",undoToday);
 document.getElementById("undoTodayBtn").addEventListener("click",undoToday);
 document.getElementById("cancelEditBtn").addEventListener("click",cancelEditToday);
 document.getElementById("statTrophiesBtn").addEventListener("click",function(){
@@ -8558,6 +8791,9 @@ window.addEventListener("storage",function(ev){
     toast("6/SPLIT changed in another tab. Reopen this tab before logging so nothing is overwritten.");
 });
 window.addEventListener("focus",checkDateRollover);
+/* left open past midnight: the done card gives way to the next
+   workout on the new day without needing a reopen */
+setInterval(checkDateRollover,60000);
 /* the sticky bar takes over once Today's Workout scrolls out of view,
    so it never covers the install banner or the panel itself */
 (function(){
@@ -9838,7 +10074,14 @@ function doCompleteWorkout(){
 }
 document.getElementById("finishBtn").addEventListener("click",requestCompleteWorkout);
 document.getElementById("completeBarBtn").addEventListener("click",function(){
-  if(!state.editing && todayCompleted()) startEditToday();
+  var banked=!state.editing ? todayDoneEntry() : null;
+  if(banked && banked.day==="mixed"){
+    playSound("click");
+    if(window.sixShowTab) sixShowTab("today",{scroll:false});
+    document.getElementById("todaySection")
+      .scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  else if(!state.editing && (todayCompleted() || banked)) startEditToday();
   else requestCompleteWorkout();
 });
 document.getElementById("completeConfirm").addEventListener("click",function(){
@@ -13866,8 +14109,10 @@ document.getElementById("shotCancel").addEventListener("click",function(){
 /* ----- home wiring ----- */
 function renderV24Home(){
   var section=document.getElementById("todaySection");
-  if(section) section.dataset.day=
-    (typeof restTodayState==="function" && restTodayState())
+  var bankedToday=(typeof todayDoneEntry==="function")
+    ? todayDoneEntry() : null;
+  if(section) section.dataset.day=bankedToday ? bankedToday.day
+    : (typeof restTodayState==="function" && restTodayState())
       ? "rest" : state.session;
   var homeDate=document.getElementById("homeDate");
   if(homeDate) homeDate.textContent=
