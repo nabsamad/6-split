@@ -2456,10 +2456,10 @@
   .session-fill{ transition:none; }
   .session-body{ flex:1 1 auto; min-height:0; overflow-y:auto;
     overscroll-behavior:contain; padding:8px 18px calc(28px + env(safe-area-inset-bottom,0px));
-    scroll-padding-top:12px; scroll-padding-bottom:440px; background:var(--bg); }
+    scroll-padding-top:12px; scroll-padding-bottom:24px; background:var(--bg); }
   .session-foot{ position:relative; bottom:auto; z-index:2; flex:0 0 auto;
     margin:0; background:var(--bg); box-shadow:none; }
-  .session-view.kb-open .session-body{ padding-bottom:440px; }
+  .session-view.kb-open .session-body{ padding-bottom:180px; }
   .session-row-wrap{ transition:none; background:var(--bg); }
   .swipe-unit > .swipe-slide{ background:var(--bg); will-change:auto; }
   .swipe-unit.swiping > .swipe-slide,.swipe-unit.swipe-settle > .swipe-slide{ will-change:transform; }
@@ -2468,7 +2468,7 @@
   .setlog-head .sl-btn{ padding-left:11px; padding-right:11px; }
   .set-row.has-calc,.set-cols.has-calc{
     grid-template-columns:30px 36px minmax(0,1fr) 36px minmax(0,.65fr) 44px 40px; gap:3px; }
-  .set-row input,.inline-calc input{ scroll-margin-top:12px; scroll-margin-bottom:440px; }
+  .set-row input,.inline-calc input{ scroll-margin-top:12px; scroll-margin-bottom:24px; }
   .inline-calc{ background:var(--panel); }
   .inline-calc .ic-field{ min-width:0; }
   @media (max-width:360px){
@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v147";
+    p.app_version="v149";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -9133,11 +9133,12 @@ document.getElementById("sessionMinimize").addEventListener("click",minimizeWork
     var active=document.activeElement; var open=!!((vv&&vv.height<window.innerHeight*0.78)||(active&&active.matches&&active.matches(".set-row input,.inline-calc input")&&window.matchMedia&&window.matchMedia("(pointer:coarse)").matches));
     document.body.classList.toggle("kb-open",open);
     if(view) view.classList.toggle("kb-open",open);
-    requestAnimationFrame(clearFocused);
   }
+  var kbTimer=null;
   if(window.visualViewport){
-    window.visualViewport.addEventListener("resize",kbCheck);
-    window.visualViewport.addEventListener("scroll",kbCheck);
+    window.visualViewport.addEventListener("resize",function(){
+      clearTimeout(kbTimer); kbTimer=setTimeout(kbCheck,120);
+    });
   }
   document.addEventListener("focusout",function(){
     setTimeout(function(){
@@ -9155,9 +9156,9 @@ document.getElementById("sessionMinimize").addEventListener("click",minimizeWork
         document.body.classList.add("kb-open");
         if(view) view.classList.add("kb-open");
       }
-      setTimeout(clearFocused,80);
-      setTimeout(clearFocused,360);
-      setTimeout(clearFocused,700);
+      /* one settled check only: repeated checks chased iOS native
+         keyboard scroll and made the page jump down */
+      setTimeout(clearFocused,380);
     }
   });
 })();
@@ -14129,7 +14130,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     delete rowErrors[idx]; delete rowText[idx];
     var basis=(r.weightBasis==="added"||r.weightBasis==="assisted")?r.weightBasis:null;
     setRowWeight(r,res.value,basis?(basis==="added"?"bodyweight + "+res.value:"bodyweight, "+res.value+" assist"):res.formula,basis||undefined);
-    if(idx+1<rows.length) carryFromPrev(idx+1);
+    /* only the tapped set changes: never duplicate into the set below */
     return true;
   }
   function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
@@ -14307,7 +14308,6 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       rows[idx].platesRight=calcKind==="side"&&res.right[0]>0?[res.right[0]]:[];
       delete rowText[idx]; delete rowErrors[idx];
       calcSnapshot=null;
-      if(idx+1<rows.length) carryFromPrev(idx+1);
       calcOpen=false; persist(); render();
     }
     function field(labelText,cls,val,aria,hint,onInput,onEnter){
@@ -14623,7 +14623,6 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       check.addEventListener("click",function(){
         if(!bw && rowText[idx]!=null) evaluateRow(r,idx,rowText[idx]);
         r.done=!r.done;
-        if(r.done && idx+1<rows.length) carryFromPrev(idx+1);
         persist(); render();
       });
       line.appendChild(check);
