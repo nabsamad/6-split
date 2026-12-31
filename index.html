@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v157";
+    p.app_version="v158";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18082,8 +18082,7 @@ function render(){
     (photoErr?'<p class="climb-error">'+esc(photoErr)+"</p>":""));
   html+=row("muscles","Muscles, this cycle",
     topMus||"Sets per area this cycle",
-    '<p class="climb-note">Completed sets this cycle. Each exercise '+
-    "counts for its main muscle only.</p>"+
+    '<p class="climb-note">Completed sets this cycle.</p>'+
     musRows.map(function(r){
       var v=mus[r[1]]||0;
       return '<div class="climb-muscle"><span class="mname">'+r[0]+
