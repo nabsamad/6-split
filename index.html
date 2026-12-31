@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v159";
+    p.app_version="v160";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -15029,19 +15029,30 @@ function obMilestoneState(raw){
         (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
     }else{
       var cycleDone=cycles.current.length===0&&completedCycle;
+      var pastCycle=completedCycle?
+        cycles.completed[cycles.completed.length-1]:null;
+      var pastRests=pastCycle?workoutHistory.filter(function(h){
+        return h.day==="rest"&&h.date>=pastCycle[0].date&&
+          h.date<=pastCycle[pastCycle.length-1].date; }).length:0;
       state.total=6;
       state.progress=Math.min(6,cycles.current.length);
       state.title=cycleDone
-        ? "Cycle complete. Next cycle: 6 workouts"
+        ? "Past cycle complete. This cycle: 6 workouts"
         : completedCycle
           ? "Complete this cycle: 6 workouts"
           : "Finish this cycle: 6 workouts";
       state.body=cycleDone
-        ? "You finished all six workouts in this cycle. Push starts the next one. Partial workouts count, and rest days keep your place."
+        ? "Past cycle: "+pastCycle.length+" workouts logged and "+
+          pastRests+" rest day"+(pastRests===1?"":"s")+
+          ". Push starts this cycle. Partial workouts count, and rest days keep your place."
         : "Push, Pull, and Legs each appear twice in the six workouts. Partial workouts count, and rest days keep your place.";
-      state.progressText=state.progress+" of 6 workouts in this cycle \u00b7 "+
-        banked+" logged total"+
-        (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+      state.progressText=completedCycle
+        ? "This cycle: "+state.progress+" of 6 workouts \u00b7 Past cycle: "+
+          pastCycle.length+" logged \u00b7 "+pastRests+" rest day"+
+          (pastRests===1?"":"s")
+        : "This cycle: "+state.progress+" of 6 workouts \u00b7 "+
+          banked+" logged total"+
+          (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
     }
   }else if(focus==="progress"){
     var weights=obWeightsLogged(cycles.current);
