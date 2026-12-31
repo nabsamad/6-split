@@ -121,7 +121,7 @@
   html.theme-ready .stat, html.theme-ready .next-award, html.theme-ready .finish-btn{
     transition:background-color .25s ease, color .25s ease, border-color .25s ease;
   }
-  html{ scroll-behavior:smooth; }
+  html{ scroll-behavior:auto; } /* tab switches must land instantly, no ghost traverse */
   body{
     margin:0; background:linear-gradient(180deg,var(--bg-top) 0,var(--bg) 340px); background-color:var(--bg); color:var(--text);
     font-family:"Archivo", system-ui, -apple-system, sans-serif;
@@ -1473,7 +1473,7 @@
     display:grid; grid-template-columns:repeat(4,1fr); gap:2px;
     max-width:760px; margin:0 auto;
     padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
-    background:var(--toolbar-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none;
     border-top:1px solid var(--line);
     box-shadow:0 -12px 34px rgba(var(--shadow-rgb),.14); }
   @media (min-width:760px){ .bottom-nav{ border-left:1px solid var(--line);
@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v145";
+    p.app_version="v146";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -13783,13 +13783,23 @@ function deleteCustomExercise(id,context){
     var h=(location.hash||"").replace(/^#/,"").toLowerCase();
     return TABS.indexOf(h)>=0 ? h : null;
   }
+  function jumpScroll(top){
+    try{ window.scrollTo({top:top||0,left:0,behavior:"instant"}); }
+    catch(e){ window.scrollTo(0,top||0); }
+  }
   function showTab(tab, opts){
     opts=opts||{};
     if(TABS.indexOf(tab)<0) tab="today";
-    if(tab!==current) scrollPos[current]=window.scrollY||window.pageYOffset||0;
+    if(tab!==current && document.body.dataset.tab===current) scrollPos[current]=window.scrollY||window.pageYOffset||0;
     current=tab;
+    document.querySelectorAll("[data-tab-panel]").forEach(function(p){
+      p.hidden = (p.getAttribute("data-tab-panel")!==tab);
+    });
+    document.querySelectorAll("[data-nav-tab]").forEach(function(b){
+      if(b.getAttribute("data-nav-tab")===tab) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
     TABS.forEach(function(t){
-      if(panels[t]) panels[t].hidden = (t!==tab);
       if(buttons[t]){
         if(t===tab) buttons[t].setAttribute("aria-current","page");
         else buttons[t].removeAttribute("aria-current");
@@ -13805,10 +13815,10 @@ function deleteCustomExercise(id,context){
     }
     if(opts.scrollTo){
       var el=document.getElementById(opts.scrollTo);
-      if(el){ el.scrollIntoView({behavior:opts.smooth===false?"auto":"smooth",block:"start"}); }
-      else window.scrollTo(0,scrollPos[tab]||0);
+      if(el){ el.scrollIntoView({behavior:"auto",block:"start"}); }
+      else jumpScroll(scrollPos[tab]||0);
     } else if(opts.scroll!==false){
-      window.scrollTo(0,scrollPos[tab]||0);
+      jumpScroll(scrollPos[tab]||0);
     }
     if(opts.track!==false && window.sixTrack) sixTrack("tab_viewed",{tab:tab});
     /* let the sticky complete-bar observer re-evaluate for this tab */
@@ -13817,6 +13827,7 @@ function deleteCustomExercise(id,context){
   }
   window.sixShowTab=showTab;
   window.sixCurrentTab=function(){ return current; };
+  window.sixRememberScroll=function(){ scrollPos[current]=window.scrollY||0; };
   TABS.forEach(function(t){
     if(buttons[t]) buttons[t].addEventListener("click",function(){
       if(t===current){ window.scrollTo({top:0,behavior:"smooth"}); return; }
@@ -17248,8 +17259,7 @@ function render(){
   var lift=liftSeries(cur), mus=muscleSets(cycleEntries(all)),
       musCur=muscleSets(cur), musPrev=muscleSets(prev);
   var html="";
-  html+='<div class="climb-top"><span class="climb-brand" aria-label="6/SPLIT">'+
-    '<img src="icon-ladder-180.png" alt="" aria-hidden="true">'+'<span class="climb-lockup">6'+
+  html+='<div class="climb-top"><span class="climb-brand" aria-label="6/SPLIT">'+'<span class="climb-lockup">6'+
     '<svg class="ladder-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false">'+
     '<polygon points="22.7,0 38,0 31.2,21.7 15.9,21.7"/>'+
     '<polygon points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/>'+
@@ -17539,6 +17549,7 @@ function render(){
   });
 }
 function showClimb(){
+  if(window.sixRememberScroll)window.sixRememberScroll();
   if(window.sixTrack)window.sixTrack("climb_viewed",{preview:true});
   render();
   document.querySelectorAll("[data-tab-panel]").forEach(function(p){ p.hidden=true; });
@@ -17549,7 +17560,8 @@ function showClimb(){
   });
   document.body.dataset.tab="climb";
   try{ window.history.pushState({sixTab:"climb"},"","#climb"); }catch(e){ location.hash="climb"; }
-  window.scrollTo(0,0);
+  try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }
+  catch(e){ window.scrollTo(0,0); }
 }
 function build(){
   if(panel) return;
