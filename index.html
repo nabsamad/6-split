@@ -2490,6 +2490,16 @@
     background:linear-gradient(120deg,#31556e,#4a5d3a); color:#fff; }
   .sl-step,.sl-check,.calc-icon-btn{ min-width:44px; min-height:44px; }
   .inline-calc .ic-remove{ width:36px; height:36px; min-height:36px; top:8px; right:-10px; z-index:2; }
+
+  /* v151 focus audit: outline must wrap only the actual set controls.
+     Bodyweight grid is narrower than card; full-width row made outline
+     stretch across empty space to the right edge (video Dec 30). */
+  .set-row.is-bodyweight,.set-cols.is-bodyweight{ width:fit-content; max-width:calc(100% - 6px); }
+  .set-row{ margin-inline:3px; }
+  .set-row:focus-within{ outline:none; box-shadow:0 0 0 2px var(--sage-btn); border-radius:12px; }
+  .set-row.calc-target{ outline:none; box-shadow:0 0 0 2px var(--dayc,var(--sage-btn)); border-radius:12px; }
+  .set-row input:focus{ outline:none; }
+  .session-view.kb-open .session-foot,body.kb-open .complete-bar{ display:none !important; }
 </style>
 </head>
 <body>
@@ -3452,7 +3462,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v150";
+    p.app_version="v151";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
