@@ -3589,7 +3589,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v186";
+    p.app_version="v187";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18421,6 +18421,31 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-changed-info li+li{ margin-top:8px; }
 .climb-changed-info b{ font-weight:850; }
 .climb-changed-info span{ color:var(--climb-panel-muted); }
+/* What Changed whole-widget stack (v187): the full box swipes
+   vertically like an iPhone widget stack. Every page is the same
+   box, same header and totals, with three insight lines. No inner
+   cards. Dots sit on the right edge. */
+.climb-stack{ position:relative; height:386px; margin:20px 0 0;
+  touch-action:none; cursor:grab; outline:none; }
+.climb-stack:active{ cursor:grabbing; }
+.climb-stack:focus-visible{ box-shadow:0 0 0 3px var(--sage); border-radius:24px; }
+.climb-stack-page{ position:absolute; inset:0; overflow:hidden;
+  background:var(--climb-panel); color:var(--climb-panel-ink);
+  border-radius:24px; padding:18px; box-sizing:border-box;
+  transition:transform .38s cubic-bezier(.22,.9,.28,1),opacity .38s ease;
+  will-change:transform,opacity; user-select:none; -webkit-user-select:none; }
+.climb-stack.dragging .climb-stack-page{ transition:none; }
+.climb-stack-dots{ position:absolute; right:-13px; top:50%;
+  transform:translateY(-50%); display:flex; flex-direction:column;
+  gap:2px; z-index:10; }
+.climb-stack-dot{ width:18px; height:16px; padding:0; border:0;
+  background:transparent; cursor:pointer; position:relative; }
+.climb-stack-dot::after{ content:""; position:absolute; left:50%; top:50%;
+  width:5px; height:5px; border-radius:99px; background:var(--muted);
+  opacity:.38; transform:translate(-50%,-50%); }
+.climb-stack-dot.on::after{ background:var(--sage-strong); opacity:1; }
+@media (prefers-reduced-motion:reduce){
+  .climb-stack-page{ transition:none; } }
 .climb-sec{ margin-top:20px; }
 .climb-sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .climb-sec h3{ margin:0; font-size:21px; font-weight:850; letter-spacing:-.02em;
@@ -18598,6 +18623,7 @@ try{
 }catch(e){}
 var range=30, panel=null, navBtn=null, chosenLift="__all", liftView="dots",
     timelinePick=null,
+    changedPage=0,
     openSection=null, showAllRecords=false, targetEditing=false,
     bwMsg="", bwErr="", photoMsg="", photoErr="";
 function esc(s){ return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
@@ -18988,6 +19014,383 @@ function targetKindNote(name,kind){
     "in seconds.";
   return "Target is the heaviest set you log.";
 }
+
+/* What Changed smart analytics (v187). Actual measured changes
+   only, ranked, three lines per whole-widget page. Fair matching:
+   Push 1 compares with Push 1, Legs 1 with Legs 1, Pull 1 with
+   Pull 1, so an unfinished cycle never compares with a full
+   six-workout cycle and calves are never judged before Legs.
+   Variants and weight meanings never mix. Suggested targets do
+   not count. No coverage, streak, or methodology filler. */
+function changedTitle(v){ return v.charAt(0).toUpperCase()+v.slice(1); }
+function changedNum(v){
+  var r=Math.round(v*2)/2;
+  return String(r).replace(/\.0$/,"");
+}
+function changedPerformances(e){
+  var best={};
+  items(e).forEach(function(it){
+    if(/warm-up/i.test(it.name||"")) return;
+    var ex=targetExercise(it.name);
+    var timed=!!(ex&&/\d+\s*s\b/.test(String(ex.sets||"")));
+    var rows=(Array.isArray(it.setLog)?it.setLog:[])
+      .filter(function(r){ return r&&r.done; });
+    if(!rows.length){
+      if(it.weight!=null&&+it.weight>0)
+        rows=[{weight:+it.weight,weightUnit:it.weightUnit||"lb",
+          weightBasis:it.weightBasis||null,reps:+it.actualReps||0,
+          done:true,mode:null}];
+      else if(+it.actualReps>0)
+        rows=[{weight:null,weightUnit:"lb",weightBasis:null,
+          reps:+it.actualReps,done:true,mode:"bodyweight"}];
+    }
+    rows.forEach(function(r){
+      var reps=+r.reps||0;
+      if(reps<=0) return;
+      var perf=null;
+      if(r.weight!=null&&+r.weight>0){
+        var basis=["total","each","pair","added","assisted"]
+          .indexOf(r.weightBasis)>-1?r.weightBasis:"total";
+        perf={kind:"weight",basis:basis,
+          value:r.weightUnit==="kg"?+r.weight/0.45359237:+r.weight,
+          unit:r.weightUnit==="kg"?"kg":"lb",reps:reps};
+      }else if(timed){
+        perf={kind:"seconds",basis:"seconds",value:reps,
+          unit:"seconds",reps:reps};
+      }else{
+        perf={kind:"reps",basis:"bodyweight",value:reps,
+          unit:"reps",reps:reps};
+      }
+      perf.name=displayLift(it.name);
+      perf.rawName=it.name;
+      perf.key=[String(it.name||"").toLowerCase(),
+        String(it.variant||"").toLowerCase(),perf.kind,perf.basis].join("|");
+      var prev=best[perf.key];
+      var better=!prev||
+        (perf.basis==="assisted"
+          ? perf.value<prev.value-0.001||
+            (Math.abs(perf.value-prev.value)<=0.001&&perf.reps>prev.reps)
+          : perf.value>prev.value+0.001||
+            (Math.abs(perf.value-prev.value)<=0.001&&perf.reps>prev.reps));
+      if(better) best[perf.key]=perf;
+    });
+  });
+  return best;
+}
+function changedWorkout(e){
+  var dt=doneTotal(e);
+  return {entry:e,day:e.rotDay,date:e.date,sets:entrySets(e),
+    exercises:dt.done,planned:dt.total,areas:muscleSets([e]),
+    performances:changedPerformances(e)};
+}
+function changedCandidates(all,cyc,target){
+  var cur=(cyc.current||[]).map(changedWorkout);
+  var last=cyc.last?cyc.last.map(changedWorkout):null;
+  var pairs=[];
+  if(last){
+    var lastByKey={},counts={};
+    last.forEach(function(w){
+      counts[w.day]=(counts[w.day]||0)+1;
+      lastByKey[w.day+":"+counts[w.day]]=w; });
+    counts={};
+    cur.forEach(function(w){
+      counts[w.day]=(counts[w.day]||0)+1;
+      pairs.push({current:w,
+        last:lastByKey[w.day+":"+counts[w.day]]||null}); });
+  }
+  var matched=pairs.filter(function(p){ return p.last; });
+  var candidates=[];
+  function add(category,score,lead,detail){
+    candidates.push({category:category,score:score,lead:lead,
+      detail:detail}); }
+  function sum(list,field){
+    return list.reduce(function(t,w){ return t+(w[field]||0); },0); }
+
+  /* Volume: matched sets and exercises together. */
+  if(matched.length){
+    var curSets=sum(matched.map(function(p){return p.current;}),"sets");
+    var lastSets=sum(matched.map(function(p){return p.last;}),"sets");
+    var curEx=sum(matched.map(function(p){return p.current;}),"exercises");
+    var lastEx=sum(matched.map(function(p){return p.last;}),"exercises");
+    var setDelta=curSets-lastSets, exDelta=curEx-lastEx;
+    var threshold=Math.max(3,Math.ceil(lastSets*0.10));
+    if(setDelta>=threshold)
+      add("volume",96+Math.min(8,Math.abs(setDelta)/
+        Math.max(1,lastSets)*20),"Ahead of last cycle.",
+        curSets+" sets and "+curEx+" exercises, up from "+
+        lastSets+" and "+lastEx+".");
+    else if(setDelta<=-threshold)
+      add("volume",88+Math.min(8,Math.abs(setDelta)/
+        Math.max(1,lastSets)*20),"Less work than last cycle.",
+        curSets+" sets and "+curEx+" exercises, down from "+
+        lastSets+" and "+lastEx+". Your place is kept.");
+    else if(Math.abs(exDelta)>=2&&
+        Math.abs(exDelta)/Math.max(1,lastEx)>=0.2)
+      add("volume",74,exDelta>0?"More exercises this time.":
+        "Fewer exercises this time.",
+        curEx+" exercises, "+(exDelta>0?"up":"down")+" from "+
+        lastEx+".");
+
+    /* Completion: planned exercises done in matched workouts. */
+    var compPairs=matched.filter(function(p){
+      return p.current.planned>0&&p.last.planned>0; });
+    if(compPairs.length){
+      var cDone=sum(compPairs.map(function(p){return p.current;}),"exercises");
+      var cPlan=sum(compPairs.map(function(p){return p.current;}),"planned");
+      var lDone=sum(compPairs.map(function(p){return p.last;}),"exercises");
+      var lPlan=sum(compPairs.map(function(p){return p.last;}),"planned");
+      var cRate=cPlan?cDone/cPlan:0, lRate=lPlan?lDone/lPlan:0;
+      var rateDelta=cRate-lRate;
+      var cFull=compPairs.filter(function(p){
+        return p.current.exercises>=p.current.planned; }).length;
+      var lFull=compPairs.filter(function(p){
+        return p.last.exercises>=p.last.planned; }).length;
+      if(Math.abs(rateDelta)>=0.10||Math.abs(cDone-lDone)>=3||
+          Math.abs(cFull-lFull)>=2)
+        add("completion",92+Math.min(8,Math.abs(rateDelta)*40),
+          rateDelta>0?"More finished.":
+          rateDelta<0?"Less finished.":"Full workouts changed.",
+          cDone+" of "+cPlan+" planned exercises, "+
+          (rateDelta>=0?"up":"down")+" from "+lDone+" of "+lPlan+
+          " last cycle.");
+    }
+  }
+
+  /* Records: derived by the same smart PR rules as the
+     celebration card, counted in the matched workouts. */
+  var recordNames={},recordList=[];
+  var recordWorkouts=matched.length?
+    matched.map(function(p){ return p.current; }):cur;
+  recordWorkouts.forEach(function(w){
+    var prs=[];
+    try{ if(typeof window!=="undefined"&&window.sixPRsForEntry)
+      prs=window.sixPRsForEntry(w.entry,all)||[]; }catch(e){}
+    prs.forEach(function(pr){
+      var key=String(pr.name||"").toLowerCase();
+      if(!recordNames[key]){ recordNames[key]=1; recordList.push(pr); }
+    });
+  });
+  if(recordList.length===1)
+    add("records",112,"New "+displayLift(recordList[0].name)+" record.",
+      recordList[0].text);
+  else if(recordList.length>1)
+    add("records",114,recordList.length+" new records.",
+      displayLift(recordList[0].name)+" "+
+      String(recordList[0].short||"").replace(recordList[0].name,"").trim()+
+      ", and "+(recordList.length-1)+" more.");
+
+  /* Performance: same exercise, variant, and weight meaning. */
+  if(matched.length){
+    var curBest={},lastBest={};
+    matched.forEach(function(p){
+      Object.keys(p.current.performances).forEach(function(k){
+        var item=p.current.performances[k],prev=curBest[k];
+        if(!prev||(item.basis==="assisted"
+            ? item.value<prev.value
+            : item.value>prev.value||
+              (item.value===prev.value&&item.reps>prev.reps)))
+          curBest[k]=item; });
+      Object.keys(p.last.performances).forEach(function(k){
+        var item=p.last.performances[k],prev=lastBest[k];
+        if(!prev||(item.basis==="assisted"
+            ? item.value<prev.value
+            : item.value>prev.value||
+              (item.value===prev.value&&item.reps>prev.reps)))
+          lastBest[k]=item; });
+    });
+    Object.keys(curBest).forEach(function(k){
+      var item=curBest[k],before=lastBest[k];
+      if(!before) return;
+      if(recordNames[String(item.rawName||"").toLowerCase()]) return;
+      var delta=item.value-before.value;
+      var pct=before.value?delta/before.value:0;
+      if(item.kind==="weight"&&item.basis==="assisted"){
+        if(delta<=-2.5&&pct<=-0.02)
+          add("performance",90,item.name+" needs less help.",
+            "Best set: "+fmtW(item.value,item.unit)+" assist, down from "+
+            fmtW(before.value,before.unit)+".");
+        else if(delta>=2.5&&pct>=0.02)
+          add("performance",78,item.name+" needs more help.",
+            "Best set: "+fmtW(item.value,item.unit)+" assist, up from "+
+            fmtW(before.value,before.unit)+".");
+        return;
+      }
+      if(item.kind==="weight"&&delta>=2.5&&pct>=0.02)
+        add("performance",88+Math.min(12,pct*100),
+          item.name+" up "+fmtW(delta,item.unit)+".",
+          "Best set: "+fmtW(item.value,item.unit)+", up from "+
+          fmtW(before.value,before.unit)+".");
+      else if(item.kind==="weight"&&delta<=-2.5&&pct<=-0.02)
+        add("performance",78+Math.min(10,Math.abs(pct)*100),
+          item.name+" best is "+fmtW(-delta,item.unit)+" lower.",
+          "Best set: "+fmtW(item.value,item.unit)+", down from "+
+          fmtW(before.value,before.unit)+".");
+      else if(item.kind==="weight"&&Math.abs(delta)<=0.01&&
+          item.reps-before.reps>=2)
+        add("performance",84,item.name+" is getting stronger.",
+          item.reps+" reps at "+fmtW(item.value,item.unit)+
+          ", up from "+before.reps+".");
+      else if(item.kind==="weight"&&Math.abs(delta)<=0.01&&
+          before.reps-item.reps>=2)
+        add("performance",76,item.name+" reps are lower.",
+          item.reps+" reps at "+fmtW(item.value,item.unit)+
+          ", down from "+before.reps+".");
+      else if(item.kind!=="weight"&&
+          delta>=(item.kind==="seconds"?10:2))
+        add("performance",86,
+          item.name+" up "+changedNum(delta)+" "+item.unit+".",
+          "Best set: "+changedNum(item.value)+" "+item.unit+
+          ", up from "+changedNum(before.value)+" "+before.unit+".");
+      else if(item.kind!=="weight"&&
+          delta<=-(item.kind==="seconds"?10:2))
+        add("performance",76,
+          item.name+" best is "+changedNum(-delta)+" "+item.unit+" lower.",
+          "Best set: "+changedNum(item.value)+" "+item.unit+
+          ", down from "+changedNum(before.value)+" "+before.unit+".");
+    });
+
+    /* Muscle work: only areas whose day has happened in the
+       matched workouts on both sides. */
+    var areaDays={chest:["push"],shoulders:["push"],
+      arms:["push","pull"],back:["pull"],quads:["legs"],
+      hamstrings:["legs"],glutes:["legs"],calves:["legs"],
+      core:["push","pull","legs"]};
+    var matchedDays={};
+    matched.forEach(function(p){ matchedDays[p.current.day]=1; });
+    var curAreas={},lastAreas={};
+    matched.forEach(function(p){
+      Object.keys(p.current.areas).forEach(function(a){
+        curAreas[a]=(curAreas[a]||0)+p.current.areas[a]; });
+      Object.keys(p.last.areas).forEach(function(a){
+        lastAreas[a]=(lastAreas[a]||0)+p.last.areas[a]; });
+    });
+    var curTotal=Object.keys(curAreas).reduce(function(t,a){
+      return t+curAreas[a]; },0);
+    var lastTotal=Object.keys(lastAreas).reduce(function(t,a){
+      return t+lastAreas[a]; },0);
+    var movements=[];
+    Object.keys(areaDays).forEach(function(area){
+      var dayHappened=areaDays[area].some(function(d){
+        return matchedDays[d]; });
+      if(!dayHappened) return;
+      var sets=curAreas[area]||0,before=lastAreas[area]||0;
+      var delta=sets-before;
+      if(Math.abs(delta)<3) return;
+      var pct=before?delta/before:0;
+      var share=curTotal&&lastTotal?
+        sets/curTotal-before/lastTotal:0;
+      if(before&&Math.abs(pct)<0.20&&Math.abs(share)<0.08) return;
+      movements.push({area:area,sets:sets,before:before,
+        delta:delta,pct:pct});
+    });
+    movements.filter(function(m){ return m.delta>0; })
+      .sort(function(a,b){ return b.delta-a.delta; })
+      .slice(0,2).forEach(function(m){
+        add("muscle",84+Math.min(10,m.delta),
+          changedTitle(m.area)+" work is up.",
+          m.sets+" sets, up from "+m.before+"."); });
+    movements.filter(function(m){ return m.delta<0; })
+      .sort(function(a,b){ return a.delta-b.delta; })
+      .slice(0,1).forEach(function(m){
+        add("muscle",82+Math.min(10,-m.delta),
+          changedTitle(m.area)+" work is down.",
+          m.sets+" sets, down from "+m.before+"."); });
+
+    /* Pace and rest inside the matched span, kept neutral. */
+    if(matched.length>=2){
+      function spanDays(list){
+        var dates=list.map(function(w){ return w.date; }).sort();
+        return Math.round((parseKey(dates[dates.length-1])-
+          parseKey(dates[0]))/86400000)+1;
+      }
+      function restInSpan(list){
+        var dates=list.map(function(w){ return w.date; }).sort();
+        return all.filter(function(e){ return e.day==="rest"&&
+          e.date>=dates[0]&&e.date<=dates[dates.length-1]; }).length;
+      }
+      var curList=matched.map(function(p){ return p.current; });
+      var lastList=matched.map(function(p){ return p.last; });
+      var curDays=spanDays(curList),lastDays=spanDays(lastList);
+      var curRest=restInSpan(curList),lastRest=restInSpan(lastList);
+      var paceChanged=Math.abs(curDays-lastDays)>=2||
+        Math.max(curDays,lastDays)/Math.max(1,Math.min(curDays,lastDays))>=1.25;
+      var restChanged=curRest!==lastRest;
+      if(paceChanged||restChanged){
+        var details=[];
+        if(paceChanged) details.push(curDays+" days for "+
+          matched.length+" workouts, compared with "+lastDays+
+          " last cycle");
+        if(restChanged) details.push(curRest+" rest "+
+          (curRest===1?"day":"days")+", compared with "+lastRest);
+        add(paceChanged?"pace":"rest",
+          80+(paceChanged?Math.min(6,Math.abs(curDays-lastDays)):0),
+          paceChanged&&restChanged?"Pace and rest changed.":
+          paceChanged?"Cycle pace changed.":"Rest pattern changed.",
+          details.join(". ")+".");
+      }
+    }
+  }
+
+  /* Target: user-set only, movement since it was set. */
+  if(target&&target.startValue!=null){
+    var now=targetNow(all,target);
+    if(now){
+      var goal=target.kind==="weight"?targetGoalLb(target):+target.value;
+      var previous=+target.startValue,current=+now.value;
+      var movement=current-previous,remaining=goal-current;
+      function fmtTarget(v){
+        return target.kind==="weight"?fmtW(v,target.unit):
+          changedNum(v)+" "+(target.kind==="seconds"?"seconds":"reps");
+      }
+      if(previous<goal&&current>=goal)
+        add("target",116,"Target reached.",
+          displayLift(target.lift)+" is "+fmtTarget(current)+
+          ", reaching your "+fmtTarget(goal)+" goal.");
+      else if(movement!==0)
+        add("target",movement>0?98:86,
+          movement>0?"Target moved closer.":
+            "Target moved farther away.",
+          displayLift(target.lift)+" is "+fmtTarget(current)+
+          (remaining>0?", "+fmtTarget(remaining)+" from your "+
+            fmtTarget(goal)+" goal.":"."));
+    }
+  }
+
+  if(!last){
+    var independent=candidates.filter(function(c){
+      return c.category==="records"||c.category==="target"; })
+      .sort(function(a,b){ return b.score-a.score; }).slice(0,2);
+    return [{category:"baseline",
+      lead:"No last cycle to compare yet.",
+      detail:"This cycle sets the baseline for future changes."}]
+      .concat(independent);
+  }
+  var order={volume:1,completion:2,records:3,performance:4,
+    muscle:5,pace:6,rest:7,target:8};
+  var ranked=candidates.slice().sort(function(a,b){
+    return b.score-a.score; });
+  var selected=[],counts={};
+  ranked.forEach(function(c){
+    if(selected.length>=9) return;
+    var limit=c.category==="performance"?4:
+      c.category==="muscle"?2:1;
+    if((counts[c.category]||0)>=limit) return;
+    counts[c.category]=(counts[c.category]||0)+1;
+    selected.push(c);
+  });
+  if(!selected.length)
+    return [{category:"none",lead:"No meaningful change yet.",
+      detail:"Matched work is in line with last cycle."}];
+  var pages=[];
+  for(var i=0;i<selected.length;i+=3){
+    pages.push(selected.slice(i,i+3).sort(function(a,b){
+      return (order[a.category]||99)-(order[b.category]||99)||
+        b.score-a.score; }));
+  }
+  return pages.reduce(function(out,page){
+    return out.concat(page); },[]);
+}
+
 function render(){
   if(!panel) return;
   var all=history(), cur=all.filter(function(e){ return inRange(e,range); });
@@ -19012,34 +19415,30 @@ function render(){
         'data-climb-range="'+r[0]+'" aria-pressed="'+
         (range===r[0])+'">'+r[1]+"</button>"; }).join("")+
     "</div></div>";
-  /* What changed: this cycle vs last cycle, partial proof */
-  html+='<section class="climb-changed" aria-label="What changed">'+
-    '<span class="climb-kicker">What changed</span>';
+  /* What changed (v187): smart analytics summary in a
+     whole-widget stack. Same box, same totals, three measured
+     insight lines per page, swipe up or down like an iPhone
+     widget stack. Private preview only, like the rest of Climb. */
+  var pendingDayCounts={push:0,pull:0,legs:0};
+  cyc.current.forEach(function(e){
+    if(pendingDayCounts[e.rotDay]!=null)
+      pendingDayCounts[e.rotDay]++; });
+  var pendingNames=["push","pull","legs"].filter(function(d){
+    return pendingDayCounts[d]===0; }).map(function(d){
+    return d.charAt(0).toUpperCase()+d.slice(1); });
   if(!curStats){
-    html+='<p><b>Your first cycle starts here.</b> Log a workout and '+
-      'this panel counts it. A shorter workout still counts.</p>';
+    html+='<section class="climb-changed" aria-label="What changed">'+
+      '<span class="climb-kicker">What changed</span>'+
+      '<p><b>Your first cycle starts here.</b> Log a workout and '+
+      'this panel counts it. A shorter workout still counts.</p>'+
+      '</section>';
   }else{
-    /* v185 fair scope: this cycle is usually part done, last cycle
-       is full, so the labels say so and every comparison is made
-       at the same point. Muscle areas are only judged once their
-       day has come up this cycle: chest can lead simply because
-       Legs has not happened yet, and calves are never called
-       light for that. Muscle and lift numbers are scoped to this
-       cycle, never the 30 day range. */
     var doneCycle=!!cyc.justCompleted;
-    var dayCounts={push:0,pull:0,legs:0};
-    cyc.current.forEach(function(e){
-      if(dayCounts[e.rotDay]!=null) dayCounts[e.rotDay]++; });
-    var pendingDays=["push","pull","legs"].filter(function(d){
-      return dayCounts[d]===0; });
-    var pendingNames=pendingDays.map(function(d){
-      return d.charAt(0).toUpperCase()+d.slice(1); });
-    function spanEntries(seg){
-      if(!seg||!seg.length) return [];
-      var from=seg[0].date,to=seg[seg.length-1].date;
-      return all.filter(function(e){
-        return e.date>=from&&e.date<=to; }); }
-    html+='<div class="climb-cycle-cols"><div>'+
+    var streakNow=0;
+    try{ if(typeof statsFrom==="function")
+      streakNow=statsFrom(all).current||0; }catch(e){}
+    var changedSummary=
+      '<div class="climb-cycle-cols"><div>'+
       '<div class="climb-cycle-lab">'+
       (doneCycle?"Cycle just finished":"This cycle so far")+'</div>'+
       '<div class="climb-cycle-big">'+curStats.workouts+
@@ -19050,156 +19449,49 @@ function render(){
         lastStats.exercises+' exercises · '+lastStats.days+' day'+
         (lastStats.days===1?"":"s")+' · '+lastStats.rests+' rest</small></div>'
         :'<div class="climb-cycle-first">First cycle</div>')+
-      "</div></div>";
-    var streakNow=0;
-    try{ if(typeof statsFrom==="function")
-      streakNow=statsFrom(all).current||0; }catch(e){}
-    html+='<div class="climb-statgrid" aria-label="'+
+      "</div></div>"+
+      '<div class="climb-statgrid" aria-label="'+
       (doneCycle?"Finished cycle totals":"This cycle so far totals")+'">'+
       [[curStats.sets,"Sets"],[curStats.exercises,"Exercises"],
        [curStats.days,"Days"],[curStats.rests,"Rest"],
-       [streakNow,"Streak"]].map(function(s){
-        return '<div class="climb-stat"><b>'+s[0]+"</b><span>"+
-          s[1]+"</span></div>"; }).join("")+"</div>";
-    html+="<p>"+(curStats.partials?
-      "<b>Shorter workouts still count.</b> You finished part of "+
-        curStats.partials+" workout"+(curStats.partials===1?"":"s")+
-        ", and the "+curStats.partialSets+" set"+
-        (curStats.partialSets===1?"":"s")+" you did are included "+
-        "in the counts above. A workout does not need to be "+
-        "finished in full for it to count."
-      :"<b>Every workout counts</b> in the counts above.")+
-      " Sets, exercises, days and rest cover "+
-      (doneCycle?"the cycle you just finished.":
-        "this cycle so far only, not the full six workouts yet.")+
-      " Streak is your current workout streak, across cycles.</p>";
-    var info=[];
-    if(lastStats&&cyc.last){
-      if(doneCycle){
-        var fullDiff=curStats.sets-lastStats.sets;
-        info.push("<b>Full cycle against full cycle.</b> <span>"+
-          curStats.sets+" sets this cycle, "+lastStats.sets+
-          " sets last cycle"+
-          (fullDiff?", "+Math.abs(fullDiff)+" sets "+
-            (fullDiff>0?"more":"fewer")+".":", the same total.")+
-          "</span>");
-      }else{
-        var sameSeg=cyc.last.slice(0,curStats.workouts);
-        var sameStats=cycleStats(sameSeg,all);
-        if(sameStats){
-          var setDiff=curStats.sets-sameStats.sets;
-          info.push("<b>Same point last cycle.</b> <span>After "+
-            curStats.workouts+" workout"+
-            (curStats.workouts===1?"":"s")+" last cycle you had "+
-            sameStats.sets+" sets and "+sameStats.exercises+
-            " exercises. This cycle: "+curStats.sets+" sets and "+
-            curStats.exercises+" exercises"+
-            (setDiff?", "+Math.abs(setDiff)+" sets "+
-              (setDiff>0?"more":"fewer")+".":", the same sets.")+
-            "</span>");
-        }
-      }
+       [streakNow,"Streak"]].map(function(st){
+        return '<div class="climb-stat"><b>'+st[0]+"</b><span>"+
+          st[1]+"</span></div>"; }).join("")+"</div>";
+    var insights=changedCandidates(all,cyc,target);
+    var changedPages=[];
+    for(var ci=0;ci<insights.length;ci+=3)
+      changedPages.push(insights.slice(ci,ci+3));
+    if(!changedPages.length) changedPages=[[]];
+    if(changedPage>=changedPages.length)
+      changedPage=changedPages.length-1;
+    if(changedPage<0) changedPage=0;
+    html+='<section class="climb-stack" data-climb-stack '+
+      'role="group" aria-roledescription="carousel" '+
+      'aria-label="What changed'+(changedPages.length>1?
+        ". Swipe up or down for more changes.":"")+'"'+
+      (changedPages.length>1?' tabindex="0"':"")+'>';
+    changedPages.forEach(function(pageLines,pi){
+      html+='<article class="climb-stack-page" data-climb-page '+
+        'aria-label="What changed, page '+(pi+1)+' of '+
+        changedPages.length+'">'+
+        '<span class="climb-kicker">What changed</span>'+
+        changedSummary+
+        '<ul class="climb-changed-info">'+pageLines.map(function(line){
+          return "<li><b>"+esc(line.lead)+"</b> <span>"+
+            esc(line.detail)+"</span></li>"; }).join("")+"</ul>"+
+        "</article>";
+    });
+    if(changedPages.length>1){
+      html+='<div class="climb-stack-dots" aria-label="Choose page">';
+      changedPages.forEach(function(_,di){
+        html+='<button type="button" class="climb-stack-dot" '+
+          'data-climb-dot="'+di+'" aria-label="Show page '+(di+1)+
+          '"></button>';
+      });
+      html+="</div>";
     }
-    function bestInSpan(seg,name){
-      var best=null;
-      spanEntries(seg).forEach(function(e){ if(e.day==="rest")return;
-        items(e).forEach(function(it){ if(it.name!==name)return;
-          var b=bestSet(it); if(!b)return;
-          if(!best||b.lb>best.lb) best=b; }); });
-      return best;
-    }
-    var liftNames=["Flat Bench Press","Barbell Squat","Deadlift",
-      "Romanian Deadlift","Incline Barbell Bench Press","Seated Row",
-      "Pull-Ups"];
-    var leadName=null,leadCur=null,leadLast=null;
-    for(var li=0;li<liftNames.length&&!leadCur;li++){
-      var cb=bestInSpan(cyc.current,liftNames[li]);
-      if(cb){ leadName=liftNames[li]; leadCur=cb;
-        leadLast=cyc.last?bestInSpan(cyc.last,liftNames[li]):null; }
-    }
-    if(leadCur&&leadLast){
-      var liftDelta=leadCur.lb-leadLast.lb;
-      info.push("<b>"+esc(displayLift(leadName))+" best "+
-        (doneCycle?"this cycle ":"so far this cycle ")+
-        fmtW(leadCur.lb,leadCur.unit)+
-        (liftDelta>0.01?", up "+fmtW(liftDelta,leadCur.unit)+".":
-         liftDelta<-0.01?", down "+fmtW(-liftDelta,leadCur.unit)+
-           " so far.":
-         ", matching last cycle.")+"</b> <span>Last cycle's best "+
-        "was "+fmtW(leadLast.lb,leadLast.unit)+".</span>");
-    }else if(leadCur){
-      info.push("<b>"+esc(displayLift(leadName))+" best "+
-        (doneCycle?"this cycle ":"so far this cycle ")+
-        fmtW(leadCur.lb,leadCur.unit)+".</b> <span>No "+
-        esc(displayLift(leadName))+" logged last cycle to "+
-        "compare with yet.</span>");
-    }
-    var musCur=mus;
-    var areaDay=[["Chest","chest","push"],
-      ["Shoulders","shoulders","push"],["Back","back","pull"],
-      ["Quads","quads","legs"],["Calves","calves","legs"]];
-    var trainedAreas=areaDay.filter(function(a){
-      return dayCounts[a[2]]>0&&musCur[a[1]]>0; })
-      .sort(function(a,b){ return musCur[b[1]]-musCur[a[1]]; });
-    if(trainedAreas.length){
-      var leadArea=trainedAreas[0];
-      if(pendingDays.length){
-        var pendingAreas={push:"chest and shoulders",pull:"back",
-          legs:"quads and calves"};
-        var notCounted=pendingDays.map(function(d){
-          return pendingAreas[d]; }).join(", ");
-        info.push("<b>"+leadArea[0]+" leads the work done so far, "+
-          musCur[leadArea[1]]+" sets this cycle.</b> <span>"+
-          pendingNames.join(" and ")+
-          (pendingNames.length===1?" has":" have")+
-          (doneCycle?" not come up in that cycle, so ":
-            " not come up yet this cycle, so ")+
-          notCounted+" are not counted yet. No area is called "+
-          "light until its day has had a turn.</span>");
-      }else if(lastStats&&cyc.last){
-        var sameMus=muscleSets(spanEntries(
-          doneCycle?cyc.last:cyc.last.slice(0,curStats.workouts)));
-        var gainArea=null,dropArea=null;
-        trainedAreas.forEach(function(a){
-          var d=musCur[a[1]]-(sameMus[a[1]]||0);
-          if(d>0&&(!gainArea||d>gainArea.d)) gainArea={a:a,d:d};
-          if(d<0&&(!dropArea||d<dropArea.d)) dropArea={a:a,d:d};
-        });
-        var musLine="<b>Every day has had a turn"+
-          (doneCycle?" this cycle.":" so far this cycle.")+"</b> <span>";
-        if(gainArea)
-          musLine+=gainArea.a[0]+" "+musCur[gainArea.a[1]]+
-            " sets, "+gainArea.d+" more than at this point last "+
-            "cycle. ";
-        if(dropArea)
-          musLine+=dropArea.a[0]+" "+musCur[dropArea.a[1]]+
-            " sets, "+Math.abs(dropArea.d)+" fewer than at this "+
-            "point last cycle. ";
-        if(!gainArea&&!dropArea)
-          musLine+="Area set counts match this point last cycle. ";
-        musLine+="Areas get different set counts in the plan, so "+
-          "these are counts, not grades.</span>";
-        info.push(musLine);
-      }else{
-        info.push("<b>Every day has had a turn"+
-          (doneCycle?" this cycle.":" so far this cycle.")+
-          "</b> <span>Most sets so far: "+leadArea[0]+", "+
-          musCur[leadArea[1]]+". Areas get different set counts "+
-          "in the plan, so this is a count, not a grade.</span>");
-      }
-    }
-    if(info.length)
-      html+='<ul class="climb-changed-info">'+info.map(function(line){
-        return "<li>"+line+"</li>"; }).join("")+"</ul>";
-    var mainsAll=all.filter(function(e){ return e.day!=="rest"; });
-    if(mainsAll.length>1){
-      var gap=Math.round((parseKey(mainsAll[mainsAll.length-1].date)-
-        parseKey(mainsAll[mainsAll.length-2].date))/86400000);
-      if(gap>=7) html+="<p><b>Back on the ladder.</b> "+gap+
-        " days away. Place kept.</p>";
-    }
+    html+="</section>";
   }
-  html+="</section>";
   /* Your target: any exercise, kind follows the exercise */
   html+='<section class="climb-sec" aria-label="Your target">'+
     '<div class="climb-sec-head"><h3>Your target</h3>'+
@@ -19769,6 +20061,88 @@ function render(){
     '<button type="button" id="climbLock">'+
     "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
+  /* Whole-widget stack swipe (v187): vertical, follows the finger,
+     resists past the first and last page, dots and arrow keys work. */
+  (function(){
+    var stack=panel.querySelector("[data-climb-stack]");
+    if(!stack) return;
+    var pageEls=[].slice.call(stack.querySelectorAll("[data-climb-page]"));
+    var dotEls=[].slice.call(stack.querySelectorAll("[data-climb-dot]"));
+    if(!pageEls.length) return;
+    var tallest=386;
+    function measure(){
+      tallest=386;
+      pageEls.forEach(function(el){
+        tallest=Math.max(tallest,el.scrollHeight); });
+      stack.style.height=tallest+"px";
+    }
+    measure();
+    if(document.fonts&&document.fonts.ready)
+      document.fonts.ready.then(function(){
+        if(stack.isConnected) measure(); });
+    function place(dragY,animating){
+      var h=stack.clientHeight||tallest;
+      pageEls.forEach(function(el,i){
+        var y=i===changedPage?dragY:
+          i>changedPage?h+dragY:-h+dragY;
+        var away=Math.min(1,Math.abs(y)/h);
+        el.style.transform="translateY("+y+"px) scale("+
+          (1-away*0.035)+")";
+        var show=i===changedPage||dragY!==0||animating;
+        el.style.opacity=show?"1":"0";
+        el.style.visibility=show?"visible":"hidden";
+        el.style.zIndex=i===changedPage?"2":"1";
+        el.setAttribute("aria-hidden",
+          i===changedPage?"false":"true");
+      });
+      dotEls.forEach(function(d,i){
+        d.classList.toggle("on",i===changedPage);
+        d.setAttribute("aria-current",
+          i===changedPage?"true":"false"); });
+    }
+    function go(next){
+      changedPage=Math.min(pageEls.length-1,Math.max(0,next));
+      place(0,true);
+      setTimeout(function(){ place(0,false); },420);
+    }
+    dotEls.forEach(function(d,i){
+      d.addEventListener("click",function(){ go(i); }); });
+    stack.addEventListener("keydown",function(ev){
+      if(ev.key==="ArrowDown"||ev.key==="ArrowRight"){
+        ev.preventDefault(); go(changedPage+1); }
+      else if(ev.key==="ArrowUp"||ev.key==="ArrowLeft"){
+        ev.preventDefault(); go(changedPage-1); }
+    });
+    if(pageEls.length<2){ place(0,false); return; }
+    var startY=null,dragY=0;
+    stack.addEventListener("pointerdown",function(ev){
+      if(ev.target.closest&&ev.target.closest("[data-climb-dot]"))
+        return;
+      startY=ev.clientY; dragY=0;
+      stack.classList.add("dragging");
+      try{ stack.setPointerCapture(ev.pointerId); }catch(e){}
+    });
+    stack.addEventListener("pointermove",function(ev){
+      if(startY===null) return;
+      dragY=ev.clientY-startY;
+      if((changedPage===0&&dragY>0)||
+          (changedPage===pageEls.length-1&&dragY<0))
+        dragY*=0.32;
+      place(dragY,false);
+    });
+    function release(){
+      if(startY===null) return;
+      startY=null;
+      stack.classList.remove("dragging");
+      if(dragY<-56) go(changedPage+1);
+      else if(dragY>56) go(changedPage-1);
+      else place(0,false);
+      dragY=0;
+    }
+    stack.addEventListener("pointerup",release);
+    stack.addEventListener("pointercancel",release);
+    place(0,false);
+  })();
   panel.querySelectorAll("[data-climb-range]").forEach(function(b){
     b.addEventListener("click",function(){ range=+b.dataset.climbRange;
       if(window.sixTrack)window.sixTrack("climb_range_selected",
