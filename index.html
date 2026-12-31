@@ -3472,7 +3472,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v167";
+    p.app_version="v168";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3771,7 +3771,7 @@ var EXERCISES = [
    their own rows (v166). ---- */
  {day:"pull", id:15, name:"Deadlift or Romanian Deadlift", option:"Choose one · deadlift heavy day or RDL hypertrophy day · animation shows the hinge", sets:"3 × 5–8", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"posteriorchain",
   cues:["Deadlift: bar over the middle of your feet, chest up, back flat. Breathe in, brace your stomach all the way around, and push the floor away.","Romanian deadlift: start standing with soft knees. Push your hips back and slide the weight down close to your legs until your hips cannot go back further without your back rounding.","Finish standing tall with your glutes squeezed. Do not lean back at the top. Do this heavy lift first while you are fresh."]},
- {day:"pull", id:14, name:"Pull-Up", option:"Overhand grip · assisted, banded or lat pulldown swap until 5 clean reps", sets:"4 × 6–10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
+ {day:"pull", id:14, name:"Pull-Ups", option:"Overhand grip · assisted, banded or lat pulldown swap until 5 clean reps", sets:"4 × 6–10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
   cues:["Start from straight arms. Pull your shoulder blades down first, then drive your elbows down toward your ribs.","Lower all the way to straight arms each rep. At the top, get your chin clearly over the bar.","Keep your legs still. No swinging or kicking to get up."]},
  {day:"pull", id:12, name:"Seated Row", option:"Cable · chest-supported row swap spares your lower back when available", sets:"3 × 8–12", muscle:"Mid Back", equip:"Cable", pattern:"seatedrow", hl:"back",
   cues:["Sit tall with a flat back, shoulders down away from your ears. Do not lean back.","Pull the handle to your lower ribs or belly button and squeeze your shoulder blades together.","Reach forward from your shoulders to stretch your upper back, keeping your torso still and your lower back flat."]},
@@ -3864,7 +3864,7 @@ var EXERCISES = [
    is on. Partial add-on still counts honestly. */
 var COMBO_TEMPLATES={
  exp:[
-  {id:14, sets:"3 \u00d7 6\u201310"},                                  /* Pull-Up */
+  {id:14, sets:"3 \u00d7 6\u201310"},                                  /* Pull-Ups */
   {id:30, sets:"3 \u00d7 8\u201310"},                                  /* Romanian Deadlift */
   {id:12, sets:"3 \u00d7 8\u201312"},                                  /* Seated Row */
   {id:24, sets:"2 \u00d7 8\u201310 / leg"},                            /* Split Squat */
@@ -4019,7 +4019,7 @@ var CUSTOM_TEMPLATES=[
    ["triext","Overhead triceps extension"],["shrug","Shrug"]]],
  ["Pull",[["seatedrow","Seated row"],["row","Bent-over row"],
    ["tbar","T-bar row"],["pulldown","Lat pulldown"],
-   ["singlepulldown","Single-arm seated cable pulldown"],["pullup","Pull-up"],
+   ["singlepulldown","Single-arm seated cable pulldown"],["pullup","Pull-ups"],
    ["straightarm","Straight-arm pulldown"],["facepull","Face pull"],
    ["curl","Curl"],["hammer","Hammer curl"],["inclinecurl","Incline curl"],
    ["wristcurl","Wrist curl"],["backext","Back extension"],
@@ -4252,6 +4252,120 @@ function crossVariantControl(variant,onChange,note){
  wrap.appendChild(seg);
  if(note) wrap.appendChild(el("p","ham-variant-note",note));
  return wrap;
+}
+
+/* "Or" exercises (v168): one slot, two named ways. The card,
+   History and Climb must show the way actually done, never the
+   "____ or ____" plan name. Tabs pick the way, the pick is
+   remembered, weight is saved separately for each way, and the
+   history item stores the actual name plus variant. */
+var OR_VARIANTS={
+ 15:[["deadlift","Deadlift"],["romanian","Romanian Deadlift"]],
+ 2:[["seated","Seated Shoulder Press"],["standing","Standing Shoulder Press"]],
+ 24:[["split","Split Squat"],["lunge","Lunge"]],
+ 29:[["hack","Hack Squat"],["sumo","Sumo Squat"]]
+};
+function orVariantList(ex){ return ex?OR_VARIANTS[ex.id]||null:null; }
+function orVariant(ex,v){
+ var list=orVariantList(ex); if(!list) return null;
+ for(var i=0;i<list.length;i++) if(list[i][0]===v) return v;
+ return list[0][0];
+}
+function orVariantFromName(ex,name){
+ var list=orVariantList(ex); if(!list) return null;
+ var n=String(name||"").trim().toLowerCase();
+ for(var i=0;i<list.length;i++)
+   if(list[i][1].toLowerCase()===n) return list[i][0];
+ return null;
+}
+function orVariantName(ex,v){
+ var list=orVariantList(ex); if(!list) return ex?ex.name:"";
+ v=orVariant(ex,v);
+ for(var i=0;i<list.length;i++) if(list[i][0]===v) return list[i][1];
+ return list[0][1];
+}
+function orVariantPrefs(){
+ var v=storeGet("six.v1.orVariantPrefs",{});
+ return (v&&typeof v==="object")?v:{};
+}
+function orVariantPref(ex){
+ var list=orVariantList(ex); if(!list) return null;
+ var saved=orVariantPrefs()[ex.id];
+ if(saved && orVariant(ex,saved)===saved) return saved;
+ for(var i=workoutHistory.length-1;i>=0;i--){
+   var items=entryExerciseList(workoutHistory[i])||[];
+   for(var j=items.length-1;j>=0;j--)
+     if(items[j].id===ex.id && items[j].variant &&
+        orVariant(ex,items[j].variant)===items[j].variant)
+       return items[j].variant;
+ }
+ if(ex.id===15&&typeof trainingLevel==="function"&&trainingLevel()==="new")
+   return "romanian";
+ return list[0][0];
+}
+function setOrVariantPref(ex,v){
+ var prefs=orVariantPrefs(); prefs[ex.id]=orVariant(ex,v);
+ storeSet("six.v1.orVariantPrefs",prefs);
+}
+function orWeightKey(ex,v){ return ex.id+":"+orVariant(ex,v); }
+function orDisplayEx(ex,variant){
+ if(!orVariantList(ex)) return ex;
+ var out=Object.assign({},ex);
+ out.name=orVariantName(ex,variant);
+ out.variant=orVariant(ex,variant);
+ return out;
+}
+function orVariantControl(ex,variant,onChange,note){
+ var wrap=el("div","ham-variant-wrap alt-variant-wrap"),
+     seg=el("div","ham-variant alt-variant");
+ seg.style.gridTemplateColumns="repeat(2,1fr)";
+ seg.setAttribute("role","group");
+ seg.setAttribute("aria-label","Pick the way you did it");
+ orVariantList(ex).forEach(function(o){
+   var b=el("button",null,o[1]); b.type="button";
+   b.dataset.orVariant=o[0];
+   b.setAttribute("aria-pressed",orVariant(ex,variant)===o[0]?"true":"false");
+   b.addEventListener("click",function(ev){
+     ev.stopPropagation(); playSound("click"); onChange(o[0]); });
+   seg.appendChild(b);
+ });
+ wrap.appendChild(seg);
+ if(note) wrap.appendChild(el("p","ham-variant-note",note));
+ return wrap;
+}
+/* Actual display name for a stored history item: Pull-Ups (old
+   entries say Pull-Up), the "or" way actually done, and Barbell
+   Row vs Dumbbell Row from the equipment mode logged. Old "or"
+   entries with no variant recorded keep their stored name, the
+   app never guesses which way was done. */
+function displayItemName(item){
+ if(!item) return "";
+ var name=String(item.name||"");
+ if(item.id===14||name==="Pull-Up") return "Pull-Ups";
+ var ex=exerciseById(item.id);
+ if(ex&&orVariantList(ex)){
+   var v=item.variant&&orVariant(ex,item.variant)===item.variant
+     ?item.variant:orVariantFromName(ex,name);
+   if(v) return orVariantName(ex,v);
+   return name;
+ }
+ if(item.id===16){
+   var rows=validSetLog(item.setLog)||[];
+   var modes=rows.filter(function(r){return r.done&&r.mode;})
+     .map(function(r){return r.mode;});
+   if(modes.length&&modes.every(function(m){return m==="dumbbell";}))
+     return "Dumbbell Row";
+   if(modes.length&&modes.every(function(m){return m==="barbell";}))
+     return "Barbell Row";
+ }
+ return name;
+}
+function currentOrVariant(ex,context){
+ if(!orVariantList(ex)) return null;
+ var map=context==="logger"
+   ? (typeof loggerState!=="undefined"&&loggerState.orVariants)
+   : (typeof state!=="undefined"&&state.orVariants);
+ return orVariant(ex,(map&&map[ex.id])||orVariantPref(ex));
 }
 
 /* Same-movement variants (v153 tabs, v166 rule): tabs group ONLY
@@ -5115,7 +5229,8 @@ function saveSession(){
     override:(state.override && state.override.date===todayKey())
       ? state.override : null,
     workout:state.workout||null, hamVariant:state.hamVariant||null,
-    crossVariant:state.crossVariant||null });
+    crossVariant:state.crossVariant||null,
+    orVariants:state.orVariants||{} });
 }
 function saveHistory(){ return storeSet("six.v1.history",workoutHistory); }
 
@@ -5394,7 +5509,7 @@ function validateAdjustments(raw){
 function adjustmentsFromEntry(entry){
   var out={}, list=entryExerciseList(entry);
   if(list) list.forEach(function(item){
-    var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+    var ex=exerciseById(item.id)||sixExerciseByName(item.name);
     if(ex && item.actualSets!=null){
       var a=validActual(ex,item.actualSets,item.actualReps);
       /* the old low Extra adjusts the one crossover slot */
@@ -5417,7 +5532,8 @@ function validateWeights(raw){
   if(raw && typeof raw==="object") Object.keys(raw).forEach(function(k){
     var ex=exerciseById(String(k).split(":")[0]), w=validWeight(raw[k]);
     if(ex && w) out[(ex.id===31 && /:(lying|seated)$/.test(k)) ||
-      (ex.id===3 && /:(high|mid|low)$/.test(k)) ? k : ex.id]=w;
+      (ex.id===3 && /:(high|mid|low)$/.test(k)) ||
+      (orVariantList(ex) && k===orWeightKey(ex,k.split(":")[1])) ? k : ex.id]=w;
   });
   /* old plain Hamstring Curl weight was the lying machine */
   if(out[31] && !out["31:lying"]) out["31:lying"]=out[31];
@@ -5428,17 +5544,23 @@ function validateWeights(raw){
   delete out[3];
   if(out[39] && !out["3:low"]) out["3:low"]=out[39];
   delete out[39];
+  Object.keys(OR_VARIANTS).forEach(function(id){
+    var ex=exerciseById(id), key=orWeightKey(ex,null);
+    if(out[id] && !out[key]) out[key]=out[id];
+    delete out[id];
+  });
   return out;
 }
 function weightsFromEntry(entry){
   var out={}, list=entryExerciseList(entry);
   if(list) list.forEach(function(item){
-    var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+    var ex=exerciseById(item.id)||sixExerciseByName(item.name);
     var w=validWeight({value:item.weight,unit:item.weightUnit});
     if(ex && w) out[ex.id===31
       ? hamWeightKey(item.variant||(/seated/i.test(item.name)?"seated":"lying"))
       : ex.id===39 ? crossWeightKey("low")
       : ex.id===3 ? crossWeightKey(item.variant||crossVariantFromName(item.name))
+      : orVariantList(ex) ? orWeightKey(ex,item.variant)
       : ex.id]=w;
   });
   return out;
@@ -5477,22 +5599,30 @@ function validateSetLogs(raw){
   if(raw && typeof raw==="object") Object.keys(raw).forEach(function(k){
     var ex=exerciseById(String(k).split(":")[0]), log=validSetLog(raw[k]);
     if(ex && log) out[(ex.id===31 && /:(lying|seated)$/.test(k)) ||
-      (ex.id===3 && /:(high|mid|low)$/.test(k)) ? k : ex.id]=log;
+      (ex.id===3 && /:(high|mid|low)$/.test(k)) ||
+      (orVariantList(ex) && k===orWeightKey(ex,k.split(":")[1])) ? k : ex.id]=log;
   });
   if(out[31] && !out["31:lying"]) out["31:lying"]=out[31]; delete out[31];
   if(out[3] && !out["3:high"]) out["3:high"]=out[3]; delete out[3];
-  if(out[39] && !out["3:low"]) out["3:low"]=out[39]; delete out[39];
+  if(out[39] && !out["3:low"]) out["3:low"]=out[39];
+  delete out[39];
+  Object.keys(OR_VARIANTS).forEach(function(id){
+    var ex=exerciseById(id), key=orWeightKey(ex,null);
+    if(out[id] && !out[key]) out[key]=out[id];
+    delete out[id];
+  });
   return out;
 }
 function setLogKeyFor(ex,variant){
   return ex.id===31?hamWeightKey(variant||hamVariantPref())
     :ex.id===39?crossWeightKey("low")
-    :ex.id===3?crossWeightKey(variant||crossVariantPref()):ex.id;
+    :ex.id===3?crossWeightKey(variant||crossVariantPref())
+    :orVariantList(ex)?orWeightKey(ex,variant||orVariantPref(ex)):ex.id;
 }
 function setLogsFromEntry(entry){
   var out={}, list=entryExerciseList(entry);
   if(list) list.forEach(function(item){
-    var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+    var ex=exerciseById(item.id)||sixExerciseByName(item.name);
     var log=validSetLog(item.setLog);
     if(ex && log) out[setLogKeyFor(ex,item.variant)]=log;
   });
@@ -5558,6 +5688,7 @@ function sixWeightKey(ex,context){
   if(ex.id===3) return crossWeightKey(context==="logger"
     ? (typeof loggerState!=="undefined"&&loggerState.crossVariant)||crossVariantPref()
     : (typeof state!=="undefined"&&state.crossVariant)||crossVariantPref());
+  if(orVariantList(ex)) return orWeightKey(ex,currentOrVariant(ex,context));
   return ex.id;
 }
 function setStoreFor(context){
@@ -5828,7 +5959,7 @@ function entryTotalSets(entry){
   var list=entryExerciseList(entry), total=0;
   if(list){
     list.forEach(function(item){
-      var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+      var ex=exerciseById(item.id)||sixExerciseByName(item.name);
       total+=item.actualSets!=null?item.actualSets
         :((parseSetsString(item.sets)||{}).sets
           ||(ex?planOf(ex).sets:0));
@@ -6179,7 +6310,7 @@ var state={ day:"all", query:"", muscle:"", done:new Set(), extrasDone:new Set()
             current:null, session:"push", includeCore:false, editing:null,
             flexChoice:null,
             override:null,
-            undoArmed:false, workout:null, sessionOpen:false, discardArmed:false, hamVariant:null, crossVariant:null,
+            undoArmed:false, workout:null, sessionOpen:false, discardArmed:false, hamVariant:null, crossVariant:null, orVariants:{},
             sessionExtrasOpen:false, sessionDate:null,
             playing:!window.matchMedia("(prefers-reduced-motion: reduce)").matches, speed:1 };
 var savedBankedResidue=!!(savedSession && !savedSession.workout &&
@@ -6212,6 +6343,12 @@ if(savedSession && (savedSession.date===todayKey() ||
   state.setLogs=validateSetLogs(savedSession.setLogs);
   state.hamVariant=savedSession.hamVariant?hamVariant(savedSession.hamVariant):null;
   state.crossVariant=savedSession.crossVariant?crossVariant(savedSession.crossVariant):null;
+  state.orVariants={};
+  if(savedSession.orVariants&&typeof savedSession.orVariants==="object")
+    Object.keys(OR_VARIANTS).forEach(function(id){
+      var ex=exerciseById(id), v=savedSession.orVariants[id];
+      if(v&&orVariant(ex,v)===v) state.orVariants[id]=v;
+    });
   state.orderByDay=validateOrderMap(savedSession.orderByDay);
   state.removedToday=validateOrderMap(savedSession.removedToday);
   state.coreOrder=validateOrderKeys(savedSession.coreOrder);
@@ -6328,7 +6465,7 @@ var LEVEL_PLANS={
  },
  pull:{
   new:[[15,"3 \u00d7 8\u201310","Romanian Deadlift"],[13],[12],[20],[8],[18]],
-  mid:[[15],[14,null,null,"Assisted or full pull-up, clean reps"],[12],[13],[54],[17],[16],[20],[8],[18],[21]]
+  mid:[[15],[14,null,null,"Assisted or full pull-ups, clean reps"],[12],[13],[54],[17],[16],[20],[8],[18],[21]]
  },
  legs:{
   new:[[22,"3 \u00d7 8\u201310","Goblet / Box Squat"],[30],[23,"3 \u00d7 8\u201312"],[28],[31],[32,"3 \u00d7 10\u201315"]],
@@ -6359,7 +6496,8 @@ function buildExerciseCard(ex,dayKey,altItems){
   var card=el("article","card train-row"); card.dataset.day=dayKey; card.dataset.id=ex.id;
   var main=el("button","train-row-main"); main.type="button";
   var displayEx=ex.id===31?hamDisplayEx(ex,hamVariantPref(),ex)
-    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,crossVariantPref(),ex):ex;
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,crossVariantPref(),ex)
+    :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"session")):ex;
   main.setAttribute("aria-label","Open "+displayEx.name+(PATTERNS[displayEx.pattern]?" demo and form cues":" cues"));
   var text=el("span","train-row-text");
   text.appendChild(el("span","train-row-name",ex.id===31?ex.name:displayEx.name));
@@ -6632,7 +6770,8 @@ function toggleDone(id){
   var ex=exerciseById(id); if(!ex) return;
   var planEx=(state.session==="pulllegs"&&comboExerciseById(id))||ex;
   var displayEx=ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex)
-    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex):ex;
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex)
+    :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"session")):ex;
   masterToggleSets("session",ex,planEx,displayEx,false,function(){
     saveSession();
     if(state.sessionOpen){
@@ -7343,6 +7482,11 @@ function loadEntryIntoCheckoffs(entry){
     else if(item.id===3){
       state.crossVariant=crossVariant(item.variant||crossVariantFromName(item.name));
       setCrossVariantPref(state.crossVariant);
+    }
+    var orEx=exerciseById(item.id);
+    if(orEx&&orVariantList(orEx)&&item.variant){
+      state.orVariants[item.id]=item.variant;
+      setOrVariantPref(orEx,item.variant);
     }
   });
   var planned=plannedExercises(entry.day,true);
@@ -8743,7 +8887,8 @@ function sessionExerciseRow(ex,reorder,altItems){
   if(!state.hamVariant) state.hamVariant=hamVariantPref();
   if(!state.crossVariant) state.crossVariant=crossVariantPref();
   var displayEx=swapEx||(ex.id===31?hamDisplayEx(ex,state.hamVariant,ex)
-    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant,ex):ex);
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant,ex)
+    :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"session")):ex);
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||(ex.id===31&&!checked?ex.name:displayEx.name)));
   var baseMeta=displayEx.muscle+
@@ -8810,6 +8955,10 @@ function sessionExerciseRow(ex,reorder,altItems){
     transferVariantDone("session",3,crossWeightKey(state.crossVariant||crossVariantPref()),crossWeightKey(v));
     state.crossVariant=v; setCrossVariantPref(v); saveSession(); renderSessionList(); syncSessionUI();
   },"Pick one option. Switching keeps your checked sets. Weight is saved separately for each pulley height."));
+  if(orVariantList(ex) && !swapLabel) wrap.appendChild(orVariantControl(ex,currentOrVariant(ex,"session"),function(v){
+    transferVariantDone("session",ex.id,orWeightKey(ex,currentOrVariant(ex,"session")),orWeightKey(ex,v));
+    state.orVariants[ex.id]=v; setOrVariantPref(ex,v); saveSession(); renderSessionList(); syncSessionUI();
+  },"Pick the way you did it. Switching keeps your checked sets. Weight is saved separately for each way."));
   if(altItems&&altItems.length>1&&!swapLabel)
     wrap.appendChild(altVariantControl(altItems,ex.id,function(item){
       setAltPref(ex.alt,item.id);
@@ -9085,6 +9234,8 @@ function syncSessionUI(){
     var nameNode=row.querySelector(".ex-name");
     if(nameNode && ex.id===31 && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
       nameNode.textContent=checked?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:ex.name;
+    if(nameNode && orVariantList(ex) && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
+      nameNode.textContent=orVariantName(ex,currentOrVariant(ex,"session"));
     var metaNode=row.querySelector(".ex-meta");
     if(metaNode) metaNode.textContent=
       setStateMeta(metaNode.dataset.baseMeta||"",derived);
@@ -9094,7 +9245,7 @@ function syncSessionUI(){
         derived.done>0?"true":"false");
       toggle.removeAttribute("aria-pressed");
       toggle.setAttribute("aria-label",masterAriaLabel(
-        (typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:ex.name),
+        (typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:orVariantList(ex)?orVariantName(ex,currentOrVariant(ex,"session")):ex.name),
         derived));
     }
   });
@@ -9128,6 +9279,7 @@ function clearSessionDetailFor(day,includeCore){
     keys[e.id]=true;
     if(e.id===31){ keys[hamWeightKey("lying")]=true; keys[hamWeightKey("seated")]=true; }
     if(e.id===3){ ["high","mid","low"].forEach(function(v){ keys[crossWeightKey(v)]=true; }); }
+    if(orVariantList(e)) OR_VARIANTS[e.id].forEach(function(o){ keys[orWeightKey(e,o[0])]=true; });
   });
   state.extrasDone.forEach(function(id){ keys[id]=true; });
   [state.adjustments,state.weights,state.setLogs].forEach(function(map){
@@ -9322,18 +9474,22 @@ function doCompleteWorkout(){
                 var hamV=e.id===31?hamVariant(state.hamVariant||hamVariantPref()):null;
                 var crossV=e.id===39?"low":e.id===3
                   ? crossVariant(state.crossVariant||crossVariantPref()) : null;
+                var orV=orVariantList(e)?currentOrVariant(e,"session"):null;
                 var item={id:crossV?3:e.id,
                           name:swapLabel||(hamV?HAM_VARIANTS[hamV].name
-                            :crossV?CROSS_VARIANTS[crossV].name:e.name),
+                            :crossV?CROSS_VARIANTS[crossV].name
+                            :orV?orVariantName(e,orV):e.name),
                           day:crossV?"push":e.day,
                           sets:swapEx?swapEx.sets:e.sets};
                 if(hamV && !swapLabel) item.variant=hamV;
                 if(crossV && !swapLabel) item.variant=crossV;
+                if(orV && !swapLabel) item.variant=orV;
                 if(swapLabel) item.swapFor=e.name;
                 var actual=state.adjustments[e.id];
                 if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
                 var wkey2=hamV&&!swapLabel?hamWeightKey(hamV)
-                  :crossV&&!swapLabel?crossWeightKey(crossV):e.id;
+                  :crossV&&!swapLabel?crossWeightKey(crossV)
+                  :orV&&!swapLabel?orWeightKey(e,orV):e.id;
                 var wgt=validWeight(state.weights[wkey2]);
                 attachSetLog(item,state.setLogs[wkey2],wgt);
                 return item; }),
@@ -9639,6 +9795,12 @@ function entryExerciseList(h){
       ex=ALL_EXERCISES.filter(function(e){return e.id===item.id;})[0]||null;
       var out={ id:item.id, name:item.name||(ex?ex.name:"Exercise"),
                day:item.day||(ex?ex.day:h.day), sets:item.sets||(ex?ex.sets:"") };
+      if(ex&&orVariantList(ex)){
+        var ov=item.variant&&orVariant(ex,item.variant)===item.variant
+          ?item.variant:orVariantFromName(ex,out.name);
+        if(ov) out.variant=ov;
+      }
+      out.name=displayItemName(Object.assign({},item,{name:out.name}));
       if(item.id===31) out.variant=hamVariant(item.variant||(/seated/i.test(out.name)?"seated":"lying"));
       if(item.id===3) out.variant=crossVariant(item.variant||crossVariantFromName(out.name));
       if(item.id===39) out.variant="low";
@@ -9710,7 +9872,7 @@ function entryCompletionText(h){
 /* one completed exercise for history detail: actual sets x reps when
    recorded, with the plan named when it was a deviation */
 function describeEntryItem(item){
-  var ex=sixExerciseByName(item.name)||exerciseById(item.id);
+  var ex=exerciseById(item.id)||sixExerciseByName(item.name);
   var doneSets=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
   if(doneSets.length && doneSets.some(function(r){return r.weight!=null;})){
     return item.name+" "+doneSets.map(function(r){
@@ -9782,7 +9944,7 @@ function renderHistoryStrip(){
 
 var loggerState={ date:null, day:"legs", core:false, removeArmed:false,
                   selected:new Set(), extrasOpen:false, adjustments:{},
-                  weights:{}, setLogs:{}, weightCleared:{}, hamVariant:null, crossVariant:null,
+                  weights:{}, setLogs:{}, weightCleared:{}, hamVariant:null, crossVariant:null, orVariants:{},
                   orderByDay:{}, coreOrder:[], extrasOrder:[], mixedOrder:[],
                   mixedCategories:["push","pull","legs"],
                   rotationDay:null, note:"", restTags:[] };
@@ -9794,12 +9956,11 @@ function loggerPrefillWeights(){
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
   if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
   EXERCISES.concat(allExtras()).forEach(function(ex){
-    var key=ex.id===31?hamWeightKey(loggerState.hamVariant)
-      :ex.id===39?crossWeightKey("low")
-      :ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
+    var key=sixWeightKey(ex,"logger");
     if(loggerState.weights[key] || loggerState.weightCleared[key]) return;
     var disp=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
-      :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex):ex;
+      :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex)
+      :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"logger")):ex;
     var w=window.sixLastWeightFor(disp,loggerState.date);
     if(w) loggerState.weights[key]=w;
   });
@@ -9912,12 +10073,15 @@ function loadLoggerFromExisting(existing){
     .map(function(i){ return "ex:"+i.id; });
   var detail=existing.map(entryExerciseList).filter(function(l){return !!l;});
   loggerState.adjustments={};
-  loggerState.weights={}; loggerState.setLogs={}; loggerState.weightCleared={}; loggerState.hamVariant=null; loggerState.crossVariant=null;
+  loggerState.weights={}; loggerState.setLogs={}; loggerState.weightCleared={}; loggerState.hamVariant=null; loggerState.crossVariant=null; loggerState.orVariants={};
   existing.forEach(function(h){
     (entryExerciseList(h)||[]).forEach(function(item){
       if(item.id===31) loggerState.hamVariant=hamVariant(item.variant);
       if(item.id===39) loggerState.crossVariant="low";
       if(item.id===3) loggerState.crossVariant=crossVariant(item.variant);
+      var orEx=exerciseById(item.id);
+      if(orEx&&orVariantList(orEx)&&item.variant)
+        loggerState.orVariants[item.id]=item.variant;
     });
     var saved=adjustmentsFromEntry(h);
     Object.keys(saved).forEach(function(id){ loggerState.adjustments[id]=saved[id]; });
@@ -10017,9 +10181,7 @@ function loggerSameAsExisting(list){
     var a=loggerState.adjustments[id], b=saved[id];
     if(!a && !b) {}
     else if(!a || !b || a.sets!==b.sets || a.reps!==b.reps) same=false;
-    var wkey=id===31?hamWeightKey(loggerState.hamVariant||hamVariantPref())
-      :id===39?crossWeightKey("low")
-      :id===3?crossWeightKey(loggerState.crossVariant||crossVariantPref()):id;
+    var wkey=sixWeightKey(exerciseById(id)||{id:id},"logger");
     var wa=validWeight(loggerState.weights[wkey]), wb=validWeight(savedW[wkey]);
     if(!wa && !wb) return;
     if(!wa || !wb || wa.value!==wb.value || wa.unit!==wb.unit) same=false;
@@ -10030,7 +10192,8 @@ function loggerExerciseRow(ex,reorder,altItems){
   if(!loggerState.hamVariant) loggerState.hamVariant=hamVariantPref();
   if(!loggerState.crossVariant) loggerState.crossVariant=crossVariantPref();
   var displayEx=ex.id===31?hamDisplayEx(ex,loggerState.hamVariant,ex)
-    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex):ex;
+    :(ex.id===3||ex.id===39)?crossDisplayEx(ex,loggerState.crossVariant,ex)
+    :orVariantList(ex)?orDisplayEx(ex,currentOrVariant(ex,"logger")):ex;
   var wrap=el("div","session-row-wrap logger-row-wrap");
   var row=el("div","logger-ex");
   row.dataset.exId=ex.id;
@@ -10108,6 +10271,11 @@ function loggerExerciseRow(ex,reorder,altItems){
     loggerState.crossVariant=v; setCrossVariantPref(v); loggerPrefillWeights();
     loggerState.removeArmed=false; renderLoggerExercises(); updateLoggerSummary();
   },"Pick one option. Weight is saved separately for each pulley height."));
+  if(orVariantList(ex)) wrap.appendChild(orVariantControl(ex,currentOrVariant(ex,"logger"),function(v){
+    transferVariantDone("logger",ex.id,orWeightKey(ex,currentOrVariant(ex,"logger")),orWeightKey(ex,v));
+    loggerState.orVariants[ex.id]=v; setOrVariantPref(ex,v); loggerPrefillWeights();
+    loggerState.removeArmed=false; renderLoggerExercises(); updateLoggerSummary();
+  },"Pick the way you did it. Weight is saved separately for each way."));
   if(altItems&&altItems.length>1)
     wrap.appendChild(altVariantControl(altItems,ex.id,function(item){
       setAltPref(ex.alt,item.id);
@@ -10122,17 +10290,17 @@ function loggerExerciseRow(ex,reorder,altItems){
     onRowsChanged:function(){ loggerState.removeArmed=false;
       updateLoggerSummary(); },
     beforeDate:loggerState.date, showHint:false,
-    get:function(){ return loggerState.weights[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
+    get:function(){ return loggerState.weights[sixWeightKey(ex,"logger")]; },
     set:function(w){
-      var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
+      var key=sixWeightKey(ex,"logger");
       if(w){ loggerState.weights[key]=w; delete loggerState.weightCleared[key]; }
       else { delete loggerState.weights[key]; loggerState.weightCleared[key]=true; }
       updateLoggerSummary();
     },
     actual:function(){ return loggerState.adjustments[ex.id]||null; },
-    getSetLog:function(){ return loggerState.setLogs[ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id]; },
+    getSetLog:function(){ return loggerState.setLogs[sixWeightKey(ex,"logger")]; },
     setSetLog:function(log){
-      var key=ex.id===31?hamWeightKey(loggerState.hamVariant):ex.id===39?crossWeightKey("low"):ex.id===3?crossWeightKey(loggerState.crossVariant):ex.id;
+      var key=sixWeightKey(ex,"logger");
       if(log){ loggerState.setLogs[key]=log; delete loggerState.weightCleared[key]; }
       else delete loggerState.setLogs[key];
       updateLoggerSummary();
@@ -10646,15 +10814,19 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
       var hamV=e.id===31?hamVariant(loggerState.hamVariant||hamVariantPref()):null;
       var crossV=e.id===39?"low":e.id===3
         ? crossVariant(loggerState.crossVariant||crossVariantPref()) : null;
+      var orV=orVariantList(e)?currentOrVariant(e,"logger"):null;
       var item={id:crossV?3:e.id,
                 name:hamV?HAM_VARIANTS[hamV].name
-                  :crossV?CROSS_VARIANTS[crossV].name:e.name,
+                  :crossV?CROSS_VARIANTS[crossV].name
+                  :orV?orVariantName(e,orV):e.name,
                 day:crossV?"push":e.day,sets:e.sets};
       if(hamV) item.variant=hamV;
       if(crossV) item.variant=crossV;
+      if(orV) item.variant=orV;
       var actual=loggerState.adjustments[e.id];
       if(actual){ item.actualSets=actual.sets; item.actualReps=actual.reps; }
-      var wkey=hamV?hamWeightKey(hamV):crossV?crossWeightKey(crossV):e.id;
+      var wkey=hamV?hamWeightKey(hamV):crossV?crossWeightKey(crossV)
+        :orV?orWeightKey(e,orV):e.id;
       var wgt=validWeight(loggerState.weights[wkey]);
       if(loggerState.setLogs[wkey] || wgt){ attachSetLog(item,loggerState.setLogs[wkey],wgt); return item; }
       if(loggerState.weightCleared[wkey]) return item; /* cleared on purpose */
@@ -10903,7 +11075,7 @@ function dayText(dayKey){
         ", options: "+unitData.items.map(function(m){
           return ALT_LABELS[m.id]||m.name; }).join(" / ")
       : cleanAltOption(e);
-    lines.push("- "+e.name+(e.added?" [added]":"")+(note?" ("+note+")":"")+": "+e.sets.replace(/×/g,"x"));
+    lines.push("- "+(orVariantList(e)?orVariantName(e,currentOrVariant(e,"session")):e.name)+(e.added?" [added]":"")+(note?" ("+note+")":"")+": "+e.sets.replace(/×/g,"x"));
   });
   return lines.join("\n");
 }
@@ -10960,7 +11132,9 @@ function openSheet(id){
   var ex=baseEx.id===31?hamDisplayEx(baseEx,state.hamVariant,
     (state.session==="pulllegs"&&comboExerciseById(id))||baseEx)
     :(baseEx.id===3||baseEx.id===39)
-      ? crossDisplayEx(baseEx,state.crossVariant,baseEx) : baseEx;
+      ? crossDisplayEx(baseEx,state.crossVariant,baseEx)
+      : orVariantList(baseEx)
+        ? orDisplayEx(baseEx,currentOrVariant(baseEx,"session")) : baseEx;
   var day=DAYS[ex.day];
   document.documentElement.style.setProperty("--accent",dayColor(ex.day));
   var label=document.getElementById("sheetDay");
@@ -10989,6 +11163,17 @@ function openSheet(id){
       if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
       renderTrainDays(); applyFilters();
     },"Equipment taken? Work around it offers the other hamstring curl machine first if it is free. If both are taken, use the sliding leg curl fallback."));
+    if(orVariantList(baseEx))
+      variantMount.appendChild(orVariantControl(baseEx,
+        currentOrVariant(baseEx,"session"),function(v){
+          transferVariantDone("session",baseEx.id,
+            orWeightKey(baseEx,currentOrVariant(baseEx,"session")),
+            orWeightKey(baseEx,v));
+          state.orVariants[baseEx.id]=v; setOrVariantPref(baseEx,v);
+          saveSession(); openSheet(id);
+          if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
+          renderTrainDays(); applyFilters();
+        },"Pick the way you did it. Your card and history show that way. Weight is saved separately for each way."));
     if(baseEx.id===3 || baseEx.id===39)
       variantMount.appendChild(crossVariantControl(
         baseEx.id===39?"low":state.crossVariant,function(v){
@@ -11200,7 +11385,7 @@ var SIX_ALIASES={
  "Seated Row":["seated cable row","seated row","seated rows","cable row","cable rows"],
  "Lat Pulldown":["lat pulldown","lat pulldowns","lat pull down","pulldown","pulldowns","pull down","pull downs"],
  "Seated Single-Arm Pulldown":["seated pull down","seated pulldown","seated single arm pulldown","single arm pulldown","single arm pull down","one arm lat pulldown","one arm pulldown","unilateral lat pulldown","unilateral pulldown","seated one arm cable pulldown","machine single arm pulldown","single arm cable pulldown","cable pulldown one side"],
- "Pull-Up":["pull up","pull ups","pullup","pullups","chin up","chin ups","chinup","chinups"],
+ "Pull-Ups":["pull up","pull ups","pullup","pullups","chin up","chin ups","chinup","chinups"],
  "Deadlift or Romanian Deadlift":["conventional deadlift","deadlift","dead lift","deadlifts"],
  "Barbell or Dumbbell Row":["barbell or dumbbell row","barbell row","dumbbell row","db row","bent over row","bent over rows","rows","row"],
  "T-Bar Row":["t bar row","t bar rows","tbar row","tbar"],
@@ -11726,6 +11911,20 @@ function sixParseWorkoutText(raw){
     if(mt.ex.id===31) item.variant=/seated/.test(mt.alias)?"seated":
       /lying/.test(mt.alias)?"lying":hamVariantPref();
     if(mt.ex.id===3) item.variant=crossVariantFromText(mt.alias)||crossVariantPref();
+    if(orVariantList(mt.ex)){
+      var orList=OR_VARIANTS[mt.ex.id], orFound=null;
+      orList.forEach(function(o){
+        if(mt.alias.indexOf(sixNormalize(o[1]).trim())>-1) orFound=o[0];
+      });
+      if(!orFound && mt.ex.id===15 && /deadlift/.test(mt.alias)) orFound="deadlift";
+      if(!orFound && mt.ex.id===2 && /seated/.test(mt.alias)) orFound="seated";
+      if(!orFound && mt.ex.id===2 && /standing/.test(mt.alias)) orFound="standing";
+      if(!orFound && mt.ex.id===24 && /lunge/.test(mt.alias)) orFound="lunge";
+      if(!orFound && mt.ex.id===24 && /split/.test(mt.alias)) orFound="split";
+      if(!orFound && mt.ex.id===29 && /hack/.test(mt.alias)) orFound="hack";
+      if(!orFound && mt.ex.id===29 && /sumo/.test(mt.alias)) orFound="sumo";
+      item.variant=orFound||currentOrVariant(mt.ex,"session");
+    }
     items.push(item);
     prevStatus=status;
   });
@@ -11848,9 +12047,9 @@ function sixSwapFor(name,taken,hamCurrent){
     case "Seated Single-Arm Pulldown":
     case "Straight-Arm Pulldown":
       if(has("cables")||has("machines"))
-        return has("pullup")?"Prone Lat Pulldown (floor)":"Pull-Up";
+        return has("pullup")?"Prone Lat Pulldown (floor)":"Pull-Ups";
       return null;
-    case "Pull-Up":
+    case "Pull-Ups":
       if(has("pullup"))
         return (has("cables")||has("machines"))?"Inverted Row (low bar)":"Lat Pulldown";
       return null;
@@ -12603,12 +12802,18 @@ document.getElementById("parseSave").addEventListener("click",function(){
       var hamV=r.ex.id===31?hamVariant(r.variant||hamVariantPref()):null;
       var crossV=r.ex.id===39?"low":r.ex.id===3
         ? crossVariant(r.variant||crossVariantPref()) : null;
+      var orV=orVariantList(r.ex)
+        ? (r.variant&&orVariant(r.ex,r.variant)===r.variant?r.variant
+           :orVariantFromName(r.ex,r.name)||currentOrVariant(r.ex,"session"))
+        : null;
       var item={id:crossV?3:r.ex.id,
                 name:hamV?HAM_VARIANTS[hamV].name
-                  :crossV?CROSS_VARIANTS[crossV].name:r.ex.name,
+                  :crossV?CROSS_VARIANTS[crossV].name
+                  :orV?orVariantName(r.ex,orV):r.ex.name,
                 day:crossV?"push":r.ex.day,sets:r.ex.sets};
       if(hamV) item.variant=hamV;
       if(crossV) item.variant=crossV;
+      if(orV) item.variant=orV;
       var actual=validActual(r.ex,r.sets,r.reps);
       if(actual&&(r.explicit||r.status==="partial"||
                   isDeviation(r.ex,actual))){
@@ -14021,6 +14226,9 @@ function lastTimeFor(displayEx,planEx,beforeDate){
       var variantMatch=(planEx.id!==31 ||
         hamVariant(item.variant||(/seated/i.test(item.name)?"seated":"lying"))===
         hamVariant(displayEx.variant||hamVariantPref())) &&
+        (!orVariantList(planEx) || !item.variant ||
+         item.variant===orVariant(planEx,displayEx.variant||
+           currentOrVariant(planEx,"session"))) &&
         ((planEx.id!==3 && planEx.id!==39) ||
          ((item.id===3||item.id===39) &&
           (item.id===39?"low":crossVariant(item.variant||crossVariantFromName(item.name)))===
@@ -14053,6 +14261,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var weightKey=planEx.id===31?hamWeightKey(displayEx.variant||state.hamVariant||hamVariantPref())
     :planEx.id===39?crossWeightKey("low")
     :planEx.id===3?crossWeightKey(displayEx.variant||state.crossVariant||crossVariantPref())
+    :orVariantList(planEx)?orWeightKey(planEx,displayEx.variant||currentOrVariant(planEx,opts.context||"session"))
     :planEx.id;
   var getW=opts.get||function(){ return state.weights[weightKey]; };
   var setW=opts.set||function(w){
@@ -17518,7 +17727,11 @@ function history(){
     .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); });
 }
 function items(e){ return Array.isArray(e.exercises)?e.exercises.filter(function(i){
-  return i&&typeof i==="object"&&i.name; }):[]; }
+  return i&&typeof i==="object"&&i.name; }).map(function(i){
+    var copy=Object.assign({},i);
+    if(typeof displayItemName==="function") copy.name=displayItemName(copy);
+    return copy;
+  }):[]; }
 function setCount(it){
   if(Array.isArray(it.setLog)&&it.setLog.length)
     return it.setLog.filter(function(r){ return r&&r.done; }).length;
@@ -17682,8 +17895,8 @@ function liftSeries(entries){
     return Object.keys(byDate).sort().map(function(d){ return byDate[d]; });
   }
   var prio=["Flat Bench Press","Barbell Squat",
-    "Deadlift or Romanian Deadlift","Incline Barbell Bench Press",
-    "Seated Row","Pull-Up"];
+    "Deadlift","Romanian Deadlift","Incline Barbell Bench Press",
+    "Seated Row","Pull-Ups"];
   var options=Object.keys(byName).map(function(name){
     var pts=dedupe(byName[name]);
     return {name:name,sessions:pts.length,last:pts[pts.length-1].date};
