@@ -1691,6 +1691,10 @@
   .setlog-head .sl-title{ font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--faint); margin-right:auto; }
   .sl-btn{ border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:999px; min-height:44px; padding:8px 13px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
   .sl-btn[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn); border-color:transparent; }
+  .equip-choice{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--muted); }
+  .equip-select{ min-height:44px; border:1px solid var(--line); border-radius:999px;
+    background:var(--panel); color:var(--text); font:inherit; font-size:14px;
+    font-weight:800; padding:8px 34px 8px 14px; cursor:pointer; }
   .set-row{ display:grid; grid-template-columns:44px 44px minmax(64px,1fr) 44px minmax(52px,.7fr) 52px; gap:6px; align-items:center; }
   .set-row .sl-num{ font-size:13px; font-weight:800; color:var(--muted); text-align:center; }
   .set-row input{ width:100%; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; padding:0 4px; box-sizing:border-box; }
@@ -2045,6 +2049,9 @@
   .session-demo-btn{ width:44px; height:44px; min-height:44px; margin-right:0; color:var(--muted); }
   .session-row-wrap.is-collapsed > .weight-row,
   .session-row-wrap.is-collapsed > .ham-variant-wrap{ display:none; }
+  /* pick-one tabs and guidance stay visible collapsed: the choice
+     must never hide behind expanding the row */
+  .session-row-wrap.is-collapsed > .ham-variant-wrap.alt-variant-wrap{ display:block; }
   /* v110: partial master (some sets done) shows a dash, never a full check */
   .logger-ex.is-partial .ex-check{ background:var(--sage-tint);
     border-color:var(--sage-btn); color:var(--sage-strong); }
@@ -3462,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v152";
+    p.app_version="v153";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3784,7 +3791,7 @@ var EXERCISES = [
   cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down, the stretch is the point."]},
  {day:"pull", id:19, name:"Hammer Curl", option:"Alternate: pick one · or incline curl · brachialis and forearms", alt:"pull-curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
   cues:["Neutral grip the whole way, thumbs pointing up, this hits the brachialis under the biceps plus forearms.","Keep your wrists straight and elbows tucked.","Control the negative, don't just drop the dumbbells."]},
- {day:"pull", id:11, name:"Back Extension", option:"Light finisher last: never before deadlift or rows", sets:"3 × 10–15", muscle:"Lower Back / Glutes", equip:"Hyperextension Bench", pattern:"backext", hl:"lowerbackglutes",
+ {day:"pull", id:11, name:"Back Extension", option:"Light finisher last: never before deadlift or rows · bodyweight first, hold a plate, kettlebell, or dumbbell to add load", sets:"3 × 10–15", muscle:"Lower Back / Glutes", equip:"Bench · bodyweight, plate, kettlebell, or dumbbell", pattern:"backext", hl:"lowerbackglutes",
   cues:["Pad at your hip crease. Slight upper-back rounding biases glutes; a neutral spine biases spinal erectors, pick one on purpose.","Hinge from the hips and rise only to one straight line, no higher.","Squeeze your glutes at the top. Light and controlled, this finishes Pull, it never starts it."]},
  /* ---- LEGS, 11 exercises, alternate choices listed ---- */
  {day:"legs", id:22, name:"Barbell Squat", sets:"4 × 6–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
@@ -4236,16 +4243,37 @@ function crossVariantControl(variant,onChange,note){
  return wrap;
 }
 
-/* Core variants (v75): ONLY the three Core finisher slots are ONE
-   slot with tabs inside the card, like Cable Crossover, so nobody
-   reads them as all to do. Pull, Legs and Pull + Legs alternates
-   stay separate listed exercises, as before v71: they overlap but
-   target muscles differently. */
+/* Pick-one variants (v153): EVERY alternate group is ONE slot with
+   tabs inside the card, like Cable Crossover, so nobody reads the
+   options as all to do. The first option in each group is the
+   recommended default, marked with a star. A saved pick is
+   remembered. Plain guidance under the tabs says which to choose
+   and when, so a new user never has to guess. */
 var ALT_LABELS={13:"Lat",43:"Straight-Arm",54:"Single-Arm",
  17:"T-Bar",16:"Barbell / Dumbbell",21:"Incline",19:"Hammer",
  28:"Leg Press",29:"Hack / Sumo",34:"Cable",55:"Weighted",56:"Floor",
  57:"Reverse",35:"Hanging",59:"Mountain Climbers",60:"Seated Tucks",37:"Woodchopper",58:"Bicycle"};
-function isTabAlt(alt){ return !!alt && alt.indexOf("core-")===0; }
+function isTabAlt(alt){ return !!alt; }
+var ALT_GUIDANCE={
+ "pull-vertical":"Pick one only, this is one exercise. Recommended: Lat Pulldown, the standard back-width builder. Straight-Arm for a deep lat stretch or if the pulldown is taken. Single-Arm to even out a weaker side.",
+ "pull-row":"Pick one only, this is one exercise. Recommended: T-Bar Row, chest support makes it easy to load heavy with clean form. Barbell or Dumbbell Row if there is no T-bar setup.",
+ "pull-curl":"Pick one only, this is one exercise. Recommended: Incline Dumbbell Curl for the stretched biceps position. Hammer Curl if benches are taken or you want more forearm.",
+ "legs-press":"Pick one only, this is one exercise. Recommended: Leg Press, simple to load heavy and safe to push hard. Hack or Sumo Squat if the leg press is taken.",
+ "core-crunch":"Pick one only, this is one exercise. Recommended: Cable Crunch so you can add weight over time. Weighted or Floor Crunch if cables are busy or you have no equipment.",
+ "core-reverse":"Pick one only, this is one exercise. Recommended: Reverse Crunch, no equipment and easy to learn. Hanging Knee Raise when reverse crunches feel easy. Mountain Climbers or Seated Tucks for variety.",
+ "core-rotation":"Pick one only, this is one exercise. Recommended: Cable Woodchopper for loaded rotation, both sides. Bicycle Crunch if cables are busy or you have no equipment."
+};
+function altGuidance(alt){
+ return ALT_GUIDANCE[canonicalAlt(alt)]||
+  "Pick one only, this is one exercise. The starred option is recommended. Switching keeps your checked sets, weight is saved separately for each option.";
+}
+function altMetaText(ex,items){
+ if(!ex||!ex.alt) return "";
+ var group=items&&items.length?items:altItemsFor(ex);
+ var rec=group[0];
+ if(!rec||rec.id===ex.id) return " · Pick one · Recommended";
+ return " · Pick one · Recommended: "+(ALT_LABELS[rec.id]||rec.name);
+}
 function canonicalAlt(alt){
  if(!alt) return null;
  return alt.replace(/^combo-/,"pull-");
@@ -4272,13 +4300,19 @@ function altItemsFor(ex,list){
 }
 function selectedAltEx(items,preferredSet){
  if(!items||!items.length) return null;
- if(preferredSet){
-   for(var i=0;i<items.length;i++)
-     if(preferredSet.has&&preferredSet.has(items[i].id)) return items[i];
- }
- var pref=altPrefs()[canonicalAlt(items[0].alt)];
- for(var j=0;j<items.length;j++) if(items[j].id===+pref) return items[j];
- return items[0];
+ var pref=altPrefs()[canonicalAlt(items[0].alt)], prefEx=null, doneEx=null;
+ items.forEach(function(e){
+   if(e.id===+pref) prefEx=e;
+   if(!doneEx&&preferredSet&&preferredSet.has&&preferredSet.has(e.id))
+     doneEx=e;
+ });
+ /* a saved pick that is also the done variant wins, so switching
+    tabs after checking sets shows the new pick. Work already done
+    on another variant still shows if the saved pick is untouched.
+    Otherwise the saved pick, else the recommended first option. */
+ if(prefEx&&preferredSet&&preferredSet.has&&preferredSet.has(prefEx.id))
+   return prefEx;
+ return doneEx||prefEx||items[0];
 }
 function cleanAltOption(ex){
  if(!ex||!isTabAlt(ex.alt)||!ex.option) return ex?ex.option:"";
@@ -4287,13 +4321,15 @@ function cleanAltOption(ex){
    .replace(/ · or [^.]+$/,"");
 }
 function altVariantControl(items,selectedId,onChange,note){
- var wrap=el("div","ham-variant-wrap"),
+ var wrap=el("div","ham-variant-wrap alt-variant-wrap"),
      seg=el("div","ham-variant alt-variant");
  seg.style.gridTemplateColumns="repeat("+items.length+",1fr)";
  seg.setAttribute("role","group");
- seg.setAttribute("aria-label","Pick one option for this exercise");
- items.forEach(function(item){
-   var b=el("button",null,ALT_LABELS[item.id]||item.name);
+ seg.setAttribute("aria-label","Pick one option for this exercise, starred option is recommended");
+ items.forEach(function(item,idx){
+   var b=el("button",null,(ALT_LABELS[item.id]||item.name)+(idx===0?" ★":""));
+   if(idx===0) b.setAttribute("aria-label",
+     (ALT_LABELS[item.id]||item.name)+", recommended");
    b.type="button"; b.dataset.altVariant=item.id;
    b.setAttribute("aria-pressed",item.id===selectedId?"true":"false");
    b.addEventListener("click",function(ev){
@@ -5406,6 +5442,7 @@ function validSetRow(raw){
     weightBasis:["total","side","each","pair","added","assisted"].indexOf(raw.weightBasis)>-1?raw.weightBasis:null,
     reps:reps, done:!!raw.done,
     mode:SETLOG_MODES.indexOf(raw.mode)>-1?raw.mode:null,
+    equipment:["plate","kettlebell","dumbbell","bodyweight"].indexOf(raw.equipment)>-1?raw.equipment:null,
     barWeight:(bar>=0&&bar<=200)?Math.round(bar*2)/2:null,
     platesPerSide:plates, platesRight:platesRight };
 }
@@ -5510,6 +5547,7 @@ function setStoreFor(context){
         adjustments:state.adjustments, beforeDate:null };
 }
 function inferSetMode(displayEx){
+  if(displayEx&&displayEx.id===11) return "bodyweight";
   var eq=((displayEx&&displayEx.equip)||"").toLowerCase();
   if(eq.indexOf("barbell")>-1) return "barbell";
   if(eq.indexOf("dumbbell")>-1) return "dumbbell";
@@ -5626,15 +5664,9 @@ function reconcileSessionSets(){
     var allMain=main.concat(core);
     allMain.forEach(function(ex){
       inList[ex.id]=1;
-      /* tab variants: only the selected variant's rows count, the
-         other variant keeps its own weight log for switching back */
-      if(isTabAlt(ex.alt)){
-        var sibs=allMain.filter(function(e){
-          return e.alt&&canonicalAlt(e.alt)===canonicalAlt(ex.alt); });
-        if(selectedAltEx(sibs,state.done).id!==ex.id){
-          state.done.delete(ex.id); return;
-        }
-      }
+      /* tab variants: one slot for counting (slotDone dedupes), but
+         work logged on any variant is preserved and banks in the
+         entry detail, never erased by viewing another tab */
       var planEx=(state.session==="pulllegs"&&comboExerciseById(ex.id))||ex;
       reconcileExerciseSets("session",ex,planEx,ex,false);
     });
@@ -6315,8 +6347,8 @@ function buildExerciseCard(ex,dayKey,altItems){
     (ex.custom?" · Custom":"")+
     (ex.added?" · Added":"")+
     (ex.extra?" · Extra, optional":"")+
-    (ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"")));
-  var optText=cleanAltOption(displayEx); if(optText) text.appendChild(el("span","train-row-option",optText));
+    altMetaText(ex,altItems)));
+  var optText=(altItems&&altItems.length>1)?altGuidance(ex.alt):cleanAltOption(displayEx); if(optText) text.appendChild(el("span","train-row-option",optText));
   main.appendChild(text);
   main.appendChild(el("span","train-row-sets",ex.sets));
   main.addEventListener("click",function(){
@@ -6348,7 +6380,7 @@ function buildExerciseCard(ex,dayKey,altItems){
   if(altItems&&altItems.length>1)
     card.appendChild(altVariantControl(altItems,ex.id,function(item){
       setAltPref(ex.alt,item.id); renderTrainDays(); applyFilters();
-    },"Pick one option."));
+    },"Starred option is recommended. Your pick is remembered."));
   /* keep the canvases registry shape: filtering and progress read
      ex + card from it. The row itself carries no canvas, the detail
      sheet owns the animation. */
@@ -6767,11 +6799,20 @@ function slotDone(list,isDone){
   return done;
 }
 function slotSkipped(list,isDone){
-  var credited={};
+  var credited={}, seen={}, out=[];
   list.forEach(function(e){ if(e.alt && isDone(e)) credited[e.alt]=1; });
-  return list.filter(function(e){
-    return !isDone(e) && !(e.alt && credited[e.alt]);
+  list.forEach(function(e){
+    if(isDone(e) || (e.alt && credited[e.alt])) return;
+    if(e.alt){
+      /* one representative per unpicked slot, never every variant:
+         left count must equal total minus done */
+      if(seen[e.alt]) return; seen[e.alt]=1;
+      var items=list.filter(function(x){ return x.alt===e.alt; });
+      out.push(selectedAltEx(items)); return;
+    }
+    out.push(e);
   });
+  return out;
 }
 function corePickTotal(){ return 3; }
 
@@ -8683,7 +8724,7 @@ function sessionExerciseRow(ex,reorder,altItems){
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",swapLabel||(ex.id===31&&!checked?ex.name:displayEx.name)));
   var baseMeta=displayEx.muscle+
-    (displayEx.alt&&!isTabAlt(displayEx.alt)?" · Alternate, pick one":"")+
+    (swapLabel?"":altMetaText(ex,altItems))+
     (displayEx.custom?" · Custom":"");
   var metaEl=el("span","ex-meta",setStateMeta(baseMeta,derived));
   metaEl.dataset.baseMeta=baseMeta;
@@ -8752,7 +8793,7 @@ function sessionExerciseRow(ex,reorder,altItems){
       transferAltState(altItems,item.id,state.done,state.setLogs,state.adjustments);
       saveSession(); renderSessionList(); syncSessionUI();
       renderTrainDays(); applyFilters();
-    },"Pick one option. Switching keeps your checked sets. Weight is saved separately for each variant."));
+    },altGuidance(ex.alt)+" Switching keeps your checked sets, weight is saved separately for each option."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,planEx,{
     context:"session", isExtra:isExtra, planId:ex.id,
     onRowsChanged:function(){
@@ -9629,6 +9670,9 @@ function entryCounts(h){
   var done=slotDone(doneEx,function(){return true;});
   if(h.day==="core") done=Math.min(corePickTotal(),done);
   total=Math.max(total,done);
+  /* a stored total can never exceed the slot denominator: variant
+     rows are one slot, however many were logged */
+  if(h.day!=="mixed") total=Math.min(total,Math.max(slotPlanned,done));
   var extras=list.filter(function(item){return item.day==="extras";}).length;
   return { detail:true, done:done, total:total, extras:extras,
            completion:total?done/total:0 };
@@ -9757,7 +9801,9 @@ function loggerCounts(){
   var main=loggerMainList(), core=loggerCoreList();
   var isCoreDay=loggerState.day==="core";
   var mainDoneRaw=main.filter(function(e){return loggerState.selected.has(e.id);}).length;
-  var mainDone=isCoreDay?Math.min(corePickTotal(),mainDoneRaw)
+  var mainDone=isCoreDay
+    ?Math.min(corePickTotal(),
+        slotDone(main,function(e){return loggerState.selected.has(e.id);}))
     :slotDone(main,function(e){return loggerState.selected.has(e.id);});
   var mainTotal=isCoreDay?corePickTotal():slotTotal(main);
   var coreDone=slotDone(core,function(e){return loggerState.selected.has(e.id);});
@@ -9767,10 +9813,11 @@ function loggerCounts(){
     return loggerState.selected.has(e.id) && !mainIds[e.id];
   }).length;
   if(loggerState.day==="mixed"){
-    var mixedDone=EXERCISES.concat(CUSTOM_EXERCISES).filter(function(e){
-      return loggerState.selected.has(e.id) &&
-        (e.day!=="extras" || isMainDay(e.assocDay) || e.assocDay==="core");
-    }).length;
+    var mixedDone=slotDone(
+      EXERCISES.concat(CUSTOM_EXERCISES).filter(function(e){
+        return loggerState.selected.has(e.id) &&
+          (e.day!=="extras" || isMainDay(e.assocDay) || e.assocDay==="core");
+      }),function(){ return true; });
     var mixedExtras=EXERCISES.concat(allExtras()).filter(function(e){
       return loggerState.selected.has(e.id) && e.day==="extras" &&
         !isMainDay(e.assocDay) && e.assocDay!=="core";
@@ -9981,7 +10028,7 @@ function loggerExerciseRow(ex,reorder,altItems){
   check.setAttribute("aria-hidden","true");
   var text=el("span","ex-text");
   text.appendChild(el("span","ex-name",ex.id===31&&!selected?ex.name:displayEx.name));
-  var baseMeta=displayEx.muscle+(ex.alt&&!isTabAlt(ex.alt)?" · Alternate, pick one":"");
+  var baseMeta=displayEx.muscle+altMetaText(ex,altItems);
   var metaEl=el("span","ex-meta",setStateMeta(baseMeta,derived));
   metaEl.dataset.baseMeta=baseMeta;
   text.appendChild(metaEl);
@@ -10046,7 +10093,7 @@ function loggerExerciseRow(ex,reorder,altItems){
       loggerState.removeArmed=false;
       renderLoggerExercises(); updateLoggerSummary();
       renderTrainDays(); applyFilters();
-    },"Pick one option. Weight is saved separately for each variant."));
+    },altGuidance(ex.alt)+" Weight is saved separately for each option."));
   if(window.sixWeightControl) wrap.appendChild(window.sixWeightControl(displayEx,planEx,{
     context:"logger", planId:ex.id,
     onRowsChanged:function(){ loggerState.removeArmed=false;
@@ -10828,7 +10875,9 @@ function dayText(dayKey){
       return;
     }
     var note=unitData.items.length>1
-      ? "one slot, pick one: "+unitData.items.map(function(m){
+      ? "one slot, pick one, recommended: "+
+        (ALT_LABELS[unitData.items[0].id]||unitData.items[0].name)+
+        ", options: "+unitData.items.map(function(m){
           return ALT_LABELS[m.id]||m.name; }).join(" / ")
       : cleanAltOption(e);
     lines.push("- "+e.name+(e.added?" [added]":"")+(note?" ("+note+")":"")+": "+e.sets.replace(/×/g,"x"));
@@ -10939,7 +10988,7 @@ function openSheet(id){
           saveSession(); openSheet(item.id);
           if(state.sessionOpen){ renderSessionList(); syncSessionUI(); }
           renderTrainDays(); applyFilters();
-        },"Pick one option. Weight is saved separately for each variant."));
+        },altGuidance(ex.alt)+" Weight is saved separately for each option."));
   }
   var weightMount=document.getElementById("sheetWeight");
   if(weightMount){
@@ -12550,15 +12599,16 @@ document.getElementById("parseSave").addEventListener("click",function(){
     return isMixedDay
       ? r.ex.day!=="extras" || isMainDay(r.ex.assocDay)
       : r.ex.day!=="extras" || r.ex.assocDay===parseState.day; });
-  var doneCount=isMixedDay?doneRows.length
-    :slotDone(doneRows.map(function(r){return r.ex;}),function(){return true;});
-  var extrasCount=selected.length-doneCount;
+  var doneCount=slotDone(doneRows.map(function(r){return r.ex;}),
+    function(){return true;});
+  var extrasCount=selected.filter(function(r){
+    return doneRows.indexOf(r)<0; }).length;
   /* a Mixed rung is what you actually did, not two full plans:
-     total is the exercises named/added, so skipped ones still show */
+     total is the slots named/added, so skipped ones still show */
   var total=isMixedDay
-    ? Math.max(doneCount,parseState.rows.filter(function(r){
+    ? Math.max(doneCount,slotTotal(parseState.rows.filter(function(r){
         return r.ex.day!=="extras" || isMainDay(r.ex.assocDay);
-      }).length)
+      }).map(function(r){return r.ex;})))
     : Math.max(parseState.day==="core"?corePickTotal()
         :slotTotal(plannedExercises(parseState.day,false)
             .filter(function(e){return e.day!=="core";}))
@@ -14000,7 +14050,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var name=((displayEx.name||"")+" "+(planEx.name||"")).toLowerCase();
     if(/leg press|hack squat/.test(name)) return "machine";
     if(/side lateral|overhead triceps|face pull|lat pulldown|straight-arm|seated.*pulldown|cable/.test(name)) return "cable";
-    if(/weighted crunch|russian twist|back extension/.test(name)) return "machine";
+    if(/back extension/.test(name)) return "bodyweight";
+    if(/weighted crunch|russian twist/.test(name)) return "machine";
     var eq=(displayEx.equip||"").toLowerCase();
     if(eq.indexOf("machine")>-1 && eq.indexOf("dumbbell")<0) return "machine";
     if(eq.indexOf("barbell")>-1) return "barbell";
@@ -14015,6 +14066,23 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var setCount=Math.min(10,Math.max(1,
     Math.max(existing?existing.length:0, actual?actual.sets:plan.sets)));
   var mode=(existing&&existing[0]&&existing[0].mode)||modePref[weightKey]||inferMode();
+  /* Back Extension (v153): one consolidated equipment dropdown,
+     bodyweight, plate, kettlebell, or dumbbell held at the chest.
+     Never Machine. Default is Bodyweight; added load is entered
+     as the held weight only, on top of body weight. */
+  var isBackExt=planEx.id===11;
+  var equipPref=storeGet("six.v1.equipChoice",{});
+  var equipChoice=null;
+  if(isBackExt){
+    mode="bodyweight";
+    var eqRow=existing&&existing.filter(function(r){return r.equipment;})[0];
+    equipChoice=(eqRow&&eqRow.equipment)||equipPref[weightKey]||
+      ((existing&&existing.some(function(r){
+        return r.weight!=null&&(r.weightBasis==="added"||r.mode==="machine");
+      }))?"plate":"bodyweight");
+    if(["plate","kettlebell","dumbbell","bodyweight"].indexOf(equipChoice)<0)
+      equipChoice="bodyweight";
+  }
   var barPref=storeGet("six.v1.barWeights",{});
   var barWeight=(existing&&existing[0]&&existing[0].barWeight!=null)?existing[0].barWeight
     :(barPref[weightKey]!=null?barPref[weightKey]:(weightUnit()==="kg"?20:45));
@@ -14032,6 +14100,15 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
     if(!rows[i].reps) rows[i].reps=defReps;
   }
+  if(isBackExt) rows.forEach(function(r){
+    r.mode="bodyweight"; r.equipment=equipChoice;
+    if(equipChoice==="bodyweight"){
+      if(!r.done){ r.weight=null; r.weightFormula=null; r.weightBasis=null; }
+    } else if(r.weight!=null){
+      r.weightBasis="added";
+      r.weightFormula="bodyweight + "+r.weight;
+    } else r.weightBasis="added";
+  });
   /* empty set after a checked set shows the carried weight right away */
   for(var ci=1;ci<rows.length;ci++){
     if(!rows[ci].done && rows[ci].weight==null && rows[ci-1].done && rows[ci-1].weight!=null){
@@ -14083,7 +14160,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   var lastSig=derivedSig();
   function persist(){
-    rows.forEach(function(r){ if(!r.done){ r.mode=mode; r.barWeight=barWeight; } });
+    rows.forEach(function(r){ if(!r.done){ r.mode=mode; r.barWeight=barWeight;
+      if(isBackExt) r.equipment=equipChoice; } });
     var bw=mode==="bodyweight";
     var storedRows=bw?rows.map(function(r){
       return (r.weightBasis==="added"||r.weightBasis==="assisted")
@@ -14521,7 +14599,38 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     head.appendChild(el("span","sl-title",bw
       ?"Sets · "+(plan.unit==="sec"?"seconds":"reps")
       :"Sets · weight × reps"));
-    [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
+    if(isBackExt){
+      /* one consolidated equipment dropdown, no Machine option */
+      var eqLabel=el("label","equip-choice");
+      eqLabel.appendChild(el("span",null,"Equipment"));
+      var eqSel=document.createElement("select");
+      eqSel.className="equip-select";
+      eqSel.setAttribute("aria-label","Back Extension equipment");
+      [["bodyweight","Bodyweight"],["plate","Plate"],
+       ["kettlebell","Kettlebell"],["dumbbell","Dumbbell"]].forEach(function(o){
+        var op=document.createElement("option");
+        op.value=o[0]; op.textContent=o[1];
+        if(o[0]===equipChoice) op.selected=true;
+        eqSel.appendChild(op);
+      });
+      eqSel.addEventListener("change",function(){
+        equipChoice=eqSel.value;
+        equipPref[weightKey]=equipChoice;
+        storeSet("six.v1.equipChoice",equipPref);
+        rows.forEach(function(r){ if(!r.done){
+          r.equipment=equipChoice;
+          if(equipChoice==="bodyweight"){
+            r.weight=null; r.weightFormula=null; r.weightBasis=null;
+          } else {
+            r.weightBasis="added";
+            if(r.weight!=null) r.weightFormula="bodyweight + "+r.weight;
+          }
+        }});
+        rowText={}; rowErrors={}; persist(); render();
+      });
+      eqLabel.appendChild(eqSel);
+      head.appendChild(eqLabel);
+    } else [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
       var b=el("button","sl-btn",m[1]); b.type="button";
       b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
       b.addEventListener("click",function(){
@@ -14549,7 +14658,11 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var bwLoad=null;
     if(bw){ var lr=rows.filter(function(r){return r.weightBasis==="added"||r.weightBasis==="assisted";})[0];
       bwLoad=lr?lr.weightBasis:null; }
-    if(bw){
+    if(bw&&isBackExt){
+      wrap.appendChild(el("div","sl-note",equipChoice==="bodyweight"
+        ?"Just your body weight. Pick Plate, Kettlebell, or Dumbbell above to add load."
+        :"Hold the "+equipChoice+" at your chest. Enter only its weight, your body weight is not counted."));
+    } else if(bw){
       var loadRow=el("div","setlog-head");
       loadRow.appendChild(el("span","sl-title","Load"));
       [[null,"Bodyweight only"],["added","+ Added weight"],["assisted","Assisted"]].forEach(function(o){
