@@ -17934,7 +17934,7 @@ function render(){
     "<h3>Ladder Timeline</h3>"+
     (tl.length?'<span class="climb-sec-side">'+fmtDate(tl[0].date)+
       " to "+fmtDate(tl[tl.length-1].date)+"</span>":"")+"</div>"+
-    '<p class="climb-note">Taller bar, more done. Flat line is rest.</p>';
+    '<p class="climb-note">Taller bar means more done. Numbers show exercises done.</p>';
   if(!tl.length){
     html+='<p class="climb-note">Your first workouts appear here. '+
       "Partial counts.</p>";
@@ -18869,5 +18869,585 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 setInterval(build,2000);
 })();
 </script>
+<style>
+/* Accounts + cycle share private preview (v163). Unlocked phone only:
+   no card, no prompt, no copy on public devices. Exact approved mock
+   design: More card, email verify, backed up, founding badge. */
+.acct-card{ margin-top:14px; }
+.acct-pill{ display:inline-block; font-size:11px; font-weight:850; letter-spacing:.14em;
+  background:var(--sage-tint); color:var(--sage-strong); border-radius:999px;
+  padding:5px 10px; margin-bottom:10px; }
+.acct-card h3{ margin:0 0 6px; font-size:22px; }
+.acct-sub{ color:var(--muted); line-height:1.55; margin:0 0 14px; }
+.acct-btn{ display:block; width:100%; min-height:52px; border:0; border-radius:14px;
+  background:var(--text); color:var(--bg); font:inherit; font-weight:850;
+  font-size:16px; cursor:pointer; padding:14px 18px; }
+.acct-btn.secondary{ background:var(--panel2); color:var(--text);
+  border:1px solid var(--line); margin-top:10px; }
+.acct-btn.danger{ background:none; color:var(--danger);
+  border:1px solid var(--danger-border); margin-top:10px; }
+.acct-btn:disabled{ opacity:.55; }
+.acct-field{ display:block; font-weight:800; margin:0 0 8px; }
+.acct-input{ width:100%; box-sizing:border-box; min-height:54px; border-radius:14px;
+  border:1px solid var(--line); background:var(--panel2); color:var(--text);
+  font:inherit; font-size:17px; padding:14px 16px; margin-bottom:12px; }
+.acct-input.code{ font-size:26px; font-weight:850; letter-spacing:8px; text-align:center; }
+.acct-note{ background:var(--panel2); border:1px solid var(--line);
+  border-radius:14px; padding:14px 16px; margin-top:14px; line-height:1.55; }
+.acct-note b{ display:block; margin-bottom:6px; }
+.acct-note ul{ margin:0; padding-left:18px; color:var(--muted); }
+.acct-msg{ margin:12px 0 0; line-height:1.5; font-weight:700; }
+.acct-msg.err{ color:var(--danger); }
+.acct-check{ width:74px; height:74px; border-radius:50%; background:var(--sage);
+  color:var(--bg); display:flex; align-items:center; justify-content:center;
+  font-size:38px; font-weight:900; margin:4px auto 14px; }
+.acct-center{ text-align:center; }
+.acct-rows{ background:var(--panel2); border:1px solid var(--line);
+  border-radius:14px; padding:6px 16px; margin:14px 0; }
+.acct-row{ display:flex; justify-content:space-between; gap:16px;
+  padding:12px 0; border-bottom:1px solid var(--line); }
+.acct-row:last-child{ border-bottom:0; }
+.acct-row span{ color:var(--muted); }
+.acct-badge{ display:inline-block; background:var(--sage); color:var(--bg);
+  font-size:12px; font-weight:850; letter-spacing:.12em; border-radius:999px;
+  padding:7px 12px; margin:8px 0; }
+.acct-toggle-row{ display:flex; align-items:center; justify-content:space-between;
+  gap:16px; margin-top:16px; }
+.acct-toggle{ width:58px; height:34px; border-radius:999px; border:1px solid var(--line);
+  background:var(--panel2); position:relative; cursor:pointer; flex:0 0 auto; }
+.acct-toggle::after{ content:""; position:absolute; top:3px; left:3px; width:26px;
+  height:26px; border-radius:50%; background:var(--muted); transition:left .18s,background .18s; }
+.acct-toggle[aria-checked="true"]{ background:var(--sage); }
+.acct-toggle[aria-checked="true"]::after{ left:27px; background:var(--bg); }
+.acct-privacy{ margin-top:14px; color:var(--muted); line-height:1.55; font-size:14px; }
+.acct-privacy summary{ cursor:pointer; font-weight:800; color:var(--text); min-height:36px; }
+.acct-email-frame{ width:100%; height:420px; border:1px solid var(--line);
+  border-radius:14px; background:#e8eae3; margin-top:12px; }
+.cycle-share{ margin-top:16px; background:var(--panel2); border:1px solid var(--line);
+  border-radius:16px; padding:16px; text-align:left; }
+.cycle-share h3{ margin:0 0 6px; font-size:20px; }
+.cycle-share p{ margin:0 0 12px; color:var(--muted); line-height:1.5; }
+.cycle-share-btns{ display:flex; gap:10px; }
+.cycle-share-btns button{ flex:1; min-height:50px; border-radius:13px; border:0;
+  font:inherit; font-weight:850; cursor:pointer; background:var(--text); color:var(--bg); }
+.cycle-share-btns button.secondary{ background:var(--panel); color:var(--text);
+  border:1px solid var(--line); }
+.cycle-share video{ width:100%; max-height:420px; border-radius:14px; margin-top:12px;
+  background:#121814; }
+</style>
+<script>
+/* Accounts, cloud backup and cycle share: PRIVATE PREVIEW.
+   Same device unlock as Your Climb and Machine Capture. Public
+   phones and shared links build none of this. Backend is the
+   six-split-accounts-preview Worker with a KV database. Email
+   delivery is not connected yet, so verify and welcome emails are
+   queued in the backend outbox and previewed here for approval.
+   The app never claims an email was sent. */
+(function(){
+"use strict";
+var FLAG="six.v1.climbPreview";
+function lsGet(k,f){ try{ var v=localStorage.getItem(k);
+  return v==null?f:JSON.parse(v); }catch(e){ return f; } }
+function unlocked(){ return lsGet(FLAG,0)===1; }
+if(!unlocked()) return;
+var API="https://six-split-accounts-preview.6splitapp.workers.dev";
+var SKEY="six.v1.accountSession", UKEY="six.v1.accountUser";
+var state={ view:"home", email:"", code:"", purpose:"verify",
+  emailPreview:null, welcomePreview:null, msg:"", err:"",
+  busy:false, counts:null, confirmDelete:false, confirmRestore:false };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function previewToken(){
+  try{ return (localStorage.getItem("six.v1.machineToken")||"").trim(); }
+  catch(e){ return ""; }
+}
+function session(){ try{ return localStorage.getItem(SKEY)||""; }catch(e){ return ""; } }
+function user(){ return lsGet(UKEY,null); }
+function saveUser(u){ try{ localStorage.setItem(UKEY,JSON.stringify(u)); }catch(e){} }
+function history(){
+  var h=lsGet("six.v1.history",[]);
+  return Array.isArray(h)?h.filter(function(e){return e&&e.date&&e.day;}):[];
+}
+function counts(){
+  var h=history();
+  return { workouts:h.filter(function(e){return e.day!=="rest";}).length,
+           rests:h.filter(function(e){return e.day==="rest";}).length };
+}
+function api(path,method,body){
+  var headers={"Content-Type":"application/json","X-Six-Preview":previewToken()};
+  if(session()) headers.Authorization="Bearer "+session();
+  function once(){
+    return fetch(API+path,{method:method||"GET",headers:headers,
+      body:body?JSON.stringify(body):undefined});
+  }
+  return once().catch(function(){
+    return new Promise(function(res){ setTimeout(res,900); }).then(once);
+  }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(j){
+      if(!r.ok) throw new Error(j.error||("http_"+r.status));
+      return j;
+    });
+  });
+}
+function friendly(err){
+  var m=String(err&&err.message||err);
+  if(m==="preview_token_required")
+    return "Private backend code missing. Connect it in Snap machine first, then come back.";
+  if(m==="email_invalid") return "That email does not look complete. Check it and try again.";
+  if(m==="code_wrong") return "That code is not right. Check the 6 numbers and try again.";
+  if(m==="code_expired") return "That code expired. Ask for a new one.";
+  if(m==="code_locked"||m==="too_many_tries"||m==="too_many_codes")
+    return "Too many tries for now. Wait a bit, then ask for a new code.";
+  if(m==="no_backup_yet") return "No cloud backup yet. Tap Back up now first.";
+  if(m==="sign_in_required") return "Sign in again to continue.";
+  return "That did not go through. Check your connection and try again.";
+}
+var card=null;
+function render(){
+  if(!card) return;
+  var u=user(), c=counts(), html="";
+  html+='<span class="acct-pill">PREVIEW · ACCOUNT</span>';
+  if(state.view==="email"){
+    html+='<h3>Create free account</h3>'+
+      '<p class="acct-sub">One email. No password to remember. '+
+      'We email you a code to verify your email.</p>'+
+      '<label class="acct-field" for="acctEmail">Email</label>'+
+      '<input class="acct-input" id="acctEmail" type="email" autocomplete="email" '+
+      'inputmode="email" placeholder="you@example.com" value="'+esc(state.email)+'">'+
+      '<button class="acct-btn" id="acctSend" type="button"'+(state.busy?" disabled":"")+'>'+
+      (state.busy?"Sending code":"Email me a verification code")+'</button>'+
+      '<div class="acct-note"><b>What gets saved</b><ul>'+
+      '<li>Workouts and rest days</li><li>Weights and streak</li>'+
+      '<li>Your place in the cycle</li></ul></div>'+
+      '<button class="acct-btn secondary" id="acctBack" type="button">Back</button>';
+  } else if(state.view==="code"){
+    html+='<h3>'+(state.purpose==="verify"?"Verify your email":"Sign in")+'</h3>'+
+      '<p class="acct-sub">Enter the 6 number code for <b>'+esc(state.email)+
+      '</b>. It expires in 15 minutes.</p>'+
+      '<label class="acct-field" for="acctCode">Verification code</label>'+
+      '<input class="acct-input code" id="acctCode" type="text" inputmode="numeric" '+
+      'autocomplete="one-time-code" maxlength="6" value="'+esc(state.code)+'">'+
+      '<button class="acct-btn" id="acctVerify" type="button"'+(state.busy?" disabled":"")+'>'+
+      (state.busy?"Checking code":"Verify and continue")+'</button>'+
+      '<button class="acct-btn secondary" id="acctResend" type="button">Send a new code</button>'+
+      '<div class="acct-note"><b>Private test</b>'+
+      '<p style="margin:0">Email delivery is not connected yet, so no email was sent. '+
+      'Your test code is <b>'+esc(state.code)+'</b>. The exact email is previewed below.</p></div>';
+    if(state.emailPreview)
+      html+='<p class="acct-msg">Subject: '+esc(state.emailPreview.subject)+'</p>'+
+        '<iframe class="acct-email-frame" title="Verification email preview" sandbox=""></iframe>';
+  } else if(u && session()){
+    html+='<div class="acct-center"><div class="acct-check" aria-hidden="true">✓</div>'+
+      '<h3>Backed up</h3>'+
+      '<p class="acct-sub">Your progress is saved to your account.</p></div>'+
+      '<div class="acct-rows">'+
+      '<div class="acct-row"><span>Workouts saved</span><b>'+c.workouts+'</b></div>'+
+      '<div class="acct-row"><span>Rest days saved</span><b>'+c.rests+'</b></div>'+
+      '<div class="acct-row"><span>Last saved</span><b>'+
+      (u.lastBackupAt?(Date.now()-new Date(u.lastBackupAt)<120000?"Just now":new Date(u.lastBackupAt).toLocaleDateString(undefined,{month:"short",day:"numeric"})):"Not yet")+'</b></div></div>'+
+      '<p class="acct-sub">New phone? Sign in and everything comes back.</p>'+
+      '<div class="acct-note"><b>Your account</b>'+
+      '<p style="margin:0">'+esc(u.email)+'</p>'+
+      (u.founding?'<span class="acct-badge">FOUNDING USER</span>'+
+        '<p style="margin:0;color:var(--muted)">Founding since '+
+        new Date(u.createdAt).toLocaleDateString(undefined,{month:"long",year:"numeric"})+
+        '. Email verified.</p>':"")+'</div>'+
+      '<div class="acct-toggle-row"><div><b>Founding updates</b>'+
+      '<p class="acct-sub" style="margin:4px 0 0">Hear what is new and any major changes first, by email.</p>'+
+      '<p class="acct-msg" style="color:var(--sage-strong)">Updates '+(u.updates?"on":"off")+'</p></div>'+
+      '<button class="acct-toggle" id="acctUpdates" type="button" role="switch" '+
+      'aria-checked="'+(u.updates?"true":"false")+'" aria-label="Founding updates"></button></div>'+
+      '<button class="acct-btn" id="acctBackup" type="button"'+(state.busy?" disabled":"")+'>'+
+      (state.busy?"Working":"Back up now")+'</button>'+
+      '<button class="acct-btn secondary" id="acctRestore" type="button">Restore from cloud</button>';
+    if(state.confirmRestore)
+      html+='<div class="acct-note"><b>Replace progress on this phone?</b>'+
+        '<p style="margin:0 0 12px">The cloud backup will replace what is here. '+
+        'Nothing changes until you confirm.</p>'+
+        '<button class="acct-btn danger" id="acctRestoreYes" type="button">Yes, restore my backup</button>'+
+        '<button class="acct-btn secondary" id="acctRestoreNo" type="button">Keep progress here</button></div>';
+    html+='<button class="acct-btn secondary" id="acctSignOut" type="button">Sign out</button>'+
+      '<button class="acct-btn danger" id="acctDelete" type="button">Delete account</button>';
+    if(state.confirmDelete)
+      html+='<div class="acct-note"><b>Delete your account?</b>'+
+        '<p style="margin:0 0 12px">Your account, cloud backup, and sessions are removed '+
+        'from the database. Progress on this phone stays.</p>'+
+        '<button class="acct-btn danger" id="acctDeleteYes" type="button">Yes, delete my account</button>'+
+        '<button class="acct-btn secondary" id="acctDeleteNo" type="button">Keep my account</button></div>';
+    if(state.welcomePreview)
+      html+='<div class="acct-note"><b>Welcome email preview</b>'+
+        '<p style="margin:0">Subject: '+esc(state.welcomePreview.subject)+'</p>'+
+        '<p style="margin:8px 0 0;color:var(--muted)">Private test: queued, not sent, '+
+        'until email delivery is connected.</p></div>'+
+        '<iframe class="acct-email-frame" title="Welcome email preview" sandbox=""></iframe>';
+  } else {
+    html+='<h3>Your progress lives on this phone.</h3>'+
+      '<p class="acct-sub">Create a free account and your workouts are backed up. '+
+      'Get a new phone, sign in, and your progress comes back.</p>'+
+      '<button class="acct-btn" id="acctCreate" type="button">Create free account</button>'+
+      '<div class="acct-note"><b>Free, always</b>'+
+      '<p style="margin:0;color:var(--muted)">Backup is basic safety, not a paid extra.</p></div>';
+  }
+  if(state.msg) html+='<p class="acct-msg" role="status">'+esc(state.msg)+'</p>';
+  if(state.err) html+='<p class="acct-msg err" role="alert">'+esc(state.err)+'</p>';
+  html+='<details class="acct-privacy"><summary>Privacy, plainly</summary>'+
+    '<p>Private preview on this phone only. Saved in the test database: your email, '+
+    'founding status, update choice, and the workout backup you send. Sign-in codes '+
+    'and sessions are stored only as hashes. Codes expire in 15 minutes. No location, '+
+    'no contacts, no ads, nothing sold. Progress photos never leave this phone and '+
+    'are not in the backup. Delete account removes the account, backup, and sessions. '+
+    'Before public release: real email delivery and a published privacy policy.</p></details>';
+  card.innerHTML=html;
+  var frame=card.querySelector(".acct-email-frame");
+  if(frame){
+    var mail=state.view==="code"?state.emailPreview:state.welcomePreview;
+    if(mail) frame.srcdoc=mail.html;
+  }
+  bind();
+}
+function setBusy(b){ state.busy=b; render(); }
+function requestCode(){
+  var input=document.getElementById("acctEmail");
+  if(input) state.email=input.value.trim();
+  if(!state.email){ state.err="Enter your email first."; render(); return; }
+  state.err=""; state.msg=""; setBusy(true);
+  api("/auth/request","POST",{email:state.email}).then(function(r){
+    state.busy=false; state.view="code"; state.code=r.testCode||"";
+    state.purpose=r.purpose||"verify"; state.emailPreview=r.emailPreview||null;
+    state.msg=r.emailStatus==="sent"?"Code emailed.":"Private test code ready below.";
+    render();
+    if(window.sixTrack) sixTrack("account_code_requested",{preview:true,purpose:state.purpose});
+  }).catch(function(e){ state.busy=false; state.err=friendly(e); render(); });
+}
+function backupNow(quiet){
+  if(!session()) return Promise.resolve();
+  var records=(typeof sixCurrentRecords==="function")?sixCurrentRecords():{};
+  return api("/backup","PUT",{records:records}).then(function(r){
+    var u=user()||{}; u.lastBackupAt=r.savedAt; saveUser(u);
+    if(!quiet){ state.msg="Backed up. "+r.workouts+" workouts and "+r.rests+" rest days saved."; }
+    render();
+    if(window.sixTrack) sixTrack("cloud_backup_saved",{preview:true});
+  });
+}
+function bind(){
+  function on(id,fn){ var b=document.getElementById(id); if(b) b.addEventListener("click",fn); }
+  on("acctCreate",function(){ state.view="email"; state.err=""; state.msg=""; render();
+    var i=document.getElementById("acctEmail"); if(i) i.focus(); });
+  on("acctBack",function(){ state.view="home"; render(); });
+  on("acctSend",requestCode);
+  on("acctResend",requestCode);
+  on("acctVerify",function(){
+    var input=document.getElementById("acctCode");
+    var code=input?input.value.trim():"";
+    state.err=""; state.msg=""; setBusy(true);
+    api("/auth/verify","POST",{email:state.email,code:code}).then(function(r){
+      state.busy=false;
+      try{ localStorage.setItem(SKEY,r.session); }catch(e){}
+      saveUser(r.user); state.view="home";
+      state.welcomePreview=r.welcomePreview||null;
+      state.msg=r.firstVerify?"Email verified. Welcome to 6/SPLIT.":"Signed in.";
+      render();
+      if(window.sixTrack) sixTrack("account_verified",{preview:true,first:!!r.firstVerify});
+      return backupNow(true).then(function(){
+        state.msg=(r.firstVerify?"Email verified. Welcome to 6/SPLIT. ":"Signed in. ")+
+          "Progress backed up.";
+        render();
+      });
+    }).catch(function(e){ state.busy=false; state.err=friendly(e); render(); });
+  });
+  on("acctBackup",function(){ state.err=""; state.msg=""; setBusy(true);
+    backupNow(false).then(function(){ state.busy=false; render(); })
+      .catch(function(e){ state.busy=false; state.err=friendly(e); render(); }); });
+  on("acctRestore",function(){ state.confirmRestore=true; render(); });
+  on("acctRestoreNo",function(){ state.confirmRestore=false; render(); });
+  on("acctRestoreYes",function(){
+    state.err=""; setBusy(true);
+    api("/backup","GET").then(function(r){
+      if(typeof sixApplyTransfer!=="function" || !sixApplyTransfer(r.records))
+        throw new Error("restore_failed");
+      try{ sessionStorage.setItem("six.v1.importDone","more"); }catch(e){}
+      location.reload();
+    }).catch(function(e){ state.busy=false; state.confirmRestore=false;
+      state.err=friendly(e); render(); });
+  });
+  on("acctUpdates",function(){
+    var u=user(); if(!u) return;
+    api("/updates","POST",{on:!u.updates}).then(function(r){
+      saveUser(r.user); state.msg="Founding updates "+(r.user.updates?"on":"off")+"."; render();
+    }).catch(function(e){ state.err=friendly(e); render(); });
+  });
+  on("acctSignOut",function(){
+    api("/signout","POST",{}).catch(function(){}).then(function(){
+      try{ localStorage.removeItem(SKEY); localStorage.removeItem(UKEY); }catch(e){}
+      state.view="home"; state.welcomePreview=null; state.msg="Signed out. Progress stays on this phone.";
+      render();
+    });
+  });
+  on("acctDelete",function(){ state.confirmDelete=true; render(); });
+  on("acctDeleteNo",function(){ state.confirmDelete=false; render(); });
+  on("acctDeleteYes",function(){
+    state.err=""; setBusy(true);
+    api("/account","DELETE").then(function(){
+      try{ localStorage.removeItem(SKEY); localStorage.removeItem(UKEY); }catch(e){}
+      state.busy=false; state.confirmDelete=false; state.view="home";
+      state.welcomePreview=null;
+      state.msg="Account deleted. Progress on this phone stays.";
+      render();
+      if(window.sixTrack) sixTrack("account_deleted",{preview:true});
+    }).catch(function(e){ state.busy=false; state.err=friendly(e); render(); });
+  });
+}
+function buildCard(){
+  if(document.getElementById("acctCard")) return;
+  var anchor=document.getElementById("moreProgressCard");
+  if(!anchor) return;
+  card=document.createElement("section");
+  card.className="branch-card acct-card"; card.id="acctCard";
+  card.setAttribute("aria-label","Account and cloud backup preview");
+  anchor.parentNode.insertBefore(card,anchor.nextSibling);
+  render();
+  if(session()){
+    api("/me","GET").then(function(r){ saveUser(r.user); render(); })
+      .catch(function(){});
+  }
+}
+
+/* ---------- Share your cycle, after Rung 6 ---------- */
+var DAYC={push:"#e59a7e",legs:"#e0b15c",pull:"#74bca9",pulllegs:"#74bca9",
+          core:"#aec7a2",mixed:"#aec7a2"};
+var DAYC_LIGHT={push:"#a34a36",legs:"#8f5f14",pull:"#2f6b62",pulllegs:"#2f6b62",
+          core:"#4e5f48",mixed:"#4e5f48"};
+function cycleData(){
+  var h=history().slice().sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); });
+  var workouts=h.filter(function(e){return e.day!=="rest";}).slice(-6);
+  if(workouts.length<6) return null;
+  var first=workouts[0].date, last=workouts[5].date;
+  var rests=h.filter(function(e){
+    return e.day==="rest"&&e.date>=first&&e.date<=last; }).length;
+  var rows=workouts.map(function(e){
+    var done=0,total=0;
+    try{ var c=entryCounts(e); done=c.done; total=c.total; }catch(err){}
+    if(!total){ total=(e.exercises||[]).length; done=total; }
+    return { day:e.day, label:(typeof DAYS!=="undefined"&&DAYS[e.day])?DAYS[e.day].label:e.day,
+      date:e.date, done:done, total:total };
+  });
+  var streak=0;
+  try{ streak=statsFrom(history()).current||0; }catch(e){}
+  return { rows:rows, rests:rests, streak:streak };
+}
+function fmtDay(k){
+  var p=k.split("-");
+  return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,
+    {month:"short",day:"numeric"});
+}
+function logoImg(){
+  var img=document.querySelector('link[rel="apple-touch-icon"]');
+  var im=new Image();
+  if(img) im.src=img.getAttribute("href");
+  return im;
+}
+function drawCycle(ctx,W,H,data,shown,dark,logo){
+  var bg=dark?"#121814":"#e8eae3", panel=dark?"#1d251f":"#f7f6f1",
+      text=dark?"#e8eae3":"#1c2420", muted=dark?"#c3ccbc":"#46524a",
+      sage=dark?"#a9bfa1":"#4e5f48", line=dark?"#3d4a3f":"#c6cdb8";
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.textBaseline="alphabetic";
+  if(logo&&logo.complete&&logo.naturalWidth){
+    ctx.save();
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(90,250,76,76,18); else ctx.rect(90,250,76,76);
+    ctx.clip(); ctx.drawImage(logo,90,250,76,76); ctx.restore();
+  }
+  ctx.fillStyle=text; ctx.font="800 54px Archivo, Arial, sans-serif";
+  ctx.fillText("6/SPLIT",190,305);
+  ctx.fillStyle=sage;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(90,390,430,64,32); else ctx.rect(90,390,430,64);
+  ctx.fill();
+  ctx.fillStyle=dark?"#141a16":"#f7f6f1"; ctx.font="850 32px Archivo, Arial, sans-serif";
+  ctx.fillText("CYCLE COMPLETE",122,433);
+  ctx.fillStyle=text; ctx.font="900 118px Archivo, Arial, sans-serif";
+  ctx.fillText("6 workouts.",90,610);
+  ctx.fillStyle=muted; ctx.font="700 72px Archivo, Arial, sans-serif";
+  ctx.fillText("One cycle done.",90,700);
+  var y=780;
+  data.rows.forEach(function(r,i){
+    if(i>=shown) return;
+    var col=(dark?DAYC:DAYC_LIGHT)[r.day]||sage;
+    ctx.fillStyle=panel; ctx.strokeStyle=line; ctx.lineWidth=2;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(90,y,900,112,26); else ctx.rect(90,y,900,112);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle=col;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(90,y,22,112,11); else ctx.rect(90,y,22,112);
+    ctx.fill();
+    ctx.fillStyle=text; ctx.font="800 52px Archivo, Arial, sans-serif";
+    ctx.fillText(r.label,150,y+72);
+    ctx.fillStyle=muted; ctx.font="600 42px Archivo, Arial, sans-serif";
+    ctx.fillText(fmtDay(r.date),560,y+70);
+    ctx.fillStyle=col; ctx.font="850 48px Archivo, Arial, sans-serif";
+    var t=r.done+" of "+r.total;
+    ctx.fillText(t,950-ctx.measureText(t).width,y+72);
+    y+=140;
+  });
+  if(shown>=6){
+    ctx.fillStyle=text; ctx.font="700 44px Archivo, Arial, sans-serif";
+    ctx.fillText(data.rests+" rest day"+(data.rests===1?"":"s")+"  ·  "+
+      data.streak+"-workout streak",90,1660);
+    ctx.font="900 58px Archivo, Arial, sans-serif";
+    ctx.fillText("Climb at your pace.",90,1745);
+    ctx.fillStyle=muted; ctx.font="600 40px Archivo, Arial, sans-serif";
+    ctx.fillText("@6splitapp",90,1815);
+  } else {
+    ctx.fillStyle=muted; ctx.font="800 46px Archivo, Arial, sans-serif";
+    ctx.fillText(shown+" of 6",90,1660);
+  }
+}
+function isDark(){
+  return document.documentElement.getAttribute("data-theme")==="dark" ||
+    (!document.documentElement.getAttribute("data-theme") &&
+     window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function shareFile(file,title,fallbackMsg){
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:title,text:"Climb at your pace. @6splitapp"})
+      .catch(function(err){
+        if(err&&err.name==="AbortError") return;
+        download(file,fallbackMsg);
+      });
+  } else download(file,fallbackMsg);
+}
+function download(file,msg){
+  var url=URL.createObjectURL(file), a=document.createElement("a");
+  a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  if(typeof toast==="function") toast(msg);
+}
+var cycleImageFile=null, cycleVideoFile=null;
+function prepareCycleImage(data){
+  var canvas=document.createElement("canvas"); canvas.width=1080; canvas.height=1920;
+  var logo=logoImg();
+  function draw(){
+    drawCycle(canvas.getContext("2d"),1080,1920,data,6,isDark(),logo);
+    canvas.toBlob(function(blob){
+      if(blob) try{ cycleImageFile=new File([blob],"6split-cycle-complete.jpg",
+        {type:"image/jpeg"}); }catch(e){}
+    },"image/jpeg",0.92);
+  }
+  if(logo.complete) draw(); else { logo.onload=draw; logo.onerror=draw; }
+}
+function makeCycleVideo(data,box,status){
+  var canvas=document.createElement("canvas"); canvas.width=1080; canvas.height=1920;
+  var ctx=canvas.getContext("2d"), logo=logoImg(), dark=isDark();
+  if(!canvas.captureStream||typeof MediaRecorder==="undefined"){
+    status.textContent="Video is not available on this phone browser. Share the image instead.";
+    return;
+  }
+  var mime=["video/mp4","video/webm"].filter(function(m){
+    try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;} })[0];
+  if(!mime){ status.textContent="Video is not available here. Share the image instead."; return; }
+  var stream=canvas.captureStream(30), chunks=[];
+  var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});
+  rec.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
+  rec.onstop=function(){
+    var ext=mime==="video/mp4"?"mp4":"webm";
+    var blob=new Blob(chunks,{type:mime});
+    try{ cycleVideoFile=new File([blob],"6split-cycle-complete."+ext,{type:mime}); }
+    catch(e){ cycleVideoFile=blob; cycleVideoFile.name="6split-cycle-complete."+ext; }
+    status.textContent="Video ready. Share it to Instagram or Snap.";
+    var old=box.querySelector("video"); if(old) old.remove();
+    var v=document.createElement("video");
+    v.src=URL.createObjectURL(blob); v.controls=true; v.playsInline=true;
+    box.appendChild(v);
+    var btns=box.querySelector(".cycle-share-btns");
+    btns.innerHTML="";
+    var share=document.createElement("button"); share.type="button";
+    share.textContent="Share video";
+    share.addEventListener("click",function(){
+      shareFile(cycleVideoFile,"6/SPLIT cycle complete",
+        "Cycle video downloaded, post it wherever you climb");
+      if(window.sixTrack) sixTrack("cycle_share",{preview:true,kind:"video"});
+    });
+    var img=document.createElement("button"); img.type="button";
+    img.className="secondary"; img.textContent="Share image";
+    img.addEventListener("click",function(){
+      if(cycleImageFile) shareFile(cycleImageFile,"6/SPLIT cycle complete",
+        "Cycle image JPG downloaded, post it wherever you climb");
+    });
+    btns.appendChild(share); btns.appendChild(img);
+  };
+  var start=null, DURATION=7500;
+  function frame(ts){
+    if(!start) start=ts;
+    var t=Math.min(1,(ts-start)/DURATION);
+    var shown=t<0.08?0:Math.min(6,Math.floor((t-0.08)/0.11)+1);
+    if(t>0.82) shown=6;
+    drawCycle(ctx,1080,1920,data,shown,dark,logo);
+    if(t<1) requestAnimationFrame(frame);
+    else setTimeout(function(){ rec.stop(); },250);
+  }
+  status.textContent="Making your cycle video.";
+  drawCycle(ctx,1080,1920,data,0,dark,logo);
+  rec.start(200);
+  requestAnimationFrame(frame);
+}
+function injectCycleShare(){
+  var cel=document.getElementById("celebrate");
+  if(!cel||!cel.classList.contains("open")) return;
+  var title=document.getElementById("cycTitle");
+  var page1=document.getElementById("celPage1");
+  if(!title||title.textContent!=="Cycle complete"||!page1) return;
+  if(document.getElementById("cycleShareBox")) return;
+  var data=cycleData(); if(!data) return;
+  prepareCycleImage(data);
+  var box=document.createElement("div");
+  box.className="cycle-share"; box.id="cycleShareBox";
+  box.innerHTML='<span class="acct-pill">PREVIEW</span>'+
+    '<h3>Cycle complete. Share your cycle</h3>'+
+    '<p>6 workouts, one cycle done. Video stacks your workout cards, '+
+    'then Cycle Complete. Sized for Instagram Story and Snap.</p>'+
+    '<div class="cycle-share-btns">'+
+    '<button type="button" id="cycleVideoBtn">Share video</button>'+
+    '<button type="button" class="secondary" id="cycleImageBtn">Share image</button></div>'+
+    '<p class="acct-msg" id="cycleShareStatus" role="status"></p>';
+  var actions=page1.querySelector(".cel-actions");
+  if(actions) page1.insertBefore(box,actions); else page1.appendChild(box);
+  document.getElementById("cycleImageBtn").addEventListener("click",function(){
+    if(cycleImageFile){
+      shareFile(cycleImageFile,"6/SPLIT cycle complete",
+        "Cycle image JPG downloaded, post it wherever you climb");
+      if(window.sixTrack) sixTrack("cycle_share",{preview:true,kind:"image"});
+    } else {
+      document.getElementById("cycleShareStatus").textContent=
+        "Image still preparing. Tap again in a second.";
+      prepareCycleImage(data);
+    }
+  });
+  document.getElementById("cycleVideoBtn").addEventListener("click",function(){
+    makeCycleVideo(data,box,document.getElementById("cycleShareStatus"));
+  });
+}
+function clearCycleShare(){
+  var cel=document.getElementById("celebrate");
+  if(cel&&!cel.classList.contains("open")){
+    var box=document.getElementById("cycleShareBox");
+    if(box) box.remove();
+    cycleImageFile=null; cycleVideoFile=null;
+  }
+}
+var prevBanked=window.sixOnWorkoutBanked;
+window.sixOnWorkoutBanked=function(entry){
+  if(prevBanked) prevBanked(entry);
+  if(session()) backupNow(true).catch(function(){});
+};
+function build(){ buildCard(); injectCycleShare(); clearCycleShare(); }
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",build); else build();
+setInterval(build,1200);
+})();
+</script>
+
 </body>
 </html>
