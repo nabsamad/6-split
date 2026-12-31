@@ -3452,7 +3452,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v149";
+    p.app_version="v150";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -5662,7 +5662,7 @@ function masterToggleSets(context,ex,planEx,displayEx,isExtra,onChange){
   planEx=planEx||ex;
   var derived=reconcileExerciseSets(context,ex,planEx,displayEx,isExtra);
   var rows=ensureSetRows(context,ex,planEx,displayEx);
-  if(derived.state==="full"){
+  if(derived.done>0){
     var snapshot=rows.map(function(r){return !!r.done;});
     rows.forEach(function(r){ r.done=false; });
     mirrorSetState(context,ex,isExtra,{done:0});
@@ -8632,8 +8632,8 @@ function masterAriaLabel(name,derived){
   if(derived.state==="full")
     return name+", all "+derived.total+" sets done. Mark all sets not done";
   if(derived.state==="partial")
-    return name+", "+derived.done+" of "+derived.total+
-      " sets done. Mark all sets done";
+    return name+", checked, "+derived.done+" of "+derived.total+
+      " sets done. Mark all sets not done";
   return name+", no sets done. Mark all sets done";
 }
 function setStateMeta(base,derived){
@@ -8653,13 +8653,13 @@ function sessionExerciseRow(ex,reorder,altItems){
   var planEx=(state.session==="pulllegs"&&comboExerciseById(ex.id))||ex;
   var derived=reconcileExerciseSets("session",ex,planEx,ex,isExtra);
   var checked=derived.done>0;
-  row.classList.toggle("is-checked",derived.state==="full");
-  row.classList.toggle("is-partial",derived.state==="partial");
+  row.classList.toggle("is-checked",derived.done>0);
+  row.classList.toggle("is-partial",false);
   var toggle=el("button","ex-toggle"); toggle.type="button";
   toggle.dataset.sessionToggleId=ex.id;
   toggle.setAttribute("role","checkbox");
   toggle.setAttribute("aria-checked",
-    derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+    derived.done>0?"true":"false");
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   /* aria label is refined below once any reroute swap is known */
   check.setAttribute("aria-hidden","true");
@@ -8725,8 +8725,8 @@ function sessionExerciseRow(ex,reorder,altItems){
   demo.addEventListener("click",function(){ playSound("click"); openSheet(displayEx.id); });
   row.appendChild(demo);
   if(displayEx.custom) row.appendChild(customEditButton(displayEx,"session"));
-  wrap.classList.toggle("is-checked",derived.state==="full");
-  wrap.classList.toggle("is-partial",derived.state==="partial");
+  wrap.classList.toggle("is-checked",derived.done>0);
+  wrap.classList.toggle("is-partial",false);
   wrap.appendChild(row);
   if(ex.id===31 && !swapLabel) wrap.appendChild(hamVariantControl(state.hamVariant,function(v){
     transferVariantDone("session",31,hamWeightKey(state.hamVariant||hamVariantPref()),hamWeightKey(v));
@@ -9002,11 +9002,11 @@ function syncSessionUI(){
     var planEx=(state.session==="pulllegs"&&comboExerciseById(id))||ex;
     var derived=derivedSetState("session",ex,planEx);
     var checked=derived.done>0;
-    row.classList.toggle("is-checked",derived.state==="full");
-    row.classList.toggle("is-partial",derived.state==="partial");
+    row.classList.toggle("is-checked",derived.done>0);
+    row.classList.toggle("is-partial",false);
     if(row.parentElement){
-      row.parentElement.classList.toggle("is-checked",derived.state==="full");
-      row.parentElement.classList.toggle("is-partial",derived.state==="partial");
+      row.parentElement.classList.toggle("is-checked",derived.done>0);
+      row.parentElement.classList.toggle("is-partial",false);
     }
     var nameNode=row.querySelector(".ex-name");
     if(nameNode && ex.id===31 && !(typeof sixSwapLabel==="function"&&sixSwapLabel(ex)))
@@ -9017,7 +9017,7 @@ function syncSessionUI(){
     var toggle=row.querySelector("[data-session-toggle-id]");
     if(toggle){
       toggle.setAttribute("aria-checked",
-        derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+        derived.done>0?"true":"false");
       toggle.removeAttribute("aria-pressed");
       toggle.setAttribute("aria-label",masterAriaLabel(
         (typeof sixSwapLabel==="function"&&sixSwapLabel(ex))||(ex.id===31?hamDisplayEx(ex,state.hamVariant||hamVariantPref(),ex).name:(ex.id===3||ex.id===39)?crossDisplayEx(ex,state.crossVariant||crossVariantPref(),ex).name:ex.name),
@@ -9959,13 +9959,13 @@ function loggerExerciseRow(ex,reorder,altItems){
     ? reconcileExerciseSets("logger",ex,planEx,displayEx,false)
     : derivedSetState("logger",ex,planEx);
   var selected=derived.done>0;
-  row.classList.toggle("is-checked",derived.state==="full");
-  row.classList.toggle("is-partial",derived.state==="partial");
+  row.classList.toggle("is-checked",derived.done>0);
+  row.classList.toggle("is-partial",false);
   var toggle=el("button","ex-toggle"); toggle.type="button";
   toggle.dataset.loggerToggleId=ex.id;
   toggle.setAttribute("role","checkbox");
   toggle.setAttribute("aria-checked",
-    derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+    derived.done>0?"true":"false");
   toggle.setAttribute("aria-label",masterAriaLabel(displayEx.name,derived));
   var check=el("span","ex-check"); check.innerHTML=checkSvg();
   check.setAttribute("aria-hidden","true");
@@ -10015,8 +10015,8 @@ function loggerExerciseRow(ex,reorder,altItems){
   eye.addEventListener("click",function(){ playSound("click"); openSheet(ex.id); });
   row.appendChild(eye);
   if(ex.custom) row.appendChild(customEditButton(ex,"logger"));
-  wrap.classList.toggle("is-checked",derived.state==="full");
-  wrap.classList.toggle("is-partial",derived.state==="partial");
+  wrap.classList.toggle("is-checked",derived.done>0);
+  wrap.classList.toggle("is-partial",false);
   wrap.appendChild(row);
   if(ex.id===31) wrap.appendChild(hamVariantControl(loggerState.hamVariant,function(v){
     transferVariantDone("logger",31,hamWeightKey(loggerState.hamVariant||hamVariantPref()),hamWeightKey(v));
@@ -10227,11 +10227,11 @@ function updateLoggerSummary(){
     var ex=exerciseById(+row.dataset.exId); if(!ex) return;
     var planEx=(loggerState.day==="pulllegs"&&comboExerciseById(ex.id))||ex;
     var derived=derivedSetState("logger",ex,planEx);
-    row.classList.toggle("is-checked",derived.state==="full");
-    row.classList.toggle("is-partial",derived.state==="partial");
+    row.classList.toggle("is-checked",derived.done>0);
+    row.classList.toggle("is-partial",false);
     if(row.parentElement){
-      row.parentElement.classList.toggle("is-checked",derived.state==="full");
-      row.parentElement.classList.toggle("is-partial",derived.state==="partial");
+      row.parentElement.classList.toggle("is-checked",derived.done>0);
+      row.parentElement.classList.toggle("is-partial",false);
     }
     var metaNode=row.querySelector(".ex-meta");
     if(metaNode) metaNode.textContent=
@@ -10239,7 +10239,7 @@ function updateLoggerSummary(){
     var toggle=row.querySelector("[data-logger-toggle-id]");
     if(toggle){
       toggle.setAttribute("aria-checked",
-        derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+        derived.done>0?"true":"false");
       toggle.setAttribute("aria-label",masterAriaLabel(ex.name,derived));
     }
   });
@@ -12247,7 +12247,7 @@ function renderParseConfirm(){
     toggle.type="button";
     toggle.setAttribute("role","checkbox");
     toggle.setAttribute("aria-checked",
-      derived.state==="partial"?"mixed":derived.state==="full"?"true":"false");
+      derived.done>0?"true":"false");
     toggle.setAttribute("aria-label",masterAriaLabel(displayEx.name,derived));
     var check=el("span","parse-check");
     check.innerHTML=checkSvg();
