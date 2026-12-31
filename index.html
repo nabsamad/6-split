@@ -429,18 +429,34 @@
   /* ---------- drag reorder (v39): quiet handle inside the card,
      lift/part/drop, scope choice after the drop ---------- */
   .reorder-unit{ display:grid; gap:10px; position:relative; }
-  .reorder-unit.dragging{ z-index:6; }
+  /* v180 smooth drag: the dragged unit follows the finger on the
+     compositor, siblings part with a transition, nothing reflows
+     or jumps while sliding. DOM order commits once, on drop. */
+  .reorder-unit.dragging{ z-index:6; will-change:transform;
+    -webkit-user-select:none; user-select:none; }
+  .reorder-unit.drag-shift{
+    transition:transform .18s cubic-bezier(.2,.8,.25,1);
+    will-change:transform; }
+  .reorder-unit.drag-settle{
+    transition:transform .18s cubic-bezier(.2,.8,.25,1); }
   .reorder-unit.dragging .session-row-wrap{
     box-shadow:0 18px 38px rgba(var(--shadow-rgb),.28);
     border-color:var(--sage); }
   .reorder-unit.move-mode .session-row-wrap{ border-color:var(--sage); }
-  .drag-handle{ flex:0 0 auto; width:34px; min-height:52px; border:0;
+  .drag-handle{ position:relative; flex:0 0 auto; width:34px; min-height:52px; border:0;
     background:transparent; color:var(--faint); border-radius:12px;
     display:grid; place-items:center; padding:0; cursor:grab;
     touch-action:none; -webkit-user-select:none; user-select:none;
     -webkit-touch-callout:none; }
   .drag-handle:hover{ color:var(--sage-strong); background:var(--sage-tint); }
   .drag-handle:active{ cursor:grabbing; }
+  /* bigger invisible grab area, same visible dots */
+  .drag-handle::after{ content:""; position:absolute;
+    inset:-8px -12px; }
+  @media (prefers-reduced-motion: reduce){
+    .reorder-unit.drag-shift,.reorder-unit.drag-settle{
+      transition:none; }
+  }
   .drag-handle .grip{ display:grid; grid-template-columns:repeat(2,4px);
     gap:4px; pointer-events:none; }
   .drag-handle .grip i{ width:4px; height:4px; border-radius:50%;
@@ -475,7 +491,8 @@
     .swipe-unit.swipe-settle > .swipe-slide{ transition:none; }
   }
   .reorder-arrows{ display:flex; gap:8px; justify-content:flex-end;
-    margin-top:-2px; }
+    margin-top:-10px; position:relative; z-index:2;
+    background:var(--bg); padding:8px 0 6px; }
   .reorder-arrows button{ border:1px solid var(--line); background:var(--panel);
     color:var(--text); border-radius:999px; min-height:40px; padding:7px 16px;
     font-weight:800; font-size:13.5px; }
@@ -3471,7 +3488,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v179";
+    p.app_version="v180";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -7126,10 +7143,10 @@ function showOrderScope(opts){
   }
   mount.insertBefore(bar,mount.firstChild);
 }
-/* Drag engine: long-press (or press-and-move on the handle) lifts the
-   unit, siblings part live, drop commits slot keys from the DOM.
-   Handle tap toggles accessible up/down arrows. Alternate units
-   contain both cards and move together. */
+/* Drag engine (v180 smooth): slide on the grip, or long-press,
+   lifts the unit; siblings part live; drop commits slot keys from
+   the DOM. Handle tap toggles accessible up/down arrows.
+   Alternate units contain both cards and move together. */
 function makeDragHandle(label){
   var handle=el("button","drag-handle");
   handle.type="button";
@@ -7157,8 +7174,22 @@ function attachReorder(unit,handles,container,onCommit){
   function moveBy(dir){
     var list=units(), idx=list.indexOf(unit), next=idx+dir;
     if(next<0||next>=list.length) return;
+    /* FLIP: record, swap, glide from the old spot to the new one */
+    var tops=list.map(function(n){ return n.getBoundingClientRect().top; });
     if(dir<0) container.insertBefore(unit,list[next]);
     else container.insertBefore(list[next],unit);
+    list.forEach(function(n,i){
+      var dy=tops[i]-n.getBoundingClientRect().top;
+      if(!dy) return;
+      n.classList.add("drag-shift");
+      n.style.transition="none";
+      n.style.transform="translate3d(0,"+dy+"px,0)";
+      requestAnimationFrame(function(){
+        n.style.transition="";
+        n.style.transform="";
+        setTimeout(function(){ n.classList.remove("drag-shift"); },200);
+      });
+    });
     playSound("click"); hapticTick();
     syncArrows(); commit();
   }
@@ -7194,79 +7225,214 @@ function attachReorder(unit,handles,container,onCommit){
     unit.classList.add("move-mode");
     syncArrows();
   }
-  var drag=null;
+  /* v180 smooth drag engine. The grip is a dedicated handle, so a
+     slide lifts the unit right away (a still long-press lifts too,
+     a plain tap still toggles the move buttons). While sliding,
+     the dragged unit only carries a transform and siblings part
+     with a transition to open the gap: the DOM order never changes
+     mid-drag, so pointer capture is never lost to a re-inserted
+     node and nothing jumps by a guessed gap. Near the top or
+     bottom edge the list auto-scrolls. Drop settles into the gap,
+     then commits the new order once. */
+  var dragBusy=false;
+  function reducedMotion(){
+    try{ return window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }catch(e){ return false; }
+  }
+  function scrollParent(node){
+    var n=node.parentElement;
+    while(n && n!==document.body){
+      var cs=getComputedStyle(n);
+      if(/(auto|scroll)/.test(cs.overflowY) &&
+         n.scrollHeight>n.clientHeight+4) return n;
+      n=n.parentElement;
+    }
+    return document.scrollingElement||document.documentElement;
+  }
   handles.forEach(function(handle){
   handle.addEventListener("click",function(ev){
     ev.stopPropagation();
     if(handle._dragged){ handle._dragged=false; return; }
     playSound("click"); toggleArrows();
   });
+  handle.addEventListener("contextmenu",function(ev){
+    ev.preventDefault();
+  });
   handle.addEventListener("pointerdown",function(ev){
+    if(dragBusy) return;
     if(ev.button!=null && ev.button!==0) return;
     ev.stopPropagation();
-    var startY=ev.clientY, pointerId=ev.pointerId, active=false;
-    var timer=setTimeout(function(){ activate(ev); },320);
-    function activate(e){
-      if(active) return; active=true;
+    var pointerId=ev.pointerId;
+    /* capture now, not at lift: a fast slide leaves the small grip
+       before the lift threshold, and uncaptured moves would be
+       lost (touch captures implicitly, mouse and pen do not) */
+    try{ handle.setPointerCapture(pointerId); }catch(err){}
+    var startX=ev.clientX, startY=ev.clientY, lastY=ev.clientY;
+    var active=false, finished=false;
+    var list=null, heights=null, gap=0, from=0, target=0;
+    var totalH=0, fromOffset=0, scrollAccum=0, rafId=0, frameQueued=false;
+    var scroller=null;
+    var timer=setTimeout(function(){ activate(); },260);
+    function slotOffset(idx){
+      var y=0;
+      for(var i=0;i<idx;i++) y+=heights[i]+gap;
+      return y;
+    }
+    function activate(){
+      if(active || finished) return;
+      active=true; dragBusy=true;
+      clearTimeout(timer);
       try{ handle.setPointerCapture(pointerId); }catch(err){}
-      var rect=unit.getBoundingClientRect();
-      drag={ startY:startY, height:rect.height, moved:false };
+      list=units();
+      from=target=list.indexOf(unit);
+      var rects=list.map(function(n){ return n.getBoundingClientRect(); });
+      heights=rects.map(function(r){ return r.height; });
+      gap=list.length>1
+        ? Math.max(0,Math.min(24,
+            rects[1].top-(rects[0].top+rects[0].height)))
+        : 0;
+      totalH=slotOffset(list.length)-gap;
+      fromOffset=slotOffset(from);
+      scroller=scrollParent(container);
+      unit.classList.remove("drag-settle");
       unit.classList.add("dragging");
-      unit.style.transform="translateY(0px) scale(1.015)";
       unit.style.transition="none";
+      applyDrag();
       hapticTick(); playSound("click");
-      if(e && e.preventDefault) e.preventDefault();
+      rafId=requestAnimationFrame(autoScroll);
     }
-    function onMove(e){
-      if(e.pointerId!==pointerId) return;
-      var dy=e.clientY-startY;
-      if(!active){
-        if(Math.abs(dy)>14){ cleanup(); } /* scroll wins before lift */
-        return;
-      }
-      e.preventDefault();
-      drag.moved=true;
-      /* pointer Y against sibling midpoints: siblings keep true layout
-         positions while only the dragged unit carries the transform */
-      var list=units(), idx=list.indexOf(unit);
-      for(var i=0;i<list.length;i++){
-        if(list[i]===unit) continue;
-        var r=list[i].getBoundingClientRect();
-        var otherMid=r.top+r.height/2;
-        if(i<idx && e.clientY<otherMid){
-          container.insertBefore(unit,list[i]);
-          startY-= (r.height+10); break;
-        }
-        if(i>idx && e.clientY>otherMid){
-          container.insertBefore(list[i],unit);
-          startY+= (r.height+10); break;
-        }
-      }
+    function currentDy(){
+      var dy=(lastY-startY)+scrollAccum;
+      var min=-fromOffset, max=totalH-fromOffset-heights[from];
+      if(dy<min) dy=min+(dy-min)*0.25;       /* soft rubber-band */
+      if(dy>max) dy=max+(dy-max)*0.25;
+      return dy;
+    }
+    function applyDrag(){
+      frameQueued=false;
+      if(!active || finished) return;
+      var dy=currentDy();
       unit.style.transform=
-        "translateY("+(e.clientY-startY)+"px) scale(1.015)";
-    }
-    function onUp(e){
-      if(e.pointerId!==pointerId) return;
-      var wasActive=active, moved=drag&&drag.moved;
-      cleanup();
-      if(wasActive){
-        handle._dragged=true;
-        unit.classList.remove("dragging");
-        unit.style.transform=""; unit.style.transition="";
-        drag=null;
-        hapticTick();
-        if(moved){ playSound("check"); commit(); }
+        "translate3d(0,"+dy+"px,0) scale(1.01)";
+      /* target slot: how many sibling centers the dragged center
+         has passed, in original layout coordinates */
+      var center=fromOffset+dy+heights[from]/2, next=0;
+      for(var i=0;i<list.length;i++){
+        if(i===from) continue;
+        if(slotOffset(i)+heights[i]/2<center) next++;
       }
+      if(next===target) return;
+      target=next;
+      var shift=heights[from]+gap;
+      list.forEach(function(n,i){
+        if(i===from) return;
+        var y=0;
+        if(target>from && i>from && i<=target) y=-shift;
+        else if(target<from && i>=target && i<from) y=shift;
+        n.classList.add("drag-shift");
+        n.style.transform=y?("translate3d(0,"+y+"px,0)"):"";
+      });
+      try{ if(navigator.vibrate) navigator.vibrate(4); }catch(e){}
+    }
+    function queueApply(){
+      if(frameQueued) return;
+      frameQueued=true;
+      requestAnimationFrame(applyDrag);
+    }
+    function autoScroll(){
+      if(!active || finished) return;
+      rafId=requestAnimationFrame(autoScroll);
+      if(!scroller) return;
+      var top=0, bottom=window.innerHeight;
+      if(scroller!==document.scrollingElement &&
+         scroller!==document.documentElement &&
+         scroller!==document.body){
+        var r=scroller.getBoundingClientRect();
+        top=Math.max(0,r.top); bottom=Math.min(window.innerHeight,r.bottom);
+      }
+      var EDGE=76, speed=0;
+      if(lastY<top+EDGE) speed=-Math.ceil((top+EDGE-lastY)/EDGE*14);
+      else if(lastY>bottom-EDGE)
+        speed=Math.ceil((lastY-(bottom-EDGE))/EDGE*14);
+      if(!speed) return;
+      var before=scroller.scrollTop;
+      scroller.scrollTop=before+speed;
+      var delta=scroller.scrollTop-before;
+      if(delta){ scrollAccum+=delta; queueApply(); }
     }
     function cleanup(){
       clearTimeout(timer);
+      cancelAnimationFrame(rafId);
       handle.removeEventListener("pointermove",onMove);
       handle.removeEventListener("pointerup",onUp);
-      handle.removeEventListener("pointercancel",onUp);
+      handle.removeEventListener("pointercancel",onCancel);
     }
+    function onMove(e){
+      if(e.pointerId!==pointerId || finished) return;
+      lastY=e.clientY;
+      if(!active){
+        var dx=e.clientX-startX, dy=lastY-startY;
+        if(Math.abs(dy)>7 && Math.abs(dy)>=Math.abs(dx)*0.6){
+          activate();
+        }else if(Math.abs(dx)>26 && Math.abs(dx)>Math.abs(dy)*1.6){
+          finished=true; cleanup(); /* sideways: not a reorder */
+        }
+        return;
+      }
+      e.preventDefault();
+      queueApply();
+    }
+    function finish(cancelled){
+      if(finished) return;
+      finished=true;
+      cleanup();
+      if(!active) return; /* plain tap: click toggles move buttons */
+      handle._dragged=true;
+      setTimeout(function(){ handle._dragged=false; },400);
+      var dest=cancelled?from:target;
+      var finalDy=0, i;
+      if(dest>from)
+        for(i=from+1;i<=dest;i++) finalDy+=heights[i]+gap;
+      else if(dest<from)
+        for(i=dest;i<from;i++) finalDy-=heights[i]+gap;
+      if(cancelled){
+        list.forEach(function(n){
+          if(n!==unit) n.style.transform="";
+        });
+      }
+      unit.classList.add("drag-settle");
+      unit.style.transition="";
+      /* settle into the open gap, scale back to rest */
+      unit.style.transform="translate3d(0,"+finalDy+"px,0)";
+      var wait=reducedMotion()?0:190;
+      setTimeout(function(){
+        if(dest!==from){
+          var others=list.filter(function(n){ return n!==unit; });
+          var ref=others[dest]||null;
+          if(ref) container.insertBefore(unit,ref);
+          else{
+            var lastOther=others[others.length-1];
+            container.insertBefore(unit,
+              lastOther?lastOther.nextSibling:null);
+          }
+        }
+        list.forEach(function(n){
+          n.classList.remove("drag-shift");
+          if(n!==unit) n.style.transform="";
+        });
+        unit.classList.remove("dragging","drag-settle");
+        unit.style.transform=""; unit.style.transition="";
+        dragBusy=false;
+        hapticTick();
+        if(dest!==from){ playSound("check"); commit(); syncArrows(); }
+      },wait);
+    }
+    function onUp(e){ if(e.pointerId===pointerId) finish(false); }
+    function onCancel(e){ if(e.pointerId===pointerId) finish(true); }
     handle.addEventListener("pointermove",onMove);
     handle.addEventListener("pointerup",onUp);
-    handle.addEventListener("pointercancel",onUp);
+    handle.addEventListener("pointercancel",onCancel);
   });
   handle.addEventListener("keydown",function(ev){
     if(ev.key==="ArrowUp"){ ev.preventDefault(); moveBy(-1); }
