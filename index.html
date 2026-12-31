@@ -2808,8 +2808,7 @@
     <h2>More</h2>
     <p class="panel-sub">Make the ladder yours.</p>
   </div>
-  <p class="group-label">Settings</p>
-  <section class="branch-card" aria-labelledby="settingsTitle">
+  <section class="branch-card" id="moreSettingsCard" aria-labelledby="settingsTitle">
     <h3 id="settingsTitle">Settings</h3>
     <p class="branch-sub">Sound for check-off ticks and the trophy chime. Theme follows your phone on Auto, or lock light or dark sage.</p>
       <div class="header-controls settings-controls">
@@ -2829,14 +2828,14 @@
       <button class="progress-action is-secondary" id="moreImportCode" type="button"><b>Bring in my progress</b><span>Paste a code from your browser or another copy of 6/SPLIT.</span></button>
     </div>
   </section>
-  <section class="branch-card" aria-labelledby="customExercisesTitle">
+  <section class="branch-card" id="moreExercisesCard" aria-labelledby="customExercisesTitle">
     <h3 id="customExercisesTitle">Your exercises</h3>
     <p class="branch-sub">Movements you added yourself. They live on this device, join Extras in Train, and can be logged in a session, backdated, spoken, or imported like any built-in exercise. Deleting one never changes workouts you already logged.</p>
     <div class="custom-list" id="customExerciseList"></div>
     <p class="custom-empty" id="customExerciseEmpty">No custom exercises yet. Add the swap your gym actually has, or the movement your program calls for.</p>
     <div class="train-add-row"><button class="add-custom-btn" id="addCustomMoreBtn" type="button">+ Add your own exercise</button></div>
   </section>
-  <section class="branch-card" aria-labelledby="moreImportTitle">
+  <section class="branch-card" id="moreImportCard" aria-labelledby="moreImportTitle">
     <h3 id="moreImportTitle">Bring your history</h3>
     <p class="branch-sub">Screenshot the mess. We sort the split. Old notes or another tracker, imported once, confirmed by you before anything saves. The image is read on this device, never stored.</p>
     <button class="import-open-btn" id="importMoreBtn" type="button">Import a screenshot</button>
@@ -2852,7 +2851,7 @@
   </div>
 
   <p class="group-label">Learn and join</p>
-  <section class="branch-card about-card" aria-labelledby="aboutTitle">
+  <section class="branch-card about-card" id="moreAboutCard" aria-labelledby="aboutTitle">
     <h3 id="aboutTitle">About the ladder</h3>
     <p class="about-message">Climb at your pace.</p>
     <p class="lede">Six training days built around legs, with push and pull alternating in between. Rung 6 is Pull, and standard Pull already completes the cycle. Add legs only if you want a third leg day: Pull + Legs together. Add a core finisher after any session. Today's workout follows what you last logged, so there is nothing to remember, rest days never skip a workout, and a partial still counts.</p>
@@ -2885,7 +2884,7 @@
     <p class="founding-msg" data-founding-msg role="status" aria-live="polite" hidden></p>
   </section>
 
-  <footer>
+  <footer id="moreFinePrint">
     <p>All exercise animations on this page are original demos drawn and animated in the browser, no stock footage. The highlighted muscles on each figure show the target muscles, fuller at peak contraction and easing as they stretch. Check exercises off as you go, today's check-offs, your streak and your awards are saved on this device, and check-offs reset on a new day, while the suggested workout carries over from your last logged session until you train again. Forgot to track a session? Log it up to 30 days back from Last 14 days in Today's Workout, and use the Sound toggle up top to mute the check-off ticks and trophy chime. Train with good form and warm up first: 3–4 ramp sets on your first compound, then start later compounds ready to work, none needed on isolation. Most working sets should end with about 0–3 reps in reserve, compounds nearer 1–3, isolation 0–2, beginners keep 2–3 in reserve while form settles. Rest roughly 2–3 minutes on compounds and 60–90 seconds on isolation, as guidance not a countdown: go again when breathing and performance are back. When you hit the top of a rep range clean on every set, add a rep or the smallest load next time. Sharp pain means stop that exercise; a lighter partial week beats forcing it. Legs twice in the cycle is the floor; Rung 6 is Pull, and standard Pull already completes the cycle. Add legs for Pull + Legs together only when you want a third leg day and recovery, sleep and food support it. Standard Pull is never a lesser workout.</p>
     <p><b>Privacy.</b> Your workouts, streak and awards stay on this device. If you join the founding list, your email is used only for launch, beta and training notes, and you can unsubscribe anytime. Custom exercises you add also stay on this device. Usage stats help improve 6/SPLIT: for example that a workout was completed, and general categories like muscle group or equipment type. They use a random ID stored on this device so return visits can be counted. That makes the stats pseudonymous, not fully anonymous: the ID is not your name or email, and the stats never include your email, exercise names, weights, notes, or location. No user profile is created. Do Not Track and Global Privacy Control are respected, and either one turns the stats off.</p>
   </footer>
@@ -3472,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v171";
+    p.app_version="v172";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -15954,6 +15953,7 @@ function renderDemoStep(){
       track("demo_cta",{choice:"founding_list"});
       closeSheet(demoObj.sheet);
       if(window.sixShowTab) sixShowTab("more");
+      if(window.sixOpenMoreSection) sixOpenMoreSection("founding");
       var card=document.getElementById("foundingFooter");
       if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
       var email=document.getElementById("foundingFooterEmail");
@@ -18662,7 +18662,7 @@ if(unlocked()){
 }
 var taps=0,tapTimer=null;
 document.addEventListener("click",function(ev){
-  var t=ev.target.closest?ev.target.closest("#moreProgressTitle"):null;
+  var t=ev.target.closest?ev.target.closest("#moreProgressTitle, [data-more-acc=\"progress\"]"):null;
   if(!t||unlocked()) return;
   taps++; clearTimeout(tapTimer);
   tapTimer=setTimeout(function(){ taps=0; },2500);
@@ -19824,7 +19824,8 @@ var state={ view:"home", email:"", code:"", purpose:"verify",
   busy:false, counts:null, confirmDelete:false, confirmRestore:false,
   showConfirm:false, confirmTimer:null, profileName:"", profilePhoto:null,
   savedProfileName:"", savedProfilePhoto:null,
-  profileDirty:false, profileBusy:false, notif:null, notifBusy:false, notifDismissed:false };
+  profileDirty:false, profileBusy:false, notif:null, notifBusy:false, notifDismissed:false,
+  msgScope:"account" };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function previewToken(){
@@ -19901,9 +19902,10 @@ function friendly(err){
     return "That profile did not save. Keep the name short and try a smaller photo.";
   return "That did not go through. Check your connection and try again.";
 }
-var card=null;
+var card=null, notifCard=null;
 function render(){
   if(!card) return;
+  if(state.msgScope==="notif"){ state.msg=""; state.err=""; state.msgScope="account"; }
   var u=user(), c=counts(), html="";
   html+='<span class="acct-pill">PREVIEW · ACCOUNT</span>';
   if(state.view==="email"){
@@ -20003,7 +20005,6 @@ function render(){
       '<p class="acct-msg" style="color:var(--sage-strong)">Updates '+(u.updates?"on":"off")+'</p></div>'+
       '<button class="acct-toggle" id="acctUpdates" type="button" role="switch" '+
       'aria-checked="'+(u.updates?"true":"false")+'" aria-label="Founding updates"></button></div>'+
-      notifSection()+
       '<button class="acct-btn" id="acctBackup" type="button"'+(state.busy?" disabled":"")+'>'+
       (state.busy?"Working":"Back up now")+'</button>'+
       '<button class="acct-btn secondary" id="acctRestore" type="button">Restore from cloud</button>';
@@ -20035,8 +20036,8 @@ function render(){
       '<div class="acct-note"><b>Free, always</b>'+
       '<p style="margin:0;color:var(--muted)">Backup is basic safety, not a paid extra.</p></div>';
   }
-  if(state.msg) html+='<p class="acct-msg" role="status">'+esc(state.msg)+'</p>';
-  if(state.err) html+='<p class="acct-msg err" role="alert">'+esc(state.err)+'</p>';
+  if(state.msg&&state.msgScope==="account") html+='<p class="acct-msg" role="status">'+esc(state.msg)+'</p>';
+  if(state.err&&state.msgScope==="account") html+='<p class="acct-msg err" role="alert">'+esc(state.err)+'</p>';
   html+='<details class="acct-privacy"><summary>Privacy, plainly</summary>'+
     '<p>Private preview on this phone only. Saved in the test database: your email, '+
     'founding status, update choice, the workout backup you send, and your profile '+
@@ -20048,13 +20049,18 @@ function render(){
     'the phone subscription and settings save on your account. '+
     'Delete account removes the account, profile, backup, notifications, and sessions. '+
     'Before public release: real email delivery and a published privacy policy.</p></details>';
+  card.dataset.moreNote=(u&&session())?"Profile, backup and founding status":
+    (state.view==="home"?"Free backup for your progress":"Verify your email to continue");
   card.innerHTML=html;
+  var acctNote=document.querySelector('[data-more-acc="account"] .more-acc-note');
+  if(acctNote) acctNote.textContent=card.dataset.moreNote;
   var frame=card.querySelector(".acct-email-frame");
   if(frame){
     var mail=state.view==="code"?state.emailPreview:state.welcomePreview;
     if(mail) frame.srcdoc=mail.html;
   }
   bind();
+  renderNotif();
 }
 function setBusy(b){ state.busy=b; render(); }
 function requestCode(){
@@ -20213,16 +20219,41 @@ function loadNotif(){
   return api("/notifications","GET").then(function(r){
     state.notif={settings:r.settings,subscribed:!!r.subscribed,
       pushConnected:!!r.pushConnected,vapidPublicKey:r.vapidPublicKey||null};
-    render();
+    renderNotif();
   }).catch(function(){});
+}
+function renderNotif(){
+  if(!notifCard) return;
+  var u=user(), html='<span class="acct-pill">PREVIEW \u00b7 NOTIFICATIONS</span>';
+  if(!u||!session()){
+    html+='<p class="acct-sub">Gentle reminders, only if you turn them on. '+
+      'Notifications save to your account, so create your free account above first, '+
+      'then turn them on here.</p>';
+    notifCard.dataset.moreNote="Sign in above to turn them on";
+  } else {
+    html+=notifSection();
+    var n=state.notif;
+    notifCard.dataset.moreNote=!n?"Loading your settings":
+      (n.settings.enabled&&n.subscribed)?"On for this phone":
+      n.settings.enabled?"Settings saved. This phone is not subscribed yet":
+      "Off. Gentle reminders only if you turn them on";
+  }
+  if(state.msg&&state.msgScope==="notif")
+    html+='<p class="acct-msg" role="status">'+esc(state.msg)+'</p>';
+  if(state.err&&state.msgScope==="notif")
+    html+='<p class="acct-msg err" role="alert">'+esc(state.err)+'</p>';
+  notifCard.innerHTML=html;
+  var note=document.querySelector('[data-more-acc="notifications"] .more-acc-note');
+  if(note) note.textContent=notifCard.dataset.moreNote;
+  bindNotif();
 }
 function notifSection(){
   var n=state.notif;
   var dismissed=false;
   try{ dismissed=localStorage.getItem(NKEY)==="1"; }catch(e){}
-  if(!n) return '<div class="acct-notif"><h4>Phone notifications</h4>'+
+  if(!n) return '<div class="acct-notif">'+
     '<p class="acct-sub">Loading your notification settings.</p></div>';
-  var set=n.settings, html='<div class="acct-notif"><h4>Phone notifications</h4>';
+  var set=n.settings, html='<div class="acct-notif">';
   if(!set.enabled && !n.subscribed){
     if(dismissed && !state.notifDismissed)
       return html+'<p class="acct-sub">Off. Turn them on anytime.</p>'+
@@ -20236,7 +20267,7 @@ function notifSection(){
       (state.notifBusy?"Turning on":"Turn on notifications")+'</button>'+
       '<button class="acct-btn secondary" id="notifLater" type="button">Not now</button></div>';
   }
-  html+='<div class="acct-toggle-row"><div><b>Phone notifications</b>'+
+  html+='<div class="acct-toggle-row"><div><b>On this phone</b>'+
     '<p class="acct-sub">'+(n.subscribed?"On for this phone.":"Settings saved. This phone is not subscribed yet.")+
     '</p></div><button class="acct-toggle" id="notifMaster" type="button" role="switch" '+
     'aria-checked="'+(set.enabled?"true":"false")+'" aria-label="Phone notifications"></button></div>';
@@ -20270,10 +20301,10 @@ function saveNotifSettings(patch){
   if(!state.notif) return Promise.resolve();
   var next=Object.assign({},state.notif.settings,patch||{});
   next.timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||next.timeZone;
-  state.notif.settings=next; render();
+  state.notif.settings=next; renderNotif();
   return api("/notifications/settings","POST",next).then(function(r){
-    state.notif.settings=r.settings; state.notif.subscribed=!!r.subscribed; render();
-  }).catch(function(e){ state.err=friendly(e); render(); });
+    state.notif.settings=r.settings; state.notif.subscribed=!!r.subscribed; renderNotif();
+  }).catch(function(e){ state.err=friendly(e); state.msgScope="notif"; renderNotif(); });
 }
 function urlB64ToUint8(base64){
   var pad="=".repeat((4-base64.length%4)%4);
@@ -20283,13 +20314,13 @@ function urlB64ToUint8(base64){
   return out;
 }
 function enableNotifications(){
-  state.err=""; state.msg="";
+  state.err=""; state.msg=""; state.msgScope="notif";
   if(!("Notification" in window)||!("serviceWorker" in navigator)||
      !("PushManager" in window)){
     state.err="Notifications need the installed Home Screen app. Open 6/SPLIT from your Home Screen, then try again.";
-    render(); return;
+    renderNotif(); return;
   }
-  state.notifBusy=true; render();
+  state.notifBusy=true; renderNotif();
   Notification.requestPermission().then(function(perm){
     if(perm!=="granted") throw new Error("notif_denied");
     return navigator.serviceWorker.ready;
@@ -20313,7 +20344,7 @@ function enableNotifications(){
       vapidPublicKey:state.notif?state.notif.vapidPublicKey:null};
     try{ localStorage.removeItem(NKEY); }catch(e){}
     state.msg="Notifications on. Send a test below.";
-    render();
+    renderNotif();
     if(window.sixTrack) sixTrack("notifications_enabled",{preview:true});
   }).catch(function(e){
     state.notifBusy=false;
@@ -20322,18 +20353,18 @@ function enableNotifications(){
       : (e&&e.message==="push_not_connected")
       ? "Notification sending is not connected on the backend yet."
       : "Notifications did not turn on. Check your connection and try again.";
-    render();
+    renderNotif();
   });
 }
 function disableNotifications(){
-  state.notifBusy=true; render();
+  state.msgScope="notif"; state.notifBusy=true; renderNotif();
   var done=function(){
     api("/notifications/unsubscribe","POST",{}).then(function(r){
       state.notifBusy=false;
       if(state.notif){ state.notif.settings=r.settings; state.notif.subscribed=false; }
       state.msg="Notifications off. Silence.";
-      render();
-    }).catch(function(e){ state.notifBusy=false; state.err=friendly(e); render(); });
+      renderNotif();
+    }).catch(function(e){ state.notifBusy=false; state.err=friendly(e); renderNotif(); });
   };
   if("serviceWorker" in navigator)
     navigator.serviceWorker.ready.then(function(reg){
@@ -20343,11 +20374,11 @@ function disableNotifications(){
   else done();
 }
 function testNotification(type){
-  state.err=""; state.msg=""; state.notifBusy=true; render();
+  state.err=""; state.msg=""; state.msgScope="notif"; state.notifBusy=true; renderNotif();
   api("/notifications/test","POST",{type:type}).then(function(){
     state.notifBusy=false;
     state.msg="Test sent. Check your notifications.";
-    render();
+    renderNotif();
     if(window.sixTrack) sixTrack("notification_test",{preview:true,type:type});
   }).catch(function(e){
     state.notifBusy=false;
@@ -20357,31 +20388,30 @@ function testNotification(type){
       :m==="no_subscription"?"This phone is not subscribed yet. Turn notifications on first."
       :m==="too_many_tests"?"Too many tests for now. Wait a bit."
       :"The test did not send. Check your connection and try again.";
-    render();
+    renderNotif();
   });
 }
-function bind(){
+function bindNotif(){
   function on(id,fn){ var b=document.getElementById(id); if(b) b.addEventListener("click",fn); }
-
   on("notifEnable",enableNotifications);
   on("notifLater",function(){
     try{ localStorage.setItem(NKEY,"1"); }catch(e){}
-    state.notifDismissed=false; render();
+    state.notifDismissed=false; renderNotif();
   });
-  on("notifShow",function(){ state.notifDismissed=true; render(); });
+  on("notifShow",function(){ state.notifDismissed=true; renderNotif(); });
   on("notifMaster",function(){
     if(!state.notif) return;
     if(state.notif.settings.enabled) disableNotifications();
     else enableNotifications();
   });
-  card.querySelectorAll(".notif-type").forEach(function(b){
+  (notifCard||card).querySelectorAll(".notif-type").forEach(function(b){
     b.addEventListener("click",function(){
       var types=Object.assign({},state.notif.settings.types);
       types[b.getAttribute("data-type")]=!types[b.getAttribute("data-type")];
       saveNotifSettings({types:types});
     });
   });
-  card.querySelectorAll(".notif-freq").forEach(function(b){
+  (notifCard||card).querySelectorAll(".notif-freq").forEach(function(b){
     b.addEventListener("click",function(){
       saveNotifSettings({frequency:b.getAttribute("data-freq")});
     });
@@ -20393,11 +20423,14 @@ function bind(){
       var patch={}; patch[pair[1]]=input.value; saveNotifSettings(patch);
     });
   });
-  card.querySelectorAll(".notif-test").forEach(function(b){
+  (notifCard||card).querySelectorAll(".notif-test").forEach(function(b){
     b.addEventListener("click",function(){
       testNotification(b.getAttribute("data-type"));
     });
   });
+}
+function bind(){
+  function on(id,fn){ var b=document.getElementById(id); if(b) b.addEventListener("click",fn); }
   on("acctAvatarBtn",pickPhoto);
   on("acctPhotoBtn",pickPhoto);
   on("acctSaveProfile",saveProfile);
@@ -20499,12 +20532,16 @@ function bind(){
 }
 function buildCard(){
   if(document.getElementById("acctCard")) return;
-  var anchor=document.getElementById("moreProgressCard");
+  var anchor=document.getElementById("moreSettingsCard");
   if(!anchor) return;
   card=document.createElement("section");
   card.className="branch-card acct-card"; card.id="acctCard";
-  card.setAttribute("aria-label","Account and cloud backup preview");
+  card.setAttribute("aria-label","Your account and cloud backup preview");
   anchor.parentNode.insertBefore(card,anchor.nextSibling);
+  notifCard=document.createElement("section");
+  notifCard.className="branch-card acct-card notif-card"; notifCard.id="notifCard";
+  notifCard.setAttribute("aria-label","Phone notifications preview");
+  anchor.parentNode.insertBefore(notifCard,card.nextSibling);
   render();
   if(session()){
     api("/me","GET").then(function(r){
@@ -20759,6 +20796,130 @@ function build(){ buildCard(); injectCycleShare(); clearCycleShare(); }
 if(document.readyState==="loading")
   document.addEventListener("DOMContentLoaded",build); else build();
 setInterval(build,1200);
+})();
+</script>
+
+<style>
+/* More accordion sections (v172): compact rows like Train, so More is
+   a short list first. Settings and Your account open by default, the
+   rest closed. Open choices are remembered on this device. Phone
+   notifications are their own section, private preview only. */
+.more-acc{ display:flex; align-items:center; gap:14px; width:100%;
+  min-height:66px; border:0; border-bottom:1px solid var(--line);
+  border-radius:0; background:transparent; padding:12px 2px;
+  text-align:left; color:var(--text); font:inherit; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; }
+.more-acc:first-of-type{ margin-top:14px; }
+.more-acc-main{ flex:1 1 auto; min-width:0; }
+.more-acc-title{ display:block; font-size:19px; font-weight:900; line-height:1.2; }
+.more-acc-note{ display:block; margin-top:2px; color:var(--muted);
+  font-size:14px; line-height:1.45; }
+.more-acc-chev{ flex:0 0 auto; width:22px; text-align:center;
+  color:var(--muted); font-size:20px; font-weight:900;
+  transition:transform .18s ease; }
+.more-acc[aria-expanded="true"] .more-acc-chev{ transform:rotate(180deg); }
+.more-acc:focus-visible{ outline:2px solid var(--sage-btn); outline-offset:2px;
+  border-radius:10px; }
+#panel-more .more-acc-panel{ margin-top:12px; margin-bottom:18px; }
+#panel-more .more-acc-panel[hidden]{ display:none !important; }
+#panel-more footer.more-acc-panel{ margin-top:12px; padding-top:4px; border-top:0; }
+#moreSettingsCard>h3,#moreProgressCard>h3,#moreExercisesCard>h3,
+#moreImportCard>h3,#moreAboutCard>h3,
+#foundingFooter>.founding-kicker,#foundingFooter>h2{ display:none; }
+#panel-more .group-label{ margin-top:26px; }
+#notifCard .acct-notif{ margin-top:6px; border-top:0; padding-top:0; }
+@media (prefers-reduced-motion:reduce){
+  .more-acc-chev{ transition:none; }
+}
+</style>
+<script>
+/* More accordion (v172). Wraps each More section in a compact row.
+   Public sections always; account and notifications rows only exist
+   when those private cards are built on the unlocked phone. */
+(function(){
+"use strict";
+var KEY="six.v1.moreSections";
+var DEFS=[
+ {id:"settings",sel:"#moreSettingsCard",title:"Settings",
+  note:"Sound, theme, level and focus",open:true},
+ {id:"account",sel:"#acctCard",title:"Your account",
+  note:"Profile, backup and founding status",open:true},
+ {id:"notifications",sel:"#notifCard",title:"Phone notifications",
+  note:"Off. Gentle reminders only if you turn them on",open:false},
+ {id:"progress",sel:"#moreProgressCard",title:"Your progress",
+  note:"Transfer code for a new phone",open:false},
+ {id:"exercises",sel:"#moreExercisesCard",title:"Your exercises",
+  note:"Add your own movements",open:false},
+ {id:"import",sel:"#moreImportCard",title:"Bring your history",
+  note:"Import a screenshot of old workouts",open:false},
+ {id:"about",sel:"#moreAboutCard",title:"About the ladder",
+  note:"How the cycle works",open:false},
+ {id:"founding",sel:"#foundingFooter",title:"Founding list",
+  note:"New features and major changes by email",open:false},
+ {id:"fineprint",sel:"#moreFinePrint",title:"Fine print and privacy",
+  note:"Training notes and how data is handled",open:false}
+];
+function saved(){
+  try{ return JSON.parse(localStorage.getItem(KEY))||{}; }
+  catch(e){ return {}; }
+}
+function isOpen(def){
+  var s=saved();
+  return typeof s[def.id]==="boolean"?s[def.id]:def.open;
+}
+function apply(def,open,persist){
+  var head=document.querySelector('[data-more-acc="'+def.id+'"]');
+  var panel=document.querySelector(def.sel);
+  if(!head||!panel) return;
+  head.setAttribute("aria-expanded",open?"true":"false");
+  panel.hidden=!open;
+  if(persist){
+    var s=saved(); s[def.id]=open;
+    try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+  }
+}
+function wrap(def){
+  var panel=document.querySelector(def.sel);
+  if(!panel||panel.dataset.moreAccPanel) return;
+  panel.dataset.moreAccPanel=def.id;
+  panel.classList.add("more-acc-panel");
+  if(!panel.id) panel.id="morePanel-"+def.id;
+  panel.removeAttribute("aria-labelledby");
+  panel.setAttribute("role","region");
+  panel.setAttribute("aria-label",def.title);
+  var head=document.createElement("button");
+  head.type="button";
+  head.className="more-acc";
+  head.dataset.moreAcc=def.id;
+  head.setAttribute("aria-controls",panel.id);
+  var main=document.createElement("span"); main.className="more-acc-main";
+  var title=document.createElement("span"); title.className="more-acc-title";
+  title.textContent=def.title;
+  var note=document.createElement("span"); note.className="more-acc-note";
+  note.textContent=panel.dataset.moreNote||def.note;
+  main.appendChild(title); main.appendChild(note);
+  var chev=document.createElement("span"); chev.className="more-acc-chev";
+  chev.setAttribute("aria-hidden","true"); chev.textContent="\u2304";
+  head.appendChild(main); head.appendChild(chev);
+  panel.parentNode.insertBefore(head,panel);
+  head.addEventListener("click",function(){
+    apply(def,head.getAttribute("aria-expanded")!=="true",true);
+  });
+  apply(def,isOpen(def),false);
+}
+function wrapAll(){ DEFS.forEach(wrap); }
+window.sixOpenMoreSection=function(id){
+  wrapAll();
+  for(var i=0;i<DEFS.length;i++)
+    if(DEFS[i].id===id){ apply(DEFS[i],true,true); break; }
+  return document.querySelector('[data-more-acc="'+id+'"]');
+};
+wrapAll();
+var more=document.getElementById("panel-more");
+if(more&&window.MutationObserver){
+  new MutationObserver(function(){ wrapAll(); })
+    .observe(more,{childList:true});
+}
 })();
 </script>
 
