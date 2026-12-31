@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v177";
+    p.app_version="v178";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -9539,7 +9539,7 @@ function doCompleteWorkout(){
   refreshProgress(); renderTrophies();
   document.getElementById("todaySection")
     .scrollIntoView({behavior:"smooth",block:"start"});
-  if(wasEditing && !newAwards.length){
+  if(wasEditing && !newAwards.length && !prsForEntry(entry).length){
     playSound("logged");
     toast(entryLabel(entry)+" updated · "+entryCompletionText(entry)+
       ", "+entry.totalSets+" total sets, streak now "+after.stats.current);
@@ -9606,13 +9606,161 @@ function renderTrophies(){
   } else {
     var recent=workoutHistory.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0);}).slice(0,5)
       .map(function(h){ var c=entryCounts(h);
+        var prCount=h.day==="rest"?0:prsForEntry(h).length;
         return "<b>"+DAYS[h.day].label+"</b> "+fmtDate(h.date)+
           (h.core&&h.day!=="core"?" + core":"")+
-          (c.detail&&c.done<c.total?" ("+c.done+"/"+c.total+")":""); })
+          (c.detail&&c.done<c.total?" ("+c.done+"/"+c.total+")":"")+
+          (prCount?" · "+(prCount===1?"new PR":prCount+" new PRs"):""); })
       .join(" · ");
     line.innerHTML="Recent finishes: "+recent;
   }
 }
+
+
+/* ---------- smart personal records (v178) ----------
+   A PR is derived, never stored, so editing a workout or opening an
+   old rung card always recomputes it honestly against the workouts
+   before that day. Rules:
+   - Heaviest set ever for that exercise (same name, so Deadlift and
+     Romanian Deadlift, lying and seated, never mix), compared only
+     within the same weight meaning: total, each hand, pair total,
+     added to bodyweight, and assisted are separate ladders.
+   - Most reps yet at a weight already lifted before.
+   - Bodyweight work: most clean reps in one set. Timed work:
+     longest hold in seconds. Assisted work: least help.
+   - First time logging an exercise is a starting point, not a PR.
+   - The Push-Up warm-up never earns one. One PR per exercise,
+     heaviest first, so the celebration stays readable. */
+function prExerciseKind(item){
+  var ex=exerciseById(item.id)||
+    (typeof sixExerciseByName==="function"?sixExerciseByName(item.name):null);
+  var equip=String((ex&&ex.equip)||"").toLowerCase();
+  var timed=!!(ex&&planOf(ex).unit==="sec");
+  return { ex:ex, timed:timed,
+    bodyweight:timed||equip==="bodyweight"||
+      equip==="bodyweight / bench or box"||equip==="bodyweight / bar"||
+      /^(pull-ups|dip|back extension|split squat|lunge)$/i.test(item.name||"") };
+}
+function prRows(item){
+  var kind=prExerciseKind(item);
+  var rows=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
+  if(!rows.length){
+    if(item.weight!=null)
+      rows=[{weight:item.weight,weightUnit:item.weightUnit||"lb",
+        weightBasis:item.weightBasis||null,reps:item.actualReps||0,
+        done:true,mode:null}];
+    else if(kind.bodyweight&&+item.actualReps>0)
+      rows=[{weight:null,weightUnit:"lb",weightBasis:null,
+        reps:+item.actualReps,done:true,mode:"bodyweight"}];
+  }
+  return rows.map(function(r){
+    var lb=r.weight==null?null:
+      (r.weightUnit==="kg"?r.weight/0.45359237:r.weight);
+    var basis=r.weightBasis==="assisted"?"assisted":
+      r.weightBasis==="added"?"added":
+      r.weightBasis==="each"?"each":
+      r.weightBasis==="pair"?"pair":"total";
+    return { weight:r.weight,unit:r.weightUnit||"lb",basis:basis,lb:lb,
+      reps:+r.reps||0,
+      bodyweight:r.weight==null&&(r.mode==="bodyweight"||kind.bodyweight) };
+  }).filter(function(r){ return r.reps>0&&(r.lb!=null||r.bodyweight); });
+}
+function prFmtWeight(r){
+  return weightBasisLabel(r.weight,r.unit,
+    r.basis==="total"?null:r.basis);
+}
+function prsForEntry(entry,history){
+  if(!entry||entry.day==="rest") return [];
+  var all=history||workoutHistory;
+  var prior=all.filter(function(h){
+    return h!==entry&&h.day!=="rest"&&
+      (h.date<entry.date||
+       (h.date===entry.date&&(h.ts||0)<(entry.ts||0)));
+  });
+  var priorByName={};
+  prior.forEach(function(h){
+    (entryExerciseList(h)||[]).forEach(function(item){
+      var key=String(item.name||"").toLowerCase();
+      (priorByName[key]=priorByName[key]||[]).push.apply(
+        priorByName[key],prRows(item));
+    });
+  });
+  var out=[],seen={};
+  (entryExerciseList(entry)||[]).forEach(function(item){
+    var key=String(item.name||"").toLowerCase();
+    if(seen[key]||/warm-up/i.test(item.name||"")) return;
+    seen[key]=1;
+    var before=priorByName[key]||[];
+    if(!before.length) return; /* first time: starting point */
+    var now=prRows(item),kind=prExerciseKind(item),found=null;
+    ["total","each","pair","added","assisted"].forEach(function(basis){
+      if(found&&found.priority===1) return;
+      var nowB=now.filter(function(r){return r.lb!=null&&r.basis===basis;});
+      var oldB=before.filter(function(r){return r.lb!=null&&r.basis===basis;});
+      if(!nowB.length||!oldB.length) return;
+      if(basis==="assisted"){
+        var oldMin=Math.min.apply(null,oldB.map(function(r){return r.lb;}));
+        var nowMin=Math.min.apply(null,nowB.map(function(r){return r.lb;}));
+        var oldReps=Math.max.apply(null,oldB.filter(function(r){
+          return Math.abs(r.lb-oldMin)<=0.01;}).map(function(r){return r.reps;}));
+        var bestNow=nowB.filter(function(r){
+          return Math.abs(r.lb-nowMin)<=0.01;})
+          .sort(function(a,b){return b.reps-a.reps;})[0];
+        if(nowMin<oldMin-0.01||(Math.abs(nowMin-oldMin)<=0.01&&bestNow.reps>oldReps))
+          found={priority:1,name:item.name,kind:"assisted",
+            short:item.name+" "+prFmtWeight(bestNow)+" × "+bestNow.reps,
+            text:prFmtWeight(bestNow)+" × "+bestNow.reps+
+              ". Least help yet"+(nowMin<oldMin-0.01?
+                ", was "+Math.round(oldMin*2)/2+" lb assist.":
+                ", most reps yet with this much help, was "+oldReps+".")};
+        return;
+      }
+      var oldMax=Math.max.apply(null,oldB.map(function(r){return r.lb;}));
+      var nowBest=nowB.slice().sort(function(a,b){
+        return b.lb-a.lb||b.reps-a.reps;})[0];
+      if(nowBest.lb>oldMax+0.01){
+        found={priority:1,name:item.name,kind:"heaviest",
+          short:item.name+" "+nowBest.weight+" × "+nowBest.reps,
+          text:prFmtWeight(nowBest)+" × "+nowBest.reps+
+            ". Heaviest yet, up from "+Math.round(oldMax*2)/2+" lb."};
+        return;
+      }
+      if(found) return;
+      var repBest=null;
+      nowB.forEach(function(r){
+        var same=oldB.filter(function(o){return Math.abs(o.lb-r.lb)<=0.01;});
+        if(!same.length) return;
+        var oldReps=Math.max.apply(null,same.map(function(o){return o.reps;}));
+        if(r.reps>oldReps&&(!repBest||r.lb>repBest.row.lb||
+           (Math.abs(r.lb-repBest.row.lb)<=0.01&&r.reps>repBest.row.reps)))
+          repBest={row:r,oldReps:oldReps};
+      });
+      if(repBest)
+        found={priority:2,name:item.name,kind:"repsAtWeight",
+          short:item.name+" "+repBest.row.weight+" × "+repBest.row.reps,
+          text:prFmtWeight(repBest.row)+" × "+repBest.row.reps+
+            ". Most reps yet at this weight, was "+repBest.oldReps+"."};
+    });
+    if(!found){
+      var nowBw=now.filter(function(r){return r.bodyweight;});
+      var oldBw=before.filter(function(r){return r.bodyweight;});
+      if(nowBw.length&&oldBw.length){
+        var nowMax=Math.max.apply(null,nowBw.map(function(r){return r.reps;}));
+        var oldMaxBw=Math.max.apply(null,oldBw.map(function(r){return r.reps;}));
+        if(nowMax>oldMaxBw)
+          found={priority:3,name:item.name,
+            kind:kind.timed?"seconds":"bodyweight",
+            short:item.name+" "+nowMax+(kind.timed?" seconds":" reps"),
+            text:kind.timed
+              ? nowMax+" seconds. Longest yet, was "+oldMaxBw+" seconds."
+              : nowMax+" reps in one set. Most yet, was "+oldMaxBw+"."};
+      }
+    }
+    if(found) out.push(found);
+  });
+  return out.sort(function(a,b){return a.priority-b.priority;});
+}
+window.sixPRsForEntry=prsForEntry;
 
 /* ---------- celebrate ---------- */
 var celebrateEl=document.getElementById("celebrate");
@@ -9681,6 +9829,15 @@ function celebrate(entry,st,newAwards,isPast){
     '<span class="cel-stat">'+icon("trophy",16)+' <b>'+s.total+'</b> total workout'+(s.total===1?"":"s")+'</span>'+
     '<span class="cel-stat"><b>'+Object.keys(st.earned).length+" / "+AWARDS.length+'</b> awards</span>';
   var awardsBox=document.getElementById("celAwards"); awardsBox.innerHTML="";
+  prsForEntry(entry).forEach(function(pr){
+    var row=el("div","cel-award cel-pr");
+    var medal=el("span","medal"); medal.innerHTML=icon("trophy",22);
+    medal.style.background="#b08a1e";
+    var text=el("div");
+    text.appendChild(el("b",null,"New PR: "+pr.name));
+    text.appendChild(el("span",null,pr.text));
+    row.appendChild(medal); row.appendChild(text); awardsBox.appendChild(row);
+  });
   newAwards.forEach(function(a){
     var row=el("div","cel-award");
     var medal=el("span","medal"); medal.innerHTML=icon(a.icon,22); medal.style.background=a.color;
@@ -9890,6 +10047,10 @@ function describeEntry(h){
     label+=" ("+h.restTags.join(", ")+")";
   var c=entryCounts(h);
   if(c.detail && c.done<c.total) label+=" ("+c.done+" of "+c.total+" exercises)";
+  if(h.day!=="rest"){
+    var prCount=prsForEntry(h).length;
+    if(prCount) label+=" ("+(prCount===1?"new PR":prCount+" new PRs")+")";
+  }
   return label;
 }
 function describeEntries(list){ return list.map(describeEntry).join(" and "); }
@@ -10866,7 +11027,7 @@ document.getElementById("loggerConfirm").addEventListener("click",function(){
   closeLogger();
   if(entry.day==="rest" && entry.date===todayKey()){
     showRestLoggedCard();
-  } else if(newAwards.length){
+  } else if(newAwards.length||prsForEntry(entry).length){
     celebrate(entry,after,newAwards,true);
   } else {
     playSound("logged");
@@ -12901,7 +13062,7 @@ document.getElementById("parseSave").addEventListener("click",function(){
   refreshProgress(); renderTrophies();
   document.getElementById("todaySection")
     .scrollIntoView({behavior:"smooth",block:"start"});
-  if(newAwards.length||ago===0){
+  if(newAwards.length||ago===0||prsForEntry(entry).length){
     celebrate(entry,after,newAwards,ago>0);
   } else {
     playSound("logged");
@@ -16046,6 +16207,10 @@ function drawShareCard(canvas,entry,includeWeights,opts){
   var streak=awardState(workoutHistory).stats.current, stats=[];
   if(entry.day==="pulllegs") stats.push("Pull + Legs");
   if(entry.day==="mixed"&&mixedCatsLabel(entry.mixedCategories)) stats.push(mixedCatsLabel(entry.mixedCategories));
+  var cardPrs=prsForEntry(entry);
+  if(cardPrs.length===1)
+    stats.push(includeWeights?"New PR: "+cardPrs[0].short:"New PR");
+  else if(cardPrs.length>1) stats.push(cardPrs.length+" new PRs");
   if(latestEntry()===entry&&streak) stats.push(streak+"-workout streak");
   stats.push(week+" workout"+(week===1?"":"s")+" this week");
   var statsText=stats.join("   ·   ");
