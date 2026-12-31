@@ -17698,15 +17698,20 @@ var HINTS=[
  [/face pull/,/Face Pull/i],[/triceps|pushdown/,/Triceps Pushdown/i],
  [/cable crossover|fly/,/Cable Crossover/i],[/hip abduct|outer thigh/,/Hip Abductor/i],
  [/hip adduct|inner thigh/,/Hip Adductor/i],[/crunch/,/Cable Crunch/i]];
-function backend(){try{return {endpoint:localStorage.getItem("six.v1.machineEndpoint")||"",
- token:localStorage.getItem("six.v1.machineToken")||""};}catch(e){return {endpoint:"",token:""};}}
+function cleanEndpoint(value){
+ var endpoint=String(value||"").trim().replace(/\s+/g,"");
+ if(endpoint&&!/^https?:\/\//i.test(endpoint))endpoint="https://"+endpoint;
+ return endpoint.replace(/\/identify\/?$/i,"").replace(/\/+$/,"");
+}
+function backend(){try{return {endpoint:cleanEndpoint(localStorage.getItem("six.v1.machineEndpoint")||""),
+ token:(localStorage.getItem("six.v1.machineToken")||"").trim()};}catch(e){return {endpoint:"",token:""};}}
 function connectBackend(){
  var b=backend();
  var endpoint=window.prompt("Private backend address",b.endpoint||"https://six-split-machine-capture.YOUR-SUBDOMAIN.workers.dev");
  if(endpoint===null)return false;
  var token=window.prompt("Private backend token",b.token||"");
  if(token===null)return false;
- try{localStorage.setItem("six.v1.machineEndpoint",endpoint.trim().replace(/\/$/,""));
+ try{localStorage.setItem("six.v1.machineEndpoint",cleanEndpoint(endpoint));
   localStorage.setItem("six.v1.machineToken",token.trim());}catch(e){}
  return !!(endpoint.trim()&&token.trim());
 }
@@ -17732,12 +17737,23 @@ function identify(file,hint){
  var b=backend();
  if(!b.endpoint||!b.token)return Promise.resolve(null);
  return downscale(file).then(function(base64){
-  return fetch(b.endpoint+"/identify",{method:"POST",
-   headers:{"Content-Type":"application/json","X-Six-Preview":b.token},
-   body:JSON.stringify({image_base64:base64,hint:hint||""})});
- }).then(function(r){
-  if(!r.ok)throw new Error("backend "+r.status);
-  return r.json();
+  var payload=JSON.stringify({image_base64:base64,hint:hint||""});
+  function attempt(){
+   return fetch(b.endpoint+"/identify",{method:"POST",
+    headers:{"Content-Type":"application/json","X-Six-Preview":b.token},
+    body:payload}).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(data){
+     if(!r.ok){var err=new Error(data.error||("backend "+r.status));err.status=r.status;throw err;}
+     return data;
+    });
+   });
+  }
+  /* One retry on a network drop or a 502 from the vision model, so a
+     single transient failure does not read as "backend did not answer". */
+  return attempt().catch(function(err){
+   if(err.status&&err.status!==502)throw err;
+   return attempt();
+  });
  }).then(function(data){
   var cat=catalog(),today=(typeof state!=="undefined"&&state.session)||"push";
   var picks=(data.top||[]).map(function(item){
@@ -17859,9 +17875,10 @@ function build(){
    var btn=stage.querySelector("#mcIdentify");btn.disabled=true;btn.textContent="Checking machine...";
    identify(file,stage.querySelector("#mcHint").value||"").then(function(result){
     showResult(result||suggest(hint));
-   }).catch(function(){
+   }).catch(function(err){
     btn.disabled=false;btn.textContent="Check this machine";
-    alert("Private backend did not answer. Check the address and token, then try again.");
+    var detail=err&&err.message?(" ("+err.message+(err.status?" "+err.status:"")+")"):"";
+    alert("Private backend did not answer"+detail+". Check the address and token, then try again.");
    });
   });
  }
