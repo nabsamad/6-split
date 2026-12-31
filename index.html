@@ -2148,10 +2148,13 @@
   #sheetVariant{ margin:16px 0 4px; }
   #sheetVariant .ham-variant-wrap{ padding:0; }
   .ham-variant-note{ color:var(--muted); font-size:13px; line-height:1.45; margin:8px 2px 0; }
-  .cross-variant{ grid-template-columns:1.25fr .7fr 1.25fr; }
-  .cross-variant button{ font-size:13.5px; line-height:1.15; padding:4px 2px; }
-  .alt-variant{ grid-template-columns:repeat(3,1fr); }
-  .alt-variant button{ font-size:12.5px; line-height:1.15; padding:4px 1px; }
+  .cross-variant{ grid-template-columns:repeat(3,1fr); border-radius:24px; }
+  .cross-variant button{ font-size:12.5px; line-height:1.2; padding:6px 4px;
+    border-radius:18px; overflow-wrap:break-word; }
+  .alt-variant{ grid-template-columns:repeat(3,1fr); border-radius:24px; }
+  .alt-variant button{ font-size:12.5px; line-height:1.2; padding:6px 4px;
+    border-radius:18px; overflow-wrap:break-word; }
+  .alt-variant[data-count="4"] button{ font-size:11.5px; padding:6px 2px; }
   .card.train-row{ flex-wrap:wrap; }
   .card.train-row .ham-variant-wrap{ flex:1 1 100%; padding:0 0 10px; }
   .demo-ex-eye{ flex:0 0 auto; color:var(--muted); display:grid; place-items:center;
@@ -3469,7 +3472,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v164";
+    p.app_version="v165";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -4156,7 +4159,7 @@ function hamWeightKey(variant){ return "31:"+hamVariant(variant); }
 function hamVariantControl(variant,onChange,note){
  var wrap=el("div","ham-variant-wrap"), seg=el("div","ham-variant");
  seg.setAttribute("role","group"); seg.setAttribute("aria-label","Hamstring curl variant");
- [["lying","Lying"],["seated","Seated"]].forEach(function(o){
+ [["lying","Lying Hamstring Curl"],["seated","Seated Hamstring Curl"]].forEach(function(o){
    var b=el("button",null,o[1]); b.type="button";
    b.dataset.hamVariant=o[0];
    b.setAttribute("aria-pressed",hamVariant(variant)===o[0]?"true":"false");
@@ -4229,7 +4232,7 @@ function crossVariantControl(variant,onChange,note){
      seg=el("div","ham-variant cross-variant");
  seg.setAttribute("role","group");
  seg.setAttribute("aria-label","Cable crossover pulley height");
- [["high","High to Low"],["mid","Mid"],["low","Low to High"]]
+ [["high","High-to-Low Crossover"],["mid","Mid-Height Crossover"],["low","Low-to-High Crossover"]]
  .forEach(function(o){
    var b=el("button",null,o[1]); b.type="button";
    b.dataset.crossVariant=o[0];
@@ -4249,19 +4252,23 @@ function crossVariantControl(variant,onChange,note){
    recommended default, marked with a star. A saved pick is
    remembered. Plain guidance under the tabs says which to choose
    and when, so a new user never has to guess. */
-var ALT_LABELS={13:"Lat",43:"Straight-Arm",54:"Single-Arm",
- 17:"T-Bar",16:"Barbell / Dumbbell",21:"Incline",19:"Hammer",
- 28:"Leg Press",29:"Hack / Sumo",34:"Cable",55:"Weighted",56:"Floor",
- 57:"Reverse",35:"Hanging",59:"Mountain Climbers",60:"Seated Tucks",37:"Woodchopper",58:"Bicycle"};
+/* Tab labels are full exercise names, never fragments like "Lat"
+   or "Single-Arm" (v165): a tab must say what the exercise is on
+   its own. Guidance below describes the choice without repeating
+   the tab names, so nothing is said twice. */
+var ALT_LABELS={13:"Lat Pulldown",43:"Straight-Arm Pulldown",54:"Single-Arm Pulldown",
+ 17:"T-Bar Row",16:"Barbell or Dumbbell Row",21:"Incline Dumbbell Curl",19:"Hammer Curl",
+ 28:"Leg Press",29:"Hack Squat / Sumo Squat",34:"Cable Crunch",55:"Weighted Crunch",56:"Floor Crunch",
+ 57:"Reverse Crunch",35:"Hanging Knee Raise",59:"Mountain Climbers",60:"Seated Knee Tucks",37:"Cable Woodchopper",58:"Bicycle Crunch"};
 function isTabAlt(alt){ return !!alt; }
 var ALT_GUIDANCE={
- "pull-vertical":"Pick one only, this is one exercise. Recommended: Lat Pulldown, the standard back-width builder. Straight-Arm for a deep lat stretch or if the pulldown is taken. Single-Arm to even out a weaker side.",
- "pull-row":"Pick one only, this is one exercise. Recommended: T-Bar Row, chest support makes it easy to load heavy with clean form. Barbell or Dumbbell Row if there is no T-bar setup.",
- "pull-curl":"Pick one only, this is one exercise. Recommended: Incline Dumbbell Curl for the stretched biceps position. Hammer Curl if benches are taken or you want more forearm.",
- "legs-press":"Pick one only, this is one exercise. Recommended: Leg Press, simple to load heavy and safe to push hard. Hack or Sumo Squat if the leg press is taken.",
- "core-crunch":"Pick one only, this is one exercise. Recommended: Cable Crunch so you can add weight over time. Weighted or Floor Crunch if cables are busy or you have no equipment.",
- "core-reverse":"Pick one only, this is one exercise. Recommended: Reverse Crunch, no equipment and easy to learn. Hanging Knee Raise when reverse crunches feel easy. Mountain Climbers or Seated Tucks for variety.",
- "core-rotation":"Pick one only, this is one exercise. Recommended: Cable Woodchopper for loaded rotation, both sides. Bicycle Crunch if cables are busy or you have no equipment."
+ "pull-vertical":"Pick one only, this is one exercise. The starred option is the standard back-width builder. Choose straight arms for a deep lat stretch or if the station is taken. Choose one arm at a time to even out a weaker side.",
+ "pull-row":"Pick one only, this is one exercise. The starred option has chest support, so it is easy to load heavy with clean form. Choose the other option if that setup is not available.",
+ "pull-curl":"Pick one only, this is one exercise. The starred option puts your biceps in a stretched position. Choose the other option if benches are taken or you want more forearm.",
+ "legs-press":"Pick one only, this is one exercise. The starred option is simple to load heavy and safe to push hard. Choose the squat option if the machine is taken.",
+ "core-crunch":"Pick one only, this is one exercise. The starred option lets you add weight over time. Choose either other option if cables are busy or you have no equipment.",
+ "core-reverse":"Pick one only, this is one exercise. The starred option needs no equipment and is easy to learn. Choose hanging when that feels easy. Choose either of the last two for variety.",
+ "core-rotation":"Pick one only, this is one exercise. The starred option loads rotation on both sides. Choose the floor option if cables are busy or you have no equipment."
 };
 function altGuidance(alt){
  return ALT_GUIDANCE[canonicalAlt(alt)]||
@@ -4324,6 +4331,7 @@ function altVariantControl(items,selectedId,onChange,note){
  var wrap=el("div","ham-variant-wrap alt-variant-wrap"),
      seg=el("div","ham-variant alt-variant");
  seg.style.gridTemplateColumns="repeat("+items.length+",1fr)";
+ seg.dataset.count=items.length;
  seg.setAttribute("role","group");
  seg.setAttribute("aria-label","Pick one option for this exercise, starred option is recommended");
  items.forEach(function(item,idx){
