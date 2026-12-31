@@ -3488,7 +3488,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v180";
+    p.app_version="v181";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3779,8 +3779,8 @@ var EXERCISES = [
   cues:["Use a staggered stance, one foot forward and one foot back. Step forward until you feel a gentle chest stretch, ribs down so your back does not arch.","Sweep your hands together in a wide arc, like hugging a barrel. Keep the same slight elbow bend the whole set.","Squeeze where the handles meet, then open slowly back to the stretch."]},
  {day:"push", id:7, name:"Overhead Triceps Extension", option:"Cable preferred for constant tension · dumbbell works too", sets:"3 × 10–12", muscle:"Triceps", equip:"Dumbbell / Cable", pattern:"triext", hl:"triceps",
   cues:["Keep your ribs down so your back does not arch. Point your elbows forward, upper arms beside your head, only as close to your ears as is comfortable.","Lower the weight behind your head until you feel a deep stretch in the back of your upper arms, with no shoulder pain.","Straighten your arms fully without letting your elbows flare out to the sides."]},
- {day:"push", id:6, name:"Triceps Pushdown", option:"Rope or straight bar · after overhead extension", sets:"3 × 10–15", muscle:"Triceps", equip:"Cable", pattern:"pushdown", hl:"triceps",
-  cues:["Keep your shoulders down and your elbows at your sides. Only your forearms should move.","Push down until your arms are fully straight. If you are using a rope, pull the ends apart at the bottom.","Let the weight rise slowly without your elbows drifting forward."]},
+ {day:"push", id:6, name:"Triceps Pushdown", option:"Same pushdown, two attachments · pick straight bar or rope", sets:"3 × 10–15", muscle:"Triceps", equip:"Cable · Straight bar", pattern:"pushdown", hl:"triceps",
+  cues:["Grip the straight bar overhand, about shoulder width. Keep your shoulders down, wrists straight, and elbows tucked at your sides.","Push the bar down to your thighs until your arms are fully straight. Only your forearms should move.","Let the bar rise slowly until your forearms are about level with the floor, without your elbows drifting forward."]},
  /* ---- PULL, 13 exercises. Tabs group the same movement only:
    Lat Pulldown with its single-arm version, and the two row setups.
    Straight-Arm Pulldown and each curl are different exercises with
@@ -4279,7 +4279,8 @@ var OR_VARIANTS={
  15:[["deadlift","Deadlift"],["romanian","Romanian Deadlift"]],
  2:[["seated","Seated Shoulder Press"],["standing","Standing Shoulder Press"]],
  24:[["split","Split Squat"],["lunge","Lunge"]],
- 29:[["hack","Hack Squat"],["sumo","Sumo Squat"]]
+ 29:[["hack","Hack Squat"],["sumo","Sumo Squat"]],
+ 6:[["straightbar","Straight-Bar Triceps Pushdown"],["rope","Rope Triceps Pushdown"]]
 };
 function orVariantList(ex){ return ex?OR_VARIANTS[ex.id]||null:null; }
 function orVariant(ex,v){
@@ -4329,6 +4330,16 @@ function orDisplayEx(ex,variant){
  var out=Object.assign({},ex);
  out.name=orVariantName(ex,variant);
  out.variant=orVariant(ex,variant);
+ if(ex.id===6){
+  if(out.variant==="rope"){
+   out.option="Same pushdown, rope attachment · pull the ends apart at the bottom";
+   out.equip="Cable · Rope"; out.pattern="pushdownrope";
+   out.cues=["Hold one rope end in each hand with your palms facing each other. Keep your shoulders down and elbows tucked at your sides.","Push down and pull the rope ends apart beside your thighs until your arms are fully straight. Only your forearms should move.","Bring the ends back together slowly as the rope rises, without your elbows drifting forward."];
+  }else{
+   out.option="Same pushdown, straight-bar attachment · grip about shoulder width";
+   out.equip="Cable · Straight bar"; out.pattern="pushdown";
+  }
+ }
  return out;
 }
 function orVariantControl(ex,variant,onChange,note){
@@ -4579,6 +4590,8 @@ var PATTERNS={
  lateral:{props:["dumbbellsVertical"],a:mix(FR,{el:[97,80],wr:[94,105],el2:[143,80],wr2:[146,105]}),
                  b:mix(FR,{el:[82,54],wr:[58,52],el2:[158,54],wr2:[182,52]})},
  pushdown:{props:["cableTop","barGrip"],a:mix(ST,{sh:[112,56],el:[123,82],wr:[145,82]}),
+                 b:mix(ST,{sh:[112,56],el:[123,82],wr:[127,109]})},
+ pushdownrope:{props:["cableTop","ropeGrip"],a:mix(ST,{sh:[112,56],el:[123,82],wr:[145,82]}),
                  b:mix(ST,{sh:[112,56],el:[123,82],wr:[127,109]})},
  triext:{props:["dumbbellOneVertical"],a:mix(ST,{el:[126,34],wr:[103,26]}),b:mix(ST,{el:[126,34],wr:[130,17]})},
  revfly:{props:["handles"],a:mix(FR,{el:[100,72],wr:[104,92],el2:[140,72],wr2:[136,92]}),
@@ -4888,6 +4901,12 @@ function drawProps(ctx,j,props,layer,accent,meta){
       case "handles": if(layer==="front"){ ball(ctx,j.wr,4.5,accent); ball(ctx,j.wr2,4.5,accent);} break;
       case "handleOne": if(layer==="front") ball(ctx,j.wr,4.5,accent); break;
       case "barGrip": if(layer==="front"){ ball(ctx,j.wr,6.5,pal().equip); ball(ctx,j.wr,3,accent); } break; /* bar end-on in side view */
+      case "ropeGrip": if(layer==="front"){
+        seg(ctx,[j.wr[0]-2,j.wr[1]-4],[j.wr[0]-10,j.wr[1]+13],4,pal().equip);
+        seg(ctx,[j.wr[0]+2,j.wr[1]-4],[j.wr[0]+10,j.wr[1]+13],4,pal().equip);
+        ball(ctx,[j.wr[0]-10,j.wr[1]+14],4,accent);
+        ball(ctx,[j.wr[0]+10,j.wr[1]+14],4,accent);
+      } break;
       case "barWide": if(layer==="front"){
         seg(ctx,[j.wr[0]-14,j.wr[1]],[j.wr2[0]+14,j.wr2[1]],5,pal().equip);
         ball(ctx,[j.wr[0]-14,j.wr[1]],3.5,pal().equip); ball(ctx,[j.wr2[0]+14,j.wr2[1]],3.5,pal().equip);
@@ -11687,7 +11706,7 @@ var SIX_ALIASES={
  "Cable Crossover":["high to low cable crossover","high to low crossover","high cable fly","high pulley fly","decline cable fly","lower chest cable fly","mid cable crossover","mid height crossover","mid height cable crossover","mid pulley fly","chest height cable fly","standing cable fly","mid chest fly","low to high cable crossover","low to high cable fly","low cable fly","low pulley fly","incline cable fly","upper chest cable fly","low to high fly","cable crossover","cable crossovers","crossover","crossovers","cable fly","cable flys","cable flies","flys","flies","fly"],
  "Incline Barbell Bench Press":["incline barbell bench press","incline bench press","incline bench","incline press","incline barbell"],
  "Side Lateral Raise":["side lateral raise","side lateral raises","lateral raise","lateral raises","side laterals","laterals","side raise","side raises"],
- "Triceps Pushdown":["triceps pushdown","tricep pushdown","tri pushdown","tri pushdowns","triceps pushdowns","cable pushdown","rope pushdown","pushdown","pushdowns"],
+ "Triceps Pushdown":["straight bar triceps pushdown","straight bar tricep pushdown","rope triceps pushdown","rope tricep pushdown","triceps pushdown","tricep pushdown","tri pushdown","tri pushdowns","triceps pushdowns","cable pushdown","rope pushdown","straight bar pushdown","pushdown","pushdowns"],
  "Overhead Triceps Extension":["overhead triceps extension","overhead tricep extension","overhead extension","overhead triceps","tri extension","triceps extension","tricep extension"],
  "Reverse Fly":["reverse fly","reverse flys","reverse flies","reverse pec deck","pec deck reverse","machine reverse fly","rear delt machine"],
  "Shrugs":["shrugs","shrug","dumbbell shrugs","barbell shrugs"],
@@ -12234,6 +12253,8 @@ function sixParseWorkoutText(raw){
       if(!orFound && mt.ex.id===24 && /split/.test(mt.alias)) orFound="split";
       if(!orFound && mt.ex.id===29 && /hack/.test(mt.alias)) orFound="hack";
       if(!orFound && mt.ex.id===29 && /sumo/.test(mt.alias)) orFound="sumo";
+      if(!orFound && mt.ex.id===6 && /rope/.test(mt.alias)) orFound="rope";
+      if(!orFound && mt.ex.id===6 && /straight bar/.test(mt.alias)) orFound="straightbar";
       item.variant=orFound||currentOrVariant(mt.ex,"session");
     }
     items.push(item);
