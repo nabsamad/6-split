@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v155";
+    p.app_version="v156";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -3745,98 +3745,98 @@ function dayHl(dayKey){ var d=DAYS[dayKey]||DAYS.mixed; return isDarkTheme()&&d.
 var EXERCISES = [
  /* ---- PUSH, 9 exercises ---- */
  {day:"push", id:0, name:"Push-Up (Warm-Up)", option:"Volume primer: leave reps in reserve, stop every set clean so bench stays strong", sets:"4 × 15–20", muscle:"Chest", equip:"Bodyweight", pattern:"pushup", hl:"chest",
-  cues:["Hands slightly wider than your shoulders, body in one straight line, ribs down and glutes tight.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Press the floor away to lockout. Four primer sets, split across your warm-up if you like, leave reps in reserve and stop each set clean so bench is not wrecked."]},
+  cues:["Place your hands just wider than your shoulders, under your chest. Keep your body in one straight line, ribs down and glutes tight.","Lower until your chest is just above the floor, elbows about 45° from your sides, not flared straight out.","Push the floor away until your arms are straight. Stop each set while your form is still clean, with a few good reps left in you."]},
  {day:"push", id:1, name:"Flat Bench Press", option:"Barbell or dumbbell: alternate days", sets:"3 × 6–10", muscle:"Chest", equip:"Barbell / Dumbbell", pattern:"bench", hl:"chest",
-  cues:["Retract and depress your shoulder blades into the bench, feet planted and driving into the floor. Use safeties or a spotter for heavy sets.","Lower the bar or dumbbells to your mid-to-lower sternum with forearms vertical.","Press up and slightly back, wrists stacked over elbows."]},
+  cues:["Pull your shoulder blades together and down into the bench. Plant your feet and push them into the floor. For heavy sets, use the safety bars or a spotter.","Lower the bar or dumbbells to the middle of your chest, forearms pointing straight up and down.","Press up and slightly back toward the rack, wrists directly above your elbows."]},
  {day:"push", id:4, name:"Incline Barbell Bench Press", sets:"3 × 8–10", muscle:"Upper Chest", equip:"Barbell", pattern:"incline", hl:"chest",
-  cues:["Bench at roughly 30°, steeper turns it into a shoulder press.","Touch the bar to your upper sternum, elbows 45–60° from your torso, not up by your collarbone.","Keep elbows under the bar and press up and slightly back."]},
+  cues:["Set the bench to about 30°. Much steeper and it becomes mostly a shoulder press.","Touch the bar to your upper chest, just below your collarbone, elbows 45–60° from your body.","Keep your wrists above your elbows and press up and slightly back toward the rack."]},
  {day:"push", id:2, name:"Seated / Standing Shoulder Press", option:"Overhead press · seated or standing · alternate order with incline across Push days", sets:"3 × 8–10", muscle:"Shoulders", equip:"Barbell / Dumbbell", pattern:"overhead", hl:"shoulders",
-  cues:["Brace your core and squeeze your glutes standing so your ribs stay down and your back does not arch.","Press overhead to straight arms, moving your head through once the weight passes your face.","Lower under control to about chin height each rep."]},
+  cues:["Standing: squeeze your glutes and brace your stomach so your back does not arch. Seated: keep your back against the pad.","Press the weight straight overhead until your arms are straight and beside your ears. Do not lean back to finish.","Lower slowly to about chin to upper-chest height, then press again."]},
  {day:"push", id:10, name:"Dip", option:"Parallel bars · assisted until clean, add weight when bodyweight gets easy", sets:"3 × 8–12", muscle:"Chest / Triceps", equip:"Bodyweight", pattern:"dip", hl:"chesttriceps", added:true,
-  cues:["Lean slightly forward for chest, stay upright for triceps.","Lower until your upper arms are about parallel to the floor, stop sooner if your shoulders complain.","Lock out fully at the top without shrugging."]},
+  cues:["Keep your shoulders down away from your ears. Lean slightly forward for more chest, stay more upright for more triceps.","Lower until your upper arms are about level with the floor. Stop higher if you feel sharp or pinching shoulder pain.","Push down until your arms are straight, without shrugging your shoulders up."]},
  {day:"push", id:5, name:"Side Lateral Raise", option:"Cable or dumbbell: your preference", sets:"4 × 12–15", muscle:"Side Delts", equip:"Cable / Dumbbell", pattern:"lateral", hl:"shoulders",
-  cues:["Slight bend in the elbows; lead with your elbows in the scapular plane, slightly in front of your body.","Raise to about shoulder height and pause, no shrugging the weight up.","Lower slowly; the controlled way down builds the cap."]},
+  cues:["Keep the same slight bend in your elbows for the whole set. Raise your arms slightly in front of your body, leading with your elbows.","Raise to about shoulder height and pause. Do not shrug the weights up with your neck and upper back.","Lower slowly. The slow way down is part of the exercise."]},
  {day:"push", id:3, name:"Cable Crossover", option:"Pick your pulley height: high to low, mid, or low to high", sets:"3 × 12–15", muscle:"Chest", equip:"Cable", pattern:"crossover", hl:"chest",
-  cues:["Staggered stance, one foot forward and one foot back, ribs down, soft elbows locked in for the whole set.","Sweep your hands together in a wide arc, like hugging a barrel.","Squeeze where the handles meet, then stretch slowly."]},
+  cues:["Use a staggered stance, one foot forward and one foot back. Step forward until you feel a gentle chest stretch, ribs down so your back does not arch.","Sweep your hands together in a wide arc, like hugging a barrel. Keep the same slight elbow bend the whole set.","Squeeze where the handles meet, then open slowly back to the stretch."]},
  {day:"push", id:7, name:"Overhead Triceps Extension", option:"Cable preferred for constant tension · dumbbell works too", sets:"3 × 10–12", muscle:"Triceps", equip:"Dumbbell / Cable", pattern:"triext", hl:"triceps",
-  cues:["Elbows point forward, upper arms still beside your head, only as close to your ears as your shoulders comfortably allow.","Lower behind your head for a deep stretch in the long head, without shoulder pain.","Extend fully without flaring your elbows out."]},
+  cues:["Keep your ribs down so your back does not arch. Point your elbows forward, upper arms beside your head, only as close to your ears as is comfortable.","Lower the weight behind your head until you feel a deep stretch in the back of your upper arms, with no shoulder pain.","Straighten your arms fully without letting your elbows flare out to the sides."]},
  {day:"push", id:6, name:"Triceps Pushdown", option:"Rope or straight bar · after overhead extension", sets:"3 × 10–15", muscle:"Triceps", equip:"Cable", pattern:"pushdown", hl:"triceps",
-  cues:["Shoulders down, elbows pinned to your sides, only the forearms move.","Push down to fully straight arms and split the rope apart at the bottom.","Let the weight rise slowly without your elbows drifting forward."]},
+  cues:["Keep your shoulders down and your elbows at your sides. Only your forearms should move.","Push down until your arms are fully straight. If you are using a rope, pull the ends apart at the bottom.","Let the weight rise slowly without your elbows drifting forward."]},
  /* ---- PULL, 11 exercises, alternate choices listed ---- */
  {day:"pull", id:15, name:"Deadlift or Romanian Deadlift", option:"Choose one · deadlift heavy day or RDL hypertrophy day · animation shows the hinge", sets:"3 × 5–8", muscle:"Posterior Chain", equip:"Barbell / Dumbbell", pattern:"hinge", hl:"posteriorchain",
-  cues:["Deadlift: bar over mid-foot, lats tight, brace 360°, push the floor away, no chest-up hyperextension at the top.","Romanian deadlift: start standing, hips back, weight skimming your legs to your hamstring stretch limit.","Either way finish standing tall, glutes squeezed. Heavy hinge goes first while you are fresh."]},
+  cues:["Deadlift: bar over the middle of your feet, chest up, back flat. Breathe in, brace your stomach all the way around, and push the floor away.","Romanian deadlift: start standing with soft knees. Push your hips back and slide the weight down close to your legs until your hips cannot go back further without your back rounding.","Finish standing tall with your glutes squeezed. Do not lean back at the top. Do this heavy lift first while you are fresh."]},
  {day:"pull", id:14, name:"Pull-Up", option:"Overhand grip · assisted, banded or lat pulldown swap until 5 clean reps", sets:"4 × 6–10", muscle:"Lats", equip:"Bodyweight", pattern:"pullup", hl:"lats",
-  cues:["Start each rep by pulling your shoulder blades down, then drive elbows to your ribs.","Full hang at the bottom, chin clearly over the bar at the top.","No swinging, strict reps build the back."]},
+  cues:["Start from straight arms. Pull your shoulder blades down first, then drive your elbows down toward your ribs.","Lower all the way to straight arms each rep. At the top, get your chin clearly over the bar.","Keep your legs still. No swinging or kicking to get up."]},
  {day:"pull", id:12, name:"Seated Row", option:"Cable · chest-supported row swap spares your lower back when available", sets:"3 × 8–12", muscle:"Mid Back", equip:"Cable", pattern:"seatedrow", hl:"back",
-  cues:["Sit tall, chest up, shoulders down away from your ears.","Pull the handle to your lower ribs or navel and pinch your shoulder blades.","Reach forward and let your blades protract for the stretch, torso still, no rounding."]},
+  cues:["Sit tall with a flat back, shoulders down away from your ears. Do not lean back.","Pull the handle to your lower ribs or belly button and squeeze your shoulder blades together.","Reach forward from your shoulders to stretch your upper back, keeping your torso still and your lower back flat."]},
  {day:"pull", id:13, name:"Lat Pulldown", alt:"pull-vertical", option:"Alternate: pick one · long bar or V-bar · or straight-arm pulldown", sets:"3 × 10–12", muscle:"Lats", equip:"Cable", pattern:"pulldown", hl:"lats",
-  cues:["Grip just outside your shoulders, slight lean back, start by pulling your shoulder blades down.","Bring the bar to your upper chest, elbows driving down and back, never behind your neck.","Control the bar all the way up to a full stretch."]},
+  cues:["Grip the bar just wider than your shoulders. Sit tall, lean back only slightly, and pull your shoulder blades down to start.","Bring the bar to your upper chest, elbows driving down toward your sides. Never pull the bar behind your neck.","Let the bar rise slowly until your arms are straight and you feel a full stretch."]},
  {day:"pull", id:43, name:"Straight-Arm Pulldown", alt:"pull-vertical", option:"Alternate: pick one · rope or straight bar · or lat pulldown", sets:"3 × 10–12", muscle:"Lats", equip:"Cable", pattern:"straightarm", hl:"lats",
-  cues:["Staggered stance, one foot forward and one foot back. Hinge slightly, arms long with just a soft bend in the elbows, locked in for the set.","Sweep the bar down to your thighs by driving your elbows back.","Feel the lats stretch at the top of every rep."]},
+  cues:["Staggered stance, one foot forward and one foot back. Lean forward slightly from the hips with a flat back. Keep arms long with the same slight elbow bend.","Push the bar down in an arc to your thighs, thinking of bringing your elbows toward your back pockets.","Let the bar rise slowly until you feel a stretch under your armpits and down the sides of your back."]},
  {day:"pull", id:54, name:"Seated Single-Arm Pulldown", alt:"pull-vertical", option:"Alternate: pick one · cable or machine · one side at a time", sets:"3 × 10–12 / side", muscle:"Lats", equip:"Cable / Machine", pattern:"singlepulldown", hl:"lats",
-  cues:["Sit tall with your feet planted and your free hand braced.","Pull your elbow down toward your ribs without twisting your torso.","Control the return to a full stretch, finish the side, then switch."]},
+  cues:["Sit tall with your feet planted. Hold the machine or your thigh with your free hand so your torso cannot twist.","Pull your elbow down toward your hip, keeping your chest facing forward.","Let your arm rise slowly to a full stretch. Finish all reps on one side, then switch."]},
  {day:"pull", id:17, name:"T-Bar Row", option:"Alternate: pick one · chest-supported or landmine · or barbell/dumbbell row", alt:"pull-row", sets:"3 × 8–10", muscle:"Mid Back", equip:"Barbell / Machine", pattern:"tbar", hl:"back",
-  cues:["Name your setup: chest-supported pad, or landmine with hips back and a flat back.","Pull into your stomach and squeeze the middle of your back.","Keep your torso angle fixed, no heaving the weight up."]},
+  cues:["Chest-supported: keep your chest on the pad. Landmine or free bar: push your hips back, keep your back flat, and brace your stomach.","Pull the handle toward your stomach or lower ribs and squeeze the middle of your back.","Keep your torso angle fixed. Do not jerk or heave the weight up with your hips."]},
  {day:"pull", id:16, name:"Barbell or Dumbbell Row", option:"Alternate: pick one · or T-bar row · chest-supported swap spares erectors", alt:"pull-row", sets:"3 × 8–10", muscle:"Back", equip:"Barbell / Dumbbell", pattern:"row", hl:"back",
-  cues:["Hinge to a torso angle you can hold flat-backed, about 45° is a guide, not a rule, brace hard, and stay there.","Row the weight to your lower ribs, elbows skimming your sides.","Lower to straight arms without your torso bobbing."]},
+  cues:["Push your hips back until your torso is about 45° to the floor, back flat and neck in line with your spine. Brace your stomach and stay at that angle.","Row the weight to your lower ribs, elbows close to your sides.","Lower to straight arms without your torso bobbing up and down."]},
  {day:"pull", id:20, name:"Face Pull", option:"Rope attachment, cable at face height", sets:"3 × 12–15", muscle:"Rear Delts / Upper Back", equip:"Cable", pattern:"facepull", hl:"reardeltsupperback", added:true,
-  cues:["Pull the rope toward your forehead or eye line, hands splitting apart at the end.","Elbows stay at shoulder height, finishing in a double-biceps pose.","Light weight, perfect reps, shoulder health and posture."]},
+  cues:["Pull the rope toward your forehead or eye line, hands splitting apart at the end.","Keep your elbows at shoulder height. Finish with your hands beside your head, like showing your biceps.","Use a light weight and clean, controlled reps. This trains the back of your shoulders and upper back."]},
  {day:"pull", id:8, name:"Reverse Fly", option:"Machine · rear delts belong with Pull", sets:"3 × 12–15", muscle:"Rear Delts", equip:"Machine", pattern:"revfly", hl:"shoulders",
-  cues:["Chest glued to the pad, slight bend in the elbows, shoulders down, thumbs neutral.","Open your arms until your upper arms reach your torso line, no further, no shrug.","Control the return; don't let the stack slam."]},
+  cues:["Set the handles at shoulder height. Keep your chest on the pad, slight bend in your elbows, shoulders down.","Open your arms wide until they are in line with your shoulders, no further. Do not shrug.","Bring the handles back slowly. Do not let the weights slam down."]},
  {day:"pull", id:9, name:"Shrugs", option:"Traps belong with Pull · dumbbell or barbell", sets:"3 × 10–12", muscle:"Traps", equip:"Dumbbell / Barbell", pattern:"shrug", hl:"traps",
-  cues:["Shrug straight up and slightly back toward your ears, no rolling the shoulders.","Pause and squeeze at the top, then lower into a dead-hang stretch.","Use straps if your grip gives out before your traps do."]},
+  cues:["Stand tall holding the weights at your sides, neck relaxed. Shrug your shoulders straight up toward your ears. Do not roll them.","Pause and squeeze at the top, then lower slowly until your shoulders drop into a stretch.","If your grip gives out before the muscles beside your neck do, use lifting straps."]},
  {day:"pull", id:18, name:"Biceps Curl", option:"Barbell (close or normal grip) or dumbbell", sets:"3 × 10–12", muscle:"Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"biceps",
-  cues:["Elbows mostly still at your sides, a slight forward drift at the top is fine, no hip swing.","Curl all the way up and squeeze for a beat.","Lower slowly to fully straight arms and a full stretch."]},
+  cues:["Keep your elbows at your sides, wrists straight, and stomach braced. No swinging from the hips.","Curl the weight all the way up and squeeze for a beat. A slight elbow drift forward at the very top is fine.","Lower slowly until your arms are almost straight and you feel a full stretch."]},
  {day:"pull", id:21, name:"Incline Dumbbell Curl", alt:"pull-curl", option:"Alternate: pick one · bench 45–60° · or hammer curl", sets:"3 × 10–12", muscle:"Biceps", equip:"Dumbbell", pattern:"inclinecurl", hl:"biceps", added:true,
-  cues:["Let your arms hang behind your torso for a full biceps stretch.","Curl without letting your elbows drift forward.","Lower all the way down, the stretch is the point."]},
+  cues:["Set the bench to about 45–60°. Sit with your head and back on the bench and let your arms hang behind your body, palms facing forward.","Curl without letting your elbows drift forward.","Lower all the way down slowly. The deep stretch at the bottom is the point."]},
  {day:"pull", id:19, name:"Hammer Curl", option:"Alternate: pick one · or incline curl · brachialis and forearms", alt:"pull-curl", sets:"3 × 10–12", muscle:"Biceps / Forearms", equip:"Dumbbell", pattern:"hammer", hl:"bicepsforearms",
-  cues:["Neutral grip the whole way, thumbs pointing up, this hits the brachialis under the biceps plus forearms.","Keep your wrists straight and elbows tucked.","Control the negative, don't just drop the dumbbells."]},
+  cues:["Hold the dumbbells with your palms facing each other and thumbs pointing up for the whole set. This works the muscle under your biceps and your forearms.","Keep your wrists straight and your elbows tucked at your sides.","Lower slowly under control. Do not just drop the dumbbells down."]},
  {day:"pull", id:11, name:"Back Extension", option:"Light finisher last: never before deadlift or rows · bodyweight first, add load with a plate, kettlebell, dumbbell, barbell, cable, machine, or weight vest", sets:"3 × 10–15", muscle:"Lower Back / Glutes", equip:"Bench · bodyweight or added weight", pattern:"backext", hl:"lowerbackglutes",
-  cues:["Pad at your hip crease. Slight upper-back rounding biases glutes; a neutral spine biases spinal erectors, pick one on purpose.","Hinge from the hips and rise only to one straight line, no higher.","Squeeze your glutes at the top. Light and controlled, this finishes Pull, it never starts it."]},
+  cues:["Set the pad just below your hip bones so you can fold at the hips. Hook your heels in and keep your legs mostly straight.","For more glutes: tuck your chin, round your upper back slightly, and squeeze your glutes to rise. For more lower back: keep your back flat as you rise.","Rise only until your body is in one straight line, no higher. Lower slowly and keep it light and controlled."]},
  /* ---- LEGS, 11 exercises, alternate choices listed ---- */
  {day:"legs", id:22, name:"Barbell Squat", sets:"4 × 6–10", muscle:"Quads / Glutes", equip:"Barbell", pattern:"squat", hl:"quadsglutes",
-  cues:["Tripod foot, heel, big toe, little toe planted. Big breath and brace before you descend, safeties set.","Sit down to about parallel or deeper as mobility allows, knees tracking over toes.","Drive the floor away and stand tall, glutes squeezed."]},
+  cues:["Whole foot flat: heel, big toe and little toe pressed down. Set the safety bars, take a big breath, and brace your stomach before you go down.","Sit down until your hips are about level with your knees, or deeper if you can keep your back flat and heels down. Knees point the same way as your toes.","Push the floor away and stand tall, squeezing your glutes at the top."]},
  {day:"legs", id:30, name:"Romanian Deadlift", option:"Standing hinge · barbell or dumbbell", sets:"3 × 8–10", muscle:"Hamstrings / Glutes / Lower Back", equip:"Barbell / Dumbbell", pattern:"rdl", hl:"posteriorchain",
-  cues:["Soft knees, hips pushed way back, weight skimming your legs, flat back braced.","Stop at your hamstring stretch limit, hips back, not weight down.","Stand by squeezing your glutes, hips through under control. No snapping."]},
+  cues:["Soft knees that stay in place, shins mostly vertical. Push your hips back, back flat, weight sliding close to your legs.","Stop when your hips cannot go back any further without your back rounding. You should feel the stretch in the back of your thighs.","Stand by squeezing your glutes and pushing your hips forward under control. Do not snap or lean back at the top."]},
  {day:"legs", id:23, name:"Hip Thrust", sets:"4 × 8–12", muscle:"Glutes", equip:"Barbell / Bench", pattern:"hipthrust", hl:"glutes",
-  cues:["Upper back on the bench, pad across your hip crease, chin tucked, ribs down, move only from the hips.","Lock out with shins vertical and a posterior pelvic tilt, squeeze hard.","Lower under control without letting the bar crash down."]},
+  cues:["Rest your upper back on the bench, pad or bar across the front of your hips, chin tucked and ribs down. Move only at the hips.","Push through your whole foot until your thighs and torso form a straight line, shins about vertical. Squeeze your glutes hard and tilt your pelvis slightly under.","Lower slowly without letting the weight crash down."]},
  {day:"legs", id:24, name:"Split Squat / Lunge", option:"Per leg · dumbbell or bodyweight", sets:"3 × 8–10 / leg", muscle:"Quads / Glutes", equip:"Dumbbell / Bodyweight", pattern:"split", hl:"quadsglutes",
-  cues:["Long stance, most weight on the front leg, hold support for balance if you need it.","Drop straight down, front knee travelling forward is fine, back heel raised, toes forward.","Push through your whole front foot. Torso tall biases quads, slight lean biases glutes."]},
+  cues:["Long stance with your feet hip-width apart, most weight on the front leg. Hold a support for balance if you need it.","Drop straight down, back heel raised, toes pointing forward. Your front knee traveling forward over your toes is fine if your heel stays down.","Push through your whole front foot. Torso tall works the front thigh more. A slight forward lean works the glute more."]},
  {day:"legs", id:28, name:"Leg Press", option:"Alternate: pick one · or hack squat", alt:"legs-press", sets:"3 × 10–12", muscle:"Quads / Glutes", equip:"Machine", pattern:"legpress", hl:"quadsglutes",
-  cues:["Feet shoulder-width, whole foot pressed into the plate.","Lower until just before your pelvis starts to tuck, hips and lower back staying in the pad, knees tracking over toes.","Press to a soft lockout, never slam your knees straight."]},
+  cues:["Feet about shoulder-width on the plate, whole foot pressed flat.","Lower until just before your lower back starts to curl off the pad. Knees point the same way as your toes.","Press until your knees are almost straight. Never slam or lock them hard."]},
  {day:"legs", id:29, name:"Hack Squat / Sumo Squat", alt:"legs-press", option:"Alternate: pick one · hack machine, or sumo dumbbell as shown · or leg press", sets:"3 × 10–12", muscle:"Quads / Glutes", equip:"Machine / Dumbbell", pattern:"sumo", hl:"quadsglutes",
-  cues:["Hack squat: back on the pad, feet shoulder-width or lower on the platform for quad bias, knees tracking over toes.","Sumo squat: wide stance, toes turned out, sit down between your hips with your chest up, the no-machine swap.","Either way, drive through your whole foot to stand. Animation shows the sumo variant."]},
+  cues:["Hack squat: back flat on the pad, feet about shoulder-width. Feet lower on the platform works the front thighs more, if your heels stay down.","Sumo squat: wide stance, toes turned out, weight held between your legs. Sit down between your hips with your chest up, knees pointing the same way as your toes.","Either way, push through your whole foot to stand. The animation shows the sumo version."]},
  {day:"legs", id:27, name:"Leg Extension", sets:"3 × 12–15", muscle:"Quads", equip:"Machine", pattern:"legext", hl:"quads",
-  cues:["Align your knee joint with the machine pivot, pad just above your ankles, back in the seat.","Extend fully and pause with a hard quad squeeze, full extension is safe for healthy knees.","Lower slowly into the stretch; that lengthened work is why this exercise is here."]},
+  cues:["Line up the machine hinge with the center of your knee. Pad on your shins, just above your ankles, back flat in the seat.","Straighten your knees fully and pause with a hard squeeze in the front of your thighs. Stop and lighten the load if you feel knee pain.","Lower slowly into the stretch. That stretched position is why this exercise is here."]},
  {day:"legs", id:31, name:"Hamstring Curl", option:"Pick your machine: lying or seated", sets:"3 × 10–15", muscle:"Hamstrings", equip:"Machine", pattern:"hamcurl", hl:"hamstrings",
-  cues:["Lie face down with your hips pressed into the pad.","Pad sits just above your heels. Curl your heels toward your glutes.","Squeeze, then lower slowly to straight legs."]},
+  cues:["Lie face down with the front of your hips pressed into the pad. Hold the handles so your body stays still.","Pad on the back of your ankles, just above your heels. Curl your heels toward your glutes without lifting your hips or arching your back.","Squeeze at the top, then lower slowly to straight legs."]},
  {day:"legs", id:25, name:"Hip Abductor Machine (Outer)", option:"Outer thigh · pads outside your knees, press outward", sets:"3 × 12–20", muscle:"Outer Thigh / Glutes", equip:"Machine", pattern:"abductor", hl:"abductors",
-  cues:["Pads on the outside of your knees, glute medius and minimus plus TFL, the outer glutes.","Sit tall, or lean slightly forward to shift emphasis, and press your knees apart against the pads.","Pause at the widest point, squeeze, then resist the pads on the way back in."]},
+  cues:["Pads on the outside of your thighs, just above your knees. This works the outer glutes on the sides of your hips.","Sit tall, or lean slightly forward to change the feel, and press your knees apart against the pads.","Pause at the widest point and squeeze, then resist the pads slowly on the way back in."]},
  {day:"legs", id:26, name:"Hip Adductor Machine (Inner)", option:"Inner thigh · pads inside your knees, squeeze inward", sets:"3 × 12–20", muscle:"Inner Thigh", equip:"Machine", pattern:"adductor", hl:"adductors",
-  cues:["Pads on the inside of your knees, this is the inner-thigh machine.","Start at a conservative stretch, then squeeze your knees together against the pads. Groin tissue adapts slowly, progress load gradually.","Slow return; never let the stack pull you open."]},
+  cues:["Pads on the inside of your thighs, just above your knees. This is the inner-thigh machine.","Start with a mild stretch you can control, then squeeze your knees together against the pads. Add weight gradually, the inner thigh adapts slowly.","Return slowly. Never let the machine pull your legs wide open."]},
  {day:"legs", id:32, name:"Standing Calf Raise", option:"Machine or dumbbell · straight knee · priority calf exercise", sets:"4 × 10–15", muscle:"Calves", equip:"Machine / Dumbbell", pattern:"calf", hl:"calves",
-  cues:["Straight knee, full stretch at the bottom, pause there briefly.","Rise as high as you can onto the balls of your feet.","No bouncing, full range and a stretch pause beat heavier partial reps."]},
+  cues:["Knees straight but not locked back. Lower your heels into a full stretch and pause there briefly.","Rise as high as you can onto the balls of your feet, pressing through your big toes so your ankles do not roll outward.","No bouncing. Full range with a pause in the stretch beats heavier partial reps."]},
  {day:"legs", id:33, name:"Seated Calf Raise", option:"Optional · bent knee biases the soleus · standing raise stays priority", sets:"3 × 12–15", muscle:"Calves", equip:"Machine", pattern:"seatedcalf", hl:"calves", added:true,
-  cues:["Pad snug on your thighs, balls of your feet on the platform, knees bent to bias the soleus.","Drop your heels into a deep stretch and pause, then press up high.","Slow eccentric, controlled reps, optional after standing raises, not instead of them."]},
+  cues:["Pad snug on your thighs, balls of your feet on the platform, knees bent. Bent knees shift work to the deeper calf muscle underneath.","Drop your heels into a deep stretch and pause, then press up as high as you can.","Lower slowly under control on every rep."]},
  /* ---- CORE FINISHER, build abs: 3 slots, pick one option each ---- */
  {day:"core", id:34, name:"Cable Crunch", alt:"core-crunch", option:"Alternate: pick one · loaded flexion · or weighted or floor crunch", sets:"3 × 8–12", muscle:"Abs", equip:"Cable", pattern:"cablecrunch", hl:"core",
-  cues:["Kneel facing the stack, rope held beside your head, hips pinned.","Curl your ribs down toward your pelvis into a C shape. Do not hinge at the hips.","Exhale hard at the bottom, squeeze, then stretch slowly. Rest 45 to 60 seconds between sets."]},
+  cues:["Kneel facing the cable machine, rope held beside your head, elbows pointing down. Keep your hips still.","Curl your ribs down toward your pelvis, rounding your back like the letter C. Do not sit back or fold only at the hips.","Breathe out hard at the bottom and squeeze, then stretch back up slowly. Rest 45 to 60 seconds between sets."]},
  {day:"core", id:55, name:"Weighted Crunch", alt:"core-crunch", option:"Alternate: pick one · plate at your chest · or cable or floor crunch", sets:"3 × 8–12", muscle:"Abs", equip:"Plate / Dumbbell", pattern:"weightedcrunch", hl:"core",
-  cues:["Lie on your back, knees bent, feet flat, plate held at your chest.","Curl your ribs toward your pelvis. Your hips stay pinned to the floor.","Lower slowly. Add weight only when every set hits 12 clean."]},
+  cues:["Lie on your back, knees bent, feet flat, plate or dumbbell held at your chest.","Curl your ribs toward your pelvis until your shoulder blades lift off the floor. Your hips and lower back stay down.","Lower slowly. Add weight only when you can finish every set with clean form."]},
  {day:"core", id:56, name:"Floor Crunch", alt:"core-crunch", option:"Alternate: pick one · no equipment · arms overhead, slow lower", sets:"3 × 8–12", muscle:"Abs", equip:"Bodyweight", pattern:"floorcrunch", hl:"core",
-  cues:["Lie on your back, knees bent, feet flat, arms extended overhead.","Curl your head and shoulders up, ribs toward pelvis. Lower back stays down.","Lower slowly for three seconds. No pulling on your neck."]},
+  cues:["Lie on your back, knees bent, feet flat, arms extended overhead. Keep your chin slightly tucked.","Curl your head and shoulders up, ribs toward your pelvis, until your shoulder blades lift. Your lower back stays on the floor.","Lower slowly for three seconds. Do not pull on your neck."]},
  {day:"core", id:57, name:"Reverse Crunch", alt:"core-reverse", option:"Alternate: pick one · no equipment · or hanging knee raise", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"reversecrunch", hl:"core",
-  cues:["Lie on your back, arms by your sides. Knees over your hips, bent about 90 degrees, shins roughly parallel to the floor.","Keep that knee bend fixed. Curl your pelvis up so your tailbone and lower back peel a few inches off the floor, knees drifting slightly toward your chest.","Pause, then roll down slowly. Hips to ribs, no swinging, legs never fold back over your thighs."]},
+  cues:["Lie on your back, arms by your sides. Knees over your hips, bent about 90°, shins roughly level with the floor.","Keep that knee bend fixed. Curl your pelvis up so your tailbone and lower back peel a few inches off the floor, knees drifting slightly toward your chest.","Pause, then roll down slowly. No swinging, and do not pull your knees all the way to your chest."]},
  {day:"core", id:35, name:"Hanging Knee Raise", alt:"core-reverse", option:"Alternate: pick one · curl your tailbone up · or reverse crunch", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight / Bar", pattern:"hangingraise", hl:"core",
-  cues:["Hang still first, kill any swing before you start.","Curl your pelvis up as your knees rise, tailbone tucking under. Do not just lift your legs.","Lower slowly without letting your body sway. Straight legs when knees get easy."]},
+  cues:["Hang from the bar and wait until your body is completely still before you start.","Curl your pelvis up as your knees rise, tailbone tucking under. Do not just lift your legs from the hips.","Lower slowly without swaying. Straighten your legs only when you can still curl your tailbone up."]},
  {day:"core", id:59, name:"Mountain Climbers", alt:"core-reverse", option:"Alternate: pick one · no equipment · drive knees in fast, hips level", sets:"3 × 20–30 total", muscle:"Abs", equip:"Bodyweight", pattern:"mountainclimbers", hl:"core",
-  cues:["Start in a high plank, straight arms, hands under your shoulders, body in one straight line.","Drive one knee toward your chest, then switch legs quickly like running in place.","Keep your hips level and low. Fast feet, quiet upper body, do not bounce."]},
+  cues:["Start on straight arms, hands under your shoulders, body in one straight line, stomach braced.","Drive one knee toward your chest, then switch legs quickly like running in place.","Keep your hips level and in line with your body. Fast feet, still shoulders, no bouncing up and down."]},
  {day:"core", id:60, name:"Seated Knee Tucks", alt:"core-reverse", option:"Alternate: pick one · no equipment · seated, knees tuck to chest", sets:"3 × 10–15", muscle:"Abs", equip:"Bodyweight", pattern:"seatedkneetucks", hl:"core",
-  cues:["Sit on the floor, lean back slightly, hands planted behind you for support, chest lifted.","Start with your legs extended in front of you, feet hovering off the floor.","Pull both knees in toward your chest, then extend your legs back out with control. Feet stay off the floor."]},
+  cues:["Sit on the floor and lean back slightly, hands planted behind you for support. Keep your chest up and back flat, not rounded.","Start with your legs extended in front of you, feet hovering off the floor.","Pull both knees in toward your chest, then extend your legs back out slowly. Feet stay off the floor."]},
  {day:"core", id:37, name:"Cable Woodchopper", alt:"core-rotation", option:"Alternate: pick one · rotation, both sides · or bicycle crunch", sets:"3 × 10–15 / side", muscle:"Obliques", equip:"Cable", pattern:"woodchopper", hl:"obliques",
-  cues:["Set up in a staggered stance, one foot forward and one foot back. Rotate through your ribcage, hips and shoulders turning together.","Arms stay long, your trunk does the work.","Control the cable back; do not let it yank you. Do both sides."]},
+  cues:["Set the pulley high or low and stand side-on in a staggered stance, one foot forward and one foot back. Hold the handle with both hands.","Turn your ribcage and hips together as you pull the handle across your body. Arms stay long, your stomach muscles do the turning.","Return slowly. Do not let the cable yank you back. Do both sides."]},
  {day:"core", id:58, name:"Bicycle Crunch", alt:"core-rotation", option:"Alternate: pick one · no equipment · slow, both sides · or woodchopper", sets:"3 × 10–15 / side", muscle:"Obliques", equip:"Bodyweight", pattern:"bicyclecrunch", hl:"obliques",
-  cues:["Lie on your back, hands lightly behind your head. Do not pull your neck.","Slowly bring one elbow toward the opposite knee while the other leg extends.","Switch sides under control. Slow and clean beats fast and sloppy."]}
+  cues:["Lie on your back, fingertips lightly behind your head. Do not pull your neck. Keep your lower back pressed down.","Turn your ribs so one shoulder moves toward the opposite knee while the other leg extends and hovers.","Switch sides slowly under control. Slow and clean beats fast and sloppy."]}
 ];
 /* Stable IDs: explicit id on every entry, preserved across the
    v38 audit reorder so history, weights and check-offs never remap. */
@@ -3944,37 +3944,37 @@ function isFlexOption(day){ return FLEX_OPTIONS.indexOf(day)>-1; }
 var EXTRAS = [
  /* ---- EXTRAS, optional, never counted ---- */
  {day:"extras", id:39, name:"Low-to-High Cable Fly", option:"Low pulleys · same as Low to High on the Push Cable Crossover", sets:"3 × 12–15", muscle:"Upper Chest", equip:"Cable", pattern:"lowfly", hl:"chest", extra:true,
-  cues:["Set both pulleys low and step forward into a staggered stance, one foot forward and one foot back, ribs down.","Sweep your hands up and together in a wide arc, like hugging a barrel, until they meet in front of your upper chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
+  cues:["Set both pulleys low. Step forward into a staggered stance, one foot forward and one foot back, until you feel a gentle chest stretch. Ribs down so your back does not arch.","Sweep your hands up and together in a wide arc, like hugging a barrel, until they meet in front of your upper chest.","Keep the same slight elbow bend for the whole set. Squeeze where the handles meet, then open slowly."]},
  {day:"extras", id:40, name:"Dumbbell Front Raise", option:"One arm at a time or both together", sets:"3 × 10–12", muscle:"Front Delts", equip:"Dumbbell", pattern:"frontraise", hl:"shoulders", extra:true,
-  cues:["Slight bend in the elbows, palms facing down.","Raise to shoulder height only, no swinging from the hips.","Lower slowly; front delts already work hard on every press."]},
+  cues:["Slight bend in your elbows, ribs down. Palms facing down, or facing each other if that feels better on your shoulders.","Raise to shoulder height only. Do not swing from the hips or lean back.","Lower slowly. The front of your shoulders already works hard on every press, so keep this light."]},
  {day:"extras", id:41, name:"Single-Arm Cable Lateral Raise", option:"Cable behind your back for a longer stretch", sets:"3 × 12–15 / side", muscle:"Side Delts", equip:"Cable", pattern:"cablelateral", hl:"shoulders", extra:true,
-  cues:["Stand side-on to a low pulley in a staggered stance, one foot forward and one foot back, handle in the far hand.","Lead with your elbow and raise to shoulder height.","The cable keeps tension at the bottom where dumbbells go slack."]},
+  cues:["Stand side-on to a low pulley in a staggered stance, one foot forward and one foot back. Use the hand farthest from the machine, cable behind your back.","Keep the same slight elbow bend and lead with your elbow up to shoulder height. Keep your torso still.","Lower slowly. The cable keeps tension at the bottom where a dumbbell would feel light."]},
  {day:"extras", id:42, name:"Bent-Over Rear Delt Fly", option:"Dumbbells, chest nearly parallel to the floor", sets:"3 × 12–15", muscle:"Rear Delts", equip:"Dumbbell", pattern:"bentfly", hl:"shoulders", extra:true,
-  cues:["Hinge over with a flat back and a slight bend in the elbows.","Open your arms wide, squeezing your rear delts, not your shoulder blades together.","Light weight, strict form, slow return."]},
+  cues:["Push your hips back until your chest is nearly level with the floor, back flat, slight bend in your elbows, neck in line with your spine.","Open your arms wide out to the sides, squeezing the back of your shoulders. Do not shrug.","Use a light weight, strict form, and a slow return."]},
  {day:"extras", id:44, name:"Farmer's Carry", option:"Heavy dumbbells or handles · walk tall", sets:"3 × 40–60s", muscle:"Traps / Forearms", equip:"Dumbbell", pattern:"farmer", hl:"trapsforearms", extra:true,
-  cues:["Pick the weights up with a flat back and stand tall, shoulders down.","Walk slowly without leaning or shrugging up to your ears.","Grip gives out first for most people, that is forearm work too."]},
+  cues:["Bend at the hips and knees with a flat back to pick the weights up, then stand tall, shoulders down away from your ears, ribs down.","Walk slowly with short steps. Do not lean to one side or shrug up to your ears.","Your grip gives out first for most people, and that is forearm work too. Set the weights down with the same flat back."]},
  {day:"extras", id:45, name:"Reverse Curl", option:"Overhand grip, EZ bar or dumbbells", sets:"3 × 10–12", muscle:"Forearms / Biceps", equip:"Barbell / Dumbbell", pattern:"curl", hl:"bicepsforearms", extra:true,
-  cues:["Overhand grip, elbows pinned to your sides.","Curl without letting your wrists bend back.","Lower slowly, the top of the forearm does the work."]},
+  cues:["Overhand grip, palms facing down, elbows at your sides, wrists straight.","Curl the weight up without letting your wrists bend back.","Lower slowly. The muscles on top of your forearms do the work."]},
  {day:"extras", id:46, name:"Wrist Curl", option:"Forearms supported on a bench or your thighs", sets:"3 × 15–20", muscle:"Forearms", equip:"Dumbbell / Barbell", pattern:"wristcurl", hl:"forearms", extra:true,
-  cues:["Only your wrists move, forearms stay glued down.","Let the weight roll to your fingertips, then curl it back up.","High reps and a full stretch beat heavy, partial reps here."]},
+  cues:["Rest your forearms on a bench or your thighs, palms facing up, wrists free to move past the edge.","Let the weight roll down toward your fingertips under control, then curl it back up with your wrists only.","Keep your forearms still. Lighter weight, more reps and a full stretch beat heavy partial reps here."]},
  {day:"extras", id:47, name:"Cable Glute Kickback", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Glutes", equip:"Cable", pattern:"kickback", hl:"glutes", extra:true,
-  cues:["Hinge slightly and brace, your lower back stays still.","Kick straight back from the hip and squeeze the glute at the top.","Don't swing or arch to get the leg higher."]},
+  cues:["Ankle strap on, hold the machine for support. Lean forward slightly, brace your stomach, and keep your lower back still.","Push your leg straight back from the hip with a slight, fixed knee bend. Squeeze your glute at the top.","Stop when your thigh is about in line with your body. Do not swing or arch your back to get the leg higher."]},
  {day:"extras", id:48, name:"Good Morning", option:"Barbell on your upper back, light to start", sets:"3 × 8–10", muscle:"Lower Back / Hamstrings / Glutes", equip:"Barbell", pattern:"goodmorning", hl:"posteriorchain", extra:true,
-  cues:["Soft knees, brace hard, and hinge your hips back with a flat back.","Stop when your torso is roughly parallel or your hamstrings say no.","Drive your hips through to stand, never round under the bar."]},
+  cues:["Bar on your upper back, start light, safety bars set. Soft knees, brace your stomach, and push your hips back with a flat back.","Stop when your torso is roughly level with the floor, or sooner if your back starts to round. Shins stay mostly vertical.","Push your hips forward to stand tall. Never let your back round under the bar."]},
  {day:"extras", id:49, name:"Cable Hip Abduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Outer Thigh", equip:"Cable", pattern:"hipabd", hl:"abductors", extra:true,
-  cues:["Stand tall holding the frame, working leg furthest from the pulley.","Sweep the leg out to the side, toes pointing forward.","Control it back across without letting your torso lean away."]},
+  cues:["Ankle strap on the leg farthest from the low pulley, cable crossing in front of your standing leg. Hold the frame and stand tall.","Sweep the leg out to the side, toes pointing forward, hips level.","Bring it back slowly across the front without letting your torso lean away."]},
  {day:"extras", id:50, name:"Cable Hip Adduction", option:"Ankle strap, low pulley · both sides", sets:"3 × 12–15 / side", muscle:"Inner Thigh", equip:"Cable", pattern:"hipadd", hl:"adductors", extra:true,
-  cues:["Stand side-on with the working leg nearest the pulley.","Pull the leg across your body, squeezing the inner thigh.","Slow return, the stretch is part of the exercise."]},
+  cues:["Ankle strap on the leg nearest the low pulley. Hold the frame, stand tall, and start with the leg out to the side.","Pull the leg across the front of your body, squeezing your inner thigh. Keep your hips facing forward.","Return slowly to the stretch. Do not let the cable pull you off balance."]},
  {day:"extras", id:51, name:"Russian Twist", option:"Optional only · loaded rotation · feet down to start", sets:"3 × 12 / side", muscle:"Obliques", equip:"Plate / Dumbbell", pattern:"twist", hl:"obliques", extra:true,
-  cues:["Sit tall, lean back slightly, rotate your whole ribcage, not just your arms. Keep the load light.","Tap the weight beside each hip under control.","Lift your feet only once you can twist without rounding your back. Woodchopper is the stronger rotation choice."]},
+  cues:["Sit tall with your feet on the floor, lean back slightly with a flat back, and keep the weight light.","Turn your whole ribcage to bring the weight beside one hip, then the other, under control. Do not just swing your arms.","Lift your feet only once you can twist without rounding your back. The woodchopper is the stronger rotation choice."]},
  {day:"extras", id:52, name:"Diamond Push-Up", option:"Hands close under your sternum · diamond shape optional for wrists", sets:"3 × 8–15", muscle:"Triceps", equip:"Bodyweight", pattern:"pushup", hl:"triceps", extra:true,
-  cues:["Set your hands under your sternum with thumbs and index fingers forming a diamond, body in one straight line.","Lower with elbows tracking close to your ribs until your chest nears your hands.","Press the floor away to full lockout without letting your hips sag."]},
+  cues:["Place your hands close together under the middle of your chest, thumbs and index fingers touching if your wrists allow it. Body in one straight line.","Lower with your elbows close to your ribs until your chest nears your hands.","Push the floor away until your arms are straight, without letting your hips sag."]},
  {day:"extras", id:53, name:"Feet-Elevated Push-Up", option:"Feet on a bench or box · higher feet, more upper chest and shoulders", sets:"3 × 8–15", muscle:"Upper Chest", equip:"Bodyweight / Bench or Box", pattern:"pushup", hl:"chest", extra:true,
-  cues:["Put your feet on a stable bench or box and your hands under your shoulders, body in one straight line.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Press through your whole palm to lockout, keeping your ribs down and glutes tight."]},
+  cues:["Feet on a stable bench or box, hands just wider than your shoulders. Body in one straight line, ribs down and glutes tight.","Lower until your chest is just above the floor, elbows about 45° from your sides.","Push through your whole palm until your arms are straight. Do not let your hips sag or pike up."]},
  {day:"extras", id:36, name:"Plank", option:"Optional extra · anti-extension · stop on form loss", sets:"3 × 45–60s", muscle:"Core", equip:"Bodyweight", pattern:"plank", hl:"core", extra:true,
-  cues:["Forearms on the floor, elbows under shoulders, body in one straight line.","Squeeze your glutes and brace like you are about to be poked.","Stop the set when your hips start to sag, form over time."]},
+  cues:["Forearms on the floor, elbows under your shoulders, body in one straight line, neck in line with your spine.","Squeeze your glutes, pull your ribs down, and brace your stomach like you are about to be poked. Keep breathing.","Stop the set when your hips start to sag or lift. Clean form matters more than extra seconds."]},
  {day:"extras", id:38, name:"Dead Bug", option:"Optional extra · anti-extension · opposite arm and leg", sets:"3 × 10 / side", muscle:"Deep Core", equip:"Bodyweight", pattern:"deadbug", hl:"core", extra:true,
-  cues:["Exhale, ribs down, lower back heavy on the floor for the whole set.","Reach one arm back as the opposite leg extends.","Move slowly, if your back arches, shorten the reach."]}
+  cues:["Lie on your back, arms pointing at the ceiling, knees over your hips bent about 90°. Breathe out and press your lower back gently into the floor.","Reach one arm back overhead as the opposite leg extends, moving slowly.","If your lower back lifts or arches, shorten the reach. Return and switch sides."]}
 ];
 /* Extras keep their original stable IDs too (see EXERCISES note). */
 /* Custom exercises (v26): user-added movements that are not in the
@@ -4127,9 +4127,9 @@ function exerciseById(id){
 /* Hamstring Curl variants (v55): one slot, two machines. */
 var HAM_VARIANTS={
  lying:{name:"Lying Hamstring Curl",pattern:"hamcurl",option:"Lying machine · face down",
-  cues:["Lie face down with your hips pressed into the pad.","Pad sits just above your heels. Curl your heels toward your glutes.","Squeeze, then lower slowly to straight legs."]},
+  cues:["Lie face down with the front of your hips pressed into the pad. Hold the handles so your body stays still.","Pad on the back of your ankles, just above your heels. Curl your heels toward your glutes without lifting your hips or arching your back.","Squeeze at the top, then lower slowly to straight legs."]},
  seated:{name:"Seated Hamstring Curl",pattern:"seatedhamcurl",option:"Seated machine · thigh pad snug",
-  cues:["Sit tall with your back in the seat and the thigh pad snug.","Pad sits behind your lower legs, just above your heels.","Curl your heels down and back, squeeze, then return slowly."]}
+  cues:["Sit tall with your back in the seat and the thigh pad snug. Line up the machine hinge with the center of your knees.","Pad on the back of your lower legs, just above your heels.","Curl your heels down and back as far as you can, squeeze, then return slowly to straight legs."]}
 };
 function hamVariant(v){ return v==="seated"?"seated":"lying"; }
 function hamVariantPref(){
@@ -4173,13 +4173,13 @@ function hamVariantControl(variant,onChange,note){
 var CROSS_VARIANTS={
  high:{name:"High-to-Low Cable Crossover",pattern:"crossover",
   option:"High pulleys · lower-chest bias",
-  cues:["Set both pulleys high and step forward into a staggered stance, one foot forward and one foot back, ribs down.","Hands start wide near shoulder height. Sweep down and together in a wide arc, like hugging a barrel, meeting in front of your lower chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
+  cues:["Set both pulleys high. Step forward into a staggered stance, one foot forward and one foot back, until you feel a gentle chest stretch. Ribs down so your back does not arch.","Hands start wide near shoulder height. Sweep down and together in a wide arc, like hugging a barrel, meeting in front of your lower chest.","Keep the same slight elbow bend for the whole set. Squeeze where the handles meet, then open slowly."]},
  mid:{name:"Mid-Height Cable Crossover",pattern:"midfly",
   option:"Pulleys at chest height · mid-chest bias",
-  cues:["Set both pulleys at chest height and step forward into a staggered stance, one foot forward and one foot back, ribs down.","Hands start wide at chest height. Sweep straight together in a wide arc, like hugging a barrel, meeting in front of your mid chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]},
+  cues:["Set both pulleys at chest height. Step forward into a staggered stance, one foot forward and one foot back, until you feel a gentle chest stretch. Ribs down so your back does not arch.","Hands start wide at chest height. Sweep straight together in a wide arc, like hugging a barrel, meeting in front of the middle of your chest.","Keep the same slight elbow bend for the whole set. Squeeze where the handles meet, then open slowly."]},
  low:{name:"Low-to-High Cable Crossover",pattern:"lowfly",
   option:"Low pulleys · upper-chest bias",
-  cues:["Set both pulleys low and step forward into a staggered stance, one foot forward and one foot back, ribs down.","Hands start wide low. Sweep up and together in a wide arc, like hugging a barrel, meeting in front of your upper chest.","Soft elbows locked in for the whole set. Squeeze where the handles meet, then stretch slowly."]}
+  cues:["Set both pulleys low. Step forward into a staggered stance, one foot forward and one foot back, until you feel a gentle chest stretch. Ribs down so your back does not arch.","Hands start wide and low. Sweep up and together in a wide arc, like hugging a barrel, meeting in front of your upper chest.","Keep the same slight elbow bend for the whole set. Squeeze where the handles meet, then open slowly."]}
 };
 function crossVariant(v){ return v==="mid"||v==="low"?v:"high"; }
 /* Named height in search, voice or screenshot text. Plain crossover
@@ -5170,7 +5170,7 @@ function suggestionFromEntries(entries){
   var last=entries[entries.length-1];
   var cs=cycleStateFromEntries(entries), counts=cs.counts;
   if(cs.completeLast)
-    return { day:"push", last:last, legsInWindow:0, otherUpper:"pull", flexDue:false };
+    return { day:"push", last:last, legsInWindow:0, otherUpper:"pull", flexDue:false, cycleComplete:true };
   /* Rung 6 due by cycle counts, not order or calendar: Push twice,
      Legs twice, Pull once means Rung 6 Pull is up, Add legs offered.
      An extra Legs switch does not complete it; Pull stays due. */
@@ -5291,7 +5291,9 @@ function suggestionReason(sug){
     when="Last workout: <b>"+lastLabel+"</b>, "+ago+" days ago.";
   else when="Last workout: <b>"+lastLabel+"</b> on "+shortDate(sug.last.date)+".";
   var why;
-  if(sug.flexDue){
+  if(sug.cycleComplete){
+    why="<b>Cycle complete.</b> <b>Push</b> starts the next cycle.";
+  } else if(sug.flexDue){
     why="<b>Rung 6 is Pull.</b> Standard Pull already completes the cycle. "+
       (legsTrainedYesterday() ? "" :
         "Want a third leg day this cycle? That is optional: <b>Pull + Legs together</b>, "+
@@ -5306,8 +5308,7 @@ function suggestionReason(sug){
   } else if(sug.day==="legs"){
     why="<b>Legs</b> is next in the rotation.";
   } else {
-    why="Legs is already in twice in this cycle, so <b>"+label+"</b> is "+
-      "next. Switch to Legs below for an extra leg day if recovery allows, your Rung 6 Pull stays up after it.";
+    why="<b>"+label+"</b> is next. Legs is already in twice this cycle.";
   }
   return when+" "+why;
 }
@@ -13889,6 +13890,12 @@ function deleteCustomExercise(id,context){
   window.sixShowTab=showTab;
   window.sixCurrentTab=function(){ return current; };
   window.sixRememberScroll=function(){ scrollPos[current]=window.scrollY||0; };
+  /* Private Climb panel lives outside TABS: mark it current so tapping
+     Today afterwards really switches instead of only scrolling. */
+  window.sixMarkExternalTab=function(tab){
+    if(document.body.dataset.tab===current)
+      scrollPos[current]=window.scrollY||0;
+    current=tab; };
   TABS.forEach(function(t){
     if(buttons[t]) buttons[t].addEventListener("click",function(){
       if(t===current){ window.scrollTo({top:0,behavior:"smooth"}); return; }
@@ -15008,13 +15015,21 @@ function obMilestoneState(raw){
       Math.min(2,currentCounts.pull)+" of 2";
   }else if(focus==="flexibility"){
     state.met=banked>=3;
-    state.next=banked>3;
+    state.next=banked>=3;
     state.total=3;
-    state.progress=banked===0?0:banked%3===0?3:banked%3;
+    /* At an exact multiple the last goal is done, so the next goal
+       starts fresh at 0 of 3. Never "Complete 0 more workouts". */
+    state.progress=banked%3;
     var flexLeft=3-state.progress;
-    state.title="Complete "+flexLeft+" more workout"+(flexLeft===1?"":"s");
-    state.body="Partial workouts count. Rest days do not reset you, and missed days keep your place.";
-    state.progressText=(banked>3
+    var cycleDone=cycles.current.length===0&&completedCycle;
+    state.title=cycleDone
+      ? "Cycle complete. Complete "+flexLeft+" more workout"+
+        (flexLeft===1?"":"s")
+      : "Complete "+flexLeft+" more workout"+(flexLeft===1?"":"s");
+    state.body=cycleDone
+      ? "You finished all six workouts in this cycle. Push starts the next one. Partial workouts count, and rest days keep your place."
+      : "Partial workouts count. Rest days do not reset you, and missed days keep your place.";
+    state.progressText=(banked>=3
       ? state.progress+" of 3 more workouts · "+banked+" logged total"
       : state.progress+" of 3 workouts completed")+
       (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
@@ -16261,7 +16276,8 @@ var SIX_TRANSFER_KEYS=[
   "six.v1.altVariantPrefs","six.v1.hamstringCurlVariant",
   "six.v1.cableCrossoverVariant","six.v1.weightUnit",
   "six.v1.weightModes","six.v1.barWeights","six.v1.theme",
-  "six.v1.sound","six.v1.reorderNoteSeen"
+  "six.v1.sound","six.v1.reorderNoteSeen",
+  "six.v1.climbBodyWeight","six.v1.climbTarget"
 ];
 var SIX_INSTALL_FIRST_KEY="six.v1.installFirstSnoozeUntil";
 var SIX_RECOVERY_KEY="six.v1.recoveryChoice";
@@ -16598,6 +16614,16 @@ function sixValidateRecords(rec){
      !sixValidDateKey(rec["six.v1.restPlanned"])) return "shape";
   if(rec["six.v1.restSuggestDismissed"]!=null &&
      !sixValidDateKey(rec["six.v1.restSuggestDismissed"])) return "shape";
+  var cbw=rec["six.v1.climbBodyWeight"];
+  if(cbw!=null && (!Array.isArray(cbw) || cbw.some(function(x){
+    return !x || typeof x!=="object" || !sixValidDateKey(x.date) ||
+      !(Number(x.value)>0) || ["lb","kg"].indexOf(x.unit)<0; })))
+    return "shape";
+  var ctg=rec["six.v1.climbTarget"];
+  if(ctg!=null && (typeof ctg!=="object" || Array.isArray(ctg) ||
+     typeof ctg.lift!=="string" || !(Number(ctg.weight)>0) ||
+     ["lb","kg"].indexOf(ctg.unit)<0 || !sixValidDateKey(ctg.date)))
+    return "shape";
   return null;
 }
 function sixParseTransferCode(raw){
@@ -17171,9 +17197,10 @@ document.addEventListener("keydown",function(e){
 });
 </script>
 <style>
-/* Your Climb private preview (v137): hidden unless unlocked on this
-   device. Readable scale per Nabhila: larger type, wider labelled
-   timeline bars, clear heading spacing, premium minimal. */
+/* Your Climb private preview (v156): revised mock built exact.
+   Hidden unless unlocked on this device. Archivo, brand day colors,
+   canonical logo asset only. Short: insights, target, charts,
+   rest pattern, collapsed detail rows. */
 .bottom-nav.climb-unlocked{ grid-template-columns:repeat(5,1fr); }
 .bottom-nav.climb-unlocked .bottom-nav-btn{ font-size:12.5px; font-weight:700;
   min-height:52px; border-radius:999px; padding:5px 2px 4px; gap:2px; }
@@ -17181,114 +17208,206 @@ document.addEventListener("keydown",function(e){
 .bottom-nav.climb-unlocked .bottom-nav-btn[aria-current="page"]{
   background:var(--sage-tint); color:var(--sage-strong); box-shadow:none;
   border-radius:14px; margin:0 8px; }
-#panel-climb{ max-width:430px; margin:0 auto; padding-top:12px; }
+#panel-climb{ max-width:430px; margin:0 auto; padding:14px 2px 8px;
+  --climb-panel:#1c2420; --climb-panel-ink:#f5f1e8;
+  --climb-panel-muted:#b7beb2; --climb-tint:#e9e7da;
+  --climb-chip:#ffffff; --climb-line:#ddd8ca; }
+html[data-theme="dark"] #panel-climb{
+  --climb-panel:#e8eae3; --climb-panel-ink:#17211b;
+  --climb-panel-muted:#5d6a60; --climb-tint:#1d2820;
+  --climb-chip:#1a231c; --climb-line:#2b362d; }
 .climb-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.climb-brand{ display:inline-flex; align-items:center; gap:7px; font-weight:850;
-  font-size:14px; letter-spacing:.02em; color:var(--text); line-height:1; }
-.climb-brand img{ width:20px; height:20px; border-radius:2px; display:block; }
-.climb-lockup{ display:inline-flex; align-items:center; gap:1px; }
-.climb-brand .ladder-slash{ display:inline-block; width:5px; height:12px;
-  vertical-align:baseline; margin:0; }
-.climb-brand .ladder-slash polygon{ fill:var(--sage); }
+.climb-brand{ display:inline-flex; align-items:center; gap:10px; font-weight:850;
+  font-size:14px; letter-spacing:.01em; color:var(--text); line-height:1; }
+.climb-brand img{ width:30px; height:30px; display:block; }
 .climb-pill{ background:var(--sage-btn); color:var(--on-sage-btn); font-size:10.5px;
-  font-weight:800; letter-spacing:.12em; padding:4px 10px; border-radius:999px; }
-.climb-title{ margin:14px 0 0; font-size:29px; font-weight:800; letter-spacing:-.03em;
-  color:var(--text); text-transform:none; line-height:1.05; }
-.climb-sub{ margin:4px 0 0; font-size:15px; color:var(--muted); }
-.climb-ranges{ display:flex; gap:6px; margin:14px 0 14px; }
-.climb-range{ border:1px solid var(--line); background:var(--panel); color:var(--text);
-  font-family:inherit; font-size:13.5px; font-weight:750; padding:6px 15px;
-  border-radius:999px; cursor:pointer; min-height:37px; }
-.climb-range[aria-pressed="true"]{ background:var(--sage-btn); color:var(--on-sage-btn);
-  border-color:var(--sage-btn); }
-.climb-card{ background:var(--panel); border:1px solid var(--line); border-radius:18px;
-  padding:18px; margin:0 0 10px; box-shadow:none; }
-.climb-card h3{ margin:0 0 4px; font-size:17px; font-weight:800; letter-spacing:-.01em;
+  font-weight:850; letter-spacing:.1em; padding:7px 12px; border-radius:999px; }
+.climb-title{ margin:18px 0 0; font-size:38px; font-weight:850; letter-spacing:-.035em;
+  color:var(--text); line-height:1.02; }
+.climb-subrow{ display:flex; align-items:center; justify-content:space-between;
+  gap:10px; margin-top:8px; flex-wrap:wrap; }
+.climb-sub{ margin:0; font-size:14.5px; color:var(--muted); white-space:nowrap; }
+.climb-ranges{ display:flex; gap:6px; margin-left:auto; }
+.climb-range{ border:1px solid var(--climb-line); background:transparent;
+  color:var(--text); font-family:inherit; font-size:12.5px; font-weight:800;
+  padding:6px 11px; border-radius:999px; cursor:pointer; min-height:32px; }
+.climb-range[aria-pressed="true"]{ background:var(--text); color:var(--bg);
+  border-color:var(--text); }
+.climb-changed{ background:var(--climb-panel); color:var(--climb-panel-ink);
+  border-radius:24px; padding:18px; margin:20px 0 0; }
+.climb-kicker{ font-size:10.5px; font-weight:850; letter-spacing:.13em;
+  color:var(--sage); text-transform:uppercase; }
+html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
+.climb-cycle-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.climb-cycle-lab{ font-size:12.5px; font-weight:750; color:var(--climb-panel-muted); }
+.climb-cycle-big{ display:flex; align-items:baseline; gap:9px; margin-top:2px;
+  font-size:52px; font-weight:850; letter-spacing:-.04em; line-height:1; }
+.climb-cycle-big small{ font-size:14px; font-weight:800; letter-spacing:0; }
+.climb-cycle-first{ font-size:25px; font-weight:850; letter-spacing:-.02em;
+  color:var(--climb-panel-muted); margin-top:16px; line-height:1.1; }
+.climb-cycle-last{ font-size:25px; font-weight:850; letter-spacing:-.02em;
+  margin-top:16px; line-height:1.1; }
+.climb-cycle-last small{ display:block; font-size:12.5px; font-weight:750;
+  color:var(--climb-panel-muted); margin-top:4px; letter-spacing:0; }
+.climb-changed p{ margin:16px 0 0; font-size:14px; line-height:1.45; }
+.climb-changed p b{ font-weight:850; }
+.climb-sec{ margin-top:20px; }
+.climb-sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.climb-sec h3{ margin:0; font-size:21px; font-weight:850; letter-spacing:-.02em;
+  color:var(--text); line-height:1.15; }
+.climb-sec-side{ font-size:12.5px; font-weight:800; color:var(--muted);
+  white-space:nowrap; }
+.climb-link{ font-family:inherit; font-size:12.5px; font-weight:850; background:none;
+  border:0; color:var(--sage-strong); cursor:pointer; padding:6px 0 6px 10px;
+  min-height:34px; }
+.climb-note{ font-size:13px; color:var(--muted); line-height:1.45; margin:6px 0 0; }
+.climb-target{ background:var(--climb-tint); border:1px solid var(--climb-line);
+  border-radius:20px; padding:16px; margin-top:12px; }
+.climb-target-title{ font-size:17.5px; font-weight:850; letter-spacing:-.01em;
   color:var(--text); line-height:1.25; }
-.climb-kicker{ font-size:11px; font-weight:800; letter-spacing:.13em; color:var(--sage-strong);
-  text-transform:uppercase; }
-.climb-vs{ float:right; font-size:10.5px; font-weight:800; letter-spacing:.07em;
-  color:var(--muted); text-transform:uppercase; padding-top:2px; }
-.climb-bullets{ list-style:none; margin:12px 0 0; padding:0; }
-.climb-bullets li{ position:relative; padding-left:17px; margin:0 0 12px; }
-.climb-bullets li:last-child{ margin-bottom:2px; }
-.climb-bullets li::before{ content:""; position:absolute; left:0; top:7px; width:6px;
-  height:6px; border-radius:50%; background:var(--sage); }
-.climb-bullets b{ display:block; font-size:15.5px; font-weight:800; letter-spacing:-.01em; color:var(--text); line-height:1.3; }
-.climb-bullets span{ display:block; font-size:13.5px; color:var(--muted); margin-top:2px;
-  line-height:1.45; }
-.climb-empty-title{ font-size:17px; font-weight:850; color:var(--text); margin:8px 0 0; }
-.climb-note{ font-size:13.5px; color:var(--muted); line-height:1.5; margin:6px 0 0; }
-.climb-comeback{ background:var(--sage-btn); border-color:var(--sage-btn); }
-.climb-comeback .climb-kicker{ color:var(--on-sage-btn); opacity:.85; }
-.climb-comeback h3{ color:var(--on-sage-btn); font-size:20px; margin-top:5px; }
-.climb-comeback .climb-note{ color:var(--on-sage-btn); }
-.climb-bars{ display:flex; align-items:flex-start; gap:8px; margin:16px 0 4px; }
+.climb-target-track{ height:10px; border-radius:6px; background:var(--track);
+  margin-top:14px; overflow:hidden; }
+.climb-target-fill{ height:100%; border-radius:6px; background:var(--push); }
+.climb-target-meta{ display:flex; justify-content:space-between; gap:12px;
+  margin-top:10px; font-size:13px; }
+.climb-target-meta b{ font-weight:850; color:var(--text); }
+.climb-target-meta span{ font-weight:750; color:var(--muted); text-align:right; }
+.climb-btn{ font-family:inherit; font-size:14px; font-weight:850; padding:10px 16px;
+  border-radius:999px; border:0; background:var(--sage-btn);
+  color:var(--on-sage-btn); cursor:pointer; min-height:44px; }
+.climb-btn.quiet{ background:transparent; color:var(--sage-strong);
+  border:1px solid var(--climb-line); }
+.climb-target-actions{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.climb-form{ display:grid; gap:10px; margin-top:12px; }
+.climb-form label{ display:grid; gap:6px; font-size:12.5px; font-weight:800;
+  color:var(--muted); letter-spacing:.02em; }
+.climb-form input,.climb-form select{ font-family:inherit; font-size:16px;
+  font-weight:700; padding:11px 12px; border-radius:14px;
+  border:1px solid var(--climb-line); background:var(--climb-chip);
+  color:var(--text); min-height:46px; width:100%; box-sizing:border-box; }
+.climb-form-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.climb-rule{ border:0; border-top:1px solid var(--climb-line); margin:18px 0 0; }
+.climb-bars{ display:flex; align-items:flex-start; gap:8px; margin:18px 0 0; }
 .climb-barcol{ flex:1 1 0; min-width:0; display:flex; flex-direction:column;
   align-items:center; gap:7px; }
-.climb-barwrap{ height:62px; width:100%; display:flex; align-items:flex-end;
-  justify-content:center; }
-.climb-bar{ width:100%; max-width:42px; border-radius:7px 7px 3px 3px; display:block; }
-.climb-barlabel{ font-size:12px; font-weight:800; color:var(--text);
-  line-height:1.15; text-align:center; white-space:nowrap; }
-.climb-lift-big{ display:flex; align-items:baseline; gap:9px; margin-top:8px; flex-wrap:wrap; }
-.climb-lift-big .num{ font-size:32px; font-weight:800; color:var(--text); letter-spacing:-.02em; }
-.climb-lift-big .delta{ font-size:14px; font-weight:800; color:var(--sage-strong); }
-.climb-chart{ width:100%; height:88px; display:block; margin-top:8px; }
-.climb-chart-labels{ display:flex; justify-content:space-between; font-size:12.5px;
-  color:var(--muted); margin-top:4px; }
-.climb-lift-pick{ display:flex; flex-direction:column; align-items:stretch;
-  gap:6px; margin-top:11px; font-size:12.5px; font-weight:750;
-  letter-spacing:.04em; color:var(--muted); }
-.climb-lift-pick select{ flex:1; min-width:0; font-family:inherit; font-size:14.5px;
-  font-weight:750; color:var(--text); background:var(--bg);
-  border:1px solid var(--line); border-radius:999px; padding:8px 12px;
-  min-height:40px; }
-.climb-all-chart{ width:100%; height:132px; display:block; margin-top:12px; }
-.climb-legend{ list-style:none; margin:14px 0 0; padding:0; }
+.climb-barval{ font-size:12px; font-weight:850; color:var(--text); line-height:1;
+  white-space:nowrap; }
+.climb-barwrap{ height:84px; width:100%; display:flex; align-items:flex-end;
+  justify-content:center; border-bottom:1px solid var(--climb-line); }
+.climb-bar{ width:100%; max-width:42px; border-radius:9px 9px 3px 3px; display:block; }
+.climb-barlabel{ font-size:12px; font-weight:800; line-height:1.15;
+  text-align:center; white-space:nowrap; }
+.climb-pick{ margin-top:14px; }
+.climb-pick select{ font-family:inherit; font-size:15.5px; font-weight:850;
+  color:var(--text); background:var(--climb-chip); border:1px solid var(--climb-line);
+  border-radius:15px; padding:12px 14px; min-height:48px; width:100%;
+  box-sizing:border-box; }
+.climb-viewrow{ display:flex; align-items:center; gap:8px; margin-top:12px; }
+.climb-view{ border:1px solid var(--climb-line); background:transparent;
+  color:var(--text); font-family:inherit; font-size:12.5px; font-weight:800;
+  padding:7px 18px; border-radius:999px; cursor:pointer; min-height:36px; }
+.climb-view[aria-pressed="true"]{ background:var(--text); color:var(--bg);
+  border-color:var(--text); }
+.climb-view-side{ margin-left:auto; font-size:12.5px; font-weight:800;
+  color:var(--muted); white-space:nowrap; }
+.climb-chart{ width:100%; height:118px; display:block; margin-top:10px; }
+.climb-chart text{ font-family:"Archivo",sans-serif; }
+.climb-legend{ list-style:none; margin:12px 0 0; padding:0; }
 .climb-legend li{ display:grid; grid-template-columns:10px minmax(0,1fr) auto;
-  align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line);
-  font-size:14px; color:var(--text); font-weight:650; line-height:1.35; }
-.climb-legend li:first-child{ border-top:0; padding-top:2px; }
+  align-items:center; gap:10px; padding:9px 0;
+  border-top:1px solid var(--climb-line); font-size:14px; color:var(--text);
+  font-weight:650; line-height:1.35; }
 .climb-legend .dot{ width:9px; height:9px; border-radius:50%; }
-.climb-legend .lname{ min-width:0; overflow-wrap:anywhere; }
-.climb-legend .lval{ color:var(--muted); font-weight:800; white-space:nowrap;
-  text-align:right; font-variant-numeric:tabular-nums; }
-.climb-fine{ font-size:12.5px; color:var(--muted); line-height:1.45; margin:8px 0 0; }
-.climb-muscle{ display:grid; grid-template-columns:58px 1fr 58px; align-items:center;
-  gap:11px; margin-top:13px; font-size:14px; }
-.climb-muscle .mname{ font-weight:650; color:var(--text); }
-.climb-muscle .msets{ font-weight:750; text-align:right; }
-.climb-track{ position:relative; height:11px; border-radius:6px; background:var(--track);
-  overflow:hidden; }
+.climb-legend .lval{ color:var(--muted); font-weight:850; white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.climb-rest-strip{ display:flex; justify-content:space-between; gap:4px; margin-top:14px; }
+.climb-rest-day{ width:30px; height:30px; border-radius:50%; display:grid;
+  place-items:center; font-size:11px; font-weight:850; color:var(--bg);
+  flex:0 1 30px; }
+.climb-rest-day.hollow{ background:transparent; color:var(--muted);
+  border:2px solid var(--climb-line); box-sizing:border-box; }
+.climb-rest-line{ font-size:13.5px; color:var(--text); margin:14px 0 0; line-height:1.45; }
+.climb-rows{ margin-top:8px; }
+.climb-row{ border-top:1px solid var(--climb-line); }
+.climb-row:last-child{ border-bottom:1px solid var(--climb-line); }
+.climb-row-btn{ width:100%; display:flex; align-items:center; gap:12px;
+  background:none; border:0; font-family:inherit; text-align:left;
+  padding:15px 0; cursor:pointer; min-height:58px; box-sizing:border-box; }
+.climb-row-main{ flex:1; min-width:0; }
+.climb-row-main b{ display:block; font-size:16px; font-weight:850;
+  letter-spacing:-.01em; color:var(--text); line-height:1.25; }
+.climb-row-main span{ display:block; font-size:12.5px; color:var(--muted);
+  margin-top:3px; line-height:1.35; }
+.climb-chev{ font-size:22px; font-weight:700; color:var(--muted);
+  transition:transform .18s ease; }
+.climb-row-btn[aria-expanded="true"] .climb-chev{ transform:rotate(90deg); }
+.climb-row-body{ padding:2px 0 18px; }
+.climb-muscle{ display:grid; grid-template-columns:86px 1fr 58px; align-items:center;
+  gap:11px; margin-top:12px; font-size:13.5px; }
+.climb-muscle .mname{ font-weight:700; color:var(--text); }
+.climb-muscle .msets{ font-weight:800; text-align:right; color:var(--muted);
+  font-variant-numeric:tabular-nums; }
+.climb-track{ position:relative; height:10px; border-radius:6px;
+  background:var(--track); overflow:hidden; }
 .climb-fill{ position:absolute; top:0; bottom:0; left:0; border-radius:6px; }
-.climb-records{ list-style:none; margin:9px 0 0; padding:0; }
-.climb-records li{ display:flex; justify-content:space-between; gap:12px; padding:10px 0;
-  border-top:1px solid var(--line); font-size:14.5px; color:var(--text); line-height:1.35; }
+.climb-records{ list-style:none; margin:4px 0 0; padding:0; }
+.climb-records li{ display:flex; justify-content:space-between; gap:12px;
+  padding:10px 0; border-top:1px solid var(--climb-line); font-size:14.5px;
+  color:var(--text); line-height:1.35; }
 .climb-records li:first-child{ border-top:0; }
 .climb-records .rdate{ color:var(--muted); font-size:13px; white-space:nowrap; }
-.climb-bw-form{ display:flex; gap:8px; margin-top:11px; }
+.climb-bw-form{ display:flex; gap:8px; margin-top:12px; }
 .climb-bw-form input{ flex:1; min-width:0; font-family:inherit; font-size:16px;
-  padding:10px 12px; border-radius:12px; border:1px solid var(--line);
-  background:var(--bg); color:var(--text); }
-.climb-bw-form button{ font-family:inherit; font-size:14.5px; font-weight:850;
-  padding:10px 16px; border-radius:12px; border:0; background:var(--sage-btn);
-  color:var(--on-sage-btn); cursor:pointer; min-height:44px; }
-.climb-lock-note{ font-size:13px; color:var(--muted); text-align:center; margin:14px 0 4px;
-  line-height:1.5; }
-.climb-lock-note button{ font-family:inherit; font-size:13px; font-weight:800;
-  background:none; border:0; color:var(--sage-strong); text-decoration:underline;
-  cursor:pointer; padding:4px; }
+  font-weight:700; padding:11px 12px; border-radius:14px;
+  border:1px solid var(--climb-line); background:var(--climb-chip);
+  color:var(--text); min-height:46px; box-sizing:border-box; }
+.climb-saved{ font-size:13px; font-weight:800; color:var(--sage-strong);
+  margin:10px 0 0; line-height:1.45; }
+.climb-error{ font-size:13px; font-weight:800; color:#b42318; margin:10px 0 0;
+  line-height:1.45; }
+html[data-theme="dark"] .climb-error{ color:#ff9d8f; }
+.climb-bw-list{ list-style:none; margin:10px 0 0; padding:0; }
+.climb-bw-list li{ display:flex; justify-content:space-between; padding:8px 0;
+  border-top:1px solid var(--climb-line); font-size:13.5px; color:var(--muted); }
+.climb-bw-list b{ color:var(--text); }
+.climb-photos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.climb-photo{ margin:0; }
+.climb-photo img{ width:100%; aspect-ratio:3/4; object-fit:cover;
+  border-radius:16px; display:block; background:var(--climb-tint); }
+.climb-photo figcaption{ display:flex; justify-content:space-between;
+  align-items:center; gap:8px; font-size:12px; font-weight:800;
+  color:var(--muted); margin-top:7px; }
+.climb-photo-del{ font-family:inherit; font-size:12px; font-weight:850;
+  background:none; border:0; color:#b42318; cursor:pointer; padding:6px 0;
+  min-height:32px; }
+html[data-theme="dark"] .climb-photo-del{ color:#ff9d8f; }
+.climb-lock-note{ font-size:12.5px; color:var(--muted); text-align:center;
+  margin:20px 0 4px; line-height:1.55; }
+.climb-lock-note button{ font-family:inherit; font-size:12.5px; font-weight:850;
+  background:none; border:0; color:var(--sage-strong);
+  text-decoration:underline; cursor:pointer; padding:6px; min-height:36px; }
+@media (max-width:360px){
+  .climb-title{ font-size:34px; }
+  .climb-cycle-big{ font-size:44px; }
+  .climb-muscle{ grid-template-columns:74px 1fr 52px; }
+}
+@media (prefers-reduced-motion:reduce){ .climb-chev{ transition:none; } }
 </style>
 <script>
 /* Your Climb private preview. Hidden on public devices: no tab, no
    panel, no copy until unlocked on this device with the private code.
-   Reads only this device's logged history. Nothing is sent anywhere. */
+   Reads only this device's logged history. Nothing is sent anywhere.
+   Body weight, target and progress photos stay on this phone. */
 (function(){
 "use strict";
-var CODE="climb4821", FLAG="six.v1.climbPreview", BWKEY="six.v1.climbBodyWeight";
-function lsGet(k,f){ try{ var v=localStorage.getItem(k); return v==null?f:JSON.parse(v); }catch(e){ return f; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+var CODE="climb4821", FLAG="six.v1.climbPreview",
+    BWKEY="six.v1.climbBodyWeight", BWBACK="six.v1.climbBodyWeightBackup",
+    TARGETKEY="six.v1.climbTarget", PHOTOKEY="six.v1.climbPhotos";
+function lsGet(k,f){ try{ var v=localStorage.getItem(k);
+  return v==null?f:JSON.parse(v); }catch(e){ return f; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v));
+  return JSON.stringify(JSON.parse(localStorage.getItem(k)))===
+    JSON.stringify(v); }catch(e){ return false; } }
 function unlocked(){ return lsGet(FLAG,0)===1; }
 try{
   var q=new URLSearchParams(location.search);
@@ -17297,13 +17416,18 @@ try{
     try{ window.history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
   }
 }catch(e){}
-var range=30, panel=null, navBtn=null, chosenLift=null, showAllRecords=false;
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+var range=30, panel=null, navBtn=null, chosenLift=null, liftView="graph",
+    openSection=null, showAllRecords=false, targetEditing=false,
+    bwMsg="", bwErr="", photoMsg="", photoErr="";
+function esc(s){ return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function pad(n){ return (n<10?"0":"")+n; }
 function keyOf(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
-function parseKey(k){ var p=String(k).split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function parseKey(k){ var p=String(k).split("-");
+  return new Date(+p[0],+p[1]-1,+p[2]); }
 function daysAgo(n){ var d=new Date(); d.setDate(d.getDate()-n); return keyOf(d); }
+function fmtDate(k){ return parseKey(k).toLocaleDateString(undefined,
+  {month:"short",day:"numeric"}); }
 function history(){
   var h=lsGet("six.v1.history",[]);
   if(!Array.isArray(h)) return [];
@@ -17313,11 +17437,6 @@ function history(){
 function items(e){ return Array.isArray(e.exercises)?e.exercises.filter(function(i){
   return i&&typeof i==="object"&&i.name; }):[]; }
 function setCount(it){
-  /* Actual completed sets from logged detail. Set rows win, then the
-     recorded actual. A checked exercise with no set detail (older
-     entries) completed its recorded sets, so those count. Planned
-     exercises that were not checked never reach history and never
-     count here. */
   if(Array.isArray(it.setLog)&&it.setLog.length)
     return it.setLog.filter(function(r){ return r&&r.done; }).length;
   if(it.actualSets!=null&&isFinite(+it.actualSets))
@@ -17326,9 +17445,6 @@ function setCount(it){
   return m?+m[1]:0;
 }
 function area(it){
-  /* Primary muscle only. Shoulders and triceps are not chest, biceps
-     and rear delts are not back, hamstrings and glutes are not quads.
-     The old day fallback inflated every row (Chest 46, Back 39). */
   var ex=null;
   try{ var cat=(typeof ALL_EXERCISES!=="undefined"?ALL_EXERCISES:[]);
     ex=cat.filter(function(e){ return e.name===it.name; })[0]||
@@ -17336,19 +17452,32 @@ function area(it){
   var muscle=String((ex&&ex.muscle)||"").toLowerCase();
   var n=String(it.name||"").toLowerCase();
   if(/crunch|knee tuck|bicycle|woodchopper|mountain climber|hanging knee|reverse crunch|plank|dead bug/.test(n)) return "core";
-  if(muscle){
-    if(muscle==="calves") return "calves";
-    if(muscle==="chest"||muscle==="upper chest"||muscle==="chest / triceps") return "chest";
-    if(muscle==="lats"||muscle==="mid back"||muscle==="back") return "back";
-    if(muscle==="quads"||muscle==="quads / glutes") return "quads";
-    return "other";
-  }
-  /* swapped or custom names with no catalogue match: name only,
-     never the workout day */
+  var first=muscle.split("/")[0].trim();
+  if(first==="calves") return "calves";
+  if(first==="chest"||first==="upper chest") return "chest";
+  if(first==="lats"||first==="mid back"||first==="back"||
+     first==="rear delts"||first==="traps") return "back";
+  if(first==="shoulders"||first==="front delts"||first==="side delts")
+    return "shoulders";
+  if(first==="biceps"||first==="triceps"||first==="forearms") return "arms";
+  if(first==="quads") return "quads";
+  if(first==="hamstrings"||first==="lower back"||
+     first==="posterior chain") return "hamstrings";
+  if(first==="glutes"||first==="outer thigh"||first==="inner thigh")
+    return "glutes";
+  if(first==="abs"||first==="core"||first==="deep core"||
+     first==="obliques") return "core";
   if(/calf/.test(n)) return "calves";
-  if(/bench|push-up|pushup|crossover|chest fly|dip/.test(n)&&!/reverse fly|diamond/.test(n)) return "chest";
+  if(/lateral raise|shoulder press|face pull|reverse fly/.test(n))
+    return "shoulders";
+  if(/curl|pushdown|extension.*triceps|dip/.test(n)&&!/leg extension/.test(n))
+    return "arms";
+  if(/hamstring|romanian|deadlift|back extension|good morning/.test(n))
+    return "hamstrings";
+  if(/hip thrust|glute|abductor|adductor|kickback/.test(n)) return "glutes";
+  if(/bench|push-up|pushup|crossover|chest fly/.test(n)) return "chest";
   if(/squat|lunge|leg press|leg extension|hack/.test(n)) return "quads";
-  if(/pull-up|pullup|pulldown|seated row|t-bar row|barbell row|dumbbell row|chest-supported row/.test(n)) return "back";
+  if(/pull-up|pullup|pulldown|row|shrug/.test(n)) return "back";
   return "other";
 }
 function bestSet(it){
@@ -17356,12 +17485,15 @@ function bestSet(it){
   (Array.isArray(it.setLog)?it.setLog:[]).forEach(function(r){
     if(!r||!r.done||r.weight==null||!(+r.weight>0)) return;
     var lb=r.weightUnit==="kg"?+r.weight/0.45359237:+r.weight;
-    if(!best||lb>best.lb+0.001||(Math.abs(lb-best.lb)<=0.001&&+r.reps>best.reps))
-      best={lb:lb,value:+r.weight,unit:r.weightUnit==="kg"?"kg":"lb",reps:+r.reps||0};
+    if(!best||lb>best.lb+0.001||
+       (Math.abs(lb-best.lb)<=0.001&&+r.reps>best.reps))
+      best={lb:lb,value:+r.weight,unit:r.weightUnit==="kg"?"kg":"lb",
+        reps:+r.reps||0};
   });
   if(!best&&+it.weight>0)
     best={lb:it.weightUnit==="kg"?+it.weight/0.45359237:+it.weight,
-      value:+it.weight,unit:it.weightUnit==="kg"?"kg":"lb",reps:+it.actualReps||0};
+      value:+it.weight,unit:it.weightUnit==="kg"?"kg":"lb",
+      reps:+it.actualReps||0};
   return best;
 }
 function fmtW(lb,unit){
@@ -17369,16 +17501,69 @@ function fmtW(lb,unit){
   return (Math.round(v*2)/2).toString().replace(/\.0$/,"")+" "+unit;
 }
 function inRange(e,r){ return r===0||e.date>=daysAgo(r-1); }
-function prevRange(e,r){ return r>0&&e.date>=daysAgo(2*r-1)&&e.date<daysAgo(r-1); }
-function rangeLabel(){ return range===30?"30 days":range===90?"3 months":"all time"; }
-function vsLabel(){ return range===30?"VS LAST 30 DAYS":range===90?"VS LAST 3 MONTHS":"ALL TIME"; }
+function completion(e){
+  if(e.day==="rest") return 0;
+  if(typeof e.completion==="number") return e.completion;
+  if(+e.exerciseTotal>0&&+e.exerciseDone>=0)
+    return e.exerciseDone/e.exerciseTotal;
+  return 1;
+}
+function doneTotal(e){
+  var total=+e.exerciseTotal>0?+e.exerciseTotal:items(e).length;
+  var done=+e.exerciseDone>=0&&e.exerciseDone!=null?+e.exerciseDone:
+    Math.round(completion(e)*total);
+  return {done:Math.min(done,total||done),total:total};
+}
+function cycles(all){
+  /* Same cycle model as Today: Push, Pull and Legs each count twice,
+     in any order. Pull + Legs reads as Pull. Extra work beyond twice
+     never consumes another place. */
+  var byDate={};
+  all.forEach(function(e){
+    var flexDone=!!e.flexStep6&&e.day!=="legs";
+    var rot=flexDone?"pull":e.day==="pulllegs"?"pull":
+      ["push","pull","legs"].indexOf(e.day)>-1?e.day:
+      (e.day==="mixed"&&["push","pull","legs"].indexOf(e.rotationDay)>-1?
+        e.rotationDay:null);
+    if(!rot) return;
+    var entry=Object.assign({},e,{rotDay:rot,flexFrom:flexDone});
+    var prev=byDate[e.date];
+    if(!prev||(e.ts||0)>=(prev.ts||0)) byDate[e.date]=entry;
+  });
+  var entries=Object.keys(byDate).sort().map(function(k){ return byDate[k]; });
+  var counts={push:0,pull:0,legs:0}, segment=[], completed=[];
+  entries.forEach(function(e){
+    if(counts[e.rotDay]<2){ counts[e.rotDay]++; segment.push(e); }
+    if(e.flexFrom||(counts.push>=2&&counts.pull>=2&&counts.legs>=2)){
+      completed.push(segment); segment=[];
+      counts={push:0,pull:0,legs:0};
+    }
+  });
+  var current=segment.length?segment:
+    (completed.length?completed[completed.length-1]:[]);
+  var last=segment.length?(completed[completed.length-1]||null):
+    (completed.length>1?completed[completed.length-2]:null);
+  return {current:current,last:last,justCompleted:!segment.length&&
+    completed.length>0};
+}
+function cycleStats(seg,all){
+  if(!seg||!seg.length) return null;
+  var exercises=0,partials=0;
+  seg.forEach(function(e){ exercises+=doneTotal(e).done;
+    if(completion(e)<0.999) partials++; });
+  var from=seg[0].date,to=seg[seg.length-1].date;
+  var days=Math.round((parseKey(to)-parseKey(from))/86400000)+1;
+  var rests=all.filter(function(e){ return e.day==="rest"&&
+    e.date>=from&&e.date<=to; }).length;
+  return {workouts:seg.length,exercises:exercises,partials:partials,
+    days:days,rests:rests,from:from,to:to};
+}
 function muscleSets(entries){
-  var out={chest:0,back:0,quads:0,calves:0,core:0,legs:0,other:0};
+  var out={chest:0,back:0,shoulders:0,arms:0,quads:0,hamstrings:0,
+    glutes:0,calves:0,core:0,other:0};
   entries.forEach(function(e){ if(e.day==="rest")return;
     var seen={};
     items(e).forEach(function(it){
-      /* one slot recorded twice (main list plus extras) is one
-         exercise, not double sets: keep the larger recorded count */
       var k=(it.id!=null?it.id:"")+"|"+String(it.name||"").toLowerCase();
       var n=setCount(it);
       if(seen[k]!=null&&seen[k]>=n) return;
@@ -17387,377 +17572,697 @@ function muscleSets(entries){
       var a=area(it); out[a]=(out[a]||0)+n; }); });
   return out;
 }
-function cycleEntries(all){
-  /* current cycle: entries after the last completed six, else last six mains */
-  var mains=all.filter(function(e){ return ["push","pull","legs","pulllegs"].indexOf(e.day)>-1; });
-  var counts={push:0,pull:0,legs:0}, start=0;
-  mains.forEach(function(e,i){
-    var d=e.day==="pulllegs"?"pull":e.day;
-    if(counts[d]<2) counts[d]++;
-    if(counts.push>=2&&counts.pull>=2&&counts.legs>=2){
-      counts={push:0,pull:0,legs:0}; start=i+1;
-    }
-  });
-  var cur=mains.slice(start);
-  if(!cur.length) return [];
-  var from=cur[0].date, to=cur[cur.length-1].date;
-  return all.filter(function(e){ return e.date>=from&&e.date<=to; });
-}
 function liftSeries(entries){
   var byName={};
   entries.forEach(function(e){ if(e.day==="rest")return;
     items(e).forEach(function(it){ var b=bestSet(it); if(!b)return;
-      (byName[it.name]=byName[it.name]||[]).push({date:e.date,lb:b.lb,unit:b.unit,reps:b.reps});
+      (byName[it.name]=byName[it.name]||[]).push(
+        {date:e.date,lb:b.lb,unit:b.unit,reps:b.reps});
     }); });
-  var prio=["Flat Bench Press","Barbell Squat","Deadlift or Romanian Deadlift",
-    "Incline Barbell Bench Press","Seated Row","Pull-Up"];
   function dedupe(pts){
     var byDate={};
-    pts.forEach(function(p){ if(!byDate[p.date]||p.lb>byDate[p.date].lb) byDate[p.date]=p; });
+    pts.forEach(function(p){
+      if(!byDate[p.date]||p.lb>byDate[p.date].lb) byDate[p.date]=p; });
     return Object.keys(byDate).sort().map(function(d){ return byDate[d]; });
   }
+  var prio=["Flat Bench Press","Barbell Squat",
+    "Deadlift or Romanian Deadlift","Incline Barbell Bench Press",
+    "Seated Row","Pull-Up"];
   var options=Object.keys(byName).map(function(name){
     var pts=dedupe(byName[name]);
     return {name:name,sessions:pts.length,last:pts[pts.length-1].date};
   }).sort(function(a,b){
     var pa=prio.indexOf(a.name),pb=prio.indexOf(b.name);
-    return b.sessions-a.sessions||((pa<0?99:pa)-(pb<0?99:pb))||
+    return ((pa<0?99:pa)-(pb<0?99:pb))||b.sessions-a.sessions||
       (a.last<b.last?1:-1)||a.name.localeCompare(b.name); });
   if(!options.length) return null;
-  var pick=options.filter(function(o){ return o.name===chosenLift; })[0]||null;
   var series=options.map(function(o){ var sp=dedupe(byName[o.name]);
-    return {name:o.name,pts:sp,unit:sp[sp.length-1].unit,sessions:o.sessions}; });
-  if(!pick) return {name:"__all",pts:[],unit:series[0].unit,options:options,series:series};
-  var pts=dedupe(byName[pick.name]);
-  return {name:pick.name,pts:pts,unit:pts[pts.length-1].unit,options:options,series:series};
+    return {name:o.name,pts:sp,unit:sp[sp.length-1].unit,
+      sessions:o.sessions}; });
+  var pickName=chosenLift;
+  if(!pickName)
+    pickName=byName["Flat Bench Press"]?"Flat Bench Press":"__all";
+  if(pickName!=="__all"&&!byName[pickName]) pickName="__all";
+  if(pickName==="__all")
+    return {name:"__all",pts:[],unit:series[0].unit,options:options,
+      series:series};
+  var pts=dedupe(byName[pickName]);
+  return {name:pickName,pts:pts,unit:pts[pts.length-1].unit,
+    options:options,series:series};
+}
+function displayLift(name){
+  return name==="Flat Bench Press"?"Bench Press":name;
 }
 function records(all){
   var best={};
   all.forEach(function(e){ if(e.day==="rest")return;
     items(e).forEach(function(it){ var b=bestSet(it); if(!b)return;
       if(!best[it.name]||b.lb>best[it.name].lb)
-        best[it.name]={name:it.name,lb:b.lb,unit:b.unit,reps:b.reps,date:e.date};
+        best[it.name]={name:it.name,lb:b.lb,unit:b.unit,reps:b.reps,
+          date:e.date};
     }); });
   return Object.keys(best).map(function(k){ return best[k]; })
     .sort(function(a,b){ return b.lb-a.lb; });
 }
-function completion(e){
-  if(e.day==="rest") return 0;
-  if(typeof e.completion==="number") return e.completion;
-  if(+e.exerciseTotal>0&&+e.exerciseDone>=0) return e.exerciseDone/e.exerciseTotal;
-  return 1;
+function loadBw(){
+  var bw=lsGet(BWKEY,null);
+  if(!Array.isArray(bw)||!bw.length){
+    var back=lsGet(BWBACK,null);
+    if(Array.isArray(back)&&back.length){ bw=back; lsSet(BWKEY,bw); }
+  }
+  if(!Array.isArray(bw)) bw=[];
+  return bw.filter(function(x){ return x&&x.date&&+x.value>0; })
+    .sort(function(a,b){ return a.date<b.date?-1:1; });
+}
+function loadTarget(){
+  var t=lsGet(TARGETKEY,null);
+  if(!t||typeof t!=="object"||!t.lift||!(+t.weight>0)||!t.date)
+    return null;
+  return t;
+}
+function loadPhotos(){
+  var p=lsGet(PHOTOKEY,[]);
+  return Array.isArray(p)?p.filter(function(x){
+    return x&&x.date&&typeof x.src==="string"&&
+      x.src.indexOf("data:image/")===0; }):[];
+}
+function bestForLift(all,name){
+  var best=null,last=null;
+  all.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ if(it.name!==name)return;
+      var b=bestSet(it); if(!b)return;
+      if(!best||b.lb>best.lb) best={lb:b.lb,unit:b.unit,date:e.date};
+      if(!last||e.date>=last.date) last={lb:b.lb,unit:b.unit,date:e.date};
+    }); });
+  return {best:best,last:last};
 }
 function render(){
   if(!panel) return;
-  var all=history(), cur=all.filter(function(e){ return inRange(e,range); }),
-      prev=all.filter(function(e){ return prevRange(e,range); });
-  var mains=cur.filter(function(e){ return e.day!=="rest"; }),
-      rests=cur.filter(function(e){ return e.day==="rest"; }).length,
-      partials=mains.filter(function(e){ return completion(e)<0.999; }).length;
-  var lift=liftSeries(cur), mus=muscleSets(cycleEntries(all)),
-      musCur=muscleSets(cur), musPrev=muscleSets(prev);
+  var all=history(), cur=all.filter(function(e){ return inRange(e,range); });
+  var cyc=cycles(all), curStats=cycleStats(cyc.current,all),
+      lastStats=cycleStats(cyc.last,all);
+  var lift=liftSeries(cur), liftAll=liftSeries(all);
+  var mus=muscleSets(cyc.current.length?all.filter(function(e){
+    return e.date>=cyc.current[0].date&&
+      e.date<=cyc.current[cyc.current.length-1].date; }):[]);
+  var target=loadTarget(), bw=loadBw(), photos=loadPhotos(),
+      recs=records(all);
   var html="";
-  html+='<div class="climb-top"><span class="climb-brand" aria-label="6/SPLIT">'+'<span class="climb-lockup">6'+
-    '<svg class="ladder-slash" viewBox="0 0 38 72" aria-hidden="true" focusable="false">'+
-    '<polygon points="22.7,0 38,0 31.2,21.7 15.9,21.7"/>'+
-    '<polygon points="14.4,26.1 29.7,26.1 23.6,45.9 8.3,45.9"/>'+
-    '<polygon points="6.8,50.3 22.1,50.3 15.3,72 0,72"/></svg>SPLIT</span></span>'+
-    '<span class="climb-pill">PREVIEW</span></div>';
-  html+='<h2 class="climb-title">Your Climb</h2><p class="climb-sub">See progress. No pressure.</p>';
-  html+='<div class="climb-ranges" role="group" aria-label="Time range">'+
-    [[30,"30 days"],[90,"3 months"],[0,"All"]].map(function(r){
-      return '<button type="button" class="climb-range" data-climb-range="'+r[0]+
-        '" aria-pressed="'+(range===r[0])+'">'+r[1]+"</button>"; }).join("")+"</div>";
-  /* What changed, answer first */
-  html+='<section class="climb-card" aria-label="What changed"><span class="climb-vs">'+
-    vsLabel()+'</span><span class="climb-kicker">What changed</span>';
-  if(mains.length<1){
-    html+='<p class="climb-empty-title">Your answer starts here</p>'+
-      '<p class="climb-note">Log weights for 3 sessions. Then this card says what changed, compared with before. Nothing is graded before then.</p>';
+  html+='<div class="climb-top"><span class="climb-brand">'+
+    '<img src="icon-ladder-1024.png" alt="" width="30" height="30">'+
+    '<span>6/SPLIT</span></span><span class="climb-pill">PREVIEW</span></div>';
+  html+='<h2 class="climb-title">Your Climb</h2>'+
+    '<div class="climb-subrow"><p class="climb-sub">See progress. '+
+    'No pressure.</p><div class="climb-ranges" role="group" '+
+    'aria-label="Time range">'+
+    [[30,"30d"],[90,"3mo"],[0,"All"]].map(function(r){
+      return '<button type="button" class="climb-range" '+
+        'data-climb-range="'+r[0]+'" aria-pressed="'+
+        (range===r[0])+'">'+r[1]+"</button>"; }).join("")+
+    "</div></div>";
+  /* What changed: this cycle vs last cycle, partial proof */
+  html+='<section class="climb-changed" aria-label="What changed">'+
+    '<span class="climb-kicker">What changed</span>';
+  if(!curStats){
+    html+='<p><b>Your first cycle starts here.</b> Log a workout and '+
+      'this panel counts it. Partial counts.</p>';
   }else{
-    var bullets=[];
-    var leadLift=lift?(lift.name==="__all"?lift.series[0]:lift):null;
-    if(leadLift&&leadLift.pts.length>1){
-      var first=leadLift.pts[0],last=leadLift.pts[leadLift.pts.length-1],d=last.lb-first.lb;
-      bullets.push([esc(leadLift.name.replace(/ \(Warm-Up\)/,""))+" "+
-        (d>0?"up "+fmtW(d,leadLift.unit):d<0?"down "+fmtW(-d,leadLift.unit):"held")+", still moving",
-        fmtW(first.lb,leadLift.unit)+" to "+fmtW(last.lb,leadLift.unit)+
-        (range?" in "+rangeLabel()+".":".")]);
-    }else if(leadLift){
-      bullets.push([esc(leadLift.name)+" starting point "+
-        fmtW(leadLift.pts[0].lb,leadLift.unit),
-        "One more session starts the line."]);
+    html+='<div class="climb-cycle-cols"><div>'+
+      '<div class="climb-cycle-lab">This cycle</div>'+
+      '<div class="climb-cycle-big">'+curStats.workouts+
+      '<small>workout'+(curStats.workouts===1?"":"s")+'</small></div></div>'+
+      '<div><div class="climb-cycle-lab">Last cycle</div>'+
+      (lastStats?'<div class="climb-cycle-last">'+lastStats.workouts+
+        ' workouts<small>'+lastStats.exercises+' exercises in '+
+        lastStats.days+' day'+(lastStats.days===1?"":"s")+'</small></div>'
+        :'<div class="climb-cycle-first">First cycle</div>')+
+      "</div></div>";
+    html+="<p>"+curStats.exercises+" exercise"+
+      (curStats.exercises===1?"":"s")+" in "+curStats.days+" day"+
+      (curStats.days===1?"":"s")+". Partial counts: <b>"+
+      (curStats.partials?curStats.partials+" shorter workout"+
+        (curStats.partials===1?"":"s")+" still banked it."
+        :"every workout banked in full.")+"</b></p>";
+    var mainsAll=all.filter(function(e){ return e.day!=="rest"; });
+    if(mainsAll.length>1){
+      var gap=Math.round((parseKey(mainsAll[mainsAll.length-1].date)-
+        parseKey(mainsAll[mainsAll.length-2].date))/86400000);
+      if(gap>=7) html+="<p><b>Back on the ladder.</b> "+gap+
+        " days away. Place kept.</p>";
     }
-    var areas=[["Chest","chest"],["Back","back"],["Quads","quads"],["Calves","calves"]];
-    var sorted=areas.slice().sort(function(a,b){ return musCur[b[1]]-musCur[a[1]]; });
-    if(sorted[0]&&musCur[sorted[0][1]]>0){
-      var lead=sorted[0],light=sorted[sorted.length-1];
-      var hasPrev=range>0&&prev.some(function(e){ return e.day!=="rest"; })&&
-        (musPrev[lead[1]]>0||musPrev[light[1]]>0);
-      function deltaTxt(key){
-        if(!hasPrev) return "";
-        var d=musCur[key]-musPrev[key];
-        return ", "+(d>0?"up "+d:d<0?"down "+(-d):"same as before");
-      }
-      bullets.push([lead[0]+" leads, "+light[0].toLowerCase()+" light",
-        lead[0]+" "+musCur[lead[1]]+" sets"+deltaTxt(lead[1])+
-        (hasPrev?". ":(" so far. "))+
-        light[0]+" "+musCur[light[1]]+" sets"+deltaTxt(light[1])+"."]);
-    }
-    bullets.push(["Rest kept your place",
-      mains.length+" workout"+(mains.length===1?"":"s")+", "+rests+" rest day"+
-      (rests===1?"":"s")+", "+partials+" partial"+(partials===1?"":"s")+" counted."]);
-    html+='<ul class="climb-bullets">'+bullets.slice(0,3).map(function(b){
-      return "<li><b>"+b[0]+"</b><span>"+esc(b[1])+"</span></li>"; }).join("")+"</ul>";
   }
   html+="</section>";
-  /* Comeback card, only after a real gap */
-  var mainAll=all.filter(function(e){ return e.day!=="rest"; });
-  if(mainAll.length>1){
-    var lastE=mainAll[mainAll.length-1],prevE=mainAll[mainAll.length-2];
-    var gap=Math.round((parseKey(lastE.date)-parseKey(prevE.date))/86400000);
-    if(gap>=7){
-      var held=liftSeries([lastE]);
-      html+='<section class="climb-card climb-comeback" aria-label="Comeback card">'+
-        '<span class="climb-kicker">Comeback card</span><h3>Back on the ladder.</h3>'+
-        '<p class="climb-note">'+gap+" days away. Place kept."+
-        (held&&held.series[0]?" "+esc(held.series[0].name)+" held at "+fmtW(held.series[0].pts[0].lb,held.series[0].unit)+".":"")+
-        "</p></section>";
+  /* Your target */
+  html+='<section class="climb-sec" aria-label="Your target">'+
+    '<div class="climb-sec-head"><h3>Your target</h3>'+
+    '<button type="button" class="climb-link" id="climbTargetChange">'+
+    (targetEditing?"Close":"Change ›")+"</button></div>";
+  var suggested=null;
+  if(!target&&liftAll&&liftAll.options.some(function(o){
+      return o.name==="Flat Bench Press"; })){
+    var bench=bestForLift(all,"Flat Bench Press");
+    if(bench.best){
+      var end=new Date(); end.setDate(end.getDate()+32);
+      suggested={lift:"Flat Bench Press",
+        weight:Math.ceil((bench.best.lb+15)/5)*5,unit:"lb",
+        date:keyOf(end),suggested:true};
     }
   }
+  var shownTarget=target||suggested;
+  if(shownTarget&&!targetEditing){
+    var curBest=bestForLift(all,shownTarget.lift);
+    var nowLb=curBest.best?curBest.best.lb:0;
+    var goalLb=shownTarget.unit==="kg"?
+      +shownTarget.weight/0.45359237:+shownTarget.weight;
+    var toGo=Math.max(0,goalLb-nowLb);
+    var daysLeft=Math.round((parseKey(shownTarget.date)-
+      parseKey(keyOf(new Date())))/86400000);
+    var pct=goalLb?Math.max(0,Math.min(100,nowLb/goalLb*100)):0;
+    var verdict=toGo<=0?"Achieved. Nice work.":
+      daysLeft<0?(toGo<=goalLb*0.05?"Close. Set a new date if you want.":
+        "Not yet. No penalty, change it anytime."):
+      fmtW(toGo,shownTarget.unit)+" to go · "+daysLeft+" day"+
+        (daysLeft===1?"":"s")+" left";
+    html+='<div class="climb-target"><div class="climb-target-title">'+
+      esc(displayLift(shownTarget.lift))+" "+
+      esc(shownTarget.weight)+" "+esc(shownTarget.unit)+" by "+
+      fmtDate(shownTarget.date)+"</div>"+
+      '<div class="climb-target-track" role="progressbar" '+
+      'aria-label="Target progress" aria-valuemin="0" '+
+      'aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'">'+
+      '<div class="climb-target-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="climb-target-meta"><b>Now '+
+      (curBest.best?fmtW(nowLb,shownTarget.unit):"not logged yet")+
+      "</b><span>"+esc(verdict)+"</span></div>"+
+      (suggested?'<div class="climb-target-actions">'+
+        '<button type="button" class="climb-btn" id="climbTargetSet">'+
+        "Set this target</button></div>"+
+        '<p class="climb-note">Suggested from your Bench Press. '+
+        "Change it anytime.</p>":"")+
+      "</div>";
+  }else if(!targetEditing){
+    html+='<div class="climb-target"><div class="climb-target-title">'+
+      "Pick one lift and a date.</div>"+
+      '<p class="climb-note">Example: Bench Press 150 lb by Jan 31. '+
+      "Climb shows what is left and how many days you have. "+
+      "No penalty if life happens.</p>"+
+      '<div class="climb-target-actions">'+
+      '<button type="button" class="climb-btn" id="climbTargetChange2">'+
+      "Set a target</button></div></div>";
+  }
+  if(targetEditing){
+    var liftNames=liftAll?liftAll.options.map(function(o){ return o.name; }):
+      ["Flat Bench Press"];
+    if(liftNames.indexOf("Flat Bench Press")<0)
+      liftNames.unshift("Flat Bench Press");
+    var t0=target||suggested||{lift:liftNames[0],weight:"",unit:"lb",
+      date:keyOf(new Date(Date.now()+32*86400000))};
+    html+='<form class="climb-form" id="climbTargetForm">'+
+      '<label>Lift<select id="climbTargetLift">'+
+      liftNames.map(function(n){ return '<option value="'+esc(n)+'"'+
+        (n===t0.lift?" selected":"")+">"+esc(displayLift(n))+
+        "</option>"; }).join("")+"</select></label>"+
+      '<div class="climb-form-row"><label>Target weight'+
+      '<input id="climbTargetWeight" type="number" inputmode="decimal" '+
+      'step="0.5" min="0" required value="'+esc(t0.weight)+'"></label>'+
+      '<label>Unit<select id="climbTargetUnit">'+
+      '<option value="lb"'+(t0.unit!=="kg"?" selected":"")+">lb</option>"+
+      '<option value="kg"'+(t0.unit==="kg"?" selected":"")+">kg</option>"+
+      "</select></label></div>"+
+      '<label>By date<input id="climbTargetDate" type="date" required '+
+      'value="'+esc(t0.date)+'"></label>'+
+      '<div class="climb-target-actions">'+
+      '<button type="submit" class="climb-btn">Save target</button>'+
+      (target?'<button type="button" class="climb-btn quiet" '+
+        'id="climbTargetDrop">Drop target</button>':"")+
+      "</div></form>";
+  }
+  html+="</section>";
   /* Ladder Timeline */
-  html+='<section class="climb-card" aria-label="Ladder Timeline"><h3>Ladder Timeline</h3>';
-  var tl=cur.slice(-8);
+  var tl=cur.slice(-7);
+  html+='<hr class="climb-rule"><section class="climb-sec" '+
+    'aria-label="Ladder Timeline"><div class="climb-sec-head">'+
+    "<h3>Ladder Timeline</h3>"+
+    (tl.length?'<span class="climb-sec-side">'+fmtDate(tl[0].date)+
+      " to "+fmtDate(tl[tl.length-1].date)+"</span>":"")+"</div>"+
+    '<p class="climb-note">Taller bar, more done. Flat line is rest.</p>';
   if(!tl.length){
-    html+='<p class="climb-note">Your first workouts appear here as rungs. Partial counts.</p>';
+    html+='<p class="climb-note">Your first workouts appear here. '+
+      "Partial counts.</p>";
   }else{
     var colors={push:"var(--push)",pull:"var(--pull)",legs:"var(--legs)",
       pulllegs:"var(--pull)",core:"var(--core)",mixed:"var(--sage)",
       rest:"var(--sage)"};
     var dayLabel={push:"Push",pull:"Pull",legs:"Legs",rest:"Rest",
       pulllegs:"Pull+Legs",core:"Core",mixed:"Mixed"};
-    html+='<div class="climb-bars" role="img" aria-label="Workout timeline, last '+
-      tl.length+' entries: '+tl.map(function(e){
-        return dayLabel[e.day]||e.day;
-      }).join(", ")+'">'+tl.map(function(e){
-        var h=e.day==="rest"?6:completion(e)>=0.999?62:Math.max(20,Math.round(62*completion(e)));
-        return '<span class="climb-barcol"><span class="climb-barwrap">'+
+    html+='<div class="climb-bars" role="img" aria-label="Workout '+
+      'timeline: '+esc(tl.map(function(e){
+        var dt=doneTotal(e);
+        return (dayLabel[e.day]||e.day)+(e.day==="rest"?"":
+          " "+dt.done+" of "+dt.total); }).join(", "))+'">'+
+      tl.map(function(e){
+        var dt=doneTotal(e);
+        var h=e.day==="rest"?5:Math.max(14,Math.round(88*completion(e)));
+        var val=e.day==="rest"?"Rest":dt.done+"/"+dt.total;
+        return '<span class="climb-barcol"><span class="climb-barval">'+
+          val+'</span><span class="climb-barwrap">'+
           '<span class="climb-bar" style="height:'+h+"px;background:"+
           (colors[e.day]||"var(--sage)")+'"></span></span>'+
-          '<span class="climb-barlabel">'+esc(dayLabel[e.day]||e.day)+"</span></span>";
+          '<span class="climb-barlabel" style="color:'+
+          (colors[e.day]||"var(--sage)")+'">'+
+          esc(dayLabel[e.day]||e.day)+"</span></span>";
       }).join("")+"</div>";
-    html+='<p class="climb-note">Taller bar, more of the workout done. Short bar is a partial workout. Flat line is rest. Push is coral, Legs gold, Pull teal, Rest sage.</p>';
   }
   html+="</section>";
-  /* Lift progress */
-  html+='<section class="climb-card" aria-label="Lift progress">'+
-    '<h3>Lift progress</h3>';
+  /* Lift progress: picker own row, Dots/Graph separate row */
+  html+='<section class="climb-sec" aria-label="Lift progress">'+
+    "<h3>Lift progress</h3>";
   if(!lift){
-    html+='<p class="climb-note">No lift weights yet. Add one weight and your first chart starts. Body weight is not required.</p>';
+    html+='<p class="climb-note">No lift weights yet. Add one weight '+
+      "and your first chart starts.</p>";
   }else{
-    var pts=lift.pts,lastP=pts[pts.length-1],firstP=pts[0],delta=pts.length?lastP.lb-firstP.lb:0;
-    var liftBase=/squat|lunge|leg press|leg extension|calf/i.test(lift.name)
-      ?"var(--legs)":/row|pull|deadlift/i.test(lift.name)?"var(--pull)":"var(--push)";
-    var liftColor="color-mix(in srgb, "+liftBase+" 78%, var(--panel))";
-    html+='<label class="climb-lift-pick">Choose lift'+
-      '<select id="climbLiftPick" aria-label="Choose lift">'+
-      '<option value="__all"'+(lift.name==="__all"?" selected":"")+'>All lifts</option>'+
+    var isAll=lift.name==="__all";
+    var pts=lift.pts,lastP=pts[pts.length-1];
+    html+='<div class="climb-pick"><select id="climbLiftPick" '+
+      'aria-label="Choose lift">'+
+      '<option value="__all"'+(isAll?" selected":"")+">All lifts</option>"+
       lift.options.map(function(o){
         return '<option value="'+esc(o.name)+'"'+
-          (o.name===lift.name?" selected":"")+">"+esc(o.name)+
-          " ("+o.sessions+" session"+(o.sessions===1?"":"s")+")</option>";
-      }).join("")+"</select></label>";
-    if(lift.name==="__all"){
-      /* All lifts: same chart and legend setup, cleaned up. One line
-         or dot per lift, full names in the legend, weights aligned. */
-      var shown=lift.series;
+          (o.name===lift.name?" selected":"")+">"+
+          esc(displayLift(o.name))+"</option>"; }).join("")+
+      "</select></div>";
+    html+='<div class="climb-viewrow" role="group" '+
+      'aria-label="Lift progress view">'+
+      [["dots","Dots"],["graph","Graph"]].map(function(v){
+        return '<button type="button" class="climb-view" '+
+          'data-climb-view="'+v[0]+'" aria-pressed="'+
+          (liftView===v[0])+'">'+v[1]+"</button>"; }).join("")+
+      (lastP?'<span class="climb-view-side">'+fmtW(lastP.lb,lift.unit)+
+        " · "+fmtDate(lastP.date)+"</span>":"")+"</div>";
+    if(isAll){
       var palette=["var(--push)","var(--legs)","var(--pull)","var(--sage)",
         "color-mix(in srgb, var(--push) 55%, var(--pull))",
         "color-mix(in srgb, var(--legs) 55%, var(--sage))",
         "color-mix(in srgb, var(--pull) 55%, var(--legs))",
         "color-mix(in srgb, var(--push) 60%, var(--sage))"];
-      function pal(i){ return palette[i%palette.length]; }
-      var allPts=[]; shown.forEach(function(sr){ sr.pts.forEach(function(pt){ allPts.push(pt); }); });
-      var AW=320,AH=132,amax=Math.max.apply(null,allPts.map(function(pt){return pt.lb;}))*1.12;
-      var dates=allPts.map(function(pt){return pt.date;}).sort();
-      var d0=parseKey(dates[0]).getTime(),d1=parseKey(dates[dates.length-1]).getTime();
+      var allPts=[]; lift.series.forEach(function(sr){
+        sr.pts.forEach(function(pt){ allPts.push(pt); }); });
+      var AW=340,AH=132,
+          amax=Math.max.apply(null,allPts.map(function(pt){
+            return pt.lb; }))*1.12;
+      var dates=allPts.map(function(pt){ return pt.date; }).sort();
+      var d0=parseKey(dates[0]).getTime(),
+          d1=parseKey(dates[dates.length-1]).getTime();
       if(d1===d0){ d0-=86400000; d1+=86400000; }
-      html+='<p class="climb-note">Best set each session. Choose one above for detail.</p>';
-      html+='<svg class="climb-all-chart" viewBox="0 0 '+AW+" "+AH+
-        '" role="img" aria-label="All lifts chart: '+
-        esc(shown.map(function(sr){return sr.name;}).join(", "))+'">';
-      html+='<line x1="14" y1="'+(AH-16)+'" x2="'+(AW-14)+'" y2="'+(AH-16)+
-        '" stroke="var(--line)" stroke-width="1"/>';
-      shown.forEach(function(sr,i){
-        var xy2=sr.pts.map(function(pt){
+      html+='<svg class="climb-chart" viewBox="0 0 '+AW+" "+AH+
+        '" role="img" aria-label="All lifts chart">';
+      html+='<line x1="14" y1="'+(AH-16)+'" x2="'+(AW-14)+'" y2="'+
+        (AH-16)+'" stroke="var(--climb-line)" stroke-width="1"/>';
+      lift.series.forEach(function(sr,i){
+        var xy=sr.pts.map(function(pt){
           return [14+(AW-28)*(parseKey(pt.date).getTime()-d0)/(d1-d0),
-                  AH-16-(AH-34)*pt.lb/amax]; });
-        if(xy2.length>1) html+='<polyline fill="none" stroke="'+pal(i)+
-          '" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="'+
-          xy2.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")+'"/>';
-        html+=xy2.map(function(q){ return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
-          q[1].toFixed(1)+'" r="3.5" fill="'+pal(i)+
-          '" stroke="var(--panel)" stroke-width="1.5"/>'; }).join("");
+            AH-16-(AH-34)*pt.lb/amax]; });
+        if(liftView==="graph"&&xy.length>1)
+          html+='<polyline fill="none" stroke="'+palette[i%8]+
+            '" stroke-width="2.25" stroke-linejoin="round" '+
+            'stroke-linecap="round" points="'+xy.map(function(q){
+              return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" ")+'"/>';
+        html+=xy.map(function(q){
+          return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
+            q[1].toFixed(1)+'" r="'+(liftView==="dots"?5:3.5)+
+            '" fill="'+palette[i%8]+'"/>'; }).join("");
       });
       html+="</svg>";
-      html+='<div class="climb-chart-labels"><span>'+
-        parseKey(dates[0]).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
-        "</span><span>"+
-        parseKey(dates[dates.length-1]).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
-        "</span></div>";
-      html+='<ul class="climb-legend">'+shown.map(function(sr,i){
+      html+='<ul class="climb-legend">'+lift.series.map(function(sr,i){
         var lp=sr.pts[sr.pts.length-1];
-        return '<li><span class="dot" style="background:'+pal(i)+'"></span>'+
-          '<span class="lname">'+esc(sr.name)+'</span><span class="lval">'+
-          fmtW(lp.lb,sr.unit)+"</span></li>"; }).join("")+"</ul>";
-      html+='<p class="climb-fine">As more data is gathered, each line will be charted here.</p>';
+        return '<li><span class="dot" style="background:'+
+          palette[i%8]+'"></span><span>'+esc(displayLift(sr.name))+
+          '</span><span class="lval">'+fmtW(lp.lb,sr.unit)+
+          "</span></li>"; }).join("")+"</ul>";
+      html+='<p class="climb-note">Best set each session. Choose one '+
+        "lift above for detail.</p>";
     }else{
-    html+='<div class="climb-lift-big"><span class="num">'+fmtW(lastP.lb,lift.unit)+"</span>"+
-      (pts.length>1?'<span class="delta">'+(delta>=0?"+":"-")+fmtW(Math.abs(delta),lift.unit)+
-        (range?" in "+rangeLabel():"")+"</span>"
-        :'<span class="delta">Starting point</span>')+"</div>";
-    if(lastP.reps>=1&&lastP.reps<=10){
-      var orm=lastP.lb*(1+lastP.reps/30);
-      html+='<p class="climb-note">Estimate: One Rep Max '+fmtW(orm,lift.unit)+", labelled</p>";
-    }
-    var W=320,H=76,max=Math.max.apply(null,pts.map(function(p){return p.lb;})),
-        min=Math.min.apply(null,pts.map(function(p){return p.lb;}));
-    if(max-min<10){ max+=5; min=Math.max(0,min-5); }
-    var xy=pts.map(function(p,i){
-      return [pts.length===1?34:8+(W-16)*i/(pts.length-1),
-              H-16-(H-36)*(p.lb-min)/(max-min)]; });
-    html+='<svg class="climb-chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+
-      esc(lift.name)+' best set chart">';
-    if(xy.length===1){
-      /* one weighted session is a starting point, not a line yet */
-      html+='<line x1="8" y1="'+xy[0][1].toFixed(1)+'" x2="'+(W-8)+
-        '" y2="'+xy[0][1].toFixed(1)+'" stroke="var(--line)" stroke-width="2" '+
-        'stroke-dasharray="5 6" stroke-linecap="round"/>';
-      html+='<circle cx="'+xy[0][0]+'" cy="'+xy[0][1].toFixed(1)+
-        '" r="9" fill="none" stroke="'+liftColor+'" stroke-width="2" opacity=".45"/>';
-      html+='<text x="'+(xy[0][0]+16)+'" y="'+(xy[0][1]-12).toFixed(1)+
-        '" fill="var(--muted)" font-size="12" font-weight="800">Start: '+
-        esc(fmtW(firstP.lb,lift.unit))+"</text>";
-    }else{
-      html+='<polyline fill="none" stroke="'+liftColor+'" stroke-width="2.5" '+
-        'stroke-linejoin="round" stroke-linecap="round" points="'+
-        xy.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ")+'"/>';
-    }
-    html+=xy.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+
-      p[1].toFixed(1)+'" r="3.5" fill="'+liftColor+'"/>'; }).join("")+"</svg>";
-    if(pts.length===1){
-      html+='<div class="climb-chart-labels"><span>'+
-        parseKey(firstP.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
-        "</span><span>Next session adds the line</span></div>";
-      html+='<p class="climb-fine">One session logged so far. As more data is '+
-        "gathered, it will be charted here.</p>";
-    }else{
-      html+='<div class="climb-chart-labels"><span>'+fmtW(firstP.lb,lift.unit)+
-        ' first</span><span>'+fmtW(lastP.lb,lift.unit)+" latest</span></div>";
-    }
+      var liftBase=/squat|lunge|leg press|leg extension|calf/i
+            .test(lift.name)?"var(--legs)":
+          /row|pull|deadlift/i.test(lift.name)?"var(--pull)":"var(--push)";
+      var vals=pts.map(function(p){ return p.lb; });
+      var goalForLift=target&&target.lift===lift.name?
+        (target.unit==="kg"?+target.weight/0.45359237:+target.weight):
+        (suggested&&suggested.lift===lift.name?+suggested.weight:null);
+      if(goalForLift) vals.push(goalForLift);
+      var vmax=Math.max.apply(null,vals),vmin=Math.min.apply(null,vals);
+      var step=(vmax-vmin)>90?25:15;
+      var top=Math.ceil(vmax/step)*step,
+          bot=Math.max(0,Math.floor(vmin/step)*step);
+      if(top-bot<step*2) top=bot+step*2;
+      var W=340,H=132,gx0=38,gx1=W-10,gy0=18,gy1=H-26;
+      function Y(v){ return gy1-(gy1-gy0)*(v-bot)/(top-bot); }
+      function X(i){ return pts.length===1?gx0+(gx1-gx0)*0.35:
+        gx0+(gx1-gx0)*i/(pts.length-1); }
+      html+='<svg class="climb-chart" viewBox="0 0 '+W+" "+H+
+        '" role="img" aria-label="'+esc(displayLift(lift.name))+
+        ' best set chart">';
+      [bot,bot+(top-bot)/2,top].forEach(function(v){
+        html+='<line x1="'+gx0+'" y1="'+Y(v).toFixed(1)+'" x2="'+gx1+
+          '" y2="'+Y(v).toFixed(1)+'" stroke="var(--climb-line)" '+
+          'stroke-width="1"/><text x="0" y="'+(Y(v)+4).toFixed(1)+
+          '" fill="var(--muted)" font-size="11" font-weight="800">'+
+          Math.round(lift.unit==="kg"?v*0.45359237:v)+"</text>";
+      });
+      if(goalForLift&&goalForLift>=bot&&goalForLift<=top){
+        html+='<line x1="'+gx0+'" y1="'+Y(goalForLift).toFixed(1)+
+          '" x2="'+gx1+'" y2="'+Y(goalForLift).toFixed(1)+
+          '" stroke="'+liftBase+'" stroke-width="2" '+
+          'stroke-dasharray="7 6" stroke-linecap="round"/>'+
+          '<text x="'+gx1+'" y="'+(Y(goalForLift)-7).toFixed(1)+
+          '" text-anchor="end" fill="'+liftBase+'" font-size="11" '+
+          'font-weight="850">Target '+
+          Math.round(lift.unit==="kg"?goalForLift*0.45359237:goalForLift)+
+          "</text>";
+      }
+      if(liftView==="graph"&&pts.length>1)
+        html+='<polyline fill="none" stroke="'+liftBase+
+          '" stroke-width="2.5" stroke-linejoin="round" '+
+          'stroke-linecap="round" points="'+pts.map(function(p,i){
+            return X(i).toFixed(1)+","+Y(p.lb).toFixed(1); }).join(" ")+'"/>';
+      html+=pts.map(function(p,i){
+        return '<circle cx="'+X(i).toFixed(1)+'" cy="'+
+          Y(p.lb).toFixed(1)+'" r="'+(liftView==="dots"?6:5)+
+          '" fill="'+liftBase+'" stroke="var(--bg)" stroke-width="2"/>';
+      }).join("");
+      if(pts.length===1)
+        html+='<text x="'+X(0).toFixed(1)+'" y="'+
+          (Y(pts[0].lb)+22).toFixed(1)+'" text-anchor="middle" '+
+          'fill="var(--text)" font-size="11" font-weight="850">'+
+          fmtDate(pts[0].date)+" · "+
+          Math.round(lift.unit==="kg"?pts[0].lb*0.45359237:pts[0].lb)+
+          "</text>";
+      html+="</svg>";
+      if(liftView==="dots"){
+        html+='<ul class="climb-records">'+pts.slice(-5).reverse()
+          .map(function(p){
+            return "<li><span><b>"+fmtW(p.lb,lift.unit)+"</b>"+
+              (p.reps?" × "+p.reps:"")+'</span><span class="rdate">'+
+              fmtDate(p.date)+"</span></li>"; }).join("")+"</ul>";
+      }
+      html+='<p class="climb-note">'+(pts.length===1?
+        "One session logged. Line starts next "+
+          esc(displayLift(lift.name).replace(/ Press$/,""))+" session.":
+        "Best set each session, "+pts.length+" sessions.")+"</p>";
     }
   }
   html+="</section>";
-  /* Muscles, this cycle */
-  html+='<section class="climb-card" aria-label="Muscles, this cycle">'+
-    "<h3>Muscles, this cycle</h3>"+
-    '<p class="climb-note">Completed sets this cycle, added across both days for each area.</p>';
-  /* guide band: 20 to 32 completed sets a cycle (two days per area,
-     so a full chest cycle is about 26 to 32 sets), calves 8 to 14,
-     on a 36 set scale. Guidance only, not a grade. */
-  var rows=[["Chest","chest","var(--push)",56,33],["Back","back","var(--pull)",56,33],
-            ["Quads","quads","var(--legs)",56,33],["Calves","calves","var(--legs)",22,17]];
-  if(rows.every(function(r){ return !mus[r[1]]; })){
-    html+='<p class="climb-note">After Push, Pull, and Legs, sets per muscle appear here.</p>';
+  /* Rest pattern */
+  var restEnd=keyOf(new Date());
+  if(all.length&&range===0&&
+     Math.round((parseKey(restEnd)-parseKey(all[all.length-1].date))/
+       86400000)>9)
+    restEnd=all[all.length-1].date;
+  var restDays=[],byDate2={};
+  all.forEach(function(e){ byDate2[e.date]=e; });
+  for(var ri=8;ri>=0;ri--){
+    var rd=parseKey(restEnd); rd.setDate(rd.getDate()-ri);
+    restDays.push({key:keyOf(rd),entry:byDate2[keyOf(rd)]||null});
+  }
+  var restInStrip=restDays.filter(function(d){
+    return d.entry&&d.entry.day==="rest"; });
+  var lastRest=restInStrip[restInStrip.length-1];
+  var restColors={push:"var(--push)",pull:"var(--pull)",
+    legs:"var(--legs)",pulllegs:"var(--pull)",core:"var(--core)",
+    mixed:"var(--sage)",rest:"var(--sage)"};
+  html+='<hr class="climb-rule"><section class="climb-sec" '+
+    'aria-label="Rest pattern"><div class="climb-sec-head">'+
+    "<h3>Rest pattern</h3>"+
+    '<span class="climb-sec-side" style="color:var(--sage-strong)">'+
+    restInStrip.length+" rest"+(restInStrip.length===1?"":"s")+
+    (lastRest?" · "+fmtDate(lastRest.key):"")+"</span></div>"+
+    '<div class="climb-rest-strip" role="img" aria-label="Last 9 days: '+
+    esc(restDays.map(function(d){
+      return fmtDate(d.key)+" "+(d.entry?d.entry.day:"no log");
+    }).join(", "))+'">'+restDays.map(function(d){
+      var dayNum=parseKey(d.key).getDate();
+      return d.entry?'<span class="climb-rest-day" style="background:'+
+        (restColors[d.entry.day]||"var(--sage)")+'">'+dayNum+"</span>":
+        '<span class="climb-rest-day hollow">'+dayNum+"</span>";
+    }).join("")+"</div>";
+  if(lastRest){
+    var nextDay=parseKey(lastRest.key); nextDay.setDate(nextDay.getDate()+1);
+    var nextEntry=byDate2[keyOf(nextDay)];
+    html+='<p class="climb-rest-line">Rest '+fmtDate(lastRest.key)+
+      (nextEntry&&nextEntry.day!=="rest"?
+        ", then "+esc(nextEntry.day==="pulllegs"?"Pull + Legs":
+          nextEntry.day.charAt(0).toUpperCase()+nextEntry.day.slice(1))+
+        " "+doneTotal(nextEntry).done+" of "+doneTotal(nextEntry).total+
+        " next day.":".")+"</p>";
   }else{
-    html+=rows.map(function(r){
-      var v=mus[r[1]]||0,pct=Math.min(100,v/36*100);
+    html+='<p class="climb-rest-line">No rest logged in these 9 days. '+
+      "Rest keeps your place.</p>";
+  }
+  html+='<p class="climb-note">Hollow days are no log, not rest.</p>'+
+    "</section>";
+  /* Collapsed rows */
+  var musRows=[["Chest","chest","var(--push)"],["Back","back","var(--pull)"],
+    ["Shoulders","shoulders","var(--push)"],["Arms","arms","var(--pull)"],
+    ["Quads","quads","var(--legs)"],
+    ["Hamstrings","hamstrings","var(--legs)"],
+    ["Glutes","glutes","var(--legs)"],["Calves","calves","var(--legs)"],
+    ["Core","core","var(--core)"]];
+  var musMax=Math.max(1,Math.max.apply(null,musRows.map(function(r){
+    return mus[r[1]]||0; })));
+  var topMus=musRows.filter(function(r){ return mus[r[1]]>0; })
+    .sort(function(a,b){ return mus[b[1]]-mus[a[1]]; }).slice(0,4)
+    .map(function(r){ return r[0]; }).join(" · ");
+  var lastBw=bw[bw.length-1];
+  function row(id,title,sub,body){
+    var open=openSection===id;
+    return '<div class="climb-row"><button type="button" '+
+      'class="climb-row-btn" data-climb-row="'+id+'" aria-expanded="'+
+      open+'"><span class="climb-row-main"><b>'+title+"</b><span>"+
+      sub+'</span></span><span class="climb-chev" aria-hidden="true">›'+
+      "</span></button>"+(open?
+      '<div class="climb-row-body">'+body+"</div>":"")+"</div>";
+  }
+  html+='<div class="climb-rows">';
+  html+=row("photos","Progress photos, private",
+    photos.length?photos.length+" photo"+(photos.length===1?"":"s")+
+      " · on this phone only":"On this phone only · never shared",
+    '<p class="climb-note">Private on this phone. Never on share '+
+    "cards, never sent anywhere. Adding a photo saves a smaller copy "+
+    "here, with location data removed.</p>"+
+    (photos.length?'<div class="climb-photos">'+
+      [photos[0],photos[photos.length-1]].filter(function(p,i,arr){
+        return arr.indexOf(p)===i; }).map(function(p){
+        return '<figure class="climb-photo"><img src="'+p.src+
+          '" alt="Progress photo from '+fmtDate(p.date)+'">'+
+          "<figcaption><span>"+fmtDate(p.date)+"</span>"+
+          '<button type="button" class="climb-photo-del" '+
+          'data-climb-photo-del="'+esc(p.id)+'">Delete</button>'+
+          "</figcaption></figure>"; }).join("")+"</div>"+
+      (photos.length>1?'<p class="climb-note">First and latest, '+
+        "side by side.</p>":""):"")+
+    '<div class="climb-target-actions"><label class="climb-btn" '+
+    'for="climbPhotoInput" style="display:inline-flex;align-items:center">'+
+    "Add photo</label>"+
+    '<input id="climbPhotoInput" type="file" accept="image/*" hidden>'+
+    "</div>"+
+    (photoMsg?'<p class="climb-saved">'+esc(photoMsg)+"</p>":"")+
+    (photoErr?'<p class="climb-error">'+esc(photoErr)+"</p>":""));
+  html+=row("muscles","Muscles, this cycle",
+    topMus||"Sets per area this cycle",
+    '<p class="climb-note">Completed sets this cycle. Each exercise '+
+    "counts for its main muscle only.</p>"+
+    musRows.map(function(r){
+      var v=mus[r[1]]||0;
       return '<div class="climb-muscle"><span class="mname">'+r[0]+
-        '</span><span class="climb-track">'+
-        '<span class="climb-fill" style="width:'+pct+
-        "%;background:"+r[2]+
-        '"></span></span><span class="msets" style="color:'+r[2]+'">'+v+" sets</span></div>";
-    }).join("");
-  }
-  html+="</section>";
-  /* Personal Records */
-  var recs=records(all);
-  html+='<section class="climb-card" aria-label="Personal Records"><h3>Personal Records</h3>';
-  if(!recs.length){
-    html+='<p class="climb-note">Your first record appears after your first weighted session.</p>';
-  }else{
-    var shownRecs=showAllRecords?recs:recs.slice(0,5);
-    html+='<p class="climb-note">'+(showAllRecords?
+        '</span><span class="climb-track"><span class="climb-fill" '+
+        'style="width:'+(v/musMax*100)+"%;background:"+r[2]+
+        '"></span></span><span class="msets">'+v+" sets</span></div>";
+    }).join(""));
+  html+=row("records","Personal Records",
+    recs.length?esc(displayLift(recs[0].name))+" "+
+      fmtW(recs[0].lb,recs[0].unit)+(recs[0].reps?" × "+recs[0].reps:"")+
+      " · "+fmtDate(recs[0].date):"First record after a weighted session",
+    recs.length?'<p class="climb-note">'+(showAllRecords?
       "All "+recs.length+" lifts, heaviest first.":
-      "Top 5 heaviest, of "+recs.length+" lifts.")+"</p>";
-    html+='<ul class="climb-records">'+shownRecs.map(function(r){
-      return "<li><span>"+esc(r.name)+" · <b>"+fmtW(r.lb,r.unit)+
-        (r.reps?" × "+r.reps:"")+'</b></span><span class="rdate">'+
-        parseKey(r.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})+
-        "</span></li>"; }).join("")+"</ul>";
-    if(recs.length>5) html+='<button type="button" id="climbShowAllRecords" '+
-      'class="climb-range" style="margin-top:12px">'+
-      (showAllRecords?"Show top 5 only":"Show all records")+"</button>";
-  }
-  html+="</section>";
-  /* Body weight, private */
-  var bw=lsGet(BWKEY,[]); if(!Array.isArray(bw)) bw=[];
-  html+='<section class="climb-card" aria-label="Body weight, private">'+
-    "<h3>Body weight, private</h3>";
-  if(bw.length){
-    var lastBw=bw[bw.length-1];
-    html+='<p class="climb-note">Latest: <b>'+esc(lastBw.value)+" "+esc(lastBw.unit)+
-      "</b> on "+parseKey(lastBw.date).toLocaleDateString(undefined,
-        {month:"short",day:"numeric"})+
-      ". It never appears on share cards.</p>";
-  }else{
-    html+='<p class="climb-note">Optional. Add it only for the private trend. It never appears on share cards.</p>';
-  }
-  html+='<form class="climb-bw-form" id="climbBwForm">'+
-    '<input id="climbBwInput" type="number" inputmode="decimal" step="0.1" min="0" '+
-    'placeholder="Body weight (lb)" aria-label="Body weight in pounds">'+
-    '<button type="submit">Save</button></form></section>';
-  html+='<p class="climb-lock-note">Preview only. Not live yet. This testing view is '+
-    "unlocked on this device only and reads your logged workouts automatically.<br>"+
-    '<button type="button" id="climbLock">Turn off preview on this device</button></p>';
+      "Top 5 heaviest, of "+recs.length+" lifts.")+"</p>"+
+      '<ul class="climb-records">'+
+      (showAllRecords?recs:recs.slice(0,5)).map(function(r){
+        return "<li><span>"+esc(displayLift(r.name))+" · <b>"+
+          fmtW(r.lb,r.unit)+(r.reps?" × "+r.reps:"")+
+          '</b></span><span class="rdate">'+fmtDate(r.date)+
+          "</span></li>"; }).join("")+"</ul>"+
+      (recs.length>5?'<div class="climb-target-actions">'+
+        '<button type="button" class="climb-btn quiet" '+
+        'id="climbShowAllRecords">'+
+        (showAllRecords?"Show top 5 only":"Show all records")+
+        "</button></div>":""):
+      '<p class="climb-note">Your first record appears after your '+
+      "first weighted session.</p>");
+  html+=row("bw","Body weight, private",
+    lastBw?esc(lastBw.value)+" "+esc(lastBw.unit)+" · "+
+      fmtDate(lastBw.date):"Optional · never on share cards",
+    '<p class="climb-note">Optional and private. It never appears on '+
+    "share cards. Saving keeps it on this phone, and it travels "+
+    "with your transfer code.</p>"+
+    '<form class="climb-bw-form" id="climbBwForm">'+
+    '<input id="climbBwInput" type="number" inputmode="decimal" '+
+    'step="0.1" min="0" placeholder="Body weight (lb)" '+
+    'aria-label="Body weight in pounds" value="'+
+    (lastBw&&lastBw.date===keyOf(new Date())?esc(lastBw.value):"")+'">'+
+    '<button type="submit" class="climb-btn">Save</button></form>'+
+    (bwMsg?'<p class="climb-saved">'+esc(bwMsg)+"</p>":"")+
+    (bwErr?'<p class="climb-error">'+esc(bwErr)+"</p>":"")+
+    (bw.length?'<ul class="climb-bw-list">'+bw.slice(-5).reverse()
+      .map(function(x){
+        return "<li><span>"+fmtDate(x.date)+"</span><b>"+
+          esc(x.value)+" "+esc(x.unit)+"</b></li>"; }).join("")+"</ul>":""));
+  html+="</div>";
+  html+='<p class="climb-lock-note">Preview only. Not live yet. '+
+    "Unlocked on this device only.<br>"+
+    '<button type="button" id="climbLock">'+
+    "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
   panel.querySelectorAll("[data-climb-range]").forEach(function(b){
-    b.addEventListener("click",function(){ range=+b.dataset.climbRange; if(window.sixTrack)window.sixTrack("climb_range_selected",{range:range===30?"30_days":range===90?"3_months":"all"}); render(); });
-  });
+    b.addEventListener("click",function(){ range=+b.dataset.climbRange;
+      if(window.sixTrack)window.sixTrack("climb_range_selected",
+        {range:range===30?"30_days":range===90?"3_months":"all"});
+      render(); }); });
+  panel.querySelectorAll("[data-climb-view]").forEach(function(b){
+    b.addEventListener("click",function(){ liftView=b.dataset.climbView;
+      render(); }); });
+  panel.querySelectorAll("[data-climb-row]").forEach(function(b){
+    b.addEventListener("click",function(){
+      openSection=openSection===b.dataset.climbRow?null:b.dataset.climbRow;
+      render(); }); });
+  var pick=document.getElementById("climbLiftPick");
+  if(pick) pick.addEventListener("change",function(){
+    chosenLift=pick.value;
+    if(window.sixTrack)window.sixTrack("climb_lift_selected",
+      {selection:chosenLift==="__all"?"all_lifts":"specific_lift"});
+    render(); });
   var showAllBtn=document.getElementById("climbShowAllRecords");
   if(showAllBtn) showAllBtn.addEventListener("click",function(){
     showAllRecords=!showAllRecords; render(); });
-  var pick=document.getElementById("climbLiftPick");
-  if(pick) pick.addEventListener("change",function(){
-    chosenLift=pick.value; if(window.sixTrack)window.sixTrack("climb_lift_selected",{selection:chosenLift==="__all"?"all_lifts":"specific_lift"}); render();
-  });
+  ["climbTargetChange","climbTargetChange2"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b) b.addEventListener("click",function(){
+      targetEditing=!targetEditing; render(); }); });
+  var setBtn=document.getElementById("climbTargetSet");
+  if(setBtn&&suggested) setBtn.addEventListener("click",function(){
+    var b=bestForLift(all,suggested.lift);
+    var t={lift:suggested.lift,weight:suggested.weight,unit:"lb",
+      date:suggested.date,startLb:b.best?b.best.lb:null,
+      setOn:keyOf(new Date())};
+    if(lsSet(TARGETKEY,t)){
+      if(window.sixTrack)window.sixTrack("climb_target_set",{preview:true});
+    }
+    render(); });
+  var tForm=document.getElementById("climbTargetForm");
+  if(tForm) tForm.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var liftName=document.getElementById("climbTargetLift").value;
+    var w=parseFloat(document.getElementById("climbTargetWeight").value);
+    var unit=document.getElementById("climbTargetUnit").value;
+    var date=document.getElementById("climbTargetDate").value;
+    if(!(w>0)||!date) return;
+    var b=bestForLift(all,liftName);
+    var t={lift:liftName,weight:w,unit:unit,date:date,
+      startLb:b.best?b.best.lb:null,setOn:keyOf(new Date())};
+    if(lsSet(TARGETKEY,t)){
+      targetEditing=false;
+      if(window.sixTrack)window.sixTrack("climb_target_set",{preview:true});
+    }
+    render(); });
+  var drop=document.getElementById("climbTargetDrop");
+  if(drop) drop.addEventListener("click",function(){
+    try{ localStorage.removeItem(TARGETKEY); }catch(e){}
+    targetEditing=false; render(); });
   var form=document.getElementById("climbBwForm");
   if(form) form.addEventListener("submit",function(ev){
     ev.preventDefault();
     var v=parseFloat(document.getElementById("climbBwInput").value);
-    if(!(v>0)) return;
-    var list=lsGet(BWKEY,[]); if(!Array.isArray(list)) list=[];
-    list.push({date:keyOf(new Date()),value:v,unit:"lb"});
-    lsSet(BWKEY,list.slice(-365)); render();
-  });
+    bwMsg=""; bwErr="";
+    if(!(v>0)){ bwErr="Enter a weight above 0, then tap Save.";
+      render(); return; }
+    var today=keyOf(new Date());
+    var list=loadBw().filter(function(x){ return x.date!==today; });
+    list.push({date:today,value:v,unit:"lb"});
+    list=list.slice(-365);
+    var ok=lsSet(BWKEY,list);
+    var okBack=lsSet(BWBACK,list);
+    var check=loadBw();
+    var saved=check.some(function(x){
+      return x.date===today&&+x.value===v; });
+    if(ok&&saved){
+      bwMsg="Saved. "+v+" lb on "+fmtDate(today)+
+        ". It will still be here when you reopen the app.";
+      if(window.sixTrack)window.sixTrack("climb_body_weight_saved",
+        {preview:true});
+    }else{
+      bwErr="That did not save on this phone. Nothing was changed. "+
+        "Try again, and tell Muse if it keeps happening.";
+    }
+    openSection="bw"; render(); });
+  var photoInput=document.getElementById("climbPhotoInput");
+  if(photoInput) photoInput.addEventListener("change",function(){
+    var file=photoInput.files&&photoInput.files[0];
+    if(!file) return;
+    photoMsg=""; photoErr="";
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,900/Math.max(img.width,img.height));
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.round(img.width*scale);
+        canvas.height=Math.round(img.height*scale);
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,
+          canvas.height);
+        var src=canvas.toDataURL("image/jpeg",0.82);
+        var list=loadPhotos();
+        list.push({id:String(Date.now()),date:keyOf(new Date()),src:src});
+        if(list.length>12) list=list.slice(-12);
+        if(lsSet(PHOTOKEY,list)){
+          photoMsg="Saved on this phone only.";
+          if(window.sixTrack)window.sixTrack("climb_photo_saved",
+            {preview:true});
+        }else{
+          photoErr="That photo did not save. Phone storage for the "+
+            "app may be full. Delete an older photo and try again.";
+        }
+      }catch(e){
+        photoErr="That photo could not be read. Try another one.";
+      }
+      URL.revokeObjectURL(url); openSection="photos"; render();
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url);
+      photoErr="That photo could not be read. Try another one.";
+      openSection="photos"; render(); };
+    img.src=url; });
+  panel.querySelectorAll("[data-climb-photo-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var list=loadPhotos().filter(function(p){
+        return p.id!==b.dataset.climbPhotoDel; });
+      lsSet(PHOTOKEY,list); photoMsg="Photo deleted from this phone.";
+      openSection="photos"; render(); }); });
   var lock=document.getElementById("climbLock");
   if(lock) lock.addEventListener("click",function(){
     try{ localStorage.removeItem(FLAG); }catch(e){}
-    location.hash="#today"; location.reload();
-  });
+    location.hash="#today"; location.reload(); });
 }
 function showClimb(){
-  if(window.sixRememberScroll)window.sixRememberScroll();
+  if(window.sixMarkExternalTab)window.sixMarkExternalTab("climb");
+  else if(window.sixRememberScroll)window.sixRememberScroll();
   if(window.sixTrack)window.sixTrack("climb_viewed",{preview:true});
   render();
-  document.querySelectorAll("[data-tab-panel]").forEach(function(p){ p.hidden=true; });
+  document.querySelectorAll("[data-tab-panel]").forEach(function(p){
+    p.hidden=true; });
   panel.hidden=false;
   document.querySelectorAll("[data-nav-tab]").forEach(function(b){
     if(b===navBtn) b.setAttribute("aria-current","page");
-    else b.removeAttribute("aria-current");
-  });
+    else b.removeAttribute("aria-current"); });
   document.body.dataset.tab="climb";
-  try{ window.history.pushState({sixTab:"climb"},"","#climb"); }catch(e){ location.hash="climb"; }
+  try{ window.history.pushState({sixTab:"climb"},"","#climb"); }
+  catch(e){ location.hash="climb"; }
   try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }
   catch(e){ window.scrollTo(0,0); }
 }
@@ -17766,35 +18271,34 @@ function build(){
   panel=document.createElement("div");
   panel.className="tab-panel"; panel.id="panel-climb";
   panel.setAttribute("data-tab-panel","climb");
-  panel.setAttribute("role","tabpanel"); panel.setAttribute("aria-label","Your Climb");
+  panel.setAttribute("role","tabpanel");
+  panel.setAttribute("aria-label","Your Climb");
   panel.hidden=true;
   var hist=document.getElementById("panel-history");
   hist.parentNode.insertBefore(panel,hist);
   navBtn=document.createElement("button");
   navBtn.className="bottom-nav-btn"; navBtn.type="button";
   navBtn.setAttribute("data-nav-tab","climb");
-  navBtn.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" '+
-    'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" '+
-    'stroke-linejoin="round" aria-hidden="true"><path d="M4 19 9 12l4 3 7-9"/>'+
-    '<path d="M15 6h5v5"/></svg><span>Climb</span>';
+  navBtn.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" '+
+    'fill="none" stroke="currentColor" stroke-width="2.4" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<path d="M4 19 9 12l4 3 7-9"/><path d="M15 6h5v5"/></svg>'+
+    "<span>Climb</span>";
   var nav=document.getElementById("bottomNav");
   nav.insertBefore(navBtn,nav.children[2]);
   nav.classList.add("climb-unlocked");
   navBtn.addEventListener("click",function(){
-    if(!panel.hidden){ window.scrollTo({top:0,behavior:"smooth"}); return; }
-    showClimb();
-  });
+    if(!panel.hidden){
+      window.scrollTo({top:0,behavior:"smooth"}); return; }
+    showClimb(); });
   nav.querySelectorAll("[data-nav-tab]").forEach(function(b){
     if(b===navBtn) return;
-    b.addEventListener("click",function(){ panel.hidden=true; });
-  });
+    b.addEventListener("click",function(){ panel.hidden=true; }); });
   window.addEventListener("hashchange",function(){
     if(location.hash==="#climb"&&panel.hidden) showClimb();
-    else if(location.hash!=="#climb") panel.hidden=true;
-  });
+    else if(location.hash!=="#climb") panel.hidden=true; });
   window.addEventListener("popstate",function(){
-    if(location.hash==="#climb") showClimb(); else panel.hidden=true;
-  });
+    if(location.hash==="#climb") showClimb(); else panel.hidden=true; });
   if(location.hash==="#climb") showClimb(); else render();
 }
 if(unlocked()){
@@ -17802,9 +18306,6 @@ if(unlocked()){
     document.addEventListener("DOMContentLoaded",build);
   else build();
 }
-/* Hidden unlock inside the installed app: tap Your progress in More
-   five times, enter the private code once. No visible change for
-   anyone else. */
 var taps=0,tapTimer=null;
 document.addEventListener("click",function(ev){
   var t=ev.target.closest?ev.target.closest("#moreProgressTitle"):null;
