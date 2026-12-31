@@ -3469,7 +3469,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v156";
+    p.app_version="v157";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -14934,7 +14934,7 @@ function obResultCopy(sel,skipped){
   var milestone=sel.focus==="clarity"
     ? "Complete Push, Pull, and Legs twice each in your first six workouts."
     : sel.focus==="flexibility"
-      ? "Complete 3 workouts. Rest days do not reset you."
+      ? "Complete your first 3 workouts. Rest days do not reset you."
       : sel.focus==="progress"
         ? "Finish your first six workouts."
         : "Complete both Legs workouts, then decide on Add legs.";
@@ -15014,25 +15014,35 @@ function obMilestoneState(raw){
       Math.min(2,currentCounts.legs)+" of 2 \u00b7 Pull "+
       Math.min(2,currentCounts.pull)+" of 2";
   }else if(focus==="flexibility"){
+    /* First milestone is 3 workouts, so starting feels reachable.
+       After that the milestone is the cycle itself: 6 workouts,
+       Push, Pull and Legs twice each. It never rolls back to a
+       fresh "3 more", which read as if a cycle were 3 workouts. */
     state.met=banked>=3;
     state.next=banked>=3;
-    state.total=3;
-    /* At an exact multiple the last goal is done, so the next goal
-       starts fresh at 0 of 3. Never "Complete 0 more workouts". */
-    state.progress=banked%3;
-    var flexLeft=3-state.progress;
-    var cycleDone=cycles.current.length===0&&completedCycle;
-    state.title=cycleDone
-      ? "Cycle complete. Complete "+flexLeft+" more workout"+
-        (flexLeft===1?"":"s")
-      : "Complete "+flexLeft+" more workout"+(flexLeft===1?"":"s");
-    state.body=cycleDone
-      ? "You finished all six workouts in this cycle. Push starts the next one. Partial workouts count, and rest days keep your place."
-      : "Partial workouts count. Rest days do not reset you, and missed days keep your place.";
-    state.progressText=(banked>=3
-      ? state.progress+" of 3 more workouts · "+banked+" logged total"
-      : state.progress+" of 3 workouts completed")+
-      (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+    if(banked<3){
+      state.total=3;
+      state.progress=banked;
+      state.title="Complete your first 3 workouts";
+      state.body="Partial workouts count. Rest days do not reset you, and missed days keep your place.";
+      state.progressText=banked+" of 3 workouts completed"+
+        (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+    }else{
+      var cycleDone=cycles.current.length===0&&completedCycle;
+      state.total=6;
+      state.progress=Math.min(6,cycles.current.length);
+      state.title=cycleDone
+        ? "Cycle complete. Next cycle: 6 workouts"
+        : completedCycle
+          ? "Complete this cycle: 6 workouts"
+          : "Finish this cycle: 6 workouts";
+      state.body=cycleDone
+        ? "You finished all six workouts in this cycle. Push starts the next one. Partial workouts count, and rest days keep your place."
+        : "Push, Pull, and Legs each appear twice in the six workouts. Partial workouts count, and rest days keep your place.";
+      state.progressText=state.progress+" of 6 workouts in this cycle \u00b7 "+
+        banked+" logged total"+
+        (rests?" \u00b7 "+rests+" rest day"+(rests===1?"":"s")+" logged":"");
+    }
   }else if(focus==="progress"){
     var weights=obWeightsLogged(cycles.current);
     state.met=completedCycle;
@@ -17834,7 +17844,9 @@ function render(){
       }).join("")+"</div>";
   }
   html+="</section>";
-  /* Lift progress: picker own row, Dots/Graph separate row */
+  /* Lift progress: picker own row, Dots/Graph separate row.
+     Dots is the all-lifts overview. Graph is one selected lift
+     as a line. The two views never show the same thing. */
   html+='<section class="climb-sec" aria-label="Lift progress">'+
     "<h3>Lift progress</h3>";
   if(!lift){
@@ -17842,13 +17854,20 @@ function render(){
       "and your first chart starts.</p>";
   }else{
     var isAll=lift.name==="__all";
-    var pts=lift.pts,lastP=pts[pts.length-1];
+    var selSeries=isAll?
+      (lift.series.filter(function(sr){
+        return sr.name==="Flat Bench Press"; })[0]||lift.series[0]):
+      lift.series.filter(function(sr){
+        return sr.name===lift.name; })[0];
+    var selName=selSeries.name,selUnit=selSeries.unit;
+    var pts=selSeries.pts,lastP=pts[pts.length-1];
     html+='<div class="climb-pick"><select id="climbLiftPick" '+
       'aria-label="Choose lift">'+
-      '<option value="__all"'+(isAll?" selected":"")+">All lifts</option>"+
+      '<option value="__all"'+(liftView==="dots"?" selected":"")+
+        ">All lifts</option>"+
       lift.options.map(function(o){
         return '<option value="'+esc(o.name)+'"'+
-          (o.name===lift.name?" selected":"")+">"+
+          (liftView==="graph"&&o.name===selName?" selected":"")+">"+
           esc(displayLift(o.name))+"</option>"; }).join("")+
       "</select></div>";
     html+='<div class="climb-viewrow" role="group" '+
@@ -17857,9 +17876,13 @@ function render(){
         return '<button type="button" class="climb-view" '+
           'data-climb-view="'+v[0]+'" aria-pressed="'+
           (liftView===v[0])+'">'+v[1]+"</button>"; }).join("")+
-      (lastP?'<span class="climb-view-side">'+fmtW(lastP.lb,lift.unit)+
-        " · "+fmtDate(lastP.date)+"</span>":"")+"</div>";
-    if(isAll){
+      (liftView==="dots"
+        ?'<span class="climb-view-side">All lifts · '+
+          lift.series.length+" lift"+(lift.series.length===1?"":"s")+
+          "</span>"
+        :lastP?'<span class="climb-view-side">'+fmtW(lastP.lb,selUnit)+
+          " · "+fmtDate(lastP.date)+"</span>":"")+"</div>";
+    if(liftView==="dots"){
       var palette=["var(--push)","var(--legs)","var(--pull)","var(--sage)",
         "color-mix(in srgb, var(--push) 55%, var(--pull))",
         "color-mix(in srgb, var(--legs) 55%, var(--sage))",
@@ -17875,22 +17898,17 @@ function render(){
           d1=parseKey(dates[dates.length-1]).getTime();
       if(d1===d0){ d0-=86400000; d1+=86400000; }
       html+='<svg class="climb-chart" viewBox="0 0 '+AW+" "+AH+
-        '" role="img" aria-label="All lifts chart">';
+        '" role="img" aria-label="All lifts overview, dots only">';
       html+='<line x1="14" y1="'+(AH-16)+'" x2="'+(AW-14)+'" y2="'+
         (AH-16)+'" stroke="var(--climb-line)" stroke-width="1"/>';
       lift.series.forEach(function(sr,i){
         var xy=sr.pts.map(function(pt){
           return [14+(AW-28)*(parseKey(pt.date).getTime()-d0)/(d1-d0),
             AH-16-(AH-34)*pt.lb/amax]; });
-        if(liftView==="graph"&&xy.length>1)
-          html+='<polyline fill="none" stroke="'+palette[i%8]+
-            '" stroke-width="2.25" stroke-linejoin="round" '+
-            'stroke-linecap="round" points="'+xy.map(function(q){
-              return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" ")+'"/>';
         html+=xy.map(function(q){
           return '<circle cx="'+q[0].toFixed(1)+'" cy="'+
-            q[1].toFixed(1)+'" r="'+(liftView==="dots"?5:3.5)+
-            '" fill="'+palette[i%8]+'"/>'; }).join("");
+            q[1].toFixed(1)+'" r="5" fill="'+palette[i%8]+'"/>';
+        }).join("");
       });
       html+="</svg>";
       html+='<ul class="climb-legend">'+lift.series.map(function(sr,i){
@@ -17899,16 +17917,17 @@ function render(){
           palette[i%8]+'"></span><span>'+esc(displayLift(sr.name))+
           '</span><span class="lval">'+fmtW(lp.lb,sr.unit)+
           "</span></li>"; }).join("")+"</ul>";
-      html+='<p class="climb-note">Best set each session. Choose one '+
-        "lift above for detail.</p>";
+      html+='<p class="climb-note">All lifts overview. Each dot is '+
+        "the best set that session. Tap Graph to see one lift as a "+
+        "line.</p>";
     }else{
       var liftBase=/squat|lunge|leg press|leg extension|calf/i
-            .test(lift.name)?"var(--legs)":
-          /row|pull|deadlift/i.test(lift.name)?"var(--pull)":"var(--push)";
+            .test(selName)?"var(--legs)":
+          /row|pull|deadlift/i.test(selName)?"var(--pull)":"var(--push)";
       var vals=pts.map(function(p){ return p.lb; });
-      var goalForLift=target&&target.lift===lift.name?
+      var goalForLift=target&&target.lift===selName?
         (target.unit==="kg"?+target.weight/0.45359237:+target.weight):
-        (suggested&&suggested.lift===lift.name?+suggested.weight:null);
+        (suggested&&suggested.lift===selName?+suggested.weight:null);
       if(goalForLift) vals.push(goalForLift);
       var vmax=Math.max.apply(null,vals),vmin=Math.min.apply(null,vals);
       var step=(vmax-vmin)>90?25:15;
@@ -17920,14 +17939,14 @@ function render(){
       function X(i){ return pts.length===1?gx0+(gx1-gx0)*0.35:
         gx0+(gx1-gx0)*i/(pts.length-1); }
       html+='<svg class="climb-chart" viewBox="0 0 '+W+" "+H+
-        '" role="img" aria-label="'+esc(displayLift(lift.name))+
+        '" role="img" aria-label="'+esc(displayLift(selName))+
         ' best set chart">';
       [bot,bot+(top-bot)/2,top].forEach(function(v){
         html+='<line x1="'+gx0+'" y1="'+Y(v).toFixed(1)+'" x2="'+gx1+
           '" y2="'+Y(v).toFixed(1)+'" stroke="var(--climb-line)" '+
           'stroke-width="1"/><text x="0" y="'+(Y(v)+4).toFixed(1)+
           '" fill="var(--muted)" font-size="11" font-weight="800">'+
-          Math.round(lift.unit==="kg"?v*0.45359237:v)+"</text>";
+          Math.round(selUnit==="kg"?v*0.45359237:v)+"</text>";
       });
       if(goalForLift&&goalForLift>=bot&&goalForLift<=top){
         html+='<line x1="'+gx0+'" y1="'+Y(goalForLift).toFixed(1)+
@@ -17937,38 +17956,37 @@ function render(){
           '<text x="'+gx1+'" y="'+(Y(goalForLift)-7).toFixed(1)+
           '" text-anchor="end" fill="'+liftBase+'" font-size="11" '+
           'font-weight="850">Target '+
-          Math.round(lift.unit==="kg"?goalForLift*0.45359237:goalForLift)+
+          Math.round(selUnit==="kg"?goalForLift*0.45359237:goalForLift)+
           "</text>";
       }
-      if(liftView==="graph"&&pts.length>1)
+      if(pts.length>1)
         html+='<polyline fill="none" stroke="'+liftBase+
           '" stroke-width="2.5" stroke-linejoin="round" '+
           'stroke-linecap="round" points="'+pts.map(function(p,i){
             return X(i).toFixed(1)+","+Y(p.lb).toFixed(1); }).join(" ")+'"/>';
       html+=pts.map(function(p,i){
         return '<circle cx="'+X(i).toFixed(1)+'" cy="'+
-          Y(p.lb).toFixed(1)+'" r="'+(liftView==="dots"?6:5)+
-          '" fill="'+liftBase+'" stroke="var(--bg)" stroke-width="2"/>';
+          Y(p.lb).toFixed(1)+'" r="5"'+
+          ' fill="'+liftBase+'" stroke="var(--bg)" stroke-width="2"/>';
       }).join("");
-      if(pts.length===1)
+      if(pts.length===1){
+        html+='<line x1="'+gx0+'" y1="'+Y(pts[0].lb).toFixed(1)+
+          '" x2="'+X(0).toFixed(1)+'" y2="'+Y(pts[0].lb).toFixed(1)+
+          '" stroke="'+liftBase+'" stroke-width="2" '+
+          'stroke-dasharray="2 5" stroke-linecap="round" opacity="0.65"/>';
         html+='<text x="'+X(0).toFixed(1)+'" y="'+
           (Y(pts[0].lb)+22).toFixed(1)+'" text-anchor="middle" '+
           'fill="var(--text)" font-size="11" font-weight="850">'+
           fmtDate(pts[0].date)+" · "+
-          Math.round(lift.unit==="kg"?pts[0].lb*0.45359237:pts[0].lb)+
+          Math.round(selUnit==="kg"?pts[0].lb*0.45359237:pts[0].lb)+
           "</text>";
-      html+="</svg>";
-      if(liftView==="dots"){
-        html+='<ul class="climb-records">'+pts.slice(-5).reverse()
-          .map(function(p){
-            return "<li><span><b>"+fmtW(p.lb,lift.unit)+"</b>"+
-              (p.reps?" × "+p.reps:"")+'</span><span class="rdate">'+
-              fmtDate(p.date)+"</span></li>"; }).join("")+"</ul>";
       }
+      html+="</svg>";
       html+='<p class="climb-note">'+(pts.length===1?
-        "One session logged. Line starts next "+
-          esc(displayLift(lift.name).replace(/ Press$/,""))+" session.":
-        "Best set each session, "+pts.length+" sessions.")+"</p>";
+        esc(displayLift(selName))+" only. One session logged, so "+
+          "this is the starting point. The line starts next session.":
+        esc(displayLift(selName))+" only. Best set each session, "+
+          pts.length+" sessions.")+"</p>";
     }
   }
   html+="</section>";
@@ -18006,19 +18024,14 @@ function render(){
         '<span class="climb-rest-day hollow">'+dayNum+"</span>";
     }).join("")+"</div>";
   if(lastRest){
-    var nextDay=parseKey(lastRest.key); nextDay.setDate(nextDay.getDate()+1);
-    var nextEntry=byDate2[keyOf(nextDay)];
     html+='<p class="climb-rest-line">Rest '+fmtDate(lastRest.key)+
-      (nextEntry&&nextEntry.day!=="rest"?
-        ", then "+esc(nextEntry.day==="pulllegs"?"Pull + Legs":
-          nextEntry.day.charAt(0).toUpperCase()+nextEntry.day.slice(1))+
-        " "+doneTotal(nextEntry).done+" of "+doneTotal(nextEntry).total+
-        " next day.":".")+"</p>";
+      ". Rest keeps your place.</p>";
   }else{
     html+='<p class="climb-rest-line">No rest logged in these 9 days. '+
       "Rest keeps your place.</p>";
   }
-  html+='<p class="climb-note">Hollow days are no log, not rest.</p>'+
+  html+='<p class="climb-note">Empty circle means nothing was '+
+    "logged that day. It is not a rest day.</p>"+
     "</section>";
   /* Collapsed rows */
   var musRows=[["Chest","chest","var(--push)"],["Back","back","var(--pull)"],
@@ -18136,9 +18149,10 @@ function render(){
       render(); }); });
   var pick=document.getElementById("climbLiftPick");
   if(pick) pick.addEventListener("change",function(){
-    chosenLift=pick.value;
+    if(pick.value==="__all"){ liftView="dots"; }
+    else{ chosenLift=pick.value; liftView="graph"; }
     if(window.sixTrack)window.sixTrack("climb_lift_selected",
-      {selection:chosenLift==="__all"?"all_lifts":"specific_lift"});
+      {selection:pick.value==="__all"?"all_lifts":"specific_lift"});
     render(); });
   var showAllBtn=document.getElementById("climbShowAllRecords");
   if(showAllBtn) showAllBtn.addEventListener("click",function(){
