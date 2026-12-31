@@ -3589,7 +3589,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v190";
+    p.app_version="v191";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -18421,10 +18421,10 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-changed-info li+li{ margin-top:8px; }
 .climb-changed-info b{ font-weight:850; }
 .climb-changed-info span{ color:var(--climb-panel-muted); }
-/* What Changed insight stack (v190): the cycle totals stay
+/* What Changed insight stack (v191): the cycle totals stay
    fixed. Only the bottom insight lines swipe, opaque and
    clipped, edge to edge with no fade, scale, or double text.
-   A visible swipe cue and page count sit above the lines. */
+   A quiet swipe hint and page count sit above the lines. */
 .climb-changed-fixed{ min-height:386px; box-sizing:border-box;
   display:flex; flex-direction:column; padding:16px 18px 15px; }
 .climb-changed-fixed .climb-cycle-cols{ margin-top:10px; }
@@ -18440,13 +18440,10 @@ html[data-theme="dark"] .climb-kicker{ color:#7d8c74; }
 .climb-insight-title{ font-size:10.5px; font-weight:850;
   letter-spacing:.13em; text-transform:uppercase;
   color:var(--climb-panel-muted); }
-.climb-swipe-cue{ display:inline-flex; align-items:center; gap:6px;
-  font-size:11.5px; font-weight:850; white-space:nowrap;
-  color:var(--climb-panel-ink); background:color-mix(in srgb,
-    var(--sage) 22%, transparent); border:1px solid color-mix(in srgb,
-    var(--sage) 45%, transparent); border-radius:999px;
-  padding:4px 10px; }
-.climb-swipe-cue .cue-arrow{ font-size:13px; line-height:1;
+.climb-swipe-cue{ display:inline-flex; align-items:center; gap:5px;
+  font-size:11.5px; font-weight:750; white-space:nowrap;
+  color:var(--climb-panel-muted); }
+.climb-swipe-cue .cue-arrow{ font-weight:850; line-height:1;
   color:var(--sage-strong); }
 html[data-theme="dark"] .climb-swipe-cue .cue-arrow{ color:#a9bda0; }
 .climb-stack{ position:relative; flex:1 1 auto; min-height:118px;
@@ -19500,8 +19497,8 @@ function render(){
       '<span class="climb-insight-title">Changes</span>'+
       (changedPages.length>1?
         '<span class="climb-swipe-cue" data-climb-swipe-cue>'+
-        '<span class="cue-arrow" aria-hidden="true">\u2195</span>'+
-        '<span data-climb-page-label>Swipe for more changes \u00b7 1 of '+
+        '<span class="cue-arrow" data-climb-cue-arrow aria-hidden="true">\u2303</span>'+
+        '<span data-climb-page-label>Swipe up \u00b7 1 of '+
         changedPages.length+"</span></span>":"")+
       "</div>"+
       '<div class="climb-stack" data-climb-stack '+
@@ -20098,7 +20095,7 @@ function render(){
     '<button type="button" id="climbLock">'+
     "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
-  /* Insight stack swipe (v190): only the bottom insight lines
+  /* Insight stack swipe (v191): only the bottom insight lines
      move. Opaque pages clipped by their frame slide edge to edge
      with the finger; no fade or scale, so text never doubles.
      The fixed totals above never move, and this gesture never
@@ -20123,14 +20120,18 @@ function render(){
     var reduced=window.matchMedia&&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var cueLabel=panel.querySelector("[data-climb-page-label]");
+    var cueArrow=panel.querySelector("[data-climb-cue-arrow]");
     function syncMeta(){
       if(cueLabel){
-        var cue=changedPage===0?"Swipe up for more changes":
+        var cue=changedPage===0?"Swipe up":
           changedPage===pageEls.length-1?
-            "Swipe down to go back":"Swipe for more changes";
+            "Swipe down":"Swipe";
         cueLabel.textContent=cue+" \u00b7 "+(changedPage+1)+
           " of "+pageEls.length;
       }
+      if(cueArrow)
+        cueArrow.textContent=changedPage===pageEls.length-1&&
+          pageEls.length>1?"\u2304":"\u2303";
       pageEls.forEach(function(el,i){
         el.setAttribute("aria-hidden",
           i===changedPage?"false":"true"); });
