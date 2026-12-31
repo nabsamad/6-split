@@ -3471,7 +3471,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v175";
+    p.app_version="v176";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -20599,7 +20599,7 @@ function notifSection(){
         '<button class="acct-btn secondary" id="notifShow" type="button">Turn on notifications</button></div>';
     return html+'<p class="acct-sub">Gentle notifications?</p>'+
       '<div class="acct-example"><b>6/SPLIT</b>'+
-      '<span>Push is up next. Start when you are ready. Partial counts too.</span></div>'+
+      '<span>Push is up next. Start when you are ready. Climb at your pace.</span></div>'+
       '<p class="acct-sub">Miss a day and nothing happens. No warning, no lost place, '+
       'no second reminder that day. Off unless you turn them on.</p>'+
       '<button class="acct-btn" id="notifEnable" type="button"'+(state.notifBusy?" disabled":"")+'>'+
