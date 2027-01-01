@@ -3899,7 +3899,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v214";
+    p.app_version="v215";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17146,9 +17146,12 @@ function obMilestoneState(raw){
       var cycleDone=cycles.current.length===0&&completedCycle;
       var pastCycle=completedCycle?
         cycles.completed[cycles.completed.length-1]:null;
+      /* Rest after Rung 6, before the next cycle's first workout,
+         belongs to the past cycle. */
       var pastRests=pastCycle?workoutHistory.filter(function(h){
         return h.day==="rest"&&h.date>=pastCycle[0].date&&
-          h.date<=pastCycle[pastCycle.length-1].date; }).length:0;
+          (!cycles.current.length||h.date<cycles.current[0].date);
+        }).length:0;
       state.total=6;
       state.progress=Math.min(6,cycles.current.length);
       state.title=cycleDone
@@ -20157,12 +20160,35 @@ function cycles(all){
     if(!prev||(e.ts||0)>=(prev.ts||0)) byDate[e.date]=entry;
   });
   var entries=Object.keys(byDate).sort().map(function(k){ return byDate[k]; });
-  var counts={push:0,pull:0,legs:0}, segment=[], completed=[];
-  entries.forEach(function(e){
+  /* Rest assignment matches rest banking: a rest after a workout
+     in the open cycle belongs to that cycle, even when it is the
+     latest log. A rest after Rung 6, before the next workout,
+     belongs to the finished cycle. A rest before the first
+     workout ever belongs to no cycle. Date, then time, decides,
+     so a backdated rest lands in the cycle it sits inside. */
+  var events=entries.map(function(e){
+    return {date:e.date,ts:e.ts||0,entry:e}; });
+  all.forEach(function(e){
+    if(e.day==="rest") events.push({date:e.date,ts:e.ts||0,rest:true});
+  });
+  events.sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts; });
+  var counts={push:0,pull:0,legs:0}, segment=[], completed=[],
+      awaiting=false;
+  segment.restDates=[];
+  events.forEach(function(ev){
+    if(ev.rest){
+      if(awaiting&&completed.length)
+        completed[completed.length-1].restDates.push(ev.date);
+      else if(segment.length) segment.restDates.push(ev.date);
+      return;
+    }
+    var e=ev.entry;
+    awaiting=false;
     if(counts[e.rotDay]<2){ counts[e.rotDay]++; segment.push(e); }
     if(e.flexFrom||(counts.push>=2&&counts.pull>=2&&counts.legs>=2)){
-      completed.push(segment); segment=[];
-      counts={push:0,pull:0,legs:0};
+      completed.push(segment); segment=[]; segment.restDates=[];
+      counts={push:0,pull:0,legs:0}; awaiting=true;
     }
   });
   var current=segment.length?segment:
@@ -20190,9 +20216,15 @@ function cycleStats(seg,all){
     var doneSets=entrySets(e); sets+=doneSets;
     if(completion(e)<0.999){ partials++; partialSets+=doneSets; } });
   var from=seg[0].date,to=seg[seg.length-1].date;
+  /* Assigned rests can sit after the last workout: today after
+     yesterday's Push, or after Rung 6. They count, and the day
+     span reaches them. */
+  var restDates=Array.isArray(seg.restDates)?seg.restDates:
+    all.filter(function(e){ return e.day==="rest"&&
+      e.date>=from&&e.date<=to; }).map(function(e){ return e.date; });
+  restDates.forEach(function(d){ if(d>to) to=d; });
   var days=Math.round((parseKey(to)-parseKey(from))/86400000)+1;
-  var rests=all.filter(function(e){ return e.day==="rest"&&
-    e.date>=from&&e.date<=to; }).length;
+  var rests=restDates.length;
   return {workouts:seg.length,exercises:exercises,sets:sets,
     partials:partials,partialSets:partialSets,
     days:days,rests:rests,from:from,to:to};
