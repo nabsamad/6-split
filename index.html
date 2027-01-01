@@ -3862,7 +3862,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v199";
+    p.app_version="v200";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -19129,6 +19129,111 @@ html[data-theme="dark"] .climb-photo-del{ color:#ff9d8f; }
   .climb-cycle-big{ font-size:44px; }
   .climb-muscle{ grid-template-columns:74px 1fr 52px; }
 }
+/* v200 Ask your Climb compact row and popup sheet. */
+.climb-ask-row{ width:100%; display:flex; align-items:center; gap:12px;
+  margin-top:14px; padding:10px 14px; min-height:58px; box-sizing:border-box;
+  border:1px solid var(--climb-line); border-radius:18px;
+  background:var(--climb-tint); color:var(--text); font-family:inherit;
+  text-align:left; cursor:pointer; }
+.climb-ask-row:focus-visible{ outline:3px solid var(--sage);
+  outline-offset:2px; }
+.ask-row-icon{ flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center; background:var(--climb-chip);
+  color:var(--sage-strong); font-size:19px; font-weight:900;
+  border:1px solid var(--climb-line); }
+.climb-ask-main{ flex:1; min-width:0; }
+.climb-ask-main b{ display:block; font-size:16px; font-weight:850;
+  letter-spacing:-.01em; line-height:1.2; }
+.climb-ask-main span{ display:block; font-size:12.5px; color:var(--muted);
+  margin-top:2px; line-height:1.3; }
+.climb-ask-chev{ font-size:22px; font-weight:700; color:var(--muted); }
+.ask-sheet-wrap{ position:fixed; inset:0; z-index:120; }
+.ask-sheet-wrap[hidden]{ display:none; }
+.ask-backdrop{ position:absolute; inset:0; background:rgba(10,14,11,.52);
+  opacity:0; transition:opacity .22s ease; }
+.ask-sheet-wrap.open .ask-backdrop{ opacity:1; }
+.ask-sheet{ position:absolute; left:0; right:0; bottom:0; margin:0 auto;
+  max-width:430px; max-height:calc(100dvh - 18px); display:flex;
+  flex-direction:column; background:var(--bg); color:var(--text);
+  border:1px solid var(--line); border-bottom:0; border-radius:28px 28px 0 0;
+  box-shadow:0 -24px 60px rgba(0,0,0,.34); padding:8px 18px
+  calc(16px + env(safe-area-inset-bottom,0px)); box-sizing:border-box;
+  transform:translateY(24px); opacity:0;
+  transition:transform .22s ease,opacity .22s ease; }
+.ask-sheet-wrap.open .ask-sheet{ transform:translateY(0); opacity:1; }
+.ask-handle{ width:52px; height:28px; margin:0 auto; cursor:grab;
+  touch-action:none; position:relative; flex:0 0 auto; }
+.ask-handle::after{ content:""; position:absolute; left:50%; top:9px;
+  width:44px; height:5px; border-radius:99px; background:var(--line);
+  transform:translateX(-50%); }
+.ask-sheet-head{ display:flex; align-items:flex-start; gap:12px; }
+.ask-sheet-head h3{ margin:0; font-size:26px; font-weight:850;
+  letter-spacing:-.025em; line-height:1.1; }
+.ask-sheet-head p{ margin:4px 0 0; font-size:13.5px; color:var(--muted);
+  line-height:1.4; }
+.ask-close{ margin-left:auto; flex:0 0 auto; width:44px; height:44px;
+  border-radius:50%; border:1px solid var(--line); background:var(--panel);
+  color:var(--text); font-size:24px; line-height:1; cursor:pointer;
+  font-family:inherit; }
+.ask-sheet-body{ overflow-y:auto; overscroll-behavior:contain;
+  padding:14px 0 4px; -webkit-overflow-scrolling:touch; }
+.ask-chips{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px;
+  scrollbar-width:none; }
+.ask-chips::-webkit-scrollbar{ display:none; }
+.ask-chip{ flex:0 0 auto; min-height:44px; padding:9px 14px;
+  border-radius:999px; border:1px solid var(--line); background:var(--panel);
+  color:var(--text); font-family:inherit; font-size:13.5px; font-weight:800;
+  cursor:pointer; }
+.ask-form{ display:flex; gap:8px; align-items:stretch; }
+.ask-input{ flex:1; min-width:0; min-height:50px; box-sizing:border-box;
+  border:1px solid var(--line); border-radius:16px; background:var(--panel);
+  color:var(--text); font-family:inherit; font-size:16px; font-weight:700;
+  padding:12px 14px; }
+.ask-btn{ flex:0 0 auto; min-height:50px; padding:12px 20px; border:0;
+  border-radius:16px; background:var(--sage-btn); color:var(--on-sage-btn);
+  font-family:inherit; font-size:15px; font-weight:900; cursor:pointer; }
+.ask-sr{ position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap; }
+.ask-empty{ color:var(--muted); font-size:14px; line-height:1.5;
+  margin:16px 0 4px; }
+.ask-answer{ margin-top:16px; border:1px solid var(--line);
+  border-radius:20px; background:var(--panel); padding:16px; }
+.ask-kicker{ margin:0; font-size:10.5px; font-weight:850;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--muted); }
+.ask-lead{ margin:10px 0 0; font-size:20px; font-weight:850;
+  letter-spacing:-.015em; line-height:1.3; }
+.ask-value{ font-weight:900; }
+.ask-value[data-tone="push"]{ color:var(--push); }
+.ask-value[data-tone="pull"]{ color:var(--pull); }
+.ask-value[data-tone="legs"]{ color:var(--legs); }
+.ask-value[data-tone="core"]{ color:var(--core); }
+.ask-facts{ list-style:none; margin:14px 0 0; padding:0; }
+.ask-facts li{ display:flex; justify-content:space-between; gap:14px;
+  padding:9px 0; border-top:1px solid var(--line); font-size:14px;
+  line-height:1.4; }
+.ask-facts span{ color:var(--muted); }
+.ask-facts b{ text-align:right; font-variant-numeric:tabular-nums; }
+.ask-chart{ width:100%; height:auto; display:block; margin-top:10px;
+  color:var(--text); }
+.ask-answer h4{ margin:16px 0 4px; font-size:11px; font-weight:850;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.ask-cites{ list-style:none; margin:0; padding:0; }
+.ask-cites li{ display:grid; grid-template-columns:10px auto 1fr; gap:9px;
+  align-items:baseline; padding:8px 0; border-top:1px solid var(--line);
+  font-size:13.5px; line-height:1.4; }
+.ask-cites span:last-child{ color:var(--muted); }
+.ask-dot{ width:9px; height:9px; border-radius:50%; background:var(--core); }
+.ask-dot[data-tone="push"]{ background:var(--push); }
+.ask-dot[data-tone="pull"]{ background:var(--pull); }
+.ask-dot[data-tone="legs"]{ background:var(--legs); }
+.ask-limit,.ask-next{ margin:14px 0 0; font-size:14px; line-height:1.5;
+  color:var(--muted); }
+.ask-limit b,.ask-next b{ color:var(--text); }
+.ask-source{ margin:14px 0 0; font-size:12.5px; font-weight:750;
+  color:var(--sage-strong); line-height:1.45; }
+body.ask-open{ overflow:hidden; }
+@media (prefers-reduced-motion:reduce){
+  .ask-backdrop,.ask-sheet{ transition:none; } }
 @media (prefers-reduced-motion:reduce){ .climb-chev,.climb-lift-chev{ transition:none; } }
 </style>
 <script>
@@ -19965,6 +20070,434 @@ function changedLineHtml(line){
   return "<b>"+esc(line.lead)+"</b> <span>"+
     (detail||esc(line.detail))+"</span>";
 }
+
+/* Ask your Climb (v200): deterministic answers from logged
+   workouts on this phone. No Artificial Intelligence service.
+   Rules compute exact facts first, plain templates explain them,
+   workouts are cited, and what the log cannot say is named. */
+var askSheet=null,askReturnScroll=0,askLastQuestion="";
+var ASK_CHIPS=["Why is my bench stuck?","What changed this cycle?",
+  "Am I resting enough?","Which lift moved most?",
+  "What should I aim for next Pull?"];
+function askDayLabel(d){ return d==="push"?"Push":d==="pull"?"Pull":
+  d==="legs"?"Legs":d==="rest"?"Rest":d==="core"?"Core":
+  d==="pulllegs"?"Pull + Legs":"Workout"; }
+function askTone(day){ return day==="push"||day==="pull"||day==="legs"?
+  day:"core"; }
+function askPerfText(p){
+  if(p.kind==="weight"){
+    var basis=p.basis==="each"?" each":p.basis==="pair"?" pair total":
+      p.basis==="added"?" added":p.basis==="assisted"?" assisted":"";
+    return fmtW(p.value,p.unit)+basis+(p.reps?" \u00d7 "+p.reps:"");
+  }
+  if(p.kind==="seconds") return Math.round(p.value)+" seconds";
+  return Math.round(p.value)+" reps";
+}
+function askSeries(all,name){
+  var groups={};
+  all.forEach(function(e){ if(e.day==="rest")return;
+    var perfs=changedPerformances(Object.assign({},e,
+      {rotDay:e.day==="pulllegs"?"pull":e.day}));
+    Object.keys(perfs).forEach(function(k){ var p=perfs[k];
+      if(p.rawName!==name)return;
+      var dt=doneTotal(e);
+      (groups[k]=groups[k]||[]).push(Object.assign({},p,
+        {date:e.date,entryDay:e.day,done:dt.done,total:dt.total}));
+    });
+  });
+  var best=null;
+  Object.keys(groups).forEach(function(k){
+    var byDate={};
+    groups[k].forEach(function(p){
+      if(!byDate[p.date]||p.value>byDate[p.date].value)
+        byDate[p.date]=p; });
+    var pts=Object.keys(byDate).sort().map(function(d){return byDate[d];});
+    if(!best||pts.length>best.length||
+       (pts.length===best.length&&pts[pts.length-1].date>
+        best[best.length-1].date)) best=pts;
+  });
+  return best||[];
+}
+function askChart(pts,tone){
+  if(!pts||pts.length<2)return "";
+  var vals=pts.map(function(p){return p.value;});
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(hi-lo<1){hi+=1;lo-=1;}
+  var W=320,H=92,x0=28,x1=292,y0=18,y1=64;
+  function X(i){return x0+(x1-x0)*(pts.length===1?.5:i/(pts.length-1));}
+  function Y(v){return y1-(y1-y0)*(v-lo)/(hi-lo);}
+  var line=pts.map(function(p,i){return X(i).toFixed(1)+","+
+    Y(p.value).toFixed(1);}).join(" ");
+  var dots=pts.map(function(p,i){
+    return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.value).toFixed(1)+
+      '" r="4" fill="var(--'+tone+')"/>'+
+      '<text x="'+X(i).toFixed(1)+'" y="'+(Y(p.value)-9).toFixed(1)+
+      '" text-anchor="middle" font-size="11" font-weight="800" '+
+      'fill="currentColor">'+esc(changedNum(p.value))+"</text>"+
+      '<text x="'+X(i).toFixed(1)+'" y="84" text-anchor="middle" '+
+      'font-size="10.5" font-weight="700" fill="currentColor" '+
+      'opacity=".65">'+esc(fmtDate(p.date))+"</text>"; }).join("");
+  return '<svg class="ask-chart" viewBox="0 0 '+W+" "+H+'" role="img" '+
+    'aria-label="Best set by workout"><polyline points="'+line+
+    '" fill="none" stroke="var(--'+tone+')" stroke-width="3" '+
+    'stroke-linecap="round" stroke-linejoin="round"/>'+dots+"</svg>";
+}
+function askCites(rows){
+  if(!rows.length)return "";
+  return '<h4>Workouts used</h4><ul class="ask-cites">'+rows.map(
+    function(r){ return '<li><span class="ask-dot" data-tone="'+
+      askTone(r.day)+'"></span><b>'+esc(fmtDate(r.date))+" \u00b7 "+
+      esc(askDayLabel(r.day))+"</b><span>"+esc(r.text)+
+      "</span></li>"; }).join("")+"</ul>";
+}
+function askWrap(lead,facts,chart,cites,limit,next,source){
+  return '<div class="ask-answer"><p class="ask-kicker">Answer \u00b7 '+
+    'from your log</p><p class="ask-lead">'+lead+"</p>"+
+    (facts&&facts.length?'<ul class="ask-facts">'+facts.map(
+      function(f){return "<li><span>"+esc(f[0])+"</span><b>"+
+        esc(f[1])+"</b></li>";}).join("")+"</ul>":"")+
+    (chart||"")+askCites(cites||[])+
+    (limit?'<p class="ask-limit"><b>What your log cannot say.</b> '+
+      esc(limit)+"</p>":"")+
+    (next?'<p class="ask-next"><b>One calm next step.</b> '+
+      esc(next)+"</p>":"")+
+    '<p class="ask-source">\u{1F512} '+esc(source||
+      "Worked out on this phone from your logged workouts.")+
+    "</p></div>";
+}
+function askCannot(q,medical){
+  return askWrap(medical?
+    "I cannot answer that from your workout log.":
+    "I cannot answer that one yet.",
+    [],"",[],
+    medical?"Pain and injury need a person who can assess you, not a workout log. If pain persists or gets worse, get checked by a qualified professional.":
+      "Ask works from logged workouts only. Try one of the sample questions, or name a lift you have logged.",
+    "Tap a sample question below.","Answered on this phone. Nothing leaves it.");
+}
+function askExerciseName(q,all){
+  var aliases=[["bench","Flat Bench Press"],["squat","Barbell Squat"],
+    ["deadlift","Deadlift"],["romanian","Romanian Deadlift"],
+    ["pull-up","Pull-Ups"],["pullup","Pull-Ups"],["pull up","Pull-Ups"],
+    ["lat pulldown","Lat Pulldown"],["seated row","Seated Row"],
+    ["leg press","Leg Press"],["hack squat","Hack Squat"],
+    ["shoulder press","Seated Shoulder Press"],
+    ["biceps curl","Biceps Curl"],["hammer curl","Hammer Curl"],
+    ["calf","Standing Calf Raise"],["hip thrust","Hip Thrust"],
+    ["lunge","Lunge"],["split squat","Split Squat"],
+    ["plank","Plank"],["dip","Dip"]];
+  for(var i=0;i<aliases.length;i++)
+    if(q.indexOf(aliases[i][0])>-1)return aliases[i][1];
+  var names={};
+  targetCatalog(all).forEach(function(g){g.names.forEach(
+    function(n){names[n]=1;});});
+  all.forEach(function(e){items(e).forEach(function(it){
+    if(it.name)names[it.name]=1;});});
+  var found=Object.keys(names).filter(function(n){
+    return q.indexOf(n.toLowerCase())>-1; })
+    .sort(function(a,b){return b.length-a.length;});
+  return found[0]||null;
+}
+function askAnswer(raw){
+  var all=history();
+  var workouts=all.filter(function(e){return e.day!=="rest";});
+  var q=String(raw||"").toLowerCase().trim();
+  if(/pain|hurt|injur|diagnos|doctor|physio|medical|numb|swollen/.test(q))
+    return askCannot(q,true);
+  if(!workouts.length)
+    return askWrap("No workouts logged yet, so there is nothing to measure yet.",
+      [],"",[],"Once you log a workout, Ask can compare it with the next one. A shorter workout still counts.",
+      "Log what happened, even a partial workout.",
+      "Answered on this phone. Nothing leaves it.");
+  var cyc=cycles(all),target=loadTarget();
+  if(/rest|recover|too much|overtrain/.test(q)){
+    var rests=all.filter(function(e){return e.day==="rest";});
+    var lastRest=rests.length?rests[rests.length-1]:null;
+    var since=lastRest?workouts.filter(function(e){
+      return e.date>lastRest.date;}).length:workouts.length;
+    var curStats=cycleStats(cyc.current,all);
+    var cycleRest=curStats?curStats.rests:0;
+    var lead=since>=6?
+      "You have logged <span class=\"ask-value\" data-tone=\"core\">"+
+        since+" workouts</span> since your last rest day.":
+      lastRest?"Your last rest day was <span class=\"ask-value\" "+
+        "data-tone=\"core\">"+esc(fmtDate(lastRest.date))+
+        "</span>, with "+since+" workout"+(since===1?"":"s")+" since.":
+      "No rest day is logged yet in your history.";
+    var cites=(lastRest?[{date:lastRest.date,day:"rest",
+      text:"Rest day logged"}]:[]).concat(workouts.slice(-3).reverse()
+      .map(function(e){var dt=doneTotal(e);return {date:e.date,
+        day:e.day,text:dt.done+" of "+dt.total+" exercises done"};}));
+    return askWrap(lead,
+      [["Workouts since last rest",String(since)],
+       ["Rest days this cycle",String(cycleRest)],
+       ["Workouts this cycle",String(curStats?curStats.workouts:0)]],
+      "",cites,
+      "Your log shows rest days and workout spacing. It cannot measure sleep, soreness, or readiness.",
+      since>=6?"A rest day is suggested, never forced. It keeps your place.":
+        "Keep resting when you need it. Rest bridges your streak.",
+      "From "+workouts.length+" logged workouts and "+rests.length+
+        " rest days on this phone.");
+  }
+  if(/changed|this cycle|progress|how am i doing/.test(q)&&
+     !askExerciseName(q,all)){
+    var lines=changedCandidates(all,cyc,target).slice(0,3);
+    var stats=cycleStats(cyc.current,all);
+    if(!stats||!lines.length)
+      return askWrap("This is your first cycle, so there is no fair comparison yet.",
+        [["Workouts this cycle",String(stats?stats.workouts:0)]],
+        "",workouts.slice(-3).reverse().map(function(e){
+          var dt=doneTotal(e);return {date:e.date,day:e.day,
+            text:dt.done+" of "+dt.total+" exercises done"};}),
+        "A change needs matched workouts from two cycles, like Push 1 against Push 1.",
+        "Finish this cycle at your pace. Partial counts.",
+        "From your logged workouts on this phone.");
+    return askWrap("Here is what changed, matched workout by matched workout.",
+      lines.map(function(l){return [l.lead,l.detail];}),"",
+      cyc.current.slice(-4).reverse().map(function(e){
+        var dt=doneTotal(e);return {date:e.date,day:e.day,
+          text:dt.done+" of "+dt.total+" exercises done, "+
+            entrySets(e)+" sets"};}),
+      "Only matched workouts are compared, so an unfinished cycle is never judged against a full one.",
+      "Keep logging what happened. The next matched workout sharpens this.",
+      "From this cycle and last cycle on this phone.");
+  }
+  if(/moved most|biggest|improved most|best progress/.test(q)){
+    var names={};
+    workouts.forEach(function(e){items(e).forEach(function(it){
+      if(it.name&&!/warm-up/i.test(it.name))names[it.name]=1;});});
+    var ranked=[];
+    Object.keys(names).forEach(function(name){
+      var pts=askSeries(all,name);
+      if(pts.length<2)return;
+      var first=pts[0],last=pts[pts.length-1];
+      if(first.kind!==last.kind||first.basis!==last.basis)return;
+      var diff=last.basis==="assisted"?first.value-last.value:
+        last.value-first.value;
+      var pct=first.value?diff/Math.abs(first.value)*100:0;
+      ranked.push({name:name,pts:pts,first:first,last:last,
+        diff:diff,pct:pct});
+    });
+    ranked.sort(function(a,b){return b.pct-a.pct||b.diff-a.diff;});
+    if(!ranked.length)
+      return askWrap("Not enough repeated lifts yet to rank movement fairly.",
+        [],"",[],"A lift needs at least two logged sessions with the same weight meaning.",
+        "Log the same lift again and Ask can measure the change.",
+        "From your logged workouts on this phone.");
+    var top=ranked[0],ex=targetExercise(top.name);
+    var tone=askTone(ex&&ex.day);
+    var lead=top.diff>0?esc(displayLift(top.name))+
+      " moved most, up <span class=\"ask-value\" data-tone=\""+tone+
+      "\">"+esc(changedNum(top.diff))+
+      (top.last.kind==="weight"?" "+top.last.unit:
+       top.last.kind==="seconds"?" seconds":" reps")+"</span>.":
+      "No lift is up yet across repeated sessions. "+
+      esc(displayLift(top.name))+" is closest to its starting point.";
+    return askWrap(lead,
+      [["First logged",askPerfText(top.first)+" \u00b7 "+
+        fmtDate(top.first.date)],
+       ["Latest",askPerfText(top.last)+" \u00b7 "+
+        fmtDate(top.last.date)],
+       ["Sessions compared",String(top.pts.length)]],
+      askChart(top.pts.slice(-6),tone),
+      top.pts.slice(-4).reverse().map(function(p){
+        return {date:p.date,day:p.entryDay,text:askPerfText(p)+
+          ", "+p.done+" of "+p.total+" exercises done"};}),
+      "Variants and weight meanings are kept separate, so each, pair, added, and assisted weights never mix.",
+      "Keep the same way of doing it next time so the comparison stays fair.",
+      "From "+top.pts.length+" logged sessions on this phone.");
+  }
+  if(/aim|next|target|goal/.test(q)){
+    var day=/push/.test(q)?"push":/legs|leg day/.test(q)?"legs":"pull";
+    var dayWorkouts=workouts.filter(function(e){
+      return e.day===day||(day==="pull"&&e.day==="pulllegs");});
+    var main={push:"Flat Bench Press",pull:"Seated Row",
+      legs:"Barbell Squat"}[day];
+    if(target){var tex=targetExercise(target.lift);
+      if(tex&&tex.day===day)main=target.lift;}
+    var goal=smartGoal(all,main,target&&target.lift===main?
+      target.kind:"weight",target&&target.lift===main?target.unit:"lb");
+    var pts=askSeries(all,main);
+    var lastPt=pts.length?pts[pts.length-1]:null;
+    var lead2=goal.value!==""&&goal.value!=null?
+      "Aim for <span class=\"ask-value\" data-tone=\""+day+"\">"+
+        esc(fmtTargetValue(target&&target.lift===main?target.kind:
+          "weight",target&&target.lift===main&&target.kind==="weight"?
+          targetGoalLb(target):goal.value,
+          target&&target.lift===main?target.unit:"lb"))+
+        "</span> on "+esc(displayLift(main))+" next "+
+        askDayLabel(day)+".":
+      "Log "+esc(displayLift(main))+" next "+askDayLabel(day)+
+        " to set your starting point.";
+    return askWrap(lead2,
+      [["Last "+askDayLabel(day),dayWorkouts.length?
+        fmtDate(dayWorkouts[dayWorkouts.length-1].date):"Not logged yet"],
+       ["Best logged",lastPt?askPerfText(lastPt):"Not logged yet"],
+       ["Steady step",goal.note]],
+      askChart(pts.slice(-6),day),
+      dayWorkouts.slice(-3).reverse().map(function(e){
+        var dt=doneTotal(e);return {date:e.date,day:e.day,
+          text:dt.done+" of "+dt.total+" exercises done, "+
+            entrySets(e)+" sets"};}),
+      "This is a steady step from your best logged set, not a promise. Life, sleep, and soreness are not in the log.",
+      "If the top set feels off, keep the weight and chase clean reps. Partial counts.",
+      "From your logged "+askDayLabel(day)+" workouts on this phone.");
+  }
+  var name=askExerciseName(q,all);
+  if(name||/stuck|plateau|stall/.test(q)){
+    name=name||"Flat Bench Press";
+    var series=askSeries(all,name);
+    var ex2=targetExercise(name),tone2=askTone(ex2&&ex2.day);
+    if(series.length<2)
+      return askWrap(series.length?
+        esc(displayLift(name))+" has one logged session so far.":
+        esc(displayLift(name))+" is not logged with a measurable set yet.",
+        series.length?[["Best set",askPerfText(series[0])+" \u00b7 "+
+          fmtDate(series[0].date)]]:[],
+        "",series.map(function(p){return {date:p.date,day:p.entryDay,
+          text:askPerfText(p)+", "+p.done+" of "+p.total+
+            " exercises done"};}),
+        "One session is a starting point. A stall needs repeated sessions to measure.",
+        "Log it again the same way and Ask can compare fairly.",
+        "From your logged workouts on this phone.");
+    var recent=series.slice(-4),first=recent[0],
+        last=recent[recent.length-1];
+    var diff2=last.basis==="assisted"?first.value-last.value:
+      last.value-first.value;
+    var unitText=last.kind==="weight"?" "+last.unit:
+      last.kind==="seconds"?" seconds":" reps";
+    var full=recent.filter(function(p){return p.done>=p.total;}).length;
+    var lead3;
+    if(diff2>0.001)lead3=esc(displayLift(name))+" is moving, up "+
+      "<span class=\"ask-value\" data-tone=\""+tone2+"\">"+
+      esc(changedNum(diff2)+unitText)+"</span> over your last "+
+      recent.length+" sessions.";
+    else if(diff2<-0.001)lead3="Your top "+esc(displayLift(name))+
+      " result is down <span class=\"ask-value\" data-tone=\""+tone2+
+      "\">"+esc(changedNum(Math.abs(diff2))+unitText)+
+      "</span> over your last "+recent.length+" sessions"+
+      (last.reps>first.reps?", while your reps went up. That reads "+
+        "as lighter top sets, not a stall at one weight.":".");
+    else lead3=esc(displayLift(name))+" is holding at "+
+      "<span class=\"ask-value\" data-tone=\""+tone2+"\">"+
+      esc(askPerfText(last))+"</span> across your last "+
+      recent.length+" sessions.";
+    return askWrap(lead3,
+      [["Best set, "+fmtDate(first.date)+" "+askDayLabel(first.entryDay),
+        askPerfText(first)],
+       ["Best set, "+fmtDate(last.date)+" "+askDayLabel(last.entryDay),
+        askPerfText(last)],
+       ["Workouts finished",full+" of "+recent.length+" full"]],
+      askChart(recent,tone2),
+      recent.slice().reverse().map(function(p){
+        return {date:p.date,day:p.entryDay,text:askPerfText(p)+
+          ", "+p.done+" of "+p.total+" exercises done"};}),
+      "Your log shows weight, reps, and finished work. It cannot see sleep, food, stress, or technique.",
+      diff2>0.001?"Keep the same setup and take the next steady step.":
+        "Try one clean extra rep before adding weight, or repeat the top set with full rest.",
+      "From "+series.length+" logged sessions on this phone.");
+  }
+  return askCannot(q,false);
+}
+function askOpen(){
+  if(!askSheet)return;
+  askReturnScroll=window.scrollY||0;
+  askSheet.hidden=false;
+  document.body.classList.add("ask-open");
+  requestAnimationFrame(function(){
+    askSheet.classList.add("open");
+    var input=askSheet.querySelector(".ask-input");
+    if(input&&askLastQuestion)input.value=askLastQuestion;
+  });
+}
+function askClose(){
+  if(!askSheet||askSheet.hidden)return;
+  askSheet.classList.remove("open");
+  document.body.classList.remove("ask-open");
+  setTimeout(function(){askSheet.hidden=true;},220);
+  window.scrollTo(0,askReturnScroll);
+  var row=document.getElementById("climbAskRow");
+  if(row)row.focus({preventScroll:true});
+}
+function askSubmit(question){
+  if(!askSheet)return;
+  var q=String(question||"").trim();
+  if(!q)return;
+  askLastQuestion=q;
+  var input=askSheet.querySelector(".ask-input");
+  if(input)input.value=q;
+  var out=askSheet.querySelector(".ask-output");
+  out.innerHTML=askAnswer(q);
+  out.scrollTop=0;
+  var body=askSheet.querySelector(".ask-sheet-body");
+  if(body)body.scrollTop=0;
+}
+function buildAskSheet(){
+  if(askSheet)return;
+  askSheet=document.createElement("div");
+  askSheet.className="ask-sheet-wrap"; askSheet.hidden=true;
+  askSheet.innerHTML=
+    '<div class="ask-backdrop" data-ask-close></div>'+
+    '<section class="ask-sheet" role="dialog" aria-modal="true" '+
+    'aria-label="Ask your Climb">'+
+    '<div class="ask-handle" aria-hidden="true"></div>'+
+    '<div class="ask-sheet-head"><div class="ask-row-icon" '+
+    'aria-hidden="true">?</div><div><h3>Ask your Climb</h3>'+
+    '<p>Answered from your logged workouts, on this phone.</p></div>'+
+    '<button type="button" class="ask-close" data-ask-close '+
+    'aria-label="Close Ask your Climb">\u00d7</button></div>'+
+    '<div class="ask-sheet-body">'+
+    '<div class="ask-chips" aria-label="Sample questions">'+
+    ASK_CHIPS.map(function(c){return '<button type="button" '+
+      'class="ask-chip" data-ask-chip="'+esc(c)+'">'+esc(c)+
+      "</button>";}).join("")+"</div>"+
+    '<form class="ask-form"><label class="ask-sr" for="askInput">'+
+    'Ask a question</label><input id="askInput" class="ask-input" '+
+    'type="text" autocomplete="off" enterkeyhint="ask" '+
+    'placeholder="Ask about your logged workouts">'+
+    '<button type="submit" class="ask-btn">Ask</button></form>'+
+    '<div class="ask-output" aria-live="polite">'+
+    '<p class="ask-empty">Tap a sample question or type your own. '+
+    'Answers cite the workouts used.</p></div>'+
+    "</div></section>";
+  document.body.appendChild(askSheet);
+  askSheet.querySelectorAll("[data-ask-close]").forEach(function(el){
+    el.addEventListener("click",askClose); });
+  askSheet.querySelectorAll("[data-ask-chip]").forEach(function(el){
+    el.addEventListener("click",function(){
+      askSubmit(el.dataset.askChip); }); });
+  askSheet.querySelector(".ask-form").addEventListener("submit",
+    function(ev){ev.preventDefault();
+      askSubmit(askSheet.querySelector(".ask-input").value);});
+  askSheet.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape")askClose(); });
+  var handle=askSheet.querySelector(".ask-handle"),
+      sheet=askSheet.querySelector(".ask-sheet"),startY=null;
+  handle.addEventListener("pointerdown",function(ev){
+    startY=ev.clientY;handle.setPointerCapture(ev.pointerId);});
+  handle.addEventListener("pointermove",function(ev){
+    if(startY==null)return;
+    var dy=Math.max(0,ev.clientY-startY);
+    sheet.style.transform="translateY("+dy+"px)";});
+  function endDrag(ev){
+    if(startY==null)return;
+    var dy=ev.clientY-startY;startY=null;sheet.style.transform="";
+    if(dy>90)askClose();
+  }
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+  if(window.visualViewport){
+    var fit=function(){
+      if(askSheet.hidden)return;
+      var kb=Math.max(0,window.innerHeight-
+        window.visualViewport.height-window.visualViewport.offsetTop);
+      sheet.style.bottom=kb+"px";
+      sheet.style.maxHeight="calc(100dvh - "+(kb+18)+"px)";
+    };
+    window.visualViewport.addEventListener("resize",fit);
+    window.visualViewport.addEventListener("scroll",fit);
+  }
+}
+
 function render(){
   if(!panel) return;
   var all=history(), cur=all.filter(function(e){ return inRange(e,range); });
@@ -20073,6 +20606,12 @@ function render(){
     }
     html+="</div></section>";
   }
+  html+='<button type="button" class="climb-ask-row" id="climbAskRow" '+
+    'aria-haspopup="dialog"><span class="ask-row-icon" '+
+    'aria-hidden="true">?</span><span class="climb-ask-main">'+
+    '<b>Ask your Climb</b><span>Questions from your logged workouts'+
+    '</span></span><span class="climb-ask-chev" aria-hidden="true">'+
+    '\u203a</span></button>';
   /* Your target: any exercise, kind follows the exercise */
   html+='<section class="climb-sec" aria-label="Your target">'+
     '<div class="climb-sec-head"><h3>Your target</h3>'+
@@ -20662,6 +21201,9 @@ function render(){
     '<button type="button" id="climbLock">'+
     "Turn off preview on this device</button></p>";
   panel.innerHTML=html;
+  buildAskSheet();
+  var askRow=document.getElementById("climbAskRow");
+  if(askRow)askRow.addEventListener("click",askOpen);
   /* Insight stack swipe (v191): only the bottom insight lines
      move. Opaque pages clipped by their frame slide edge to edge
      with the finger; no fade or scale, so text never doubles.
