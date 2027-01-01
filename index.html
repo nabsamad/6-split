@@ -2831,8 +2831,10 @@
   .rotation-row .rot-title{ display:flex; align-items:center; gap:8px;
     flex-wrap:nowrap; white-space:nowrap; }
   @media (max-width:420px){
-    .rotation-row .rot-count{ min-width:0; font-size:14px; }
-    .rotation-row .rot-title{ font-size:18px; }
+    .week-day.rotation-row{ gap:8px; }
+    .rotation-row .rot-count{ min-width:0; font-size:13px; }
+    .rotation-row .rot-title{ font-size:17px; gap:6px; }
+    .rot-today{ padding:3px 7px; font-size:10px; }
   }
   .rot-today{ background:var(--sage-btn); color:var(--on-accent);
     padding:3px 9px; margin-left:0; flex:0 0 auto; }
@@ -2840,6 +2842,18 @@
   .rot-today[data-day="pull"]{ background:var(--pull); }
   .rot-today[data-day="legs"]{ background:var(--legs); }
   .rot-today[data-day="core"]{ background:var(--core); }
+  /* v214: NEXT and SUGGESTED pills keep the day color as an
+     outline so TODAY stays the one filled pill */
+  .rot-today.rot-next{ background:transparent; color:var(--sage-btn);
+    box-shadow:inset 0 0 0 1.5px var(--sage-btn); }
+  .rot-today.rot-next[data-day="push"]{ color:var(--push);
+    box-shadow:inset 0 0 0 1.5px var(--push); }
+  .rot-today.rot-next[data-day="pull"]{ color:var(--pull);
+    box-shadow:inset 0 0 0 1.5px var(--pull); }
+  .rot-today.rot-next[data-day="legs"]{ color:var(--legs);
+    box-shadow:inset 0 0 0 1.5px var(--legs); }
+  .rot-today.rot-next[data-day="core"]{ color:var(--core);
+    box-shadow:inset 0 0 0 1.5px var(--core); }
   /* Session: one calmer exercise card */
   .session-row-wrap{ border:1px solid var(--line); border-radius:20px;
     background:var(--panel); padding:6px 14px 14px; margin:10px 0; }
@@ -3885,7 +3899,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v213";
+    p.app_version="v214";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -7239,15 +7253,79 @@ function syncTrainPanels(){
     var btn=document.querySelector('.rotation-row[data-panel="'+panel.dataset.rotPanel+'"]');
     if(btn) btn.setAttribute("aria-expanded",open?"true":"false");
   });
-  /* Today badge on the current rung, all rows stay collapsed by default */
+  /* Train badges tell the truth about today (v214): whatever is
+     logged today gets TODAY, the next workout gets NEXT, and a
+     merely suggested rest gets SUGGESTED. Browsing never changes
+     any of it, badges derive from history only. */
   try{
     var info=(typeof nextRungInfo==="function")?nextRungInfo():null;
     document.querySelectorAll(".rot-today").forEach(function(b){ b.remove(); });
-    if(info && !info.awaitingRest){
-      var btn=document.querySelector('.rotation-row[data-panel="rung'+info.rung+'"] .rot-title');
-      if(btn){ var badge=el("span","rot-today","TODAY");
-        badge.dataset.day=info.day==="pulllegs"?"pull":info.day;
-        btn.appendChild(badge); }
+    if(info){
+      var addBadge=function(panel,label,day){
+        var t=document.querySelector(
+          '.rotation-row[data-panel="'+panel+'"] .rot-title');
+        if(!t || t.querySelector(".rot-today")) return;
+        var badge=el("span","rot-today",label);
+        badge.dataset.day=day==="pulllegs"?"pull":day;
+        if(label!=="TODAY") badge.classList.add("rot-next");
+        t.appendChild(badge);
+      };
+      var list=(typeof entriesOn==="function")?entriesOn(todayKey()):[];
+      var main=list.filter(function(h){
+        return isMainDay(h.day)||h.day==="pulllegs"; })
+        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      var restToday=list.some(function(h){ return h.day==="rest"; });
+      var coreToday=!main.length && list.some(function(h){
+        return h.day==="core"; });
+      var mixedToday=!main.length && !restToday && !coreToday &&
+        list.some(function(h){ return h.day==="mixed"; });
+      var rb=(typeof restBankedState==="function")
+        ? restBankedState(todayKey()) : null;
+      /* panel follows the day and its occurrence in the cycle, so
+         any workout order badges the row with the matching label */
+      var panelFor=function(day,occ){
+        var map={push:[1,5],legs:[2,4],pull:[3,6]};
+        var d=day==="pulllegs"?"pull":day;
+        return map[d]?"rung"+map[d][Math.min(2,Math.max(1,occ))-1]
+          :"rung"+info.rung;
+      };
+      var tomorrowDay=(typeof upNextAfterToday==="function")
+        ? upNextAfterToday().day : info.day;
+      var nextPanel=function(day){
+        if(info.awaitingRest && !day) return "rung1";
+        var d=(day||info.day)==="pulllegs"?"pull":(day||info.day);
+        var done=rb&&rb.counts?rb.counts[d]||0:0;
+        return panelFor(d,done+1);
+      };
+      if(main.length){
+        var entry=main[main.length-1];
+        var want=entry.day==="pulllegs"?"pull":entry.day;
+        var donePanel;
+        if(info.awaitingRest && rb &&
+           rb.lastCompleteDate===todayKey()) donePanel="rung6";
+        else donePanel=panelFor(want,
+          rb&&rb.counts?rb.counts[want]||1:1);
+        addBadge(donePanel,"TODAY",want);
+        if(info.awaitingRest && rb &&
+           rb.lastCompleteDate===todayKey() && !rb.lastCompleteBanked)
+          addBadge("rest","NEXT","rest");
+        else if(donePanel!==nextPanel(tomorrowDay) || info.awaitingRest)
+          addBadge(nextPanel(tomorrowDay),"NEXT",tomorrowDay);
+      }else if(restToday){
+        addBadge("rest","TODAY","rest");
+        addBadge(nextPanel(tomorrowDay),"NEXT",tomorrowDay);
+      }else if(coreToday){
+        addBadge("core","TODAY","core");
+        addBadge(nextPanel(tomorrowDay),"NEXT",tomorrowDay);
+      }else if(mixedToday){
+        addBadge(nextPanel(tomorrowDay),"NEXT",tomorrowDay);
+      }else{
+        addBadge(nextPanel(),"TODAY",info.day);
+        var restDue=(typeof restSuggested==="function" && restSuggested()) ||
+          (typeof rhythmRestSuggested==="function" &&
+           rhythmRestSuggested());
+        if(restDue) addBadge("rest","SUGGESTED","rest");
+      }
     }
   }catch(e){}
 }
