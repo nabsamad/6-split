@@ -2608,6 +2608,7 @@
   .focus-toggle button[aria-pressed="true"]{ background:var(--text);
     color:var(--toast-text); }
   .focus-toggle button[data-more-focus="legs"]{ grid-column:1 / -1; }
+  .focus-toggle.rhythm-toggle{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .flex-focus-note{ border:1px solid var(--sage); background:var(--sage-tint);
     border-radius:14px; padding:12px 14px; margin-top:12px; color:var(--muted);
     font-size:13.5px; line-height:1.5; }
@@ -3099,6 +3100,7 @@
         <li><b>Food:</b> eat enough. Rest days are not a reason to under-fuel the next workout.</li>
         <li><b>Walk:</b> an easy walk adds movement without spending tomorrow's legs.</li>
         <li><b>Mobility:</b> ten quiet minutes is plenty. Gentle range of motion, nothing forced.</li>
+        <li><b>Suggested rhythm:</b> 3 workouts, rest, then 3. Rest anytime instead, your place is kept either way. Change the rhythm in More.</li>
         <li><b>Still flat or sore?</b> Rest again or go partial next workout. Your place is kept.</li>
       </ul>
     </div></div>
@@ -3883,7 +3885,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v208";
+    p.app_version="v209";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -8850,6 +8852,48 @@ function restSuggested(){
   if(restBankedState(flex.date).lastCompleteBanked) return null;
   return flex;
 }
+/* Rest rhythm (v209, Option A): suggested 3, rest, then 3 by
+   default. Suggestion only, rest anytime override always on, cycle
+   math untouched. Log history only, no fatigue or readiness claim. */
+var REST_RHYTHM_KEY="six.v1.restRhythm";
+var REST_RHYTHMS={
+  "3-3":{label:"3, rest, then 3",thresholds:[3]},
+  "2-repeat":{label:"2, rest, repeat",thresholds:[2,4]},
+  "6-rest":{label:"6, then rest",thresholds:[]},
+  "decide":{label:"I will decide",thresholds:[]}
+};
+function restRhythm(){
+  var v=storeGet(REST_RHYTHM_KEY,null);
+  return REST_RHYTHMS[v]?v:"3-3";
+}
+function restRhythmLabel(){ return REST_RHYTHMS[restRhythm()].label; }
+function workoutsSinceRest(){
+  var mains=rotationEntries(null,todayKey());
+  var lastRestDate=null;
+  workoutHistory.forEach(function(h){
+    if(h.day==="rest" && h.date<=todayKey() &&
+       (!lastRestDate || h.date>lastRestDate)) lastRestDate=h.date;
+  });
+  var since=mains.filter(function(h){
+    return !lastRestDate || h.date>lastRestDate; });
+  return {count:since.length,last:since[since.length-1]||null,
+    lastRestDate:lastRestDate};
+}
+function rhythmRestSuggested(){
+  /* gentle mid-cycle suggestion at the chosen rhythm point */
+  if(todayMainEntry() || restEntryOn(todayKey())) return null;
+  if(restSuggested()) return null; /* cycle complete card is stronger */
+  if(restBankedState(todayKey()).awaitingRest) return null;
+  /* cycle just completed: banked rest already silenced suggestion */
+  var thresholds=REST_RHYTHMS[restRhythm()].thresholds;
+  if(!thresholds.length) return null;
+  var since=workoutsSinceRest();
+  if(!since.last || thresholds.indexOf(since.count)<0) return null;
+  if(dayDiff(since.last.date,todayKey())>1) return null;
+  if(storeGet("six.v1.rhythmSuggestDismissed",null)===since.last.date)
+    return null;
+  return since;
+}
 var restReplaceArmed=false, restReplaceArmedAt=0;
 function restTodayState(){
   return !!(restEntryOn(todayKey()) && !state.workout && !state.editing &&
@@ -8985,6 +9029,39 @@ function renderRestCard(){
     });
     mount.appendChild(tags);
     mount.appendChild(el("p",null,"Optional notes only, nothing here is required tracking."));
+    return;
+  }
+  var rhythm=rhythmRestSuggested();
+  if(rhythm){
+    mount.hidden=false; mount.innerHTML="";
+    mount.appendChild(el("h3",null,"Rest suggested"));
+    var doneNames=rotationEntries(null,todayKey())
+      .filter(function(h){ return !rhythm.lastRestDate ||
+        h.date>rhythm.lastRestDate; })
+      .map(function(h){ return DAYS[h.day==="pulllegs"?"pull":h.day].label; });
+    mount.appendChild(el("p",null,
+      "You finished "+doneNames.join(", ")+
+      ". Your suggested rhythm is "+restRhythmLabel()+
+      ". Rest keeps your place, and training today is still your choice."));
+    var ra=el("div","rest-actions");
+    var rLog=el("button","btn primary-attract","Log rest day");
+    rLog.type="button";
+    rLog.addEventListener("click",logRestToday);
+    var nextDay=suggestedToday().day;
+    var rTrain=el("button","btn",
+      "Train "+DAYS[nextDay].label+" instead");
+    rTrain.type="button";
+    rTrain.addEventListener("click",function(){
+      storeSet("six.v1.rhythmSuggestDismissed",rhythm.last.date);
+      playSound("click"); chooseToday(nextDay,true); startWorkout();
+    });
+    var rDismiss=el("button","btn","Dismiss"); rDismiss.type="button";
+    rDismiss.addEventListener("click",function(){
+      storeSet("six.v1.rhythmSuggestDismissed",rhythm.last.date);
+      playSound("click"); renderToday();
+    });
+    ra.appendChild(rLog); ra.appendChild(rTrain); ra.appendChild(rDismiss);
+    mount.appendChild(ra);
     return;
   }
   if(!flex){ mount.hidden=true; mount.innerHTML=""; return; }
@@ -16855,7 +16932,7 @@ function obResultCopy(sel,skipped){
       experience:"exp",focus:null,start:"push",lastTrained:null,
       startDay:"push",startStep:1,why:null,sets:29,
       milestone:"Complete your first workout.",
-      life:"Partial workouts and rest count. Your place stays put until you log the next workout."};
+      life:"Partial workouts and rest count. Suggested rhythm: 3 workouts, rest, then 3. Rest anytime keeps your place. Change the rhythm in More."};
   }
   var level=OB_LEVELS[sel.experience], focus=OB_FOCUS[sel.focus];
   var paceSub=sel.experience==="new"
@@ -16898,7 +16975,8 @@ function obResultCopy(sel,skipped){
     experience:sel.experience,focus:sel.focus,start:sel.start,
     lastTrained:resolved.lastTrained,startDay:startDay,startStep:startStep,
     why:sel.start==="rotation"?resolved.why:null,
-    sets:level.sets[startDay],milestone:milestone,life:life};
+    sets:level.sets[startDay],milestone:milestone,
+    life:life+" Suggested rhythm: 3 workouts, rest, then 3. Rest anytime keeps your place. Change the rhythm in More."};
 }
 function obCycleSegments(){
   var entries=rotationEntries(null,todayKey());
@@ -18289,6 +18367,10 @@ function syncMoreSetupControls(){
   });
   var previousNote=document.getElementById("moreFocusPreviousNote");
   if(previousNote) previousNote.hidden=!(ob && ob.focus==="legs");
+  document.querySelectorAll("[data-more-rhythm]").forEach(function(b){
+    b.setAttribute("aria-pressed",
+      restRhythm()===b.dataset.moreRhythm?"true":"false");
+  });
 }
 function injectMoreControls(){
   var settings=document.querySelector("#panel-more .branch-card");
@@ -18384,6 +18466,34 @@ function injectMoreControls(){
   previousNote.id="moreFocusPreviousNote";
   focusWrap.appendChild(previousNote);
   settings.appendChild(focusWrap);
+
+  var rhythmWrap=el("div","more-attract-row"); rhythmWrap.id="moreRhythmRow";
+  rhythmWrap.appendChild(setupLabel("Rest rhythm"));
+  var rhythmToggle=el("div","focus-toggle rhythm-toggle");
+  rhythmToggle.setAttribute("role","group");
+  rhythmToggle.setAttribute("aria-label","Rest rhythm");
+  rhythmWrap.appendChild(rhythmToggle);
+  [["3-3","3, rest, then 3"],["2-repeat","2, rest, repeat"],
+   ["6-rest","6, then rest"],["decide","I will decide"]]
+  .forEach(function(opt){
+    var b=el("button","",opt[1]); b.type="button";
+    b.dataset.moreRhythm=opt[0];
+    b.setAttribute("aria-pressed",
+      restRhythm()===opt[0]?"true":"false");
+    b.addEventListener("click",function(){
+      storeSet(REST_RHYTHM_KEY,opt[0]);
+      track("rest_rhythm_changed",{rhythm:opt[0]});
+      syncMoreSetupControls();
+      if(typeof renderToday==="function") renderToday();
+      toast("Rest rhythm: "+opt[1]+
+        ". Suggested only, rest anytime stays on.");
+    });
+    rhythmToggle.appendChild(b);
+  });
+  var rhythmNote=el("p","focus-previous-note",
+    "Suggested only. Rest anytime override stays on, and rest keeps your place.");
+  rhythmWrap.appendChild(rhythmNote);
+  settings.appendChild(rhythmWrap);
   syncMoreSetupControls();
 }
 
@@ -18400,7 +18510,8 @@ var SIX_TRANSFER_KEYS=[
   "six.v1.onboarding","six.v1.history","six.v1.session",
   "six.v1.customExercises.v1","six.v1.personalOrder.v1",
   "six.v1.pendingToday","six.v1.reroute","six.v1.restPlanned",
-  "six.v1.restSuggestDismissed","six.v1.step6Choice",
+  "six.v1.restSuggestDismissed","six.v1.rhythmSuggestDismissed",
+  "six.v1.restRhythm","six.v1.step6Choice",
   "six.v1.altVariantPrefs","six.v1.hamstringCurlVariant",
   "six.v1.cableCrossoverVariant","six.v1.weightUnit",
   "six.v1.weightModes","six.v1.barWeights","six.v1.theme",
@@ -18742,6 +18853,11 @@ function sixValidateRecords(rec){
      !sixValidDateKey(rec["six.v1.restPlanned"])) return "shape";
   if(rec["six.v1.restSuggestDismissed"]!=null &&
      !sixValidDateKey(rec["six.v1.restSuggestDismissed"])) return "shape";
+  if(rec["six.v1.rhythmSuggestDismissed"]!=null &&
+     !sixValidDateKey(rec["six.v1.rhythmSuggestDismissed"])) return "shape";
+  if(rec["six.v1.restRhythm"]!=null &&
+     ["3-3","2-repeat","6-rest","decide"]
+       .indexOf(rec["six.v1.restRhythm"])<0) return "shape";
   var cbw=rec["six.v1.climbBodyWeight"];
   if(cbw!=null && (!Array.isArray(cbw) || cbw.some(function(x){
     return !x || typeof x!=="object" || !sixValidDateKey(x.date) ||
@@ -22220,7 +22336,10 @@ function render(){
   if(curStats&&curStats.rests===0&&curStats.workouts>=6)
     html+='<p class="climb-note">No rest in this cycle yet. '+
       "A rest day now still counts as part of the cycle.</p>";
-  html+='<p class="climb-note">Empty circle means nothing was '+
+  html+='<p class="climb-note">Suggested rhythm: '+
+    esc(restRhythmLabel())+
+    ". Based on your log only. Rest anytime keeps your place.</p>"+
+    '<p class="climb-note">Empty circle means nothing was '+
     "logged that day. It is not a rest day.</p>"+
     "</section>";
   /* Collapsed rows */
