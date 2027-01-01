@@ -1865,9 +1865,14 @@
   .share-toggle{ display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--muted);
     font-size:14.5px; font-weight:600; min-height:44px; cursor:pointer; }
   .share-toggle input{ width:22px; height:22px; accent-color:var(--sage-dark); }
-  .share-options{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-  .share-options button{ min-height:44px; padding:10px 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font:700 14px Archivo,sans-serif; cursor:pointer; }
+  .share-options{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .share-options button{ min-height:46px; padding:10px 8px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font:700 14px Archivo,sans-serif; cursor:pointer; white-space:nowrap; }
   .share-options button[aria-pressed="true"]{ background:var(--sage); color:#14201a; border-color:transparent; }
+  .share-options .share-via{ grid-column:span 2; border:1.5px solid var(--sage); color:var(--text); font-weight:850; background:transparent; }
+  .share-long-hint{ margin:10px 2px 0; color:var(--muted); font-size:13px; font-weight:600; }
+  .share-helper{ margin:10px 2px 0; color:var(--faint); font-size:13px; text-align:center; }
+  .share-preview{ width:min(100%,340px); margin-left:auto; margin-right:auto; }
+  .share-preview.is-tall{ width:min(100%,272px); }
   .history-share{ margin-top:18px; }
   .install-coach{ margin-top:14px; border:1px solid var(--line); background:var(--panel2);
     border-radius:16px; padding:16px; }
@@ -3812,7 +3817,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v196";
+    p.app_version="v197";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -17177,6 +17182,7 @@ function moveShareEntry(delta){
   var list=shareEntries(), idx=shareEntryIndex(shareEntry,list)+delta;
   if(idx<0 || idx>=list.length) return;
   shareEntry=list[idx];
+  shareSizeManual=false;
   renderShare();
 }
 function shareItemGroup(entry,item){
@@ -17253,188 +17259,245 @@ function shareSubtotals(entry,list){
     coreDone:Math.min(corePlanned||doneCount(groups.core),doneCount(groups.core)),coreTotal:corePlanned,
     extras:groups.extras.length};
 }
+function shareBestLine(item,unit){
+  var rows=prRows(item);
+  if(rows.length){
+    var weighted=rows.filter(function(r){return r.lb!=null;});
+    if(weighted.length){
+      var assisted=weighted.every(function(r){return r.basis==="assisted";});
+      var best=weighted.slice().sort(function(a,b){
+        return assisted?(a.lb-b.lb||b.reps-a.reps):(b.lb-a.lb||b.reps-a.reps);
+      })[0];
+      var note=best.basis==="each"?" ea":best.basis==="added"?" add":
+        best.basis==="pair"?" pair":best.basis==="assisted"?" assist":"";
+      var u=best.unit!==unit?" "+best.unit:"";
+      return best.weight+u+note+" × "+best.reps;
+    }
+    var bw=rows.slice().sort(function(a,b){return b.reps-a.reps;})[0];
+    var ex=exerciseById(item.id);
+    if(ex&&planOf(ex).unit==="sec") return bw.reps+" sec";
+    return "BW × "+bw.reps;
+  }
+  if(item.actualSets!=null) return item.actualSets+" × "+item.actualReps;
+  return "✓";
+}
+function shareStreakAt(entry){
+  var dates={},rest={};
+  workoutHistory.forEach(function(h){
+    if(h.date>entry.date) return;
+    if(h.day==="rest") rest[h.date]=true; else dates[h.date]=true;
+  });
+  var sorted=Object.keys(dates).sort();
+  if(!sorted.length) return 0;
+  function bridged(a,b){
+    var gap=dayDiff(a,b);
+    if(gap<=2) return true;
+    for(var i=1;i<gap;i++) if(!rest[addDaysKey(a,i)]) return false;
+    return true;
+  }
+  var idx=sorted.indexOf(entry.date);
+  if(idx<0) idx=sorted.length-1;
+  var n=1;
+  for(var i=idx;i>0;i--){ if(bridged(sorted[i-1],sorted[i])) n++; else break; }
+  return n;
+}
+function shareCycleComplete(entry){
+  if(["push","pull","legs","pulllegs"].indexOf(entry.day)<0&&
+     !(entry.day==="mixed"&&isMainDay(entry.rotationDay))) return false;
+  try{
+    var cs=cycleStateFromEntries(rotationEntries(null,entry.date));
+    return !!(cs.completeLast&&cs.lastComplete&&
+      cs.lastComplete.date===entry.date);
+  }catch(e){ return false; }
+}
+function shareRowCount(entry,includeWeights){
+  var list=entryExerciseList(entry)||[];
+  var sub=shareSubtotals(entry,list);
+  var groups=(sub.groups.core.length?1:0)+(sub.groups.extras.length?1:0);
+  return {items:list.length,rows:list.length+groups,
+    long:(list.length+groups>14)||(!!includeWeights&&list.length>=13)};
+}
 function drawShareCard(canvas,entry,includeWeights,opts){
   opts=opts||{};
   var listAll=entryExerciseList(entry)||[];
   var dark=opts.theme==="dark";
-  var ctx=canvas.getContext("2d"), W=1080;
+  var W=1080,H=opts.tall===true?1920:1350;
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
   var ink=dark?"#f0ede4":"#1c2420", muted=dark?"#c2cbc0":"#5f6d61",
-      hair=dark?"#334139":"#d5d1c4", sage=dark?"#aec7a2":"#7d8c74";
+      hair=dark?"#334139":"#d5d1c4", sage=dark?"#aec7a2":"#7d8c74",
+      sageMuted=dark?"#93a98d":"#7d8c74";
   var light={push:"#a34a36",pull:"#2f6b62",legs:"#8f5f14",core:"#4e5f48",extras:"#8a6d3b",mixed:"#7d8c74",pulllegs:"#2f6b62",rest:"#7d8c74"};
   var darkAcc={push:"#e59a7e",pull:"#74bca9",legs:"#e0b15c",core:"#aec7a2",extras:"#e0b15c",mixed:"#aec7a2",pulllegs:"#74bca9",rest:"#aec7a2"};
   var accent=(dark?darkAcc:light)[entry.day]||sage;
-  var M=72, R=W-M, sub=shareSubtotals(entry,listAll);
-  var label=(entry.day==="core"?"Core":DAYS[entry.day].label).toUpperCase();
-  var summary=entry.day==="rest"?"Intentional rest · rotation waits":
-    "Main "+sub.mainDone+" of "+sub.mainTotal+
-    (sub.coreTotal?"  ·  Core "+sub.coreDone+" of "+sub.coreTotal:"")+
-    (sub.extras?"  ·  Extra "+sub.extras:"")+
-    "  ·  "+entryTotalSets(entry)+" sets";
-  var week=workoutHistory.filter(function(h){var gap=dayDiff(h.date,entry.date);return h.day!=="rest"&&gap>=0&&gap<7;}).length;
-  var streak=awardState(workoutHistory).stats.current, stats=[];
-  if(entry.day==="pulllegs") stats.push("Pull + Legs");
-  if(entry.day==="mixed"&&mixedCatsLabel(entry.mixedCategories)) stats.push(mixedCatsLabel(entry.mixedCategories));
-  var cardPrs=prsForEntry(entry);
-  if(cardPrs.length===1)
-    stats.push(includeWeights?"New PR: "+cardPrs[0].short:"New PR");
-  else if(cardPrs.length>1) stats.push(cardPrs.length+" new PRs");
-  if(latestEntry()===entry&&streak) stats.push(streak+"-workout streak");
-  stats.push(week+" workout"+(week===1?"":"s")+" this week");
-  var statsText=stats.join("   ·   ");
-  /* Option A: one consistent stacked ledger, exercise then sets underneath,
-     bigger type (39/34 at full scale). Adaptive scale picks the largest
-     type that fits the standard 1080x1350 card (1920 tall story) with no
-     overflow; only if even the smallest scale cannot fit does the canvas
-     grow taller, so nothing is ever clipped. */
-  var targetH=opts.tall===true?1920:1350;
-  var headingText=null;
-  if(includeWeights && listAll.length){
-    var unit=(listAll.some(function(i){return (validSetLog(i.setLog)||[]).some(function(r){return r.weightUnit==="kg"&&r.weight!=null;})||i.weightUnit==="kg";}))?"KG":"LB";
-    headingText="WEIGHT ("+unit+", TOTAL UNLESS NOTED) × REPS, EVERY SET";
+  var M=96,R=W-M,sub=shareSubtotals(entry,listAll);
+  ctx.fillStyle=dark?"#1a231c":"#f7f6f1"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=hair; ctx.lineWidth=2;
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(24,24,W-48,H-48,44); ctx.stroke(); }
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left";
+  /* Frozen slash geometry, viewBox 0 0 38 72. Never redrawn. */
+  function slash(x,y,w,h,color,segColors){
+    var polys=[[[22.7,0],[38,0],[31.2,21.7],[15.9,21.7]],
+      [[14.4,26.1],[29.7,26.1],[23.6,45.9],[8.3,45.9]],
+      [[6.8,50.3],[22.1,50.3],[15.3,72],[0,72]]];
+    polys.forEach(function(poly,i){
+      ctx.fillStyle=segColors?segColors[i]:color;
+      ctx.beginPath();
+      poly.forEach(function(pt,j){
+        var px=x+pt[0]/38*w, py=y+pt[1]/72*h;
+        if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      });
+      ctx.closePath(); ctx.fill();
+    });
   }
-  var rawBlocks=[];
+  /* Lockup top left, slash sage. Day-color top mark top right. */
+  var logoY=158;
+  ctx.fillStyle=ink; ctx.font="850 56px Archivo, sans-serif";
+  ctx.fillText("6",M,logoY);
+  var sixW=ctx.measureText("6").width;
+  slash(M+sixW+12,logoY-50,30,57,sage);
+  ctx.fillStyle=ink; ctx.fillText("SPLIT",M+sixW+56,logoY);
+  var segCols=entry.day==="pulllegs"
+    ?[accent,dark?"#e0b15c":"#8f5f14",accent]:null;
+  slash(R-64,92,64,122,accent,segCols);
+  /* Kicker from real data only. */
+  var prs=entry.day==="rest"?[]:prsForEntry(entry);
+  var partial=entry.day!=="rest"&&entry.day!=="core"&&
+    sub.mainTotal>0&&sub.mainDone<sub.mainTotal;
+  var kicker;
+  if(entry.day==="rest") kicker="REST BANKED · PLACE KEPT";
+  else if(partial) kicker="SHORTER WORKOUT · STILL COUNTS";
+  else if(shareCycleComplete(entry)) kicker="RUNG BANKED · CYCLE COMPLETE";
+  else if(prs.length===1) kicker="RUNG BANKED · NEW PR";
+  else if(prs.length>1) kicker="RUNG BANKED · "+prs.length+" NEW PRS";
+  else if(entry.day==="core") kicker="CORE FINISHER · DONE";
+  else if(entry.day==="mixed") kicker="WORKOUT BANKED";
+  else kicker="RUNG BANKED";
+  ctx.font="800 27px Archivo, sans-serif"; ctx.fillStyle=accent;
+  ctx.fillText(kicker.split("").join(" "),M,272);
+  /* Sentence-case day with day-color period. */
+  var dayName=entry.day==="core"?"Core":entry.day==="rest"?"Rest":
+    entry.day==="mixed"?"Mix":DAYS[entry.day].label;
+  var hero=134;
+  ctx.font="900 "+hero+"px Archivo, sans-serif";
+  while(ctx.measureText(dayName+".").width>R-M&&hero>72){
+    hero-=6; ctx.font="900 "+hero+"px Archivo, sans-serif";
+  }
+  ctx.fillStyle=ink; ctx.fillText(dayName,M,420);
+  var dayW=ctx.measureText(dayName).width;
+  ctx.fillStyle=accent;
+  ctx.fillRect(M+dayW+10,420-Math.round(hero*0.16),
+    Math.round(hero*0.16),Math.round(hero*0.16));
+  var streak=shareStreakAt(entry);
+  var dateLine=parseKey(entry.date).toLocaleDateString(undefined,
+    {weekday:"long",month:"long",day:"numeric"})+
+    (streak?" · "+streak+"-workout streak":"");
+  ctx.font="600 37px Archivo, sans-serif"; ctx.fillStyle=muted;
+  ctx.fillText(dateLine,M,482);
+  /* Proof numbers between hairlines. */
+  ctx.strokeStyle=hair; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(M,518); ctx.lineTo(R,518); ctx.stroke();
+  var coreTotal=sub.coreTotal||4;
+  var proof;
+  if(entry.day==="rest")
+    proof=[["Rest","","DAY"],[String(entryTotalSets(entry)),"","SETS"],
+      [sub.coreDone+"/"+coreTotal,"","CORE"]];
+  else if(entry.day==="core")
+    proof=[[sub.coreDone+"/"+coreTotal,"","CORE DONE"],
+      [String(entryTotalSets(entry)),"","SETS"],
+      [String(sub.extras),"","EXTRA"]];
+  else
+    proof=[[sub.mainDone+"/"+sub.mainTotal,"","MAIN DONE"],
+      [String(entryTotalSets(entry)),"","SETS"],
+      [sub.coreDone+"/"+coreTotal,"","CORE"]];
+  var colX=[M,M+300,M+560];
+  proof.forEach(function(p,i){
+    ctx.font="900 84px Archivo, sans-serif"; ctx.fillStyle=ink;
+    ctx.fillText(p[0],colX[i],612);
+    ctx.font="800 24px Archivo, sans-serif"; ctx.fillStyle=muted;
+    ctx.fillText(p[2].split("").join(" "),colX[i],652);
+  });
+  ctx.strokeStyle=hair; ctx.beginPath();
+  ctx.moveTo(M,684); ctx.lineTo(R,684); ctx.stroke();
+  /* All exercises, full actual names, compact rows. No Plus more. */
+  var unit="lb";
+  listAll.forEach(function(item){
+    (validSetLog(item.setLog)||[]).forEach(function(r){
+      if(r.weight!=null&&r.weightUnit) unit=r.weightUnit;
+    });
+    if(item.weight!=null&&item.weightUnit) unit=item.weightUnit;
+  });
+  var blocks=[];
   if(!listAll.length){
-    rawBlocks.push({kind:"note",text:entry.day==="rest"?((entry.restTags||[]).join(" · ")||"Rest is part of the climb."):"Full workout done."});
-  } else {
-    [["main","MAIN WORKOUT"],["core","CORE FINISHER"],["extras","EXTRA"]].forEach(function(g){
+    blocks.push({kind:"note",text:entry.day==="rest"
+      ?((entry.restTags||[]).join(" · ")||"Rest is part of the climb.")
+      :"Full workout done."});
+  }else{
+    [["main",null],["core","CORE FINISHER · "+sub.coreDone+" OF "+coreTotal],
+     ["extras","EXTRA"]].forEach(function(g){
       var items=sub.groups[g[0]]; if(!items.length) return;
-      if(g[0]!=="main" || sub.groups.core.length || sub.groups.extras.length)
-        rawBlocks.push({kind:"group",text:g[1]});
+      if(g[1]) blocks.push({kind:"group",text:g[1]});
       items.forEach(function(item){
-        rawBlocks.push({kind:"item",name:item.name,
-          detail:includeWeights?shareSetLine(item):
-            (item.actualSets!=null?item.actualSets+" × "+item.actualReps:(item.sets||""))});
+        blocks.push({kind:"item",name:item.name,
+          right:includeWeights?shareBestLine(item,unit):"✓"});
       });
     });
   }
-  function layout(scale){
-    var nameSize=Math.round(39*scale), detailSize=Math.round(34*scale);
-    var heroSize=Math.round((includeWeights?104:128)*scale);
-    ctx.font="900 "+heroSize+"px Archivo, sans-serif";
-    while(ctx.measureText(label).width>R-M-Math.round(150*scale) && heroSize>48){
-      heroSize-=4; ctx.font="900 "+heroSize+"px Archivo, sans-serif";
-    }
-    ctx.font="650 "+Math.round(38*scale)+"px Archivo, sans-serif";
-    var summaryLines=shareWrap(ctx,summary,R-M);
-    ctx.font="550 "+Math.round(31*scale)+"px Archivo, sans-serif";
-    var statsLines=shareWrap(ctx,statsText,R-M);
-    var headingSize=Math.round(25*scale);
-    if(headingText){
-      ctx.font="800 "+headingSize+"px Archivo, sans-serif";
-      while(ctx.measureText(headingText).width>R-M && headingSize>14){
-        headingSize-=1; ctx.font="800 "+headingSize+"px Archivo, sans-serif";
-      }
-    }
-    var blocks=rawBlocks.map(function(b){
-      if(b.kind!=="item") return {kind:b.kind,text:b.text,
-        h:Math.round((b.kind==="group"?52:64)*scale)};
-      ctx.font="750 "+nameSize+"px Archivo, sans-serif";
-      var nameLines=shareWrap(ctx,b.name,R-M);
-      ctx.font="550 "+detailSize+"px Archivo, sans-serif";
-      var detailLines=shareWrap(ctx,b.detail,R-M);
-      return {kind:"item",nameLines:nameLines,detailLines:detailLines,
-        h:Math.round((nameLines.length+detailLines.length)*40*scale)};
-    });
-    /* vertical rhythm at scale 1 (Option A mock): header rule 132,
-       RUNG BANKED 164, hero baseline 268, summary 314, stats 356,
-       rule 392, heading 422, items from 440, footer rule H-100 */
-    var itemsTop=Math.round(432*scale)
-      +(summaryLines.length-1)*Math.round(44*scale)
-      +(statsLines.length-1)*Math.round(38*scale)
-      +(headingText?0:-Math.round(12*scale));
-    var contentH=blocks.reduce(function(a,b){return a+b.h;},0);
-    var bottom=itemsTop+contentH;
-    return {scale:scale,nameSize:nameSize,detailSize:detailSize,heroSize:heroSize,
-      headingSize:headingSize,summaryLines:summaryLines,statsLines:statsLines,
-      blocks:blocks,itemsTop:itemsTop,bottom:bottom,
-      fits:bottom<=targetH-Math.round(118*scale)};
+  var listTop=684;
+  if(includeWeights&&listAll.length){
+    ctx.font="700 30px Archivo, sans-serif"; ctx.fillStyle=muted;
+    ctx.fillText("Best set · "+unit+", total unless noted",M,listTop+52);
+    listTop+=76;
   }
-  var scales=opts.tall===true
-    ?[1.3,1.22,1.15,1.08,1,0.95,0.9,0.85,0.8,0.75,0.7,0.65,0.6,0.55,0.5]
-    :[1,0.95,0.9,0.85,0.8,0.75,0.7,0.65,0.6,0.55,0.5];
-  var L=null;
-  for(var i=0;i<scales.length;i++){ L=layout(scales[i]); if(L.fits) break; }
-  var scale=L.scale;
-  var H=L.fits?targetH:Math.ceil(L.bottom+Math.round(118*scale));
-  /* spread leftover space between rows, capped, so the card fills evenly */
-  var itemCount=L.blocks.filter(function(b){return b.kind==="item";}).length;
-  var leftover=(H-Math.round(118*scale))-L.bottom;
-  var rowExtra=itemCount&&leftover>0?Math.min(20,Math.floor(leftover/itemCount)):0;
-  canvas.width=W; canvas.height=H;
-  ctx=canvas.getContext("2d");
-  ctx.fillStyle=dark?"#14201a":"#f0ede4"; ctx.fillRect(0,0,W,H);
-  ctx.textBaseline="alphabetic"; ctx.textAlign="left";
-  var logoBase=Math.round(104*scale);
-  ctx.fillStyle=ink; ctx.font="800 "+Math.round(42*scale)+"px Archivo, sans-serif";
-  ctx.fillText("6",M,logoBase);
-  var sixW=ctx.measureText("6").width; ctx.fillStyle=sage;
-  [[0,0],[-7,17],[-14,34]].forEach(function(o){
-    ctx.beginPath();
-    var x=M+sixW+10*scale+o[0]*scale, yy=logoBase-38*scale+o[1]*scale;
-    ctx.moveTo(x+12*scale,yy); ctx.lineTo(x+26*scale,yy);
-    ctx.lineTo(x+19*scale,yy+15*scale); ctx.lineTo(x+5*scale,yy+15*scale);
-    ctx.closePath(); ctx.fill();
-  });
-  ctx.fillStyle=ink; ctx.fillText("SPLIT",M+sixW+42*scale,logoBase);
-  ctx.font="650 "+Math.round(25*scale)+"px Archivo, sans-serif";
-  ctx.fillStyle=muted; ctx.textAlign="right";
-  ctx.fillText(fmtDate(entry.date).toUpperCase(),R,logoBase-2); ctx.textAlign="left";
-  ctx.strokeStyle=hair; ctx.lineWidth=2; ctx.beginPath();
-  ctx.moveTo(M,Math.round(132*scale)); ctx.lineTo(R,Math.round(132*scale)); ctx.stroke();
-  ctx.font="800 "+Math.round(27*scale)+"px Archivo, sans-serif"; ctx.fillStyle=muted;
-  ctx.fillText("R U N G   B A N K E D",M,Math.round(164*scale));
-  var heroBase=Math.round(268*scale);
-  ctx.font="900 "+L.heroSize+"px Archivo, sans-serif"; ctx.fillStyle=ink;
-  ctx.fillText(label,M,heroBase);
-  [[0,0],[-16,44],[-32,88]].forEach(function(o,idx){
-    ctx.fillStyle=entry.day==="pulllegs"?(idx===1?(dark?"#e0b15c":"#8f5f14"):(dark?"#74bca9":"#2f6b62")):accent;
-    ctx.beginPath();
-    var x=R-64*scale+o[0]*scale, yy=heroBase-104*scale+o[1]*scale;
-    ctx.moveTo(x+30*scale,yy); ctx.lineTo(x+64*scale,yy);
-    ctx.lineTo(x+48*scale,yy+38*scale); ctx.lineTo(x+14*scale,yy+38*scale);
-    ctx.closePath(); ctx.fill();
-  });
-  var sy=heroBase+Math.round(46*scale);
-  ctx.font="650 "+Math.round(38*scale)+"px Archivo, sans-serif"; ctx.fillStyle=ink;
-  L.summaryLines.forEach(function(line){ ctx.fillText(line,M,sy); sy+=Math.round(44*scale); });
-  ctx.font="550 "+Math.round(31*scale)+"px Archivo, sans-serif"; ctx.fillStyle=muted;
-  L.statsLines.forEach(function(line){ ctx.fillText(line,M,sy-Math.round(2*scale)); sy+=Math.round(38*scale); });
-  var ruleY=L.itemsTop-Math.round(48*scale);
-  ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,ruleY); ctx.lineTo(R,ruleY); ctx.stroke();
-  if(headingText){
-    ctx.font="800 "+L.headingSize+"px Archivo, sans-serif"; ctx.fillStyle=accent;
-    ctx.fillText(headingText,M,L.itemsTop-Math.round(18*scale));
-  }
-  var y=L.itemsTop;
-  L.blocks.forEach(function(b){
+  var footerY=H-84;
+  var avail=footerY-44-listTop;
+  var rowUnits=blocks.reduce(function(a,b){
+    return a+(b.kind==="group"?0.72:1); },0)||1;
+  var rowH=Math.min(opts.tall===true?80:58,avail/rowUnits);
+  rowH=Math.max(34,rowH);
+  var nameSize=Math.max(29,Math.min(50,Math.round(rowH*0.74)));
+  var y=listTop;
+  blocks.forEach(function(b){
     if(b.kind==="group"){
-      ctx.font="800 "+Math.round(24*scale)+"px Archivo, sans-serif"; ctx.fillStyle=sage;
-      ctx.fillText(b.text,M,y+Math.round(34*scale)); y+=b.h;
-    } else if(b.kind==="note"){
-      ctx.font="550 "+Math.round(38*scale)+"px Archivo, sans-serif"; ctx.fillStyle=muted;
-      ctx.fillText(b.text,M,y+Math.round(40*scale)); y+=b.h;
-    } else {
-      ctx.font="750 "+L.nameSize+"px Archivo, sans-serif"; ctx.fillStyle=ink;
-      b.nameLines.forEach(function(line){ ctx.fillText(line,M,y+Math.round(36*scale)); y+=Math.round(40*scale); });
-      ctx.font="550 "+L.detailSize+"px Archivo, sans-serif"; ctx.fillStyle=muted;
-      b.detailLines.forEach(function(line){ ctx.fillText(line,M,y+Math.round(36*scale)); y+=Math.round(40*scale); });
-      y+=rowExtra;
-      ctx.strokeStyle=hair; ctx.lineWidth=1; ctx.beginPath();
-      ctx.moveTo(M,y-Math.round(2*scale)); ctx.lineTo(R,y-Math.round(2*scale)); ctx.stroke();
-      ctx.lineWidth=2;
+      y+=rowH*0.72;
+      ctx.font="800 23px Archivo, sans-serif"; ctx.fillStyle=sage;
+      ctx.fillText(b.text.split("").join(" "),M,y-8);
+    }else if(b.kind==="note"){
+      y+=rowH;
+      ctx.font="600 38px Archivo, sans-serif"; ctx.fillStyle=muted;
+      ctx.fillText(b.text,M,y-12);
+    }else{
+      y+=rowH;
+      ctx.font="700 "+nameSize+"px Archivo, sans-serif"; ctx.fillStyle=ink;
+      var rightW=0;
+      ctx.font="800 "+nameSize+"px Archivo, sans-serif";
+      rightW=ctx.measureText(b.right).width;
+      ctx.font="700 "+nameSize+"px Archivo, sans-serif";
+      var name=b.name, size=nameSize;
+      while(ctx.measureText(name).width>R-M-rightW-36&&size>24){
+        size-=2; ctx.font="700 "+size+"px Archivo, sans-serif";
+      }
+      ctx.fillText(name,M,y-Math.round(rowH*0.24));
+      ctx.font="800 "+nameSize+"px Archivo, sans-serif";
+      ctx.fillStyle=includeWeights?ink:accent;
+      ctx.textAlign="right";
+      ctx.fillText(b.right,R,y-Math.round(rowH*0.24));
+      ctx.textAlign="left";
     }
   });
-  var footerY=H-Math.round(100*scale);
-  ctx.strokeStyle=hair; ctx.beginPath(); ctx.moveTo(M,footerY); ctx.lineTo(R,footerY); ctx.stroke();
-  ctx.font="800 "+Math.round(42*scale)+"px Archivo, sans-serif"; ctx.fillStyle=ink;
-  ctx.fillText("Climb at your pace.",M,footerY+Math.round(54*scale));
-  ctx.font="650 "+Math.round(29*scale)+"px Archivo, sans-serif";
-  ctx.fillStyle=muted; ctx.textAlign="right";
-  ctx.fillText("@6splitapp",R,footerY+Math.round(52*scale)); ctx.textAlign="left";
-  canvas.dataset.shareScale=String(scale);
+  canvas.dataset.shareRows=String(blocks.filter(function(b){
+    return b.kind==="item"; }).length);
+  canvas.dataset.shareBottom=String(Math.round(y));
+  /* Footer: Climb at your pace. left, @6splitapp right muted sage. */
+  ctx.font="850 42px Archivo, sans-serif"; ctx.fillStyle=ink;
+  ctx.fillText("Climb at your pace.",M,footerY);
+  ctx.font="700 34px Archivo, sans-serif"; ctx.fillStyle=sageMuted;
+  ctx.textAlign="right"; ctx.fillText("@6splitapp",R,footerY);
+  ctx.textAlign="left";
   return canvas;
 }
 var shareObj=null, shareEntry=null, shareCreatedTracked=false;
+var shareSizeManual=false;
 var shareFileCache=null, shareFileKey="";
 function openShare(entry){
   shareEntry=entry||latestEntry();
@@ -17473,7 +17536,7 @@ function openShare(entry){
     box.type="checkbox"; box.id="shareWeights"; box.checked=false;
     label.appendChild(box);
     label.appendChild(document.createTextNode("Include weights on the card"));
-    box.addEventListener("change",function(){ renderShare(); });
+    box.addEventListener("change",function(){ shareSizeManual=false; renderShare(); });
     shareObj.body.appendChild(label);
     var options=el("div","share-options");
     options.setAttribute("role","group"); options.setAttribute("aria-label","Card style");
@@ -17483,6 +17546,7 @@ function openShare(entry){
       b.dataset.group=cfg[1]; b.dataset.value=cfg[2];
       b.setAttribute("aria-pressed",(cfg[2]==="light"||cfg[2]==="standard")?"true":"false");
       b.addEventListener("click",function(){
+        if(cfg[1]==="shareSize") shareSizeManual=true;
         options.querySelectorAll('[data-group="'+cfg[1]+'"]').forEach(function(x){
           x.setAttribute("aria-pressed",x===b?"true":"false");
         });
@@ -17490,18 +17554,21 @@ function openShare(entry){
       });
       options.appendChild(b);
     });
-    shareObj.body.appendChild(options);
-    var actions=el("div","attract-actions");
-    var shareHint=el("p","progress-hint",
-      "Share Via opens your usual phone options, like Save Image, Instagram, and Snap.");
-    shareHint.style.margin="0";
-    actions.appendChild(shareHint);
-    var shareBtn=el("button","btn primary-attract","Share Via"); shareBtn.type="button";
+    var shareBtn=el("button","share-via","⇪ Share Via"); shareBtn.type="button";
+    shareBtn.id="shareViaBtn";
     shareBtn.addEventListener("click",function(){ shareCardFile(); });
-    actions.appendChild(shareBtn);
-    shareObj.body.appendChild(actions);
+    options.appendChild(shareBtn);
+    shareObj.body.appendChild(options);
+    var longHint=el("p","share-long-hint",
+      "Long card. Tall story fits every exercise.");
+    longHint.id="shareLongHint"; longHint.hidden=true;
+    shareObj.body.appendChild(longHint);
+    var shareHint=el("p","share-helper",
+      "Opens Save Image, Instagram, and Snap.");
+    shareObj.body.appendChild(shareHint);
   }
   var wbox=document.getElementById("shareWeights"); if(wbox) wbox.checked=false;
+  shareSizeManual=false;
   renderShare();
   openSheetObj(shareObj);
 }
@@ -17513,6 +17580,18 @@ function renderShare(){
   var theme=themeBtn?themeBtn.dataset.value:"light";
   var tall=!!(sizeBtn&&sizeBtn.dataset.value==="tall");
   var weights=!!(box&&box.checked);
+  var longCard=shareRowCount(shareEntry,weights).long;
+  if(longCard&&!shareSizeManual&&!tall){
+    document.querySelectorAll('.share-options [data-group="shareSize"]')
+      .forEach(function(x){
+        x.setAttribute("aria-pressed",
+          x.dataset.value==="tall"?"true":"false"); });
+    tall=true;
+  }
+  var longHint=document.getElementById("shareLongHint");
+  if(longHint) longHint.hidden=!longCard;
+  var previewEl=document.getElementById("sharePreview");
+  if(previewEl) previewEl.classList.toggle("is-tall",tall);
   updateShareNav();
   drawShareCard(canvas,shareEntry,weights,{theme:theme,tall:tall});
   prepareShareFile(canvas,theme,tall,weights);
