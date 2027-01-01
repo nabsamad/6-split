@@ -3885,7 +3885,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v211";
+    p.app_version="v212";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -11369,10 +11369,25 @@ function renderHistoryStrip(){
       if(main && main.day==="rest")
         typeEl.innerHTML="<span>"+DAYS.rest.label+"</span>"+restMoonSvg();
       cell.appendChild(typeEl);
-      if(main){
+      if(main && main.day!=="rest"){
         var mc=entryCounts(main);
-        if(mc.detail && mc.done<mc.total)
-          cell.appendChild(el("span","hd-count",mc.done+"/"+mc.total));
+        /* A separate Core finisher entry is part of the "+" label, so
+           its count belongs in the same fraction. When Core is already
+           folded into the main entry, entryCounts includes it. */
+        if(!main.core && main.day!=="core"){
+          var coreEntry=list.filter(function(h){return h.day==="core";})[0];
+          if(coreEntry){
+            var cc=entryCounts(coreEntry);
+            mc={detail:mc.detail&&cc.detail,done:mc.done+cc.done,
+                total:mc.total+cc.total};
+          }
+        }
+        /* Always show the count under a workout, full days included.
+           Older entries with no exercise detail read as Full instead of
+           inventing a denominator from today's plan. */
+        if(mc.total>0)
+          cell.appendChild(el("span","hd-count",
+            mc.detail?mc.done+"/"+mc.total:"Full"));
       }
       var when=d.toLocaleDateString(undefined,
         {weekday:"short",month:"short",day:"numeric"});
