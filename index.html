@@ -3885,7 +3885,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v210";
+    p.app_version="v211";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -8673,7 +8673,7 @@ function renderRotationHeader(completed){
     var nextLabel=info.day==="pulllegs"?"Pull + Legs":DAYS[info.day].label;
     reasonHtml="Rest counts. Your place is kept. <b>Tomorrow: "+
       nextLabel+"</b>, rung "+info.rung+" of 6, is your next workout.";
-    weekHtml="Right now: <b>Rest</b> today · tomorrow <b>"+nextLabel+"</b>.";
+    weekHtml="Right now: <b>Rest</b> today · <b>"+nextLabel+"</b> tomorrow.";
   } else if(state.editing){
     displayDay=state.session;
     reasonHtml="Editing today's completed <b>"+sessionLabel()+
