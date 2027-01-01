@@ -3881,7 +3881,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v204";
+    p.app_version="v205";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -15574,6 +15574,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     if(selectedSet<0) selectedSet=0;
   }
+  var copyBtn=null, rampBtn=null, dropBtn=null;
   function selectSet(idx){
     if(idx<0||idx>=rows.length) return;
     selectedSet=idx;
@@ -15584,6 +15585,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     });
     calcPill.setAttribute("aria-label",
       "Calculator for set "+(idx+1)+" of "+displayEx.name);
+    refreshActionLabels();
   }
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
@@ -15658,6 +15660,73 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     return true;
   }
   function nextUnchecked(){ for(var j=0;j<rows.length;j++) if(!rows[j].done) return j; return rows.length-1; }
+  /* v205 copy as you go down: Copy, Ramp, and Drop follow the set
+     you are on, not the first unchecked set. The old target stayed
+     on an edited but unchecked set, so Copy kept overwriting that
+     set from the one above instead of advancing to the next set.
+     Source is the selected set when it has values, or the nearest
+     entered set above a blank selected set. Target is that blank
+     selected set, otherwise the next blank set below the source,
+     otherwise a new set. Checking a set is never required. */
+  function rowHasValue(idx){
+    var r=rows[idx];
+    return !!(r&&(r.done||r.weight!=null||r.reps>0||
+      (rowText[idx]!=null&&String(rowText[idx]).trim()!=="")));
+  }
+  function rowIsBlank(idx){
+    var r=rows[idx];
+    return !!(r&&!r.done&&r.weight==null&&!(r.reps>0)&&
+      !(rowText[idx]!=null&&String(rowText[idx]).trim()!==""));
+  }
+  function copyPlan(){
+    clampSelected();
+    if(rowIsBlank(selectedSet)){
+      for(var s=selectedSet-1;s>=0;s--)
+        if(rowHasValue(s)) return {source:s,target:selectedSet};
+      return null;
+    }
+    if(!rowHasValue(selectedSet)) return null;
+    for(var t=selectedSet+1;t<rows.length;t++)
+      if(rowIsBlank(t)) return {source:selectedSet,target:t};
+    return {source:selectedSet,target:rows.length};
+  }
+  function flushRowText(){
+    rows.forEach(function(r,idx){
+      if(rowText[idx]!=null&&rowText[idx]!==shown(r))
+        evaluateRow(r,idx,rowText[idx]);
+    });
+  }
+  function targetName(plan){
+    return (plan.target>=rows.length?"new set ":"set ")+(plan.target+1);
+  }
+  function refreshActionLabels(){
+    var plan=copyPlan(), u=weightUnit();
+    if(copyBtn) copyBtn.textContent=plan
+      ?"Copy set "+(plan.source+1)+" to "+targetName(plan)
+      :"Copy to next set";
+    if(rampBtn) rampBtn.textContent=plan
+      ?"Ramp "+targetName(plan)+" +"+(u==="kg"?"2.5":"10")
+      :"Ramp next set +"+(u==="kg"?"2.5":"10");
+    if(dropBtn) dropBtn.textContent=plan
+      ?"Drop "+targetName(plan)+" \u2212"+(u==="kg"?"5":"20")
+      :"Drop next set \u2212"+(u==="kg"?"5":"20");
+  }
+  function ensureCopyTarget(plan){
+    if(plan.target<rows.length) return true;
+    if(rows.length>=10){
+      toast("Ten sets is the limit here. Edit a set above instead.");
+      return false;
+    }
+    var l=rows[rows.length-1];
+    var bwLoad=mode==="bodyweight"&&
+      (l.weightBasis==="added"||l.weightBasis==="assisted");
+    rows.push({weight:null,weightUnit:l.weightUnit,weightFormula:null,
+      weightBasis:bwLoad?l.weightBasis:null,reps:0,done:false,
+      mode:l.mode||mode,
+      barWeight:l.barWeight!=null?l.barWeight:barWeight,
+      platesPerSide:[],platesRight:[]});
+    return true;
+  }
   /* v118 carry-forward: an empty, unchecked set with nothing typed
      inherits the nearest previous set that has a weight (entered or
      checked), total and formula together. Typed or checked sets are
@@ -16187,7 +16256,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       wi.placeholder=bwLoad?(bwLoad==="added"?"Added":"Assist"):"Total"; wi.value=rowText[idx]!=null?rowText[idx]:shown(r);
       wi.setAttribute("aria-label","Set "+(idx+1)+" weight total in "+(unit==="kg"?"kilograms":"pounds")+" for "+displayEx.name+". Type the total, or select this set and tap Calculator to add weights.");
       wi.addEventListener("focus",function(){ selectSet(idx); });
-      wi.addEventListener("input",function(){ rowText[idx]=wi.value; });
+      wi.addEventListener("input",function(){ rowText[idx]=wi.value; refreshActionLabels(); });
       wi.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); evaluateRow(r,idx,wi.value); persist(); render(); } });
       wi.addEventListener("blur",function(){
         if(rowText[idx]!=null && rowText[idx]!==shown(r)){
@@ -16225,7 +16294,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
           var adjMap=context==="session"?state.adjustments:loggerState.adjustments;
           var adj=adjMap[planEx.id]||{sets:rows.length,reps:r.reps};
           adj.sets=rows.length; adj.reps=r.reps; adjMap[planEx.id]=adj; }
-        persist(); });
+        persist(); refreshActionLabels(); });
       line.appendChild(ri);
       var check=el("button","sl-check",r.done?"✓":"○"); check.type="button";
       check.setAttribute("aria-pressed",r.done?"true":"false");
@@ -16253,23 +16322,58 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       b.addEventListener("click",function(){ fn(); persist(); render(); });
       actions.appendChild(b);
     }
-    act("Copy to set "+(nextUnchecked()+1),function(){
-      var j=nextUnchecked();
-      if(rows[j].done){ toast("Every set is checked. Uncheck one first to change it."); return; }
-      if(j>0){ if(showWeight){ rows[j].weight=rows[j-1].weight; rows[j].weightUnit=rows[j-1].weightUnit; rows[j].weightFormula=rows[j-1].weightFormula||null; rows[j].weightBasis=rows[j-1].weightBasis||null; rows[j].platesPerSide=(rows[j-1].platesPerSide||[]).slice(); rows[j].platesRight=(rows[j-1].platesRight||[]).slice(); rows[j].mode=rows[j-1].mode; } rows[j].reps=rows[j-1].reps; delete rowText[j]; delete rowErrors[j]; }
+    copyBtn=null; rampBtn=null; dropBtn=null;
+    act("Copy to next set",function(){
+      flushRowText();
+      var plan=copyPlan();
+      if(!plan){ toast("Enter a set first, then copy it down."); return; }
+      if(!ensureCopyTarget(plan)) return;
+      var src=rows[plan.source], dst=rows[plan.target];
+      if(showWeight){
+        dst.weight=src.weight; dst.weightUnit=src.weightUnit;
+        dst.weightFormula=src.weightFormula||null;
+        dst.weightBasis=src.weightBasis||null;
+        dst.platesPerSide=(src.platesPerSide||[]).slice();
+        dst.platesRight=(src.platesRight||[]).slice();
+        dst.mode=src.mode; dst.barWeight=src.barWeight;
+        if(src.equipment) dst.equipment=src.equipment;
+      }
+      dst.reps=src.reps; dst.done=false;
+      delete rowText[plan.target]; delete rowErrors[plan.target];
+      selectedSet=plan.target;
     });
-    if(!bw) act("Ramp set "+(nextUnchecked()+1)+" +"+(unit==="kg"?"2.5":"10"),function(){
-      var j=nextUnchecked(); if(rows[j].done){ toast("Every set is checked. Uncheck one first to change it."); return; }
-      var base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
-        :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
-      setRowWeight(rows[j],base+(unit==="kg"?2.5:10));
+    copyBtn=actions.lastChild;
+    if(!bw) act("Ramp next set +"+(unit==="kg"?"2.5":"10"),function(){
+      flushRowText();
+      var plan=copyPlan();
+      if(!plan){ toast("Enter a set first, then ramp the next one."); return; }
+      if(!ensureCopyTarget(plan)) return;
+      var src=rows[plan.source], dst=rows[plan.target];
+      var base=src.weight!=null
+        ?convertWeight(src.weight,src.weightUnit,unit):0;
+      dst.reps=src.reps; dst.done=false;
+      delete rowText[plan.target]; delete rowErrors[plan.target];
+      setRowWeight(dst,base+(unit==="kg"?2.5:10),null,
+        src.weightBasis||undefined);
+      selectedSet=plan.target;
     });
-    if(!bw) act("Drop set "+(nextUnchecked()+1)+" −"+(unit==="kg"?"5":"20"),function(){
-      var j=nextUnchecked(); if(rows[j].done){ toast("Every set is checked. Uncheck one first to change it."); return; }
-      var base=j>0&&rows[j-1].weight!=null?convertWeight(rows[j-1].weight,rows[j-1].weightUnit,unit)
-        :(rows[j].weight!=null?convertWeight(rows[j].weight,rows[j].weightUnit,unit):0);
-      setRowWeight(rows[j],Math.max(0,base-(unit==="kg"?5:20)));
+    if(!bw) rampBtn=actions.lastChild;
+    if(!bw) act("Drop next set \u2212"+(unit==="kg"?"5":"20"),function(){
+      flushRowText();
+      var plan=copyPlan();
+      if(!plan){ toast("Enter a set first, then drop the next one."); return; }
+      if(!ensureCopyTarget(plan)) return;
+      var src=rows[plan.source], dst=rows[plan.target];
+      var base=src.weight!=null
+        ?convertWeight(src.weight,src.weightUnit,unit):0;
+      dst.reps=src.reps; dst.done=false;
+      delete rowText[plan.target]; delete rowErrors[plan.target];
+      setRowWeight(dst,Math.max(0,base-(unit==="kg"?5:20)),null,
+        src.weightBasis||undefined);
+      selectedSet=plan.target;
     });
+    if(!bw) dropBtn=actions.lastChild;
+    refreshActionLabels();
     wrap.appendChild(actions);
     scrollers.forEach(function(pair){ if(pair[0].scrollTop!==pair[1]) pair[0].scrollTop=pair[1]; });
   }
