@@ -2754,6 +2754,69 @@
       transition-duration:.01ms !important; animation-duration:.01ms !important; }
     .confetti{ display:none; }
   }
+
+  /* ================= v195 selective redesign borrowings =================
+     Train TODAY pill in day color, session hybrid cleanliness.
+     What Changed colors live in the private Climb style block. */
+  .rotation-row .rot-title{ display:flex; align-items:center; gap:8px;
+    flex-wrap:nowrap; white-space:nowrap; }
+  @media (max-width:420px){
+    .rotation-row .rot-count{ min-width:0; font-size:14px; }
+    .rotation-row .rot-title{ font-size:18px; }
+  }
+  .rot-today{ background:var(--sage-btn); color:var(--on-accent);
+    padding:3px 9px; margin-left:0; flex:0 0 auto; }
+  .rot-today[data-day="push"]{ background:var(--push); }
+  .rot-today[data-day="pull"]{ background:var(--pull); }
+  .rot-today[data-day="legs"]{ background:var(--legs); }
+  .rot-today[data-day="core"]{ background:var(--core); }
+  /* Session: one calmer exercise card */
+  .session-row-wrap{ border:1px solid var(--line); border-radius:20px;
+    background:var(--panel); padding:6px 14px 14px; margin:10px 0; }
+  .session-row-wrap.is-checked{ border-color:var(--line); background:var(--panel); }
+  .weight-row{ padding:0; margin-top:10px; gap:10px; }
+  .session-control-box{ flex:1 1 100%; display:flex; flex-direction:column;
+    gap:12px; background:var(--panel2); border:1px solid var(--line);
+    border-radius:18px; padding:14px; box-sizing:border-box; }
+  .session-control-box .weight-field{ justify-content:space-between; width:100%; }
+  .session-meta-row{ display:flex; align-items:center; gap:10px; min-height:44px; }
+  .session-meta-row .last-time{ flex:1 1 auto; min-width:0; }
+  .calc-pill{ margin-left:auto; flex:0 0 auto; min-height:44px;
+    border:1.5px solid var(--dayc,var(--sage)); border-radius:999px;
+    background:transparent; color:var(--dayc,var(--sage-strong));
+    font:inherit; font-size:14px; font-weight:850; padding:8px 18px;
+    cursor:pointer; }
+  .calc-pill[aria-expanded="true"]{ background:var(--dayc,var(--sage-btn));
+    color:var(--on-accent); }
+  .session-control-box .sets-stepper{ border-top:1px solid var(--line);
+    padding-top:12px; }
+  .session-control-box .setlog-head{ border-top:1px solid var(--line);
+    padding-top:12px; }
+  .equip-select{ border-radius:14px; }
+  /* Set rows: aligned columns, selected set outlined in day color */
+  .set-row,.set-cols{ grid-template-columns:54px 40px minmax(58px,1fr) 40px minmax(48px,.65fr) 48px;
+    gap:5px; padding:4px; box-sizing:border-box; }
+  .set-cols{ padding-top:0; padding-bottom:0; }
+  .set-row.is-bodyweight,.set-cols.is-bodyweight{
+    grid-template-columns:54px minmax(72px,1fr) 48px; }
+  .set-row{ border:1.5px solid transparent; border-radius:14px; cursor:pointer; }
+  .set-row.is-selected{ border-color:var(--dayc,var(--sage));
+    background:color-mix(in srgb,var(--dayc,var(--sage)) 9%,var(--panel)); }
+  .set-row .sl-num{ display:flex; flex-direction:column; align-items:flex-start;
+    gap:2px; line-height:1.15; padding-left:2px; text-align:left; }
+  .sl-selected{ font-size:8px; font-weight:900; letter-spacing:.03em;
+    color:var(--dayc,var(--sage-strong)); }
+  .sl-formula,.sl-error{ padding-left:99px; }
+  @media (max-width:420px){
+    .set-row,.set-cols{ grid-template-columns:48px 36px minmax(50px,1fr) 36px minmax(44px,.6fr) 44px;
+      gap:4px; }
+    .set-row.is-bodyweight,.set-cols.is-bodyweight{
+      grid-template-columns:48px minmax(64px,1fr) 44px; }
+    .sl-formula,.sl-error{ padding-left:88px; }
+    .session-row-wrap{ padding:6px 8px 12px; }
+    .session-row-wrap .drag-handle{ width:24px; }
+    .session-row-wrap .sets-chip{ font-size:14px; padding:10px 2px; }
+  }
 </style>
 </head>
 <body>
@@ -3749,7 +3812,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v194";
+    p.app_version="v195";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -6879,7 +6942,9 @@ function syncTrainPanels(){
     document.querySelectorAll(".rot-today").forEach(function(b){ b.remove(); });
     if(info && !info.awaitingRest){
       var btn=document.querySelector('.rotation-row[data-panel="rung'+info.rung+'"] .rot-title');
-      if(btn){ var badge=el("span","rot-today","Today"); btn.appendChild(badge); }
+      if(btn){ var badge=el("span","rot-today","TODAY");
+        badge.dataset.day=info.day==="pulllegs"?"pull":info.day;
+        btn.appendChild(badge); }
     }
   }catch(e){}
 }
@@ -15392,20 +15457,65 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     unitSeg.appendChild(unitBtn);
   });
   field.appendChild(unitSeg);
-  row.appendChild(field);
+  /* v195 session hybrid: Weight and Sets grouped in one quiet
+     control box, equipment as one dropdown, labelled Calculator
+     pill beside Last time. Every logging feature preserved. */
+  var controlBox=el("div","session-control-box");
+  controlBox.appendChild(field);
+  var metaRow=el("div","session-meta-row");
   var lastEl=null;
   if(last){
     lastEl=el("span","last-time","Last time: "+
       fmtWeight(convertWeight(last.value,last.unit,unit))+" "+unit+
       (last.reps?" × "+last.reps:""));
-    row.appendChild(lastEl);
+    metaRow.appendChild(lastEl);
   }
+  var calcPill=el("button","calc-pill","Calculator");
+  calcPill.type="button";
+  calcPill.setAttribute("aria-expanded","false");
+  calcPill.addEventListener("click",function(){
+    if(calcOpen){ calcOpen=false; render(); }
+    else openCalc(selectedSet);
+  });
+  metaRow.appendChild(calcPill);
+  controlBox.appendChild(metaRow);
+  var stepperSlot=el("div","session-stepper-slot");
+  controlBox.appendChild(stepperSlot);
+  var equipSlot=el("div","session-equip-slot");
+  controlBox.appendChild(equipSlot);
+  row.appendChild(controlBox);
   var wrap=el("div","setlog");
   var dayKey=["push","pull","legs","core","extras"].indexOf(planEx.day)>-1?planEx.day
     :(["push","pull","legs","core","extras"].indexOf(displayEx.day)>-1?displayEx.day:"core");
-  wrap.style.setProperty("--dayc","var(--"+dayKey+")");
+  row.style.setProperty("--dayc","var(--"+dayKey+")");
   row.appendChild(wrap);
   var calcOpen=false, calcSet=0, calcSnapshot=null, calcVals=[""], calcRightVals=[""], calcBarOn=false, calcBarVal="", calcKind="total", calcBaseKind=null;
+  /* v195: selected set for the Calculator pill. Default is the
+     first unchecked set. Tapping a row, weight, reps, or Done
+     selects it. Checking moves selection to the next unchecked. */
+  var selectedSet=0;
+  (function(){ for(var si=0;si<rows.length;si++)
+    if(!rows[si].done){ selectedSet=si; return; }
+    selectedSet=Math.max(0,rows.length-1); })();
+  function clampSelected(){
+    if(selectedSet>=rows.length){
+      selectedSet=rows.length-1;
+      for(var si=rows.length-1;si>=0;si--)
+        if(!rows[si].done){ selectedSet=si; break; }
+    }
+    if(selectedSet<0) selectedSet=0;
+  }
+  function selectSet(idx){
+    if(idx<0||idx>=rows.length) return;
+    selectedSet=idx;
+    wrap.querySelectorAll(".set-row").forEach(function(line,li){
+      line.classList.toggle("is-selected",li===idx);
+      var lab=line.querySelector(".sl-selected");
+      if(lab) lab.hidden=li!==idx;
+    });
+    calcPill.setAttribute("aria-label",
+      "Calculator for set "+(idx+1)+" of "+displayEx.name);
+  }
   var minusArmed=false;
   var initialRows=JSON.parse(JSON.stringify(rows));
   function derivedSig(){
@@ -15594,7 +15704,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var unitName=unit==="kg"?"kilograms":"pounds";
     var panel=el("div","inline-calc");
     panel.setAttribute("aria-label","Calculator for set "+(idx+1));
-    panel.appendChild(el("h4",null,"Set "+(idx+1)+" calculator"));
+    panel.appendChild(el("h4",null,"Calculator for Set "+(idx+1)));
     var kindRow=el("div","ic-kind");
     var kindOpts=mode==="dumbbell"
       ? [["each","Each hand"],["pair","Pair total"]]
@@ -15623,17 +15733,17 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(kindRow.children.length) panel.appendChild(kindRow);
     var boxes=el("div","ic-boxes");
     var totalEl=el("span","ic-total",""); totalEl.setAttribute("aria-live","polite");
-    var useBtn=el("button","sl-btn ic-use","Use"); useBtn.type="button";
+    var useBtn=el("button","sl-btn ic-use","Use for Set "+(idx+1)); useBtn.type="button";
     var errEl=el("div","sl-error",""); errEl.hidden=true;
     function refresh(){
       var res=calcNums();
-      if(!res){ totalEl.textContent="?"; useBtn.disabled=true; useBtn.textContent="Use";
+      if(!res){ totalEl.textContent="?"; useBtn.disabled=true; useBtn.textContent="Use for Set "+(idx+1);
         errEl.textContent="Numbers only, like 45."; errEl.hidden=false; return; }
       totalEl.textContent=fmtWeight(res.total)+" "+unit;
-      if(res.total>1000){ useBtn.disabled=true; useBtn.textContent="Use "+fmtWeight(res.total);
+      if(res.total>1000){ useBtn.disabled=true; useBtn.textContent="Use for Set "+(idx+1);
         errEl.textContent="Total must be 1000 or less."; errEl.hidden=false; return; }
       errEl.hidden=true; useBtn.disabled=false;
-      useBtn.textContent="Use "+fmtWeight(res.total);
+      useBtn.textContent="Use "+fmtWeight(res.total)+" for Set "+(idx+1);
     }
     function apply(){
       var res=calcNums(); if(!res||res.total>1000) return;
@@ -15652,7 +15762,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       rows[idx].platesPerSide=calcKind==="side"&&res.vals[0]>0?[res.vals[0]]:[];
       rows[idx].platesRight=calcKind==="side"&&res.right[0]>0?[res.right[0]]:[];
       delete rowText[idx]; delete rowErrors[idx];
-      calcSnapshot=null;
+      calcSnapshot=null; selectedSet=idx;
       calcOpen=false; persist(); render();
     }
     function field(labelText,cls,val,aria,hint,onInput,onEnter){
@@ -15807,6 +15917,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     rows.pop();
     delete rowText[idx]; delete rowErrors[idx];
     if(calcOpen && calcSet>=rows.length) calcOpen=false;
+    clampSelected();
     playSound("step");
     persist(); render();
     toast("Set "+(idx+1)+" removed for "+displayEx.name,
@@ -15821,8 +15932,15 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       document.querySelector(".sheet-body"),document.scrollingElement]
       .filter(Boolean).map(function(e){ return [e,e.scrollTop]; });
     var bw=mode==="bodyweight";
+    clampSelected();
     field.style.display=bw?"none":"";
     if(lastEl) lastEl.style.display=bw?"none":"";
+    calcPill.style.display=bw?"none":"";
+    calcPill.setAttribute("aria-expanded",calcOpen?"true":"false");
+    calcPill.setAttribute("aria-label",
+      "Calculator for set "+(selectedSet+1)+" of "+displayEx.name);
+    metaRow.style.display=(bw&&!lastEl)?"none":"";
+    stepperSlot.innerHTML=""; equipSlot.innerHTML="";
     wrap.innerHTML="";
     /* Option A Sets stepper: the one obvious set-count control */
     var stepper=el("div","sets-stepper");
@@ -15853,7 +15971,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     ssPlus.setAttribute("aria-label","One more set for "+displayEx.name);
     ssPlus.addEventListener("click",addSetRow);
     stepper.appendChild(ssPlus);
-    wrap.appendChild(stepper);
+    stepperSlot.appendChild(stepper);
     var head=el("div","setlog-head");
     head.appendChild(el("span","sl-title",bw
       ?"Sets · "+(plan.unit==="sec"?"seconds":"reps")
@@ -15891,12 +16009,21 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       });
       eqLabel.appendChild(eqSel);
       head.appendChild(eqLabel);
-    } else [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
-      var b=el("button","sl-btn",m[1]); b.type="button";
-      b.setAttribute("aria-pressed",mode===m[0]?"true":"false");
-      b.addEventListener("click",function(){
+    } else {
+      var eqLabel2=el("label","equip-choice");
+      eqLabel2.appendChild(el("span",null,"Equipment"));
+      var eqSel2=document.createElement("select");
+      eqSel2.className="equip-select";
+      eqSel2.setAttribute("aria-label","Equipment for "+displayEx.name);
+      [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
+        var op2=document.createElement("option");
+        op2.value=m[0]; op2.textContent=m[1];
+        if(m[0]===mode) op2.selected=true;
+        eqSel2.appendChild(op2);
+      });
+      eqSel2.addEventListener("change",function(){
         var prevMode=mode;
-        mode=m[0]; calcKind=calcDefaultKind(); calcBarOn=false; calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):""; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
+        mode=eqSel2.value; calcKind=calcDefaultKind(); calcBarOn=false; calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):""; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
         if(mode==="bodyweight" && prevMode!=="bodyweight"){
           var snapshot=JSON.parse(JSON.stringify(rows));
           var hadWeight=rows.some(function(r){return r.weight!=null && !r.done;});
@@ -15912,9 +16039,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         }
         persist(); render();
       });
-      head.appendChild(b);
-    });
-    wrap.appendChild(head);
+      eqLabel2.appendChild(eqSel2);
+      head.appendChild(eqLabel2);
+    }
+    equipSlot.appendChild(head);
     if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
     var bwLoad=null;
     if(bw){ var lr=rows.filter(function(r){return r.weightBasis==="added"||r.weightBasis==="assisted";})[0];
@@ -15950,7 +16078,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         :"Just your body weight. Add load or assistance above if you used either."));
     }
     var showWeight=!bw||!!bwLoad;
-    var cols=el("div","set-cols"+(bw&&!showWeight?" is-bodyweight":"")+(!bw?" has-calc":"")); cols.setAttribute("aria-hidden","true");
+    var cols=el("div","set-cols"+(bw&&!showWeight?" is-bodyweight":"")); cols.setAttribute("aria-hidden","true");
     cols.appendChild(el("span",null,""));
     if(showWeight){
       cols.appendChild(el("span",null,""));
@@ -15961,16 +16089,25 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     }
     cols.appendChild(el("span",null,plan.unit==="sec"?"Seconds":"Reps"));
     cols.appendChild(el("span",null,"Done"));
-    if(!bw) cols.appendChild(el("span",null,""));
     wrap.appendChild(cols);
     rows.forEach(function(r,idx){
-      var line=el("div","set-row"+(bw&&!showWeight?" is-bodyweight":"")+(r.done?" is-done":"")+(!bw?" has-calc":"")+((calcOpen&&idx===calcSet)?" calc-target":""));
-      line.appendChild(el("span","sl-num","Set "+(idx+1)));
+      var line=el("div","set-row"+(bw&&!showWeight?" is-bodyweight":"")+(r.done?" is-done":"")+(idx===selectedSet?" is-selected":""));
+      line.dataset.setIndex=idx;
+      var numEl=el("span","sl-num");
+      numEl.appendChild(el("span",null,"Set "+(idx+1)));
+      var selLab=el("span","sl-selected","SELECTED");
+      selLab.hidden=idx!==selectedSet;
+      numEl.appendChild(selLab);
+      line.appendChild(numEl);
+      line.addEventListener("click",function(ev){
+        if(ev.target.closest&&ev.target.closest("button,select")) return;
+        selectSet(idx);
+      });
       if(showWeight){
       var minus=el("button","sl-step","−"); minus.type="button";
       minus.setAttribute("aria-label","Lower set "+(idx+1)+" weight");
       minus.addEventListener("click",function(){
-        carryFromPrev(idx);
+        selectedSet=idx; carryFromPrev(idx);
         var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
         setRowWeight(r,Math.max(0,cur-(unit==="kg"?2.5:5)),null,r.weightBasis||undefined); persist(); render();
       });
@@ -15979,7 +16116,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       wi.type="text"; wi.inputMode="decimal"; wi.setAttribute("enterkeyhint","done"); wi.autocomplete="off";
       wi.setAttribute("autocapitalize","off"); wi.setAttribute("spellcheck","false");
       wi.placeholder=bwLoad?(bwLoad==="added"?"Added":"Assist"):"Total"; wi.value=rowText[idx]!=null?rowText[idx]:shown(r);
-      wi.setAttribute("aria-label","Set "+(idx+1)+" weight total in "+(unit==="kg"?"kilograms":"pounds")+" for "+displayEx.name+". Type the total, or tap the calculator icon to add weights.");
+      wi.setAttribute("aria-label","Set "+(idx+1)+" weight total in "+(unit==="kg"?"kilograms":"pounds")+" for "+displayEx.name+". Type the total, or select this set and tap Calculator to add weights.");
+      wi.addEventListener("focus",function(){ selectSet(idx); });
       wi.addEventListener("input",function(){ rowText[idx]=wi.value; });
       wi.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); evaluateRow(r,idx,wi.value); persist(); render(); } });
       wi.addEventListener("blur",function(){
@@ -16002,7 +16140,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       var plus=el("button","sl-step","+"); plus.type="button";
       plus.setAttribute("aria-label","Raise set "+(idx+1)+" weight");
       plus.addEventListener("click",function(){
-        carryFromPrev(idx);
+        selectedSet=idx; carryFromPrev(idx);
         var cur=r.weight==null?0:convertWeight(r.weight,r.weightUnit,unit);
         setRowWeight(r,cur+(unit==="kg"?2.5:5),null,r.weightBasis||undefined); persist(); render();
       });
@@ -16012,6 +16150,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       ri.type="number"; ri.inputMode="numeric"; ri.min="0"; ri.max="300"; ri.value=r.reps||"";
       ri.placeholder=plan.low===plan.high?String(plan.low):plan.low+"\u2013"+plan.high;
       ri.setAttribute("aria-label","Set "+(idx+1)+" "+(plan.unit==="sec"?"seconds":"reps"));
+      ri.addEventListener("focus",function(){ selectSet(idx); });
       ri.addEventListener("input",function(){ r.reps=Math.max(0,Math.min(300,Math.round(+ri.value)||0));
         if(context==="session"||context==="logger"){
           var adjMap=context==="session"?state.adjustments:loggerState.adjustments;
@@ -16025,21 +16164,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       check.addEventListener("click",function(){
         if(!bw && rowText[idx]!=null) evaluateRow(r,idx,rowText[idx]);
         r.done=!r.done;
+        if(r.done){
+          selectedSet=idx;
+          for(var nj=idx+1;nj<rows.length;nj++)
+            if(!rows[nj].done){ selectedSet=nj; break; }
+        } else selectedSet=idx;
         persist(); render();
       });
       line.appendChild(check);
-      if(!bw){
-        var calcBtn=el("button","calc-icon-btn");
-        calcBtn.type="button";
-        calcBtn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>';
-        calcBtn.setAttribute("aria-label","Calculator for set "+(idx+1)+" of "+displayEx.name);
-        calcBtn.setAttribute("aria-expanded",(calcOpen&&idx===calcSet)?"true":"false");
-        calcBtn.addEventListener("click",function(){
-          if(calcOpen&&idx===calcSet){ calcOpen=false; render(); }
-          else openCalc(idx);
-        });
-        line.appendChild(calcBtn);
-      }
       wrap.appendChild(line);
       if(showWeight && rowErrors[idx]) wrap.appendChild(el("div","sl-error",rowErrors[idx]));
       else if(showWeight && r.weightFormula && r.weight!=null)
@@ -18582,12 +18714,12 @@ document.addEventListener("keydown",function(e){
   background:var(--sage-tint); color:var(--sage-strong); box-shadow:none;
   border-radius:14px; margin:0 8px; }
 #panel-climb{ max-width:430px; margin:0 auto; padding:14px 2px 8px;
-  --climb-panel:#1c2420; --climb-panel-ink:#f5f1e8;
-  --climb-panel-muted:#b7beb2; --climb-tint:#e9e7da;
+  --climb-panel:#f7f6f1; --climb-panel-ink:#1c2420;
+  --climb-panel-muted:#46524a; --climb-tint:#e9e7da;
   --climb-chip:#ffffff; --climb-line:#ddd8ca; }
 html[data-theme="dark"] #panel-climb{
-  --climb-panel:#e8eae3; --climb-panel-ink:#17211b;
-  --climb-panel-muted:#5d6a60; --climb-tint:#1d2820;
+  --climb-panel:#1d251f; --climb-panel-ink:#e8eae3;
+  --climb-panel-muted:#c3ccbc; --climb-tint:#1d2820;
   --climb-chip:#1a231c; --climb-line:#2b362d; }
 .climb-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .climb-brand{ display:inline-flex; align-items:center; gap:10px; font-weight:850;
@@ -18612,10 +18744,10 @@ html[data-theme="dark"] #panel-climb{
 .climb-range[aria-pressed="true"]{ background:var(--sage-btn);
   color:var(--on-sage-btn); border-color:var(--sage-btn); }
 .climb-changed{ background:var(--climb-panel); color:var(--climb-panel-ink);
+  border:1px solid var(--line);
   border-radius:24px; padding:18px; margin:20px 0 0; }
 .climb-kicker{ font-size:10.5px; font-weight:850; letter-spacing:.13em;
-  color:var(--sage); text-transform:uppercase; }
-html[data-theme="dark"] .climb-kicker{ color:var(--sage-strong); }
+  color:var(--sage-strong); text-transform:uppercase; }
 .climb-cycle-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
 .climb-cycle-lab{ font-size:12.5px; font-weight:750; color:var(--climb-panel-muted); }
 .climb-cycle-big{ display:flex; align-items:baseline; gap:9px; margin-top:2px;
@@ -18643,6 +18775,13 @@ html[data-theme="dark"] .climb-kicker{ color:var(--sage-strong); }
 .climb-changed-info li+li{ margin-top:8px; }
 .climb-changed-info b{ font-weight:850; }
 .climb-changed-info span{ color:var(--climb-panel-muted); }
+/* v195: one measured value per line colored by day or meaning.
+   The sentence always carries the meaning in words too. */
+.climb-changed-info .changed-value{ font-weight:900; }
+.climb-changed-info .changed-value[data-tone="push"]{ color:var(--push); }
+.climb-changed-info .changed-value[data-tone="pull"]{ color:var(--pull); }
+.climb-changed-info .changed-value[data-tone="legs"]{ color:var(--legs); }
+.climb-changed-info .changed-value[data-tone="core"]{ color:var(--core); }
 /* What Changed insight stack (v191): the cycle totals stay
    fixed. Only the bottom insight lines swipe, opaque and
    clipped, edge to edge with no fade, scale, or double text.
@@ -18688,7 +18827,7 @@ html[data-theme="dark"] .climb-swipe-cue .cue-arrow{ color:#a9bda0; }
 .climb-stack-dot{ width:18px; height:16px; padding:0; border:0;
   background:transparent; cursor:pointer; position:relative; }
 .climb-stack-dot::after{ content:""; position:absolute; left:50%; top:50%;
-  width:5px; height:5px; border-radius:99px; background:var(--muted);
+  width:5px; height:5px; border-radius:99px; background:var(--climb-panel-muted);
   opacity:.38; transform:translate(-50%,-50%); }
 .climb-stack-dot.on::after{ background:var(--sage-strong); opacity:1; }
 
@@ -19307,6 +19446,7 @@ function changedPerformances(e){
         perf={kind:"reps",basis:"bodyweight",value:reps,
           unit:"reps",reps:reps};
       }
+      perf.day=e.rotDay;
       perf.name=displayLift(it.name);
       perf.rawName=it.name;
       perf.key=[String(it.name||"").toLowerCase(),
@@ -19346,9 +19486,18 @@ function changedCandidates(all,cyc,target){
   }
   var matched=pairs.filter(function(p){ return p.last; });
   var candidates=[];
-  function add(category,score,lead,detail){
+  function add(category,score,lead,detail,tone){
     candidates.push({category:category,score:score,lead:lead,
-      detail:detail}); }
+      detail:detail,tone:tone||"core"}); }
+  function dayTone(name){
+    var ex=targetExercise(name);
+    var d=ex&&ex.day;
+    return (d==="push"||d==="pull"||d==="legs")?d:"core"; }
+  var matchedDaysList=[];
+  matched.forEach(function(p){
+    if(matchedDaysList.indexOf(p.current.day)<0)
+      matchedDaysList.push(p.current.day); });
+  var volumeTone=matchedDaysList.length===1?matchedDaysList[0]:"core";
   function sum(list,field){
     return list.reduce(function(t,w){ return t+(w[field]||0); },0); }
 
@@ -19364,18 +19513,18 @@ function changedCandidates(all,cyc,target){
       add("volume",96+Math.min(8,Math.abs(setDelta)/
         Math.max(1,lastSets)*20),"Ahead of last cycle.",
         curSets+" sets and "+curEx+" exercises, up from "+
-        lastSets+" and "+lastEx+".");
+        lastSets+" and "+lastEx+".",volumeTone);
     else if(setDelta<=-threshold)
       add("volume",88+Math.min(8,Math.abs(setDelta)/
         Math.max(1,lastSets)*20),"Less work than last cycle.",
         curSets+" sets and "+curEx+" exercises, down from "+
-        lastSets+" and "+lastEx+". Your place is kept.");
+        lastSets+" and "+lastEx+". Your place is kept.",volumeTone);
     else if(Math.abs(exDelta)>=2&&
         Math.abs(exDelta)/Math.max(1,lastEx)>=0.2)
       add("volume",74,exDelta>0?"More exercises this time.":
         "Fewer exercises this time.",
         curEx+" exercises, "+(exDelta>0?"up":"down")+" from "+
-        lastEx+".");
+        lastEx+".",volumeTone);
 
     /* Completion: planned exercises done in matched workouts. */
     var compPairs=matched.filter(function(p){
@@ -19418,12 +19567,12 @@ function changedCandidates(all,cyc,target){
   });
   if(recordList.length===1)
     add("records",112,"New "+displayLift(recordList[0].name)+" record.",
-      recordList[0].text);
+      recordList[0].text,dayTone(recordList[0].name));
   else if(recordList.length>1)
     add("records",114,recordList.length+" new records.",
       displayLift(recordList[0].name)+" "+
       String(recordList[0].short||"").replace(recordList[0].name,"").trim()+
-      ", and "+(recordList.length-1)+" more.");
+      ", and "+(recordList.length-1)+" more.","core");
 
   /* Performance: same exercise, variant, and weight meaning. */
   if(matched.length){
@@ -19534,13 +19683,15 @@ function changedCandidates(all,cyc,target){
       .slice(0,2).forEach(function(m){
         add("muscle",84+Math.min(10,m.delta),
           changedTitle(m.area)+" work is up.",
-          m.sets+" sets, up from "+m.before+"."); });
+          m.sets+" sets, up from "+m.before+".",
+          m.area==="core"?"core":areaDays[m.area][0]); });
     movements.filter(function(m){ return m.delta<0; })
       .sort(function(a,b){ return a.delta-b.delta; })
       .slice(0,1).forEach(function(m){
         add("muscle",82+Math.min(10,-m.delta),
           changedTitle(m.area)+" work is down.",
-          m.sets+" sets, down from "+m.before+"."); });
+          m.sets+" sets, down from "+m.before+".",
+          m.area==="core"?"core":areaDays[m.area][0]); });
 
     /* Pace and rest inside the matched span, kept neutral. */
     if(matched.length>=2){
@@ -19591,14 +19742,15 @@ function changedCandidates(all,cyc,target){
       if(previous<goal&&current>=goal)
         add("target",116,"Target reached.",
           displayLift(target.lift)+" is "+fmtTarget(current)+
-          ", reaching your "+fmtTarget(goal)+" goal.");
+          ", reaching your "+fmtTarget(goal)+" goal.",
+          dayTone(target.lift));
       else if(movement!==0)
         add("target",movement>0?98:86,
           movement>0?"Target moved closer.":
             "Target moved farther away.",
           displayLift(target.lift)+" is "+fmtTarget(current)+
           (remaining>0?", "+fmtTarget(remaining)+" from your "+
-            fmtTarget(goal)+" goal.":"."));
+            fmtTarget(goal)+" goal.":"."),dayTone(target.lift));
     }
   }
 
@@ -19637,6 +19789,32 @@ function changedCandidates(all,cyc,target){
     return out.concat(page); },[]);
 }
 
+/* v195: color the one key measured value in each insight line by
+   day or meaning. Copy and logic unchanged; words carry meaning. */
+function changedLineHtml(line){
+  var tone=line.tone||"core";
+  if(line.category==="performance"){
+    var exName=String(line.lead||"").replace(/\s+(up|best is|is getting|reps are|needs)\b.*$/,"");
+    var ex=targetExercise(exName)||targetExercise("Flat "+exName);
+    if(!ex&&typeof ALL_EXERCISES!=="undefined")
+      ex=ALL_EXERCISES.filter(function(c){
+        return c.name.indexOf(exName)>-1; })[0]||null;
+    if(ex&&(ex.day==="push"||ex.day==="pull"||ex.day==="legs")) tone=ex.day;
+  }
+  var re=/\b\d+(?:\.\d+)?\s*(?:%|lb|kg|reps?|seconds?|sets?|exercises?|days?|workouts?|records?)?\b/;
+  function mark(text){
+    var m=re.exec(text);
+    if(!m) return null;
+    return esc(text.slice(0,m.index))+
+      '<span class="changed-value" data-tone="'+tone+'">'+
+      esc(m[0])+"</span>"+esc(text.slice(m.index+m[0].length));
+  }
+  var lead=mark(line.lead||"");
+  if(lead) return "<b>"+lead+"</b> <span>"+esc(line.detail)+"</span>";
+  var detail=mark(line.detail||"");
+  return "<b>"+esc(line.lead)+"</b> <span>"+
+    (detail||esc(line.detail))+"</span>";
+}
 function render(){
   if(!panel) return;
   var all=history(), cur=all.filter(function(e){ return inRange(e,range); });
@@ -19731,8 +19909,7 @@ function render(){
         'aria-label="Changes, page '+(pi+1)+' of '+
         changedPages.length+'">'+
         '<ul class="climb-changed-info">'+pageLines.map(function(line){
-          return "<li><b>"+esc(line.lead)+"</b> <span>"+
-            esc(line.detail)+"</span></li>"; }).join("")+"</ul>"+
+          return "<li>"+changedLineHtml(line)+"</li>"; }).join("")+"</ul>"+
         "</article>";
     });
     if(changedPages.length>1){
