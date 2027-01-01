@@ -3885,7 +3885,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v209";
+    p.app_version="v210";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -21148,6 +21148,138 @@ function askHowAnswer(all,q,name){
       "Your log shows sets, reps, and finished work. It cannot see sleep, food, stress, or technique.",
     next,"From your logged workouts on this phone.",options);
 }
+/* v210 day-specific Ask review. A question about the last Push,
+   Pull, or Legs workout is answered from that exact logged day
+   first, never as a general question with summary-only facts. */
+function askDayIntent(q){
+  var day=/\bpull\b/.test(q)?"pull":/\blegs?\b/.test(q)?"legs":
+    /\bpush\b/.test(q)?"push":null;
+  if(!day)return null;
+  if(/\b(next|aim|target|goal)\b/.test(q)&&
+     !/\b(last|latest|previous|recent)\b/.test(q))return null;
+  if(/\b(last|latest|previous|recent)\b/.test(q)||
+     /\b(improve|review|what happened|how did|based on|look at|check)\b/.test(q)||
+     new RegExp("\\bmy "+day+" (day|workout|session)\\b").test(q))
+    return day;
+  return null;
+}
+function askDayEntries(all,day){
+  return all.filter(function(e){
+    return e.day===day||e.day==="pulllegs"&&
+      (day==="pull"||day==="legs")||
+      e.day==="mixed"&&e.rotationDay===day;
+  });
+}
+function askEntryDetail(e){
+  var dt=doneTotal(e),perfs=changedPerformances(Object.assign({},e,
+    {rotDay:e.day==="pulllegs"?"pull":e.day}));
+  var seen={},done=[],skipped=[];
+  items(e).forEach(function(it){
+    var key=String(it.name||"").toLowerCase()+"|"+
+      String(it.variant||"").toLowerCase();
+    if(seen[key])return; seen[key]=1;
+    var sets=setCount(it);
+    if(sets>0){
+      var best=null;
+      Object.keys(perfs).forEach(function(k){ var perf=perfs[k];
+        if(perf.rawName===it.name&&
+           String(it.variant||"").toLowerCase()===
+             k.split("|")[1]&&
+           (!best||perf.value>best.value))best=perf; });
+      done.push({name:displayLift(it.name),sets:sets,
+        best:best?askPerfText(best):""});
+    }else skipped.push(displayLift(it.name));
+  });
+  var notDone=Math.max(0,dt.total-dt.done);
+  return {entry:e,date:e.date,day:e.day,done:dt.done,total:dt.total,
+    sets:entrySets(e),doneItems:done,skippedItems:skipped,
+    notDone:notDone,partial:dt.total>0&&dt.done<dt.total};
+}
+function askDayFactLines(all,day){
+  var entries=askDayEntries(all,day),label=askDayLabel(day);
+  if(!entries.length)
+    return ["No "+label+" workout is logged in the history on this phone"];
+  var last=askEntryDetail(entries[entries.length-1]),lines=[];
+  lines.push("Last "+label+" "+fmtDate(last.date)+
+    (last.day==="pulllegs"?" (Pull + Legs)":"")+": "+
+    last.done+" of "+last.total+" exercises done, "+
+    last.sets+" sets"+(last.partial?", partial workout":", full workout"));
+  var chunks=[],cur="Done that day: ";
+  last.doneItems.forEach(function(it){
+    var piece=it.name+" "+it.sets+" sets"+
+      (it.best?", best "+it.best:"");
+    if((cur+piece).length>172&&cur!=="Done that day: "){
+      chunks.push(cur.replace(/; $/,""));cur="Also done: "+piece+"; ";
+    }else cur+=piece+"; ";
+  });
+  if(last.doneItems.length)chunks.push(cur.replace(/; $/,""));
+  lines=lines.concat(chunks.slice(0,4));
+  if(last.notDone>0)
+    lines.push(last.notDone+" planned exercise"+
+      (last.notDone===1?" was":"s were")+" not done that day"+
+      (last.skippedItems.length?": "+
+        last.skippedItems.slice(0,6).join(", "):
+        " (skipped names are not stored in that log)"));
+  if(entries.length>1){
+    var prev=askEntryDetail(entries[entries.length-2]);
+    lines.push("Previous "+label+" "+fmtDate(prev.date)+": "+
+      prev.done+" of "+prev.total+" exercises done, "+
+      prev.sets+" sets");
+  }
+  return lines;
+}
+function askDayAnswer(all,day){
+  var label=askDayLabel(day),entries=askDayEntries(all,day);
+  if(!entries.length)
+    return askWrap("No "+label+" workout is logged yet on this phone.",
+      [["Logged "+label+" workouts","0"]],"",[],
+      "Ask can only review a "+label+" day once one is logged. Other workouts in your log still count.",
+      "Log your next "+label+" workout, even a partial one, and Ask can review it.",
+      "From your logged workouts on this phone.");
+  var last=askEntryDetail(entries[entries.length-1]);
+  var prev=entries.length>1?
+    askEntryDetail(entries[entries.length-2]):null;
+  var lead="Your last "+label+" was <span class=\"ask-value\" "+
+    "data-tone=\""+day+"\">"+esc(fmtDate(last.date))+"</span>: "+
+    last.done+" of "+last.total+" exercises, "+last.sets+" sets"+
+    (last.partial?". It was a partial workout, and partial counts.":
+      ". You finished the full workout.");
+  var facts=[["Last "+label,fmtDate(last.date)+" · "+last.done+
+      " of "+last.total+" exercises · "+last.sets+" sets"]];
+  if(prev)facts.push(["Previous "+label,fmtDate(prev.date)+" · "+
+    prev.done+" of "+prev.total+" exercises · "+prev.sets+" sets"]);
+  if(last.notDone>0)facts.push(["Not done that day",
+    last.notDone+" planned exercise"+(last.notDone===1?"":"s")+
+    (last.skippedItems.length?": "+
+      last.skippedItems.slice(0,4).join(", "):"")]);
+  var options=[];
+  if(last.partial)
+    options.push("Finish one more planned exercise next "+label+
+      " before adding extra volume. Last time was "+last.done+
+      " of "+last.total+".");
+  options.push("Add 1 clean rep to a top set before adding weight. Small steps you can repeat beat one big jump.");
+  options.push("Keep the same exercise, variant, and equipment next time so Ask can compare fairly.");
+  if(prev&&last.sets<prev.sets)
+    options.push("Sets were down from "+prev.sets+" to "+last.sets+
+      " against your previous "+label+". Repeating your usual work is a fair next aim, not a punishment.");
+  else if(prev&&last.sets>prev.sets)
+    options.push("Sets were up from "+prev.sets+" to "+last.sets+
+      " against your previous "+label+". Hold that level before adding more.");
+  options.push(label+" comes up twice in each cycle. Rest when you need it, and use both chances at your pace.");
+  var cites=[last].concat(prev?[prev]:[]).map(function(d){
+    return {date:d.date,day:d.day,text:d.done+" of "+d.total+
+      " exercises done, "+d.sets+" sets"+
+      (d.doneItems.length?". Done: "+d.doneItems.slice(0,5).map(
+        function(it){return it.name+(it.best?" best "+it.best:"");})
+        .join("; ")+(d.doneItems.length>5?"; and "+
+          (d.doneItems.length-5)+" more":""):"")};});
+  return askWrap(lead,facts,"",cites,
+    "Your log shows exercises, sets, and best sets. It cannot see sleep, food, soreness, or technique, so this is a review of the work logged, not a recovery score.",
+    last.partial?"Next "+label+", finish one more planned exercise if life allows.":
+      "Next "+label+", chase 1 clean extra rep on a top set.",
+    "From your last logged "+label+" workout on this phone.",options);
+}
+
 function askAnswer(raw){
   var all=history();
   var workouts=all.filter(function(e){return e.day!=="rest";});
@@ -21160,6 +21292,8 @@ function askAnswer(raw){
       "Log what happened, even a partial workout.",
       "Answered on this phone. Nothing leaves it.");
   var cyc=cycles(all),target=loadTarget();
+  var dayIntent=askDayIntent(q);
+  if(dayIntent)return askDayAnswer(all,dayIntent);
   if(/rest|recover|too much|overtrain/.test(q)){
     var rests=all.filter(function(e){return e.day==="rest";});
     var lastRest=rests.length?rests[rests.length-1]:null;
@@ -21380,6 +21514,10 @@ function askIsGeneral(q){
 function askFacts(q){
   var all=history(),workouts=all.filter(function(e){return e.day!=="rest";}),
       rests=all.filter(function(e){return e.day==="rest";}),facts=[];
+  var factDay=askDayIntent(q)||
+    (/\bpull\b/.test(q)?"pull":/\blegs?\b/.test(q)?"legs":
+     /\bpush\b/.test(q)?"push":null);
+  if(factDay)facts=facts.concat(askDayFactLines(all,factDay));
   facts.push(workouts.length+" workouts and "+rests.length+
     " rest days logged");
   if(workouts.length){
@@ -21582,6 +21720,20 @@ function buildAskSheet(){
       askAiSetConsent(!askAiConsent());
     }
   });
+  var askInput=askSheet.querySelector(".ask-input");
+  function askClearForNewQuestion(fromTyping){
+    if(askAiBusy)return;
+    var out=askSheet.querySelector(".ask-output");
+    if(!out||out.querySelector(".ask-empty"))return;
+    if(askRetryQuestion&&askInput.value===askRetryQuestion)return;
+    out.innerHTML='<p class="ask-empty">Tap a sample question or '+
+      'type your own. Answers cite the workouts used.</p>';
+    if(fromTyping)askRetryQuestion="";
+  }
+  askInput.addEventListener("focus",function(){
+    askClearForNewQuestion(false); });
+  askInput.addEventListener("input",function(){
+    askClearForNewQuestion(true); });
   askSheet.querySelector(".ask-form").addEventListener("submit",
     function(ev){ev.preventDefault();
       askSubmit(askSheet.querySelector(".ask-input").value);});
