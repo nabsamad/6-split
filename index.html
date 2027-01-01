@@ -3883,7 +3883,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v206";
+    p.app_version="v207";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -19777,6 +19777,25 @@ html[data-theme="dark"] .climb-photo-del{ color:#ff9d8f; }
 .ask-limit b,.ask-next b{ color:var(--text); }
 .ask-source{ margin:14px 0 0; font-size:12.5px; font-weight:750;
   color:var(--sage-strong); line-height:1.45; }
+.ask-consent{ margin-top:12px; padding:14px; border:1px solid var(--line);
+  border-radius:16px; background:var(--panel); }
+.ask-consent h4{ margin:0 0 6px; font-size:16px; font-weight:850; }
+.ask-consent p{ margin:6px 0; color:var(--muted); font-size:13.5px;
+  line-height:1.5; }
+.ask-consent-actions{ display:flex; gap:8px; margin-top:12px; }
+.ask-consent-actions button{ flex:1; min-height:46px; border-radius:999px;
+  font-family:inherit; font-size:14px; font-weight:850; cursor:pointer;
+  border:1px solid var(--line); background:var(--bg); color:var(--text); }
+.ask-consent-actions .ask-ai-on{ background:var(--sage); color:var(--on-sage,#fff);
+  border-color:var(--sage); }
+.ask-ai-row{ display:flex; align-items:center; gap:8px; margin-top:10px;
+  color:var(--muted); font-size:12.5px; font-weight:750; }
+.ask-ai-row button{ margin-left:auto; min-height:38px; padding:6px 12px;
+  border-radius:999px; border:1px solid var(--line); background:var(--panel);
+  color:var(--text); font-family:inherit; font-size:12.5px; font-weight:850;
+  cursor:pointer; }
+.ask-loading{ color:var(--muted); font-size:14px; line-height:1.5;
+  padding:16px 2px; }
 body.ask-open{ overflow:hidden; }
 @media (prefers-reduced-motion:reduce){
   .ask-backdrop,.ask-sheet{ transition:none; } }
@@ -21217,10 +21236,139 @@ function askAnswer(raw){
   }
   return askCannot(q,false);
 }
+
+/* v207 Ask Artificial Intelligence explanation layer, private only.
+   Deterministic log answers first, numbers locked on this phone.
+   General questions may use Workers AI only after consent. */
+var ASK_AI_KEY="six.v1.askAiConsent", askAiBusy=false;
+function askAiConsent(){ return lsGet(ASK_AI_KEY,0)===1; }
+function askAiSetConsent(on){
+  lsSet(ASK_AI_KEY,on?1:0); askAiPaintState();
+}
+function askAiPaintState(){
+  if(!askSheet)return;
+  var state=askSheet.querySelector(".ask-ai-state"),
+      btn=askSheet.querySelector(".ask-ai-toggle");
+  if(!state||!btn)return;
+  var on=askAiConsent();
+  state.textContent="Artificial Intelligence explanations: "+(on?"On":"Off");
+  btn.textContent=on?"Turn off":"Turn on";
+  btn.setAttribute("aria-pressed",on?"true":"false");
+}
+function askIsMedical(q){
+  return /pain|hurt|injur|diagnos|doctor|physio|medical|numb|swollen|swelling|torn|fracture|dislocat/.test(q);
+}
+function askIsGeneral(q){
+  return /increase reps|more reps safely|reps safely|sore|protein|sleep|creatine|cardio|warm ?up|deload|form|technique|travel|hotel workout|missed (a )?week|time off|how often|how much rest between|rest between sets|eat|nutrition|supplement|stretch|mobility|breathing|tempo|failure|reps in reserve|rir|plateau.*(general|usually)|break a plateau/.test(q);
+}
+function askFacts(q){
+  var all=history(),workouts=all.filter(function(e){return e.day!=="rest";}),
+      rests=all.filter(function(e){return e.day==="rest";}),facts=[];
+  facts.push(workouts.length+" workouts and "+rests.length+
+    " rest days logged");
+  if(workouts.length){
+    var last=workouts[workouts.length-1],dt=doneTotal(last);
+    facts.push("Last workout "+fmtDate(last.date)+" "+
+      askDayLabel(last.day)+", "+dt.done+" of "+dt.total+
+      " exercises done");
+  }
+  var cyc=cycles(all),stats=cycleStats(cyc.current,all);
+  if(stats)facts.push("This cycle: "+stats.workouts+
+    " workouts, "+stats.rests+" rest days");
+  var name=askExerciseName(q,all);
+  if(name){
+    var series=askSeries(all,name);
+    if(series.length){
+      facts.push(displayLift(name)+" latest best set "+
+        askPerfText(series[series.length-1])+" on "+
+        fmtDate(series[series.length-1].date));
+      facts.push(displayLift(name)+" has "+series.length+
+        " measured sessions logged");
+    }else facts.push(displayLift(name)+" has no measured set logged");
+  }
+  var target=loadTarget();
+  if(target&&/target|goal|aim/.test(q))
+    facts.push("User set target: "+displayLift(target.lift));
+  return facts.slice(0,12);
+}
+function askConsentHtml(q){
+  return '<div class="ask-consent"><h4>Use Artificial Intelligence '+
+    'for general questions?</h4>'+
+    '<p>Your log answers stay on this phone. For a general question '+
+    'like this one, 6/SPLIT can send your question and a short summary '+
+    'of logged facts to Cloudflare Workers AI for one answer.</p>'+
+    '<p>Not sent: name, email, location, photos, or body weight. '+
+    'Nothing is stored by the private Worker. Turn it off anytime '+
+    'in this sheet.</p>'+
+    '<div class="ask-consent-actions">'+
+    '<button type="button" class="ask-ai-on" data-ask-ai-allow>'+
+    'Turn on and ask</button>'+
+    '<button type="button" data-ask-ai-decline>Not now</button>'+
+    '</div></div>';
+}
+function askAiAnswerHtml(data,facts){
+  return '<div class="ask-answer"><p class="ask-kicker">Answer · '+
+    'Artificial Intelligence explanation</p>'+
+    '<p class="ask-lead">'+esc(data.lead)+'</p>'+
+    '<ul class="ask-options">'+data.points.map(function(point){
+      return '<li>'+esc(point)+'</li>';}).join("")+'</ul>'+
+    (data.limit?'<p class="ask-limit"><b>What this cannot know.</b> '+
+      esc(data.limit)+'</p>':"")+
+    '<p class="ask-next"><b>One calm next step.</b> '+
+    esc(data.next)+'</p>'+
+    '<p class="ask-source">Facts sent: '+esc(facts.join(" · "))+
+    '. Nothing stored by the private Worker.</p></div>';
+}
+function askAiFallback(){
+  return askWrap("I cannot answer that one yet.",[],"",[],
+    "Artificial Intelligence explanations are off, offline, or did not answer. Log questions still work on this phone.",
+    "Tap a sample question, or name a lift you have logged.",
+    "Answered on this phone. Nothing leaves it.");
+}
+function askAiFetch(q,out){
+  var endpoint="",token="";
+  try{
+    endpoint=(localStorage.getItem("six.v1.machineEndpoint")||"").trim();
+    token=(localStorage.getItem("six.v1.machineToken")||"").trim();
+  }catch(e){}
+  if(!endpoint)endpoint="https://six-split-machine-capture.6splitapp.workers.dev";
+  if(!token||askAiBusy){ out.innerHTML=askAiFallback(); return; }
+  var facts=askFacts(q);
+  askAiBusy=true;
+  out.innerHTML='<p class="ask-loading">Thinking it through. '+
+    'Your question and summarized logged facts were sent with '+
+    'your permission.</p>';
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
+  fetch(endpoint+"/ask",{method:"POST",
+    headers:{"Content-Type":"application/json","X-Six-Preview":token},
+    mode:"cors",credentials:"omit",cache:"no-store",
+    referrerPolicy:"no-referrer",
+    signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({question:q.slice(0,500),facts:facts,
+      consent:true})})
+  .then(function(r){
+    return r.json().catch(function(){return {};}).then(function(data){
+      if(!r.ok)throw new Error(data.error||("ask_"+r.status));
+      return data;
+    });
+  })
+  .then(function(data){
+    if(!data||!data.lead||!Array.isArray(data.points))
+      throw new Error("ask_unreadable");
+    out.innerHTML=askAiAnswerHtml(data,facts);
+  })
+  .catch(function(){ out.innerHTML=askAiFallback(); })
+  .then(function(){
+    askAiBusy=false; if(timer)clearTimeout(timer);
+    var body=askSheet&&askSheet.querySelector(".ask-sheet-body");
+    if(body)body.scrollTop=0;
+  });
+}
 function askOpen(){
   if(!askSheet)return;
   askReturnScroll=window.scrollY||0;
-  askSheet.hidden=false;
+  askSheet.hidden=false; askAiPaintState();
   document.body.classList.add("ask-open");
   requestAnimationFrame(function(){
     askSheet.classList.add("open");
@@ -21245,7 +21393,19 @@ function askSubmit(question){
   var input=askSheet.querySelector(".ask-input");
   if(input)input.value=q;
   var out=askSheet.querySelector(".ask-output");
-  out.innerHTML=askAnswer(q);
+  var ql=q.toLowerCase();
+  if(askIsMedical(ql)){
+    out.innerHTML=askAnswer(q);
+  }else if(askIsGeneral(ql)){
+    if(askAiConsent())askAiFetch(q,out);
+    else out.innerHTML=askConsentHtml(q);
+  }else{
+    var html=askAnswer(q);
+    if(html.indexOf("I cannot answer that one yet")>-1){
+      if(askAiConsent())askAiFetch(q,out);
+      else out.innerHTML=askConsentHtml(q);
+    }else out.innerHTML=html;
+  }
   out.scrollTop=0;
   var body=askSheet.querySelector(".ask-sheet-body");
   if(body)body.scrollTop=0;
@@ -21261,7 +21421,7 @@ function buildAskSheet(){
     '<div class="ask-handle" aria-hidden="true"></div>'+
     '<div class="ask-sheet-head"><div class="ask-row-icon" '+
     'aria-hidden="true">?</div><div><h3>Ask your Climb</h3>'+
-    '<p>Answered from your logged workouts, on this phone.</p></div>'+
+    '<p>Log answers stay on this phone. General questions can use Artificial Intelligence with your permission.</p></div>'+
     '<button type="button" class="ask-close" data-ask-close '+
     'aria-label="Close Ask your Climb">\u00d7</button></div>'+
     '<div class="ask-sheet-body">'+
@@ -21272,9 +21432,9 @@ function buildAskSheet(){
     '<form class="ask-form"><label class="ask-sr" for="askInput">'+
     'Ask a question</label><input id="askInput" class="ask-input" '+
     'type="text" autocomplete="off" enterkeyhint="ask" '+
-    'placeholder="Ask about your logged workouts">'+
+    'placeholder="Ask about your log or training">'+
     '<button type="submit" class="ask-btn">Ask</button></form>'+
-    '<div class="ask-output" aria-live="polite">'+
+    '<div class="ask-ai-row"><span class="ask-ai-state"></span>'+'<button type="button" class="ask-ai-toggle"></button></div>'+    '<div class="ask-output" aria-live="polite">'+
     '<p class="ask-empty">Tap a sample question or type your own. '+
     'Answers cite the workouts used.</p></div>'+
     "</div></section>";
@@ -21284,6 +21444,17 @@ function buildAskSheet(){
   askSheet.querySelectorAll("[data-ask-chip]").forEach(function(el){
     el.addEventListener("click",function(){
       askSubmit(el.dataset.askChip); }); });
+  askSheet.addEventListener("click",function(ev){
+    if(ev.target.closest("[data-ask-ai-allow]")){
+      askAiSetConsent(true);
+      askAiFetch(askLastQuestion,
+        askSheet.querySelector(".ask-output"));
+    }else if(ev.target.closest("[data-ask-ai-decline]")){
+      askSheet.querySelector(".ask-output").innerHTML=askAiFallback();
+    }else if(ev.target.closest(".ask-ai-toggle")){
+      askAiSetConsent(!askAiConsent());
+    }
+  });
   askSheet.querySelector(".ask-form").addEventListener("submit",
     function(ev){ev.preventDefault();
       askSubmit(askSheet.querySelector(".ask-input").value);});
