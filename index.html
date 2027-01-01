@@ -3868,7 +3868,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v201";
+    p.app_version="v202";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -19223,6 +19223,9 @@ html[data-theme="dark"] .climb-photo-del{ color:#ff9d8f; }
   color:var(--text); }
 .ask-answer h4{ margin:16px 0 4px; font-size:11px; font-weight:850;
   letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.ask-options{ margin:0; padding:0 0 0 18px; color:var(--muted);
+  font-size:14px; line-height:1.5; }
+.ask-options li{ padding:5px 0; }
 .ask-cites{ list-style:none; margin:0; padding:0; }
 .ask-cites li{ display:grid; grid-template-columns:10px auto 1fr; gap:9px;
   align-items:baseline; padding:8px 0; border-top:1px solid var(--line);
@@ -20156,13 +20159,17 @@ function askCites(rows){
       esc(askDayLabel(r.day))+"</b><span>"+esc(r.text)+
       "</span></li>"; }).join("")+"</ul>";
 }
-function askWrap(lead,facts,chart,cites,limit,next,source){
+function askWrap(lead,facts,chart,cites,limit,next,source,options){
   return '<div class="ask-answer"><p class="ask-kicker">Answer \u00b7 '+
     'from your log</p><p class="ask-lead">'+lead+"</p>"+
     (facts&&facts.length?'<ul class="ask-facts">'+facts.map(
       function(f){return "<li><span>"+esc(f[0])+"</span><b>"+
         esc(f[1])+"</b></li>";}).join("")+"</ul>":"")+
-    (chart||"")+askCites(cites||[])+
+    (chart||"")+
+    (options&&options.length?'<h4>Ways to build it</h4><ul class="ask-options">'+
+      options.map(function(o){return "<li>"+esc(o)+"</li>";}).join("")+
+      "</ul>":"")+
+    askCites(cites||[])+
     (limit?'<p class="ask-limit"><b>What your log cannot say.</b> '+
       esc(limit)+"</p>":"")+
     (next?'<p class="ask-next"><b>One calm next step.</b> '+
@@ -20181,11 +20188,12 @@ function askCannot(q,medical){
     "Tap a sample question below.","Answered on this phone. Nothing leaves it.");
 }
 function askExerciseName(q,all){
-  var aliases=[["bench","Flat Bench Press"],["squat","Barbell Squat"],
+  var aliases=[["hack squat","Hack Squat"],["bench","Flat Bench Press"],
+    ["squat","Barbell Squat"],
     ["deadlift","Deadlift"],["romanian","Romanian Deadlift"],
     ["pull-up","Pull-Ups"],["pullup","Pull-Ups"],["pull up","Pull-Ups"],
     ["lat pulldown","Lat Pulldown"],["seated row","Seated Row"],
-    ["leg press","Leg Press"],["hack squat","Hack Squat"],
+    ["leg press","Leg Press"],
     ["shoulder press","Seated Shoulder Press"],
     ["biceps curl","Biceps Curl"],["hammer curl","Hammer Curl"],
     ["calf","Standing Calf Raise"],["hip thrust","Hip Thrust"],
@@ -20202,6 +20210,113 @@ function askExerciseName(q,all){
     return q.indexOf(n.toLowerCase())>-1; })
     .sort(function(a,b){return b.length-a.length;});
   return found[0]||null;
+}
+
+function askExerciseSessions(all,name){
+  var out=[];
+  all.forEach(function(e){ if(e.day==="rest")return;
+    items(e).forEach(function(it){ if(it.name!==name)return;
+      var rows=(Array.isArray(it.setLog)?it.setLog:[])
+        .filter(function(r){return r&&r.done;});
+      var sets=rows.length||setCount(it);
+      var reps=rows.reduce(function(t,r){return t+(+r.reps||0);},0);
+      if(!reps&&+it.actualReps>0) reps=(+it.actualReps)*Math.max(1,sets);
+      var volume=0,volumeKnown=false;
+      rows.forEach(function(r){
+        if(r.weight!=null&&+r.weight>0&&+r.reps>0&&
+           (!r.weightBasis||r.weightBasis==="total")){
+          var lb=r.weightUnit==="kg"?+r.weight/0.45359237:+r.weight;
+          volume+=lb*(+r.reps); volumeKnown=true;
+        }
+      });
+      if(!volumeKnown&&+it.weight>0&&reps>0&&
+         (!it.weightBasis||it.weightBasis==="total")){
+        var lb2=it.weightUnit==="kg"?+it.weight/0.45359237:+it.weight;
+        volume=lb2*reps; volumeKnown=true;
+      }
+      var dt=doneTotal(e);
+      out.push({date:e.date,day:e.day,item:it,sets:sets,reps:reps,
+        volume:volumeKnown?Math.round(volume):null,
+        done:dt.done,total:dt.total});
+    });
+  });
+  return out.sort(function(a,b){return a.date<b.date?-1:1;});
+}
+function askHowAnswer(all,q,name){
+  var ex=targetExercise(name),tone=askTone(ex&&ex.day);
+  var dayLabel=ex?askDayLabel(ex.day):"workout";
+  var series=askSeries(all,name);
+  var sessions=askExerciseSessions(all,name);
+  var lastPt=series.length?series[series.length-1]:null;
+  var last=sessions.length?sessions[sessions.length-1]:null;
+  var wantsVolume=/volume|more sets|more reps|work capacity/.test(q);
+  var lead="To build "+esc(displayLift(name))+
+    (wantsVolume?" volume":" strength")+
+    ", add reps first, then a set, then weight. "+
+    "Small steps you can repeat beat one big jump.";
+  var facts=[["Sessions logged",String(sessions.length)]];
+  if(lastPt) facts.push(["Best set",askPerfText(lastPt)+" \u00b7 "+
+    fmtDate(lastPt.date)]);
+  if(last){
+    facts.push(["Latest work",last.sets+" set"+(last.sets===1?"":"s")+
+      (last.reps?", "+last.reps+" reps total":"")+
+      (last.volume!=null?", about "+last.volume.toLocaleString()+
+        " lb of volume":"")]);
+    facts.push(["Latest "+dayLabel+" finished",last.done+" of "+
+      last.total+" exercises"]);
+  }
+  var options=[
+    "Add 1 clean rep to a set before adding weight.",
+    wantsVolume?
+      "When reps feel solid, add one extra set at a lighter weight.":
+      "When every set hits the top of its rep range, take a small weight jump.",
+    "Log it the same way each time, same exercise and same weight meaning, so Ask can compare fairly.",
+    ex&&["push","pull","legs"].indexOf(ex.day)>-1?
+      dayLabel+" comes up twice in each cycle. Use both chances, partial still counts.":
+      "Use each planned chance in the cycle. Partial still counts.",
+    "Keep rest days in the cycle, and eat and sleep enough to train again. Your log cannot measure either one."
+  ];
+  if(last&&last.done<last.total)
+    options.splice(2,0,"Finish more of the "+dayLabel+
+      " workout before adding much extra volume. Last time was "+
+      last.done+" of "+last.total+" exercises.");
+  var next;
+  if(!sessions.length){
+    next="Log "+displayLift(name)+
+      " once at a weight you can control. That first session sets your starting point.";
+  }else if(sessions.length<3){
+    var aim=lastPt&&lastPt.kind==="weight"&&lastPt.reps?
+      " Aim for "+askPerfText(lastPt).replace(/\u00d7 \d+$/,
+        "\u00d7 "+(lastPt.reps+1))+" on the top set, or add one lighter back-off set.":
+      " Add one clean rep or one lighter set.";
+    next="Repeat it next "+dayLabel+"."+aim+
+      " Compare again after 3 sessions.";
+  }else{
+    var range=String((ex&&ex.sets)||"").match(/(\d+)\s*[\u2013-]\s*(\d+)/);
+    var top=range?+range[2]:0;
+    if(lastPt&&lastPt.kind==="weight"&&top&&lastPt.reps>=top){
+      var jump=/squat|deadlift|leg press|hip thrust/i.test(name)?
+        "5 lb":"2.5 or 5 lb";
+      next="Your top set is at the top of the plan range. Next "+
+        dayLabel+", try "+jump+" more and keep reps clean.";
+    }else if(lastPt&&lastPt.reps){
+      next="Next "+dayLabel+", keep the weight and chase "+
+        (lastPt.reps+1)+" clean reps on the top set.";
+    }else{
+      next="Next "+dayLabel+", add one clean rep or one lighter set, then log exactly what happened.";
+    }
+  }
+  return askWrap(lead,facts,askChart(series.slice(-6),tone),
+    sessions.slice(-4).reverse().map(function(x){
+      return {date:x.date,day:x.day,
+        text:x.sets+" sets"+(x.reps?", "+x.reps+" reps":"")+
+          ", "+x.done+" of "+x.total+" exercises done"};}),
+    sessions.length<3?
+      "Your log has "+sessions.length+" session"+
+        (sessions.length===1?"":"s")+
+        " for this lift, so this is a starting plan, not proof of a stall or a recovery problem.":
+      "Your log shows sets, reps, and finished work. It cannot see sleep, food, stress, or technique.",
+    next,"From your logged workouts on this phone.",options);
 }
 function askAnswer(raw){
   var all=history();
@@ -20312,6 +20427,9 @@ function askAnswer(raw){
       "Keep the same way of doing it next time so the comparison stays fair.",
       "From "+top.pts.length+" logged sessions on this phone.");
   }
+  var howName=askExerciseName(q,all);
+  if(howName&&/(how (can|do|to)|increase|improve|get stronger|more volume|build|progress|add (weight|reps|sets|volume))/.test(q))
+    return askHowAnswer(all,q,howName);
   if(/aim|next|target|goal/.test(q)){
     var day=/push/.test(q)?"push":/legs|leg day/.test(q)?"legs":"pull";
     var dayWorkouts=workouts.filter(function(e){
@@ -20504,6 +20622,54 @@ function buildAskSheet(){
   }
 }
 
+function targetPaceNote(shownTarget,tNow,toGo,daysLeft){
+  if(!tNow||toGo<=0||daysLeft<=0) return "";
+  var perWeek=toGo/(daysLeft/7);
+  var nowVal=tNow.value;
+  var pctWeek=nowVal>0?perWeek/nowVal*100:999;
+  var label,steadyCap;
+  if(shownTarget.kind==="weight"){
+    var n=shownTarget.lift.toLowerCase();
+    var big=/squat|deadlift|leg press|hip thrust|hack squat/.test(n);
+    var small=/curl|raise|extension|pushdown|fly|crossover|calf|kickback|abductor|adductor/.test(n)&&
+      !/leg extension/.test(n);
+    var steady=big?1.25:small?0.75:1;
+    var strong=big?2.5:small?1.5:2;
+    label=pctWeek<=steady?"steady":pctWeek<=strong?"strong":"aggressive";
+    steadyCap=strong;
+  }else{
+    label=pctWeek<=5?"steady":pctWeek<=10?"strong":"aggressive";
+    steadyCap=10;
+  }
+  var paceText=shownTarget.kind==="weight"?
+    fmtW(perWeek,shownTarget.unit):
+    (Math.round(perWeek*2)/2).toString().replace(/\.0$/,"")+" "+
+      (shownTarget.kind==="seconds"?"seconds":"reps");
+  var note=" "+fmtTargetValue(shownTarget.kind,toGo,shownTarget.unit)+
+    " in "+daysLeft+" day"+(daysLeft===1?"":"s")+" is about "+
+    paceText+" a week on paper. That is "+(label==="aggressive"?"an ":"a ")+
+    label+" pace";
+  if(shownTarget.kind==="weight"){
+    note+=", not a weekly plate jump. Chase reps first, then take a "+
+      (shownTarget.unit==="kg"?"1.25 or 2.5 kg":"2.5 or 5 lb")+
+      " jump when the top set is solid.";
+  }else if(shownTarget.kind==="seconds"){
+    note+=". Add a few clean seconds when you can, not all at once.";
+  }else{
+    note+=". Add clean reps when you can, not all at once.";
+  }
+  if(label==="aggressive"&&nowVal>0){
+    var steadierWeeks=toGo/(nowVal*steadyCap/100);
+    var steadierDays=Math.ceil(steadierWeeks*7);
+    if(steadierDays>daysLeft+3){
+      var d=new Date(); d.setDate(d.getDate()+steadierDays);
+      note+=" Same target at a steadier pace lands around "+
+        fmtDate(keyOf(d))+".";
+    }
+  }
+  return note;
+}
+
 function render(){
   if(!panel) return;
   var all=history(), cur=all.filter(function(e){ return inRange(e,range); });
@@ -20657,16 +20823,7 @@ function render(){
         "Not yet. No penalty, change it anytime."):
       toGoText+" to go \u00b7 "+daysLeft+" day"+
         (daysLeft===1?"":"s")+" left";
-    var pace="";
-    if(tNow&&toGo>0&&daysLeft>6){
-      var perWeek=toGo/(daysLeft/7);
-      var paceVal=Math.ceil(perWeek);
-      pace=" About "+(shownTarget.kind==="weight"?
-        fmtW(perWeek,shownTarget.unit):
-        paceVal+" "+(shownTarget.kind==="seconds"?"seconds":
-          paceVal===1?"rep":"reps"))+
-        " a week gets you there.";
-    }
+    var pace=targetPaceNote(shownTarget,tNow,toGo,daysLeft);
     html+='<div class="climb-target"><div class="climb-target-title">'+
       esc(displayLift(shownTarget.lift))+" "+
       esc(fmtTargetValue(shownTarget.kind,goalVal,shownTarget.unit))+
