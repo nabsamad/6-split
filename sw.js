@@ -1,4 +1,4 @@
-const CACHE = "six-split-v207";
+const CACHE = "six-split-v208";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {

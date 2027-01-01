@@ -3883,7 +3883,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v207";
+    p.app_version="v208";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -21240,7 +21240,7 @@ function askAnswer(raw){
 /* v207 Ask Artificial Intelligence explanation layer, private only.
    Deterministic log answers first, numbers locked on this phone.
    General questions may use Workers AI only after consent. */
-var ASK_AI_KEY="six.v1.askAiConsent", askAiBusy=false;
+var ASK_AI_KEY="six.v1.askAiConsent", askAiBusy=false, askRetryQuestion="";
 function askAiConsent(){ return lsGet(ASK_AI_KEY,0)===1; }
 function askAiSetConsent(on){
   lsSet(ASK_AI_KEY,on?1:0); askAiPaintState();
@@ -21325,6 +21325,14 @@ function askAiFallback(){
     "Tap a sample question, or name a lift you have logged.",
     "Answered on this phone. Nothing leaves it.");
 }
+function askRestoreForRetry(q){
+  /* Clear on submit, but put the question back if Artificial
+     Intelligence never answered, so retry is one tap. Never
+     overwrite a newer question the user has started typing. */
+  askRetryQuestion=q;
+  var input=askSheet&&askSheet.querySelector(".ask-input");
+  if(input&&!input.value.trim())input.value=q;
+}
 function askAiFetch(q,out){
   var endpoint="",token="";
   try{
@@ -21332,7 +21340,8 @@ function askAiFetch(q,out){
     token=(localStorage.getItem("six.v1.machineToken")||"").trim();
   }catch(e){}
   if(!endpoint)endpoint="https://six-split-machine-capture.6splitapp.workers.dev";
-  if(!token||askAiBusy){ out.innerHTML=askAiFallback(); return; }
+  if(!token){ out.innerHTML=askAiFallback(); askRestoreForRetry(q); return; }
+  if(askAiBusy)return;
   var facts=askFacts(q);
   askAiBusy=true;
   out.innerHTML='<p class="ask-loading">Thinking it through. '+
@@ -21356,9 +21365,11 @@ function askAiFetch(q,out){
   .then(function(data){
     if(!data||!data.lead||!Array.isArray(data.points))
       throw new Error("ask_unreadable");
+    askRetryQuestion="";
     out.innerHTML=askAiAnswerHtml(data,facts);
   })
-  .catch(function(){ out.innerHTML=askAiFallback(); })
+  .catch(function(){ out.innerHTML=askAiFallback();
+    askRestoreForRetry(q); })
   .then(function(){
     askAiBusy=false; if(timer)clearTimeout(timer);
     var body=askSheet&&askSheet.querySelector(".ask-sheet-body");
@@ -21373,7 +21384,7 @@ function askOpen(){
   requestAnimationFrame(function(){
     askSheet.classList.add("open");
     var input=askSheet.querySelector(".ask-input");
-    if(input&&askLastQuestion)input.value=askLastQuestion;
+    if(input)input.value=askRetryQuestion||"";
   });
 }
 function askClose(){
@@ -21388,10 +21399,10 @@ function askClose(){
 function askSubmit(question){
   if(!askSheet)return;
   var q=String(question||"").trim();
-  if(!q)return;
-  askLastQuestion=q;
+  if(!q||askAiBusy)return;
+  askLastQuestion=q; askRetryQuestion="";
   var input=askSheet.querySelector(".ask-input");
-  if(input)input.value=q;
+  if(input)input.value="";
   var out=askSheet.querySelector(".ask-output");
   var ql=q.toLowerCase();
   if(askIsMedical(ql)){
