@@ -3704,9 +3704,11 @@
         <div class="custom-field">
           <label for="customEquip">Equipment</label>
           <select id="customEquip">
-            <option>Bodyweight</option><option>Dumbbell</option><option>Barbell</option>
-            <option>Cable</option><option>Machine</option><option>Bench / Box</option>
-            <option>Band</option><option>Kettlebell</option><option>Other</option>
+            <optgroup label="Bars"><option>Barbell</option><option>EZ curl bar</option><option>Trap bar</option><option>Safety squat bar</option></optgroup>
+            <optgroup label="Free weights"><option>Dumbbell</option><option>Kettlebell</option><option>Plate</option><option>Medicine ball</option><option>Sandbag</option></optgroup>
+            <optgroup label="Machines and cable"><option>Smith machine</option><option>Cable</option><option>Machine</option><option>Landmine</option><option>Belt squat machine</option><option>Assisted machine</option></optgroup>
+            <optgroup label="Bodyweight and load"><option selected>Bodyweight</option><option>Weight vest / belt</option><option>Resistance band</option><option>Suspension trainer</option><option>Ankle weights</option></optgroup>
+            <optgroup label="Setup"><option>Bench / Box</option><option>Other</option></optgroup>
           </select>
         </div>
         <div class="custom-field">
@@ -3881,7 +3883,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v205";
+    p.app_version="v206";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -4412,8 +4414,12 @@ var CUSTOM_MUSCLES=["Chest","Upper Chest","Shoulders","Front Delts","Side Delts"
   "Rear Delts","Traps","Lats","Back","Mid Back","Lower Back","Posterior Chain","Biceps","Triceps",
   "Forearms","Quads","Hamstrings","Glutes","Outer Thigh","Inner Thigh","Calves",
   "Abs","Obliques","Core","Other"];
-var CUSTOM_EQUIPMENT=["Bodyweight","Dumbbell","Barbell","Cable","Machine",
-  "Bench / Box","Band","Kettlebell","Other"];
+var CUSTOM_EQUIPMENT=["Barbell","EZ curl bar","Trap bar",
+  "Safety squat bar","Dumbbell","Kettlebell","Plate","Medicine ball",
+  "Sandbag","Smith machine","Cable","Machine","Landmine",
+  "Belt squat machine","Assisted machine","Bodyweight",
+  "Weight vest / belt","Resistance band","Suspension trainer",
+  "Ankle weights","Bench / Box","Other","Band"];
 /* Animation templates for custom exercises (v27): every built-in
    movement pattern, grouped with plain labels, so a custom exercise
    can borrow the closest built-in animation now. This list is also
@@ -4497,6 +4503,7 @@ function sanitizeCustom(raw){
   if(!name || !(id>=EXERCISES.length+EXTRAS.length)) return null;
   var muscle=CUSTOM_MUSCLES.indexOf(raw.muscle)>-1?raw.muscle:"Other";
   var equip=CUSTOM_EQUIPMENT.indexOf(raw.equip)>-1?raw.equip:"Other";
+  if(equip==="Band") equip="Resistance band";
   var assoc=["push","pull","legs","core","extras"].indexOf(raw.assocDay)>-1
     ? raw.assocDay : "extras";
   var setsN=Math.min(10,Math.max(3,Math.round(+raw.setsN)||3));
@@ -6006,6 +6013,227 @@ function weightsFromEntry(entry){
    weight/weightUnit stays as best completed set for old History,
    share card, last-time and rollback. Empty weight still counts. */
 var SETLOG_MODES=["barbell","dumbbell","machine","cable","bodyweight"];
+/* Equipment taxonomy (v206): grouped, exercise relevant picker.
+   Equipment is saved on every set row and is part of the record
+   key, so Smith bench never mixes with barbell bench in Last
+   time, PRs, History, rung cards, Your Climb, or Ask. Legacy
+   rows with no equipment map to that exercise default, so old
+   barbell bench stays barbell bench and does not split. */
+var EQUIP_LABELS={barbell:"Barbell",ezbar:"EZ curl bar",
+  trapbar:"Trap bar",safetybar:"Safety squat bar",
+  dumbbell:"Dumbbell",kettlebell:"Kettlebell",plate:"Plate",
+  medball:"Medicine ball",sandbag:"Sandbag",smith:"Smith machine",
+  cable:"Cable",machine:"Machine",landmine:"Landmine",
+  beltsquat:"Belt squat machine",assisted:"Assisted machine",
+  bodyweight:"Bodyweight",vest:"Weight vest / belt",
+  band:"Resistance band",suspension:"Suspension trainer",
+  ankle:"Ankle weights",benchbox:"Bench / Box",other:"Other"};
+var EQUIP_GROUPS=[
+  ["Bars",["barbell","ezbar","trapbar","safetybar"]],
+  ["Free weights",["dumbbell","kettlebell","plate","medball","sandbag"]],
+  ["Machines and cable",["smith","cable","machine","landmine",
+    "beltsquat","assisted"]],
+  ["Bodyweight and load",["bodyweight","vest","band","suspension",
+    "ankle"]],
+  ["Setup",["benchbox","other"]]];
+var EQUIP_KEYS=Object.keys(EQUIP_LABELS);
+var EQUIP_BAR_LIKE=["barbell","ezbar","trapbar","safetybar","smith",
+  "landmine"];
+/* Relevant options only, from the January 1 2027 equipment audit.
+   Default first where the audit keeps the current default. */
+var EQUIP_OPTIONS={
+  0:["bodyweight","vest","band","benchbox"],
+  1:["barbell","dumbbell","kettlebell","smith","machine","cable",
+     "band","bodyweight"],
+  4:["barbell","dumbbell","kettlebell","smith","machine","cable"],
+  2:["barbell","dumbbell","kettlebell","smith","machine","cable",
+     "landmine","band"],
+  10:["bodyweight","vest","dumbbell","band","assisted","machine"],
+  5:["cable","dumbbell","kettlebell","machine","band","plate"],
+  3:["cable","band","machine"],
+  7:["cable","dumbbell","ezbar","kettlebell","machine","band"],
+  6:["cable","band","machine"],
+  15:["barbell","trapbar","dumbbell","kettlebell","smith",
+      "landmine","machine","sandbag"],
+  14:["bodyweight","vest","dumbbell","band","assisted","suspension"],
+  12:["cable","machine","band","suspension","dumbbell","barbell",
+      "landmine"],
+  13:["cable","machine","band"],
+  43:["cable","band","machine"],
+  61:["cable","band","machine"],
+  54:["cable","machine","band"],
+  17:["landmine","machine","barbell","dumbbell","kettlebell","cable"],
+  16:["barbell","dumbbell","kettlebell","smith","landmine","cable",
+      "machine","suspension"],
+  20:["cable","band","suspension","machine"],
+  8:["machine","dumbbell","cable","band","suspension"],
+  9:["barbell","dumbbell","trapbar","smith","machine","kettlebell",
+     "plate"],
+  18:["ezbar","barbell","dumbbell","cable","machine","kettlebell",
+      "band"],
+  21:["dumbbell","cable","kettlebell","band"],
+  19:["dumbbell","cable","kettlebell","band","plate"],
+  11:["bodyweight","plate","kettlebell","dumbbell","barbell",
+      "cable","machine","vest","band","medball"],
+  22:["barbell","trapbar","safetybar","smith","beltsquat","machine",
+      "dumbbell","kettlebell","sandbag","bodyweight"],
+  30:["barbell","dumbbell","kettlebell","trapbar","smith",
+      "landmine","band","sandbag"],
+  23:["barbell","smith","machine","dumbbell","kettlebell","band",
+      "bodyweight","sandbag"],
+  24:["dumbbell","kettlebell","barbell","smith","bodyweight","vest",
+      "sandbag","cable"],
+  28:["machine","smith"],
+  29:["machine","dumbbell","kettlebell","barbell","smith",
+      "beltsquat","bodyweight"],
+  27:["machine","cable","band","ankle"],
+  31:["machine","cable","band","ankle","suspension"],
+  25:["machine","cable","band","ankle"],
+  26:["machine","cable","band","ankle"],
+  32:["machine","smith","dumbbell","kettlebell","barbell",
+      "bodyweight","vest"],
+  33:["machine","barbell","dumbbell","kettlebell","plate","smith",
+      "bodyweight"],
+  34:["cable","machine","band"],
+  55:["plate","dumbbell","kettlebell","cable","machine","medball",
+      "band"],
+  56:["bodyweight","plate","dumbbell","kettlebell","medball","band"],
+  57:["bodyweight","ankle","dumbbell","medball","band"],
+  35:["bodyweight","ankle","dumbbell","vest","band"],
+  37:["cable","band","machine"],
+  58:["bodyweight","ankle","band"],
+  39:["cable","band","machine"],
+  40:["dumbbell","plate","cable","kettlebell","band","barbell",
+      "ezbar"],
+  41:["cable","dumbbell","kettlebell","band","machine"],
+  42:["dumbbell","cable","machine","band","kettlebell","suspension"],
+  44:["dumbbell","kettlebell","trapbar","sandbag","plate","other"],
+  45:["ezbar","barbell","dumbbell","cable","kettlebell","band"],
+  46:["barbell","dumbbell","ezbar","cable","kettlebell","plate",
+      "band"],
+  47:["cable","machine","band","ankle"],
+  48:["barbell","safetybar","smith","dumbbell","kettlebell","band",
+      "sandbag","bodyweight"],
+  49:["cable","machine","band","ankle"],
+  50:["cable","machine","band","ankle"],
+  51:["plate","dumbbell","kettlebell","medball","bodyweight","band"],
+  52:["bodyweight","vest","band","benchbox"],
+  53:["bodyweight","vest","band","benchbox"],
+  59:["bodyweight","vest","suspension","band"],
+  60:["bodyweight","ankle","medball","band"],
+  36:["bodyweight","plate","vest","suspension"],
+  38:["bodyweight","dumbbell","kettlebell","medball","band","ankle"]
+};
+/* Defaults unchanged from v205, except Weighted Crunch and
+   Russian Twist default Plate, not Machine. Biceps Curl and
+   Reverse Curl keep Barbell default, EZ is one tap away. */
+var EQUIP_DEFAULT={0:"bodyweight",1:"barbell",4:"barbell",
+  2:"barbell",10:"bodyweight",5:"cable",3:"cable",7:"cable",
+  6:"cable",15:"barbell",14:"bodyweight",12:"cable",13:"cable",
+  43:"cable",61:"cable",54:"cable",17:"barbell",16:"barbell",
+  20:"cable",8:"machine",9:"barbell",18:"barbell",21:"dumbbell",
+  19:"dumbbell",11:"bodyweight",22:"barbell",30:"barbell",
+  23:"barbell",24:"dumbbell",28:"machine",29:"machine",
+  27:"machine",31:"machine",25:"machine",26:"machine",
+  32:"machine",33:"machine",34:"cable",55:"plate",
+  56:"bodyweight",57:"bodyweight",35:"bodyweight",37:"cable",
+  58:"bodyweight",39:"cable",40:"dumbbell",41:"cable",
+  42:"dumbbell",44:"dumbbell",45:"barbell",46:"barbell",
+  47:"cable",48:"barbell",49:"cable",50:"cable",51:"plate",
+  52:"bodyweight",53:"bodyweight",59:"bodyweight",60:"bodyweight",
+  36:"bodyweight",38:"bodyweight"};
+function equipKeyFromLabel(label){
+  var t=String(label||"").trim().toLowerCase();
+  if(t==="band"||t==="resistance band") return "band";
+  if(t==="bench / box"||t==="bench/box") return "benchbox";
+  if(t==="weight vest / belt"||t==="vest") return "vest";
+  if(t==="smith machine"||t==="smith") return "smith";
+  if(t==="ez curl bar"||t==="ez bar") return "ezbar";
+  if(t==="trap bar") return "trapbar";
+  if(t==="safety squat bar") return "safetybar";
+  if(t==="medicine ball") return "medball";
+  if(t==="belt squat machine") return "beltsquat";
+  if(t==="assisted machine") return "assisted";
+  if(t==="suspension trainer") return "suspension";
+  if(t==="ankle weights") return "ankle";
+  return EQUIP_KEYS.indexOf(t)>-1?t:null;
+}
+function equipExerciseOf(item){
+  if(!item) return null;
+  if(item.id!=null && typeof exerciseById==="function"){
+    var ex=exerciseById(item.id); if(ex) return ex;
+  }
+  if(item.name && typeof sixExerciseByName==="function")
+    return sixExerciseByName(item.name);
+  return null;
+}
+function defaultEquipFor(ex){
+  if(!ex) return "bodyweight";
+  if(EQUIP_DEFAULT[ex.id]) return EQUIP_DEFAULT[ex.id];
+  var fromLabel=equipKeyFromLabel(ex.equip);
+  if(fromLabel) return fromLabel;
+  var eq=String(ex.equip||"").toLowerCase();
+  if(eq.indexOf("barbell")>-1) return "barbell";
+  if(eq.indexOf("dumbbell")>-1) return "dumbbell";
+  if(eq.indexOf("cable")>-1) return "cable";
+  if(eq.indexOf("machine")>-1) return "machine";
+  return "bodyweight";
+}
+function equipOptionsFor(ex){
+  if(ex && EQUIP_OPTIONS[ex.id]) return EQUIP_OPTIONS[ex.id].slice();
+  return EQUIP_KEYS.slice();
+}
+function equipMode(key,ex){
+  if(ex && ex.id===11) return "bodyweight";
+  if(EQUIP_BAR_LIKE.indexOf(key)>-1) return "barbell";
+  if(key==="dumbbell"||key==="kettlebell") return "dumbbell";
+  if(key==="cable") return "cable";
+  if(key==="band")
+    return (ex && [10,14,35].indexOf(ex.id)>-1)
+      ? "bodyweight" : "cable";
+  if(key==="bodyweight"||key==="vest"||key==="assisted"||
+     key==="suspension"||key==="ankle") return "bodyweight";
+  return "machine";
+}
+function equipLoadBasis(key,ex){
+  if(ex && ex.id===11)
+    return key==="bodyweight" ? null : "added";
+  if(key==="vest"||key==="ankle") return "added";
+  if(key==="assisted") return "assisted";
+  if(key==="band" && ex && [10,14,35].indexOf(ex.id)>-1)
+    return "assisted";
+  if((key==="dumbbell"||key==="plate") && ex &&
+     [10,14,35,36].indexOf(ex.id)>-1) return "added";
+  return null;
+}
+function equipOfRow(row,item){
+  if(row && EQUIP_KEYS.indexOf(row.equipment)>-1)
+    return row.equipment;
+  var ex=equipExerciseOf(item)||item;
+  if(row && row.mode && EQUIP_KEYS.indexOf(row.mode)>-1 &&
+     equipOptionsFor(ex).indexOf(row.mode)>-1) return row.mode;
+  if(item && EQUIP_KEYS.indexOf(item.equipment)>-1)
+    return item.equipment;
+  return defaultEquipFor(ex);
+}
+function equipOfItem(item){
+  if(!item) return "bodyweight";
+  if(EQUIP_KEYS.indexOf(item.equipment)>-1) return item.equipment;
+  var rows=(Array.isArray(item.setLog)?item.setLog:[])
+    .filter(function(r){ return r&&r.done; });
+  if(rows.length) return equipOfRow(rows[0],item);
+  return defaultEquipFor(equipExerciseOf(item)||item);
+}
+function equipLabel(key){ return EQUIP_LABELS[key]||key||""; }
+function equipNonDefaultLabel(item,key){
+  var ex=equipExerciseOf(item)||item;
+  var k=key||equipOfItem(item);
+  return k && k!==defaultEquipFor(ex) ? equipLabel(k) : "";
+}
+window.sixEquipLabel=equipLabel;
+window.sixDefaultEquipFor=defaultEquipFor;
+window.sixEquipOptionsFor=equipOptionsFor;
+
 function validSetRow(raw){
   if(!raw || typeof raw!=="object") return null;
   var w=raw.weight==null||raw.weight===""?null:validWeight({value:raw.weight,unit:raw.weightUnit||raw.unit});
@@ -6021,7 +6249,7 @@ function validSetRow(raw){
     weightBasis:["total","side","each","pair","added","assisted"].indexOf(raw.weightBasis)>-1?raw.weightBasis:null,
     reps:reps, done:!!raw.done,
     mode:SETLOG_MODES.indexOf(raw.mode)>-1?raw.mode:null,
-    equipment:["plate","kettlebell","dumbbell","barbell","cable","machine","vest","bodyweight"].indexOf(raw.equipment)>-1?raw.equipment:null,
+    equipment:EQUIP_KEYS.indexOf(raw.equipment)>-1?raw.equipment:null,
     barWeight:(bar>=0&&bar<=200)?Math.round(bar*2)/2:null,
     platesPerSide:plates, platesRight:platesRight };
 }
@@ -6081,7 +6309,7 @@ function bestSetWeight(setLog){
     if(!r.done || r.weight==null) return;
     var lb=r.weightUnit==="kg"?r.weight/0.45359237:r.weight;
     if(!best || lb>best._lb+0.001 || (Math.abs(lb-best._lb)<=0.001 && r.reps>best.reps))
-      best={value:r.weight,unit:r.weightUnit,reps:r.reps,basis:r.weightBasis||null,_lb:lb};
+      best={value:r.weight,unit:r.weightUnit,reps:r.reps,basis:r.weightBasis||null,equipment:r.equipment||null,mode:r.mode||null,_lb:lb};
   });
   if(best) delete best._lb;
   return best;
@@ -6097,7 +6325,7 @@ function attachSetLog(item,setLog,fallbackWeight){
     log=log.map(function(r){
       var c=Object.assign({},r);
       if(c.done && !c.reps && planLow) c.reps=planLow;
-      if(c.mode!=="barbell") c.barWeight=null;
+      if(EQUIP_BAR_LIKE.indexOf(c.equipment)<0 && c.mode!=="barbell") c.barWeight=null;
       return c;
     });
   }
@@ -6109,7 +6337,8 @@ function attachSetLog(item,setLog,fallbackWeight){
       r.weightBasis!=="added" && r.weightBasis!=="assisted";});
     var best=bodyweightOnly?null:bestSetWeight(log);
     item.actualReps=best?best.reps:(done[0].reps||0);
-    if(best){ item.weight=best.value; item.weightUnit=best.unit; if(best.basis) item.weightBasis=best.basis; }
+    if(best){ item.weight=best.value; item.weightUnit=best.unit; if(best.basis) item.weightBasis=best.basis; if(best.equipment) item.equipment=best.equipment; }
+    else if(done[0]&&done[0].equipment) item.equipment=done[0].equipment;
     else if(fallbackWeight && !bodyweightOnly){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   } else if(fallbackWeight){ item.weight=fallbackWeight.value; item.weightUnit=fallbackWeight.unit; }
   return item;
@@ -6163,10 +6392,13 @@ function defaultSetRow(ex,planEx,displayEx,store){
   /* v179: every field starts empty, weight and reps. No default
      number to delete before typing your own. Plan range shows as
      placeholder ghost text only, Last time stays a reference. */
+  var equipPref=storeGet("six.v1.equipChoice",{});
+  var equip=equipPref[key]&&equipOptionsFor(ex).indexOf(equipPref[key])>-1
+    ? equipPref[key] : defaultEquipFor(displayEx||ex);
   return { weight:null,
     weightUnit:(typeof weightUnit==="function"?weightUnit():"lb"),
-    weightFormula:null, reps:0, done:false,
-    mode:modePref[key]||inferSetMode(displayEx||ex),
+    weightFormula:null, reps:0, done:false, equipment:equip,
+    mode:equipMode(equip,ex),
     barWeight:barPref[key]!=null?barPref[key]:((typeof weightUnit==="function"&&weightUnit()==="kg")?20:45),
     platesPerSide:[] };
 }
@@ -10607,10 +10839,11 @@ function prRows(item){
     if(item.weight!=null)
       rows=[{weight:item.weight,weightUnit:item.weightUnit||"lb",
         weightBasis:item.weightBasis||null,reps:item.actualReps||0,
-        done:true,mode:null}];
+        done:true,mode:null,equipment:equipOfItem(item)}];
     else if(kind.bodyweight&&+item.actualReps>0)
       rows=[{weight:null,weightUnit:"lb",weightBasis:null,
-        reps:+item.actualReps,done:true,mode:"bodyweight"}];
+        reps:+item.actualReps,done:true,mode:"bodyweight",
+        equipment:equipOfItem(item)}];
   }
   return rows.map(function(r){
     var lb=r.weight==null?null:
@@ -10620,7 +10853,7 @@ function prRows(item){
       r.weightBasis==="each"?"each":
       r.weightBasis==="pair"?"pair":"total";
     return { weight:r.weight,unit:r.weightUnit||"lb",basis:basis,lb:lb,
-      reps:+r.reps||0,
+      reps:+r.reps||0,equipment:equipOfRow(r,item),
       bodyweight:r.weight==null&&(r.mode==="bodyweight"||kind.bodyweight) };
   }).filter(function(r){ return r.reps>0&&(r.lb!=null||r.bodyweight); });
 }
@@ -10647,11 +10880,24 @@ function prsForEntry(entry,history){
   var out=[],seen={};
   (entryExerciseList(entry)||[]).forEach(function(item){
     var key=String(item.name||"").toLowerCase();
-    if(seen[key]||/warm-up/i.test(item.name||"")) return;
-    seen[key]=1;
-    var before=priorByName[key]||[];
-    if(!before.length) return; /* first time: starting point */
-    var now=prRows(item),kind=prExerciseKind(item),found=null;
+    if(/warm-up/i.test(item.name||"")) return;
+    var nowAll=prRows(item),kind=prExerciseKind(item);
+    var equipGroups=[];
+    nowAll.forEach(function(r){
+      if(equipGroups.indexOf(r.equipment)<0) equipGroups.push(r.equipment);
+    });
+    equipGroups.forEach(function(equipKey){
+    if(seen[key+"|"+equipKey]) return;
+    seen[key+"|"+equipKey]=1;
+    /* equipment is part of the ladder: first Smith bench is a
+       starting point, never a barbell bench PR */
+    var before=(priorByName[key]||[]).filter(function(r){
+      return r.equipment===equipKey; });
+    if(!before.length) return;
+    var now=nowAll.filter(function(r){ return r.equipment===equipKey; });
+    var found=null;
+    var equipNote=equipNonDefaultLabel(item,equipKey);
+    var equipSuffix=equipNote?" ("+equipNote+")":"";
     ["total","each","pair","added","assisted"].forEach(function(basis){
       if(found&&found.priority===1) return;
       var nowB=now.filter(function(r){return r.lb!=null&&r.basis===basis;});
@@ -10715,7 +10961,15 @@ function prsForEntry(entry,history){
               : nowMax+" reps in one set. Most yet, was "+oldMaxBw+"."};
       }
     }
-    if(found) out.push(found);
+    if(found){
+      found.equipment=equipKey;
+      if(equipSuffix){
+        found.short+=equipSuffix;
+        found.text=found.text.replace(/\.$/,"")+equipSuffix+".";
+      }
+      out.push(found);
+    }
+    });
   });
   return out.sort(function(a,b){return a.priority-b.priority;});
 }
@@ -10984,17 +11238,19 @@ function entryCompletionText(h){
 function describeEntryItem(item){
   var ex=exerciseById(item.id)||sixExerciseByName(item.name);
   var doneSets=(validSetLog(item.setLog)||[]).filter(function(r){return r.done;});
+  var equipNote=equipNonDefaultLabel(item);
+  var nameNote=item.name+(equipNote?" ("+equipNote+")":"");
   if(doneSets.length && doneSets.some(function(r){return r.weight!=null;})){
-    return item.name+" "+doneSets.map(function(r){
+    return nameNote+" "+doneSets.map(function(r){
       return (r.weight!=null?weightBasisLabel(r.weight,r.weightUnit,r.weightBasis)+(r.reps?" × "+r.reps:""):r.reps)+
         (r.weightFormula?" ("+r.weightFormula+")":"");
     }).join(", ");
   }
   var wtxt=item.weight!=null?" · "+weightBasisLabel(item.weight,item.weightUnit,item.weightBasis):"";
-  if(item.actualSets==null) return item.name+" "+(item.sets||"")+wtxt;
-  if(!ex) return item.name+" "+item.actualSets+" × "+item.actualReps+wtxt;
+  if(item.actualSets==null) return nameNote+" "+(item.sets||"")+wtxt;
+  if(!ex) return nameNote+" "+item.actualSets+" × "+item.actualReps+wtxt;
   var actual={sets:item.actualSets,reps:item.actualReps};
-  return item.name+" "+formatActual(ex,actual)+
+  return nameNote+" "+formatActual(ex,actual)+
     (isDeviation(ex,actual)?" (plan "+ex.sets+")":"")+wtxt;
 }
 function describeEntry(h){
@@ -12477,29 +12733,29 @@ requestAnimationFrame(function(){ document.documentElement.classList.add("theme-
 /*V24-PURE-START*/
 var SIX_ALIASES={
  "Push-Up (Warm-Up)":["push up","pushup","push ups","pushups","warm up push ups"],
- "Flat Bench Press":["flat bench press","bench press","benchpress","flat bench","barbell bench","dumbbell bench","db bench","bench"],
- "Seated / Standing Shoulder Press":["seated shoulder press","standing shoulder press","shoulder press","overhead press","overhead shoulder press","military press","ohp","seated press","standing press"],
+ "Flat Bench Press":["flat bench press","bench press","benchpress","flat bench","smith machine bench press","smith bench press","smith bench","smith machine bench","kettlebell bench","barbell bench","dumbbell bench","db bench","bench"],
+ "Seated / Standing Shoulder Press":["kettlebell press","smith shoulder press","landmine press","seated shoulder press","standing shoulder press","shoulder press","overhead press","overhead shoulder press","military press","ohp","seated press","standing press"],
  "Cable Crossover":["high to low cable crossover","high to low crossover","high cable fly","high pulley fly","decline cable fly","lower chest cable fly","mid cable crossover","mid height crossover","mid height cable crossover","mid pulley fly","chest height cable fly","standing cable fly","mid chest fly","low to high cable crossover","low to high cable fly","low cable fly","low pulley fly","incline cable fly","upper chest cable fly","low to high fly","cable crossover","cable crossovers","crossover","crossovers","cable fly","cable flys","cable flies","flys","flies","fly"],
  "Incline Barbell Bench Press":["incline barbell bench press","incline bench press","incline bench","incline press","incline barbell","incline"],
  "Side Lateral Raise":["side lateral raise","side lateral raises","lateral raise","lateral raises","side laterals","laterals","side raise","side raises"],
  "Triceps Pushdown":["straight bar triceps pushdown","straight bar tricep pushdown","rope triceps pushdown","rope tricep pushdown","triceps pushdown","tricep pushdown","tri pushdown","tri pushdowns","triceps pushdowns","cable pushdown","rope pushdown","straight bar pushdown","pushdown","pushdowns"],
  "Overhead Triceps Extension":["overhead triceps extension","overhead tricep extension","overhead extension","overhead triceps","tri extension","triceps extension","tricep extension"],
- "Reverse Fly":["reverse fly","reverse flys","reverse flies","reverse pec deck","pec deck reverse","machine reverse fly","rear delt machine"],
+ "Reverse Fly":["pec deck fly","pec deck","reverse fly","reverse flys","reverse flies","reverse pec deck","pec deck reverse","machine reverse fly","rear delt machine"],
  "Shrugs":["shrugs","shrug","dumbbell shrugs","barbell shrugs"],
- "Dip":["parallel bar dips","parallel bar dip","dips","dip"],
+ "Dip":["assisted dip","assisted dips","band dip","band dips","weighted dip","weighted dips","parallel bar dips","parallel bar dip","dips","dip"],
  "Back Extension":["back extension","back extensions","hyperextension","hyper extension","hypers"],
  "Seated Row":["seated cable row","seated row","seated rows","cable row","cable rows"],
  "Lat Pulldown":["lat pulldown","lat pulldowns","lat pull down","pulldown","pulldowns","pull down","pull downs"],
  "Seated Single-Arm Pulldown":["seated pull down","seated pulldown","seated single arm pulldown","single arm pulldown","single arm pull down","one arm lat pulldown","one arm pulldown","unilateral lat pulldown","unilateral pulldown","seated one arm cable pulldown","machine single arm pulldown","single arm cable pulldown","cable pulldown one side"],
- "Pull-Ups":["pull up","pull ups","pullup","pullups","chin up","chin ups","chinup","chinups"],
- "Deadlift or Romanian Deadlift":["conventional deadlift","deadlift","dead lift","deadlifts"],
- "Barbell or Dumbbell Row":["barbell or dumbbell row","barbell row","dumbbell row","db row","bent over row","bent over rows","rows","row"],
- "T-Bar Row":["t bar row","t bar rows","tbar row","tbar"],
- "Biceps Curl":["biceps curl","biceps curls","bicep curl","bicep curls","barbell curl","barbell curls","dumbbell curl","dumbbell curls","curls","curl"],
+ "Pull-Ups":["band pull up","band pull ups","band pullup","band pullups","assisted pull up","assisted pull ups","assisted pullup","weighted pull up","weighted pull ups","suspension pull up","pull up","pull ups","pullup","pullups","chin up","chin ups","chinup","chinups"],
+ "Deadlift or Romanian Deadlift":["trap bar deadlift","hex bar deadlift","trap deadlift","smith deadlift","kettlebell deadlift","conventional deadlift","deadlift","dead lift","deadlifts"],
+ "Barbell or Dumbbell Row":["landmine row","kettlebell row","smith row","suspension row","trx row","barbell or dumbbell row","barbell row","dumbbell row","db row","bent over row","bent over rows","rows","row"],
+ "T-Bar Row":["landmine t bar row","t bar row","t bar rows","tbar row","tbar"],
+ "Biceps Curl":["ez curl","ez bar curl","ez curls","biceps curl","biceps curls","bicep curl","bicep curls","barbell curl","barbell curls","dumbbell curl","dumbbell curls","curls","curl"],
  "Hammer Curl":["hammer curl","hammer curls","hammers"],
  "Face Pull":["face pull","face pulls"],
  "Incline Dumbbell Curl":["incline dumbbell curl","incline dumbbell curls","incline curl","incline curls"],
- "Barbell Squat":["barbell squat","barbell squats","back squat","back squats","squats","squat"],
+ "Barbell Squat":["belt squat","smith squat","smith machine squat","safety bar squat","safety squat bar squat","trap bar squat","sandbag squat","kettlebell squat","barbell squat","barbell squats","back squat","back squats","squats","squat"],
  "Hip Thrust":["hip thrust","hip thrusts","barbell hip thrust"],
  "Split Squat / Lunge":["bulgarian split squat","split squat","split squats","walking lunges","walking lunge","lunges","lunge"],
  "Hip Abductor Machine (Outer)":["hip abductor machine","hip abductor","abductor machine","abductor","outer thigh machine","outer thigh"],
@@ -12527,13 +12783,13 @@ var SIX_ALIASES={
  "Bent-Over Rear Delt Fly":["bent over rear delt fly","bent over rear delt flys","rear delt fly","rear delt flys","bent over fly"],
  "Straight-Arm Pulldown":["straight arm pulldown","straight arm pulldowns","straight arm pull down"],
  "Farmer's Carry":["farmers carry","farmer carry","farmers walk","farmer walk","farmers carries"],
- "Reverse Curl":["reverse curl","reverse curls"],
+ "Reverse Curl":["ez reverse curl","reverse curl","reverse curls"],
  "Wrist Curl":["wrist curl","wrist curls"],
- "Cable Glute Kickback":["cable glute kickback","glute kickback","glute kickbacks","kickback","kickbacks"],
+ "Cable Glute Kickback":["ankle weight kickback","ankle weights kickback","cable glute kickback","glute kickback","glute kickbacks","kickback","kickbacks"],
  "Good Morning":["good morning","good mornings"],
  "Cable Hip Abduction":["cable hip abduction","cable abduction"],
  "Cable Hip Adduction":["cable hip adduction","cable adduction"],
- "Russian Twist":["russian twist","russian twists"],
+ "Russian Twist":["medicine ball russian twist","russian twist","russian twists"],
  "Diamond Push-Up":["diamond push up","diamond push ups","diamond pushup","diamond pushups"],
  "Feet-Elevated Push-Up":["feet elevated push up","feet elevated push ups","feet elevated pushup","elevated push up","elevated push ups","decline push up","decline push ups"]
 };
@@ -12967,6 +13223,39 @@ function sixDetectDate(raw,norm){
 /* Parse free text (spoken, typed, pasted or OCR'd) into a confirmable
    rung: { day, date, items:[{ex,status,sets,reps,explicit}], unmatched[] }
    status is done | partial | skipped. Sets/reps default to the plan. */
+function sixDetectEquipment(clause,ex){
+  var t=" "+String(clause||"")+" ";
+  var rules=[
+    [/\bsmith( machine)?\b/,"smith"],
+    [/\bez( curl)? bar\b|\bez curl\b/,"ezbar"],
+    [/\b(trap|hex) bar\b/,"trapbar"],
+    [/\bsafety( squat)? bar\b/,"safetybar"],
+    [/\bbelt squat\b/,"beltsquat"],
+    [/\blandmine\b/,"landmine"],
+    [/\bassisted machine\b|\bassisted\b/,"assisted"],
+    [/\bsuspension\b|\btrx\b/,"suspension"],
+    [/\bankle weights?\b/,"ankle"],
+    [/\bmedicine ball\b|\bmed ball\b/,"medball"],
+    [/\bsandbag\b/,"sandbag"],
+    [/\bweight vest\b|\bweighted vest\b|\bdip belt\b|\bbelt\b/,"vest"],
+    [/\bresistance band\b|\bband\b/,"band"],
+    [/\bkettlebell\b|\bkb\b/,"kettlebell"],
+    [/\bplate\b/,"plate"],
+    [/\bdumbbell\b|\bdb\b/,"dumbbell"],
+    [/\bbarbell\b|\bbb\b/,"barbell"],
+    [/\bcable\b/,"cable"],
+    [/\bmachine\b|\bpec deck\b/,"machine"],
+    [/\bbodyweight\b|\bbody weight\b/,"bodyweight"]
+  ];
+  for(var i=0;i<rules.length;i++){
+    if(rules[i][0].test(t)){
+      var key=rules[i][1];
+      if(key==="vest"&&ex&&ex.id===22) continue;
+      if(equipOptionsFor(ex).indexOf(key)>-1) return key;
+    }
+  }
+  return null;
+}
 function sixParseWorkoutText(raw){
   var norm=sixNormalize(raw);
   /* Flex Combo named outright ("flex combo", "pull plus legs",
@@ -13055,9 +13344,23 @@ function sixParseWorkoutText(raw){
             barWeight:null,platesPerSide:[]});
       }
     }
+    var parsedEquip=sixDetectEquipment(mt.alias+" "+clause,mt.ex);
+    if(statedLog) statedLog.forEach(function(r){
+      if(parsedEquip){
+        r.equipment=parsedEquip;
+        r.mode=equipMode(parsedEquip,mt.ex);
+        var lb=equipLoadBasis(parsedEquip,mt.ex);
+        if(lb){ r.weightBasis=lb;
+          r.weightFormula=lb==="added"?"bodyweight + "+r.weight
+            :"bodyweight, "+r.weight+" assist"; }
+      } else if(!r.equipment){
+        r.equipment=defaultEquipFor(mt.ex);
+        if(!r.mode) r.mode=equipMode(r.equipment,mt.ex);
+      }
+    });
     var item={ ex:mt.ex, status:status, sets:sets, reps:reps,
                  explicit:!!(sr&&sr.explicit)||!!statedLog, included:status!=="skipped",
-                 setLog:statedLog,
+                 setLog:statedLog, equipment:parsedEquip,
                  weight:statedLog?bestSetWeight(statedLog):null };
     if(mt.ex.id===31) item.variant=/seated/.test(mt.alias)?"seated":
       /lying/.test(mt.alias)?"lying":hamVariantPref();
@@ -13140,6 +13443,7 @@ function sixParseWorkoutText(raw){
            note:String(raw||"").trim().slice(0,500) };
 }
 
+window.sixParseWorkoutText=sixParseWorkoutText;
 /* ---------- reroute: equipment -> swaps, order rebuilt ---------- */
 var SIX_EQUIPMENT=[
   {key:"bench",label:"Bench"},{key:"rack",label:"Squat rack"},
@@ -13561,7 +13865,10 @@ function parseSeedRows(row){
   for(var i=0;i<total;i++) row.setLog.push({
     weight:w?w.value:null, weightUnit:w?w.unit:(storeGet("six.v1.weightUnit","lb")==="kg"?"kg":"lb"),
     weightFormula:null, reps:row.reps||plan.defaultReps,
-    done:i<doneCount, mode:inferSetMode(row.ex),
+    weightBasis:equipLoadBasis(row.equipment||defaultEquipFor(row.ex),row.ex),
+    done:i<doneCount,
+    equipment:row.equipment||defaultEquipFor(row.ex),
+    mode:equipMode(row.equipment||defaultEquipFor(row.ex),row.ex),
     barWeight:storeGet("six.v1.weightUnit","lb")==="kg"?20:45, platesPerSide:[] });
   return row.setLog;
 }
@@ -13796,6 +14103,7 @@ function renderParseConfirm(){
           renderParseSaveLabel();
         },
         beforeDate:parseState.date, showHint:false,
+        equipment:row.equipment||null,
         get:function(){ return row.weight; },
         set:function(w){ row.weight=w; },
         actual:function(){ return {sets:row.setLog?row.setLog.length:row.sets,
@@ -14686,7 +14994,7 @@ function suggestCustomMuscle(name){
   var n=" "+String(name||"").toLowerCase().replace(/[-_]+/g," ")+" ";
   var equip=/cable/.test(n)?"Cable":/dumbbell|\bdb\b/.test(n)?"Dumbbell"
     :/barbell|\bbb\b/.test(n)?"Barbell":/machine/.test(n)?"Machine"
-    :/band/.test(n)?"Band":/kettlebell|\bkb\b/.test(n)?"Kettlebell":null;
+    :/smith/.test(n)?"Smith machine":/ez (curl )?bar/.test(n)?"EZ curl bar":/trap bar|hex bar/.test(n)?"Trap bar":/safety (squat )?bar/.test(n)?"Safety squat bar":/landmine/.test(n)?"Landmine":/belt squat/.test(n)?"Belt squat machine":/assisted/.test(n)?"Assisted machine":/suspension|\btrx\b/.test(n)?"Suspension trainer":/medicine ball/.test(n)?"Medicine ball":/sandbag/.test(n)?"Sandbag":/ankle weight/.test(n)?"Ankle weights":/weight vest|weighted vest/.test(n)?"Weight vest / belt":/band/.test(n)?"Resistance band":/kettlebell|\bkb\b/.test(n)?"Kettlebell":null;
   var rules=[
     [/pull ?down|pulldown|lat pull|seated cable pull/, "Lats","pull"],
     [/straight ?arm/, "Lats","pull"],
@@ -15372,7 +15680,7 @@ function convertWeight(v,from,to){
   return Math.round(out*2)/2;
 }
 function fmtWeight(v){ return (Math.round(v*2)/2).toString().replace(/\.0$/,""); }
-function lastTimeFor(displayEx,planEx,beforeDate){
+function lastTimeFor(displayEx,planEx,beforeDate,equipKey){
   var cutoff=beforeDate||todayKey();
   var entries=workoutHistory.filter(function(h){ return h.date<cutoff; })
     .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0); });
@@ -15392,13 +15700,34 @@ function lastTimeFor(displayEx,planEx,beforeDate){
           crossVariant(displayEx.variant||crossVariantPref())));
       if(variantMatch && (item.id===planEx.id ||
           ((planEx.id===3||planEx.id===39)&&(item.id===3||item.id===39)) ||
-          item.name===displayEx.name) && item.weight!=null){
-        var c=entryCounts(entries[i]);
-        return { value:item.weight, unit:item.weightUnit==="kg"?"kg":"lb",
-          setLog:Array.isArray(item.setLog)?item.setLog:null,
-          reps:item.actualReps!=null?item.actualReps:null,
-          sets:item.actualSets!=null?item.actualSets:null,
-          full:c.done>=c.total, date:entries[i].date };
+          item.name===displayEx.name)){
+        /* Last time is per equipment. Legacy rows map to the
+           exercise default, so old barbell bench still shows. */
+        var wantEquip=equipKey||defaultEquipFor(planEx);
+        var matchRows=(validSetLog(item.setLog)||[])
+          .filter(function(r){ return r.done&&r.weight!=null&&
+            equipOfRow(r,item)===wantEquip; });
+        var bestRow=null;
+        matchRows.forEach(function(r){
+          var lb=r.weightUnit==="kg"?r.weight/0.45359237:r.weight;
+          if(!bestRow||lb>bestRow._lb+0.001||
+             (Math.abs(lb-bestRow._lb)<=0.001&&r.reps>bestRow.reps))
+            bestRow={value:r.weight,unit:r.weightUnit,reps:r.reps,_lb:lb};
+        });
+        if(!bestRow && item.weight!=null &&
+           equipOfItem(item)===wantEquip)
+          bestRow={value:item.weight,
+            unit:item.weightUnit==="kg"?"kg":"lb",
+            reps:item.actualReps!=null?item.actualReps:null};
+        if(bestRow){
+          var c=entryCounts(entries[i]);
+          return { value:bestRow.value, unit:bestRow.unit,
+            setLog:Array.isArray(item.setLog)?item.setLog:null,
+            reps:bestRow.reps,
+            sets:item.actualSets!=null?item.actualSets:null,
+            equipment:wantEquip,
+            full:c.done>=c.total, date:entries[i].date };
+        }
       }
     }
   }
@@ -15435,58 +15764,73 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   var actual=(opts.actual&&opts.actual())||
     (context==="logger"?loggerState.adjustments[planEx.id]
       :state.adjustments[planEx.id])||null;
-  var last=lastTimeFor(displayEx,planEx,opts.beforeDate);
   var defReps=actual?actual.reps:plan.defaultReps;
   var modePref=storeGet("six.v1.weightModes",{});
-  function inferMode(){
-    var name=((displayEx.name||"")+" "+(planEx.name||"")).toLowerCase();
-    if(/leg press|hack squat/.test(name)) return "machine";
-    if(/side lateral|overhead triceps|face pull|lat pulldown|straight-arm|seated.*pulldown|cable/.test(name)) return "cable";
-    if(/back extension/.test(name)) return "bodyweight";
-    if(/weighted crunch|russian twist/.test(name)) return "machine";
-    var eq=(displayEx.equip||"").toLowerCase();
-    if(eq.indexOf("machine")>-1 && eq.indexOf("dumbbell")<0) return "machine";
-    if(eq.indexOf("barbell")>-1) return "barbell";
-    if(eq.indexOf("dumbbell")>-1) return "dumbbell";
-    if(eq.indexOf("cable")>-1) return "cable";
-    if(eq.indexOf("machine")>-1) return "machine";
-    return "bodyweight";
-  }
   var existing=validSetLog(getLog());
   /* v110: one count everywhere. Stored rows win over a stale
      adjustment; the stepper, chip and totals share rows.length. */
   var setCount=Math.min(10,Math.max(1,
     Math.max(existing?existing.length:0, actual?actual.sets:plan.sets)));
-  var mode=(existing&&existing[0]&&existing[0].mode)||modePref[weightKey]||inferMode();
-  /* Back Extension (v153): one consolidated equipment dropdown,
-     every weighted option people use: plate, kettlebell,
-     dumbbell, barbell, cable, machine, or weight vest/belt.
-     Default is Bodyweight, never Machine; added load is entered
-     as the held weight only, on top of body weight. */
+  /* Equipment (v206): grouped relevant picker for every exercise.
+     Checked rows keep their own equipment. Unchecked rows follow
+     the picker. Legacy rows map to the exercise default. */
   var isBackExt=planEx.id===11;
+  var equipOptions=equipOptionsFor(planEx);
   var equipPref=storeGet("six.v1.equipChoice",{});
   var equipChoice=null;
-  if(isBackExt){
-    mode="bodyweight";
-    var eqRow=existing&&existing.filter(function(r){return r.equipment;})[0];
-    equipChoice=(eqRow&&eqRow.equipment)||equipPref[weightKey]||
-      ((existing&&existing.some(function(r){
-        return r.weight!=null&&(r.weightBasis==="added"||r.mode==="machine");
-      }))?"plate":"bodyweight");
-    if(["plate","kettlebell","dumbbell","barbell","cable","machine","vest","bodyweight"].indexOf(equipChoice)<0)
-      equipChoice="bodyweight";
-  }
+  var eqRow=existing&&existing.filter(function(r){return r.equipment;})[0];
+  if(opts.equipment && equipOptions.indexOf(opts.equipment)>-1)
+    equipChoice=opts.equipment;
+  else if(eqRow && equipOptions.indexOf(eqRow.equipment)>-1)
+    equipChoice=eqRow.equipment;
+  else if(equipPref[weightKey] &&
+          equipOptions.indexOf(equipPref[weightKey])>-1)
+    equipChoice=equipPref[weightKey];
+  else if(existing&&existing.some(function(r){
+      return r.weightBasis==="added"; }) &&
+      equipOptions.indexOf("vest")>-1) equipChoice="vest";
+  else if(existing&&existing.some(function(r){
+      return r.weightBasis==="assisted"; }) &&
+      equipOptions.indexOf("assisted")>-1) equipChoice="assisted";
+  else if(modePref[weightKey] &&
+          equipOptions.indexOf(modePref[weightKey])>-1)
+    equipChoice=modePref[weightKey];
+  else equipChoice=defaultEquipFor(planEx);
+  var mode=equipMode(equipChoice,planEx);
+  var last=lastTimeFor(displayEx,planEx,opts.beforeDate,equipChoice);
   var barPref=storeGet("six.v1.barWeights",{});
-  var barWeight=(existing&&existing[0]&&existing[0].barWeight!=null)?existing[0].barWeight
-    :(barPref[weightKey]!=null?barPref[weightKey]:(weightUnit()==="kg"?20:45));
+  function rememberedBarWeight(equip){
+    var scoped=barPref[weightKey+":"+equip];
+    if(scoped!=null) return scoped;
+    if(equip==="barbell"&&barPref[weightKey]!=null)
+      return barPref[weightKey];
+    return null;
+  }
+  var barWeight=rememberedBarWeight(equipChoice);
+  if(barWeight==null && equipChoice==="barbell")
+    barWeight=weightUnit()==="kg"?20:45;
   var rows=[];
   for(var i=0;i<setCount;i++){
     var r=existing&&existing[i]?Object.assign({},existing[i]):null;
     rows.push(r||{weight:null,weightUnit:weightUnit(),
       weightFormula:null,weightBasis:null,
-      reps:0,done:false,mode:mode,barWeight:barWeight,
-      platesPerSide:[]});
-    if(!rows[i].mode) rows[i].mode=mode;
+      reps:0,done:false,mode:mode,equipment:equipChoice,
+      barWeight:barWeight,platesPerSide:[]});
+    if(!rows[i].done){
+      rows[i].equipment=equipChoice;
+      rows[i].mode=mode;
+      var loadBasis=equipLoadBasis(equipChoice,planEx);
+      if(loadBasis) rows[i].weightBasis=loadBasis;
+      else if(equipChoice==="bodyweight"||
+              equipChoice==="suspension"){
+        rows[i].weight=null; rows[i].weightFormula=null;
+        rows[i].weightBasis=null;
+      }
+    } else if(!rows[i].equipment){
+      rows[i].equipment=equipOfRow(rows[i],
+        {id:planEx.id,name:planEx.name});
+    }
+    if(!rows[i].mode) rows[i].mode=equipMode(rows[i].equipment,planEx);
     if(rows[i].barWeight==null) rows[i].barWeight=barWeight;
     /* untouched rows saved before v179 carry the old plan-default
        reps with no weight and no check: blank them, they were
@@ -15495,9 +15839,10 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       rows[i].reps=0;
   }
   if(isBackExt) rows.forEach(function(r){
+    if(r.done) return;
     r.mode="bodyweight"; r.equipment=equipChoice;
     if(equipChoice==="bodyweight"){
-      if(!r.done){ r.weight=null; r.weightFormula=null; r.weightBasis=null; }
+      r.weight=null; r.weightFormula=null; r.weightBasis=null;
     } else if(r.weight!=null){
       r.weightBasis="added";
       r.weightFormula="bodyweight + "+r.weight;
@@ -15533,10 +15878,25 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   controlBox.appendChild(field);
   var metaRow=el("div","session-meta-row");
   var lastEl=null;
-  if(last){
-    lastEl=el("span","last-time","Last time: "+
+  function lastText(){
+    if(!last) return "";
+    var note=equipNonDefaultLabel(planEx,equipChoice);
+    return "Last time: "+(note?note+" ":"")+
       fmtWeight(convertWeight(last.value,last.unit,unit))+" "+unit+
-      (last.reps?" × "+last.reps:""));
+      (last.reps?" \u00d7 "+last.reps:"");
+  }
+  function refreshLast(){
+    last=lastTimeFor(displayEx,planEx,opts.beforeDate,equipChoice);
+    if(last && !lastEl){
+      lastEl=el("span","last-time",lastText());
+      metaRow.insertBefore(lastEl,calcPill);
+    } else if(lastEl){
+      if(last){ lastEl.textContent=lastText(); lastEl.hidden=false; }
+      else lastEl.hidden=true;
+    }
+  }
+  if(last){
+    lastEl=el("span","last-time",lastText());
     metaRow.appendChild(lastEl);
   }
   var calcPill=el("button","calc-pill","Calculator");
@@ -15594,8 +15954,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   }
   var lastSig=derivedSig();
   function persist(){
-    rows.forEach(function(r){ if(!r.done){ r.mode=mode; r.barWeight=barWeight;
-      if(isBackExt) r.equipment=equipChoice; } });
+    rows.forEach(function(r){ if(!r.done){ r.mode=mode;
+      r.barWeight=barWeight; r.equipment=equipChoice; } });
     var bw=mode==="bodyweight";
     var storedRows=bw?rows.map(function(r){
       return (r.weightBasis==="added"||r.weightBasis==="assisted")
@@ -15722,7 +16082,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       (l.weightBasis==="added"||l.weightBasis==="assisted");
     rows.push({weight:null,weightUnit:l.weightUnit,weightFormula:null,
       weightBasis:bwLoad?l.weightBasis:null,reps:0,done:false,
-      mode:l.mode||mode,
+      equipment:equipChoice,mode:mode,
       barWeight:l.barWeight!=null?l.barWeight:barWeight,
       platesPerSide:[],platesRight:[]});
     return true;
@@ -15743,7 +16103,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       r.weightBasis=prev.weightBasis||null;
       r.platesPerSide=(prev.platesPerSide||[]).slice();
       r.platesRight=(prev.platesRight||[]).slice();
-      r.mode=prev.mode;
+      r.mode=prev.mode; r.equipment=prev.equipment||equipChoice;
       delete rowErrors[idx];
       return true;
     }
@@ -15753,7 +16113,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
   function calcDefaultKind(){
     var name=((displayEx&&displayEx.name)||"")+" "+((planEx&&planEx.name)||"");
     if(mode==="dumbbell") return "each";
-    if(mode==="barbell") return "side";
+    if(EQUIP_BAR_LIKE.indexOf(equipChoice)>-1) return "side";
     if(mode==="machine" && /leg press|hack/i.test(name)) return "side";
     return "total";
   }
@@ -15762,11 +16122,11 @@ window.sixWeightControl=function(displayEx,planEx,opts){
      but there is no way to add a new one. Bar stays addable. */
   function calcBaseLabel(){
     if(calcBaseKind) return calcBaseKind;
-    if(mode==="barbell") return "bar";
+    if(EQUIP_BAR_LIKE.indexOf(equipChoice)>-1) return "bar";
     return null;
   }
   function calcAddableBase(){
-    return mode==="barbell" ? "bar" : null;
+    return EQUIP_BAR_LIKE.indexOf(equipChoice)>-1 ? "bar" : null;
   }
   function calcNums(){
     function n(v){ if(v===""||v==null) return 0; var x=+v; return isFinite(x)&&x>=0&&x<=1000?x:null; }
@@ -15784,7 +16144,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     carryFromPrev(idx);
     calcSet=idx; calcOpen=true; calcBarOn=false; calcBaseKind=null;
     calcKind=calcDefaultKind()==="side"?"side":(rows[idx].weightBasis||calcDefaultKind());
-    calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):"";
+    calcBarVal=barWeight!=null?String(barWeight):"";
     var r=rows[idx], f=(r.weightFormula||"").trim();
     var m, baseOk=function(lbl){ if(lbl) calcBaseKind=lbl; return !lbl || lbl==="sled" || lbl==="bar"; };
     calcRightVals=[""];
@@ -15896,7 +16256,14 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       else if(calcKind==="each") formula=bits.length>1?"("+bits.join("+")+") each":bits[0]+" each";
       else formula=bits.join(" + ");
       if(calcBarOn && calcBaseLabel()) formula+=" + "+calcBaseLabel()+" "+fmtWeight(res.bar);
-      setRowWeight(rows[idx],res.total,formula,calcKind);
+      setRowWeight(rows[idx],res.total,formula,
+        equipLoadBasis(equipChoice,planEx)||calcKind);
+      rows[idx].equipment=equipChoice; rows[idx].mode=mode;
+      if(calcBarOn && EQUIP_BAR_LIKE.indexOf(equipChoice)>-1){
+        barWeight=res.bar; rows[idx].barWeight=res.bar;
+        barPref[weightKey+":"+equipChoice]=res.bar;
+        storeSet("six.v1.barWeights",barPref);
+      }
       rows[idx].platesPerSide=calcKind==="side"&&res.vals[0]>0?[res.vals[0]]:[];
       rows[idx].platesRight=calcKind==="side"&&res.right[0]>0?[res.right[0]]:[];
       delete rowText[idx]; delete rowErrors[idx];
@@ -15940,7 +16307,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
       calcVals.forEach(function(val,i){
         if(i>0) boxes.appendChild(el("span","ic-op","+"));
         var isLast=i===calcVals.length-1 && !calcBarOn;
-        var boxLabel=mode==="dumbbell"?"Dumbbell weight":"Weight "+(i+1);
+        var boxLabel=equipChoice==="kettlebell"?"Kettlebell weight":mode==="dumbbell"?"Dumbbell weight":"Weight "+(i+1);
         var ref=field(boxLabel,i===0?"ic-first":"ic-weight",val,
           boxLabel+" in "+unitName,isLast?"done":"next",
           function(v){ calcVals[i]=v; },
@@ -16035,8 +16402,9 @@ window.sixWeightControl=function(displayEx,planEx,opts){
        set is the explicit way to carry numbers down. */
     rows.push({ weight:null, weightUnit:l.weightUnit,
       weightFormula:null,
-      weightBasis:bwLoad?l.weightBasis:null, reps:0,
-      done:false, mode:l.mode||mode, barWeight:l.barWeight!=null?l.barWeight:barWeight,
+      weightBasis:bwLoad?l.weightBasis:equipLoadBasis(equipChoice,planEx),
+      reps:0,done:false, equipment:equipChoice, mode:mode,
+      barWeight:barWeight,
       platesPerSide:[], platesRight:[] });
     minusArmed=false;
     playSound("step");
@@ -16069,11 +16437,13 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     var scrollers=[document.querySelector(".session-body"),
       document.querySelector(".sheet-body"),document.scrollingElement]
       .filter(Boolean).map(function(e){ return [e,e.scrollTop]; });
-    var bw=mode==="bodyweight";
+    var loadBasisNow=equipLoadBasis(equipChoice,planEx);
+    var bw=equipChoice==="bodyweight"||equipChoice==="suspension";
     clampSelected();
     field.style.display=bw?"none":"";
     if(lastEl) lastEl.style.display=bw?"none":"";
-    calcPill.style.display=bw?"none":"";
+    calcPill.style.display=(bw||mode==="bodyweight"||
+      equipChoice==="band"||equipChoice==="assisted")?"none":"";
     calcPill.setAttribute("aria-expanded",calcOpen?"true":"false");
     calcPill.setAttribute("aria-label",
       "Calculator for set "+(selectedSet+1)+" of "+displayEx.name);
@@ -16114,77 +16484,85 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     head.appendChild(el("span","sl-title",bw
       ?"Sets · "+(plan.unit==="sec"?"seconds":"reps")
       :"Sets · weight × reps"));
-    if(isBackExt){
-      /* one consolidated equipment dropdown, no Machine option */
-      var eqLabel=el("label","equip-choice");
-      eqLabel.appendChild(el("span",null,"Equipment"));
-      var eqSel=document.createElement("select");
-      eqSel.className="equip-select";
-      eqSel.setAttribute("aria-label","Back Extension equipment");
-      [["bodyweight","Bodyweight"],["plate","Plate"],
-       ["kettlebell","Kettlebell"],["dumbbell","Dumbbell"],
-       ["barbell","Barbell"],["cable","Cable"],["machine","Machine"],
-       ["vest","Weight vest / belt"]].forEach(function(o){
+    /* Grouped relevant equipment picker (v206). Only equipment
+       that fits this exercise, plain labels, records separate. */
+    var eqLabel=el("label","equip-choice");
+    eqLabel.appendChild(el("span",null,"Equipment"));
+    var eqSel=document.createElement("select");
+    eqSel.className="equip-select";
+    eqSel.setAttribute("aria-label","Equipment for "+displayEx.name);
+    EQUIP_GROUPS.forEach(function(group){
+      var opts=equipOptions.filter(function(k){
+        return group[1].indexOf(k)>-1; });
+      if(!opts.length) return;
+      var og=document.createElement("optgroup");
+      og.label=group[0];
+      opts.forEach(function(k){
         var op=document.createElement("option");
-        op.value=o[0]; op.textContent=o[1];
-        if(o[0]===equipChoice) op.selected=true;
-        eqSel.appendChild(op);
+        op.value=k; op.textContent=equipLabel(k);
+        if(k===equipChoice) op.selected=true;
+        og.appendChild(op);
       });
-      eqSel.addEventListener("change",function(){
-        equipChoice=eqSel.value;
-        equipPref[weightKey]=equipChoice;
-        storeSet("six.v1.equipChoice",equipPref);
-        rows.forEach(function(r){ if(!r.done){
-          r.equipment=equipChoice;
-          if(equipChoice==="bodyweight"){
-            r.weight=null; r.weightFormula=null; r.weightBasis=null;
-          } else {
-            r.weightBasis="added";
-            if(r.weight!=null) r.weightFormula="bodyweight + "+r.weight;
-          }
-        }});
-        rowText={}; rowErrors={}; persist(); render();
-      });
-      eqLabel.appendChild(eqSel);
-      head.appendChild(eqLabel);
-    } else {
-      var eqLabel2=el("label","equip-choice");
-      eqLabel2.appendChild(el("span",null,"Equipment"));
-      var eqSel2=document.createElement("select");
-      eqSel2.className="equip-select";
-      eqSel2.setAttribute("aria-label","Equipment for "+displayEx.name);
-      [["barbell","Barbell"],["dumbbell","Dumbbell"],["machine","Machine"],["cable","Cable"],["bodyweight","Bodyweight"]].forEach(function(m){
-        var op2=document.createElement("option");
-        op2.value=m[0]; op2.textContent=m[1];
-        if(m[0]===mode) op2.selected=true;
-        eqSel2.appendChild(op2);
-      });
-      eqSel2.addEventListener("change",function(){
-        var prevMode=mode;
-        mode=eqSel2.value; calcKind=calcDefaultKind(); calcBarOn=false; calcBarVal=mode==="barbell"?(unit==="kg"?"20":"45"):""; modePref[weightKey]=mode; storeSet("six.v1.weightModes",modePref);
-        if(mode==="bodyweight" && prevMode!=="bodyweight"){
-          var snapshot=JSON.parse(JSON.stringify(rows));
-          var hadWeight=rows.some(function(r){return r.weight!=null && !r.done;});
-          rows.forEach(function(r){ if(!r.done){ r.weight=null; r.weightFormula=null;
-            r.weightBasis=null; r.platesPerSide=[]; } });
-          rowText={}; rowErrors={}; calcOpen=false;
-          persist(); render();
-          if(hadWeight) toast("Weights cleared for Bodyweight. Checked sets kept theirs.",
-            {label:"Undo",cls:"toast-undo",duration:9000,fn:function(){
-              rows=snapshot; mode=prevMode; modePref[weightKey]=mode;
-              storeSet("six.v1.weightModes",modePref); persist(); render(); }});
-          return;
+      eqSel.appendChild(og);
+    });
+    eqSel.addEventListener("change",function(){
+      var prevEquip=equipChoice, prevMode=mode;
+      var snapshot=JSON.parse(JSON.stringify(rows));
+      var hadWeight=rows.some(function(r){
+        return r.weight!=null && !r.done; });
+      equipChoice=eqSel.value;
+      mode=equipMode(equipChoice,planEx);
+      equipPref[weightKey]=equipChoice;
+      storeSet("six.v1.equipChoice",equipPref);
+      modePref[weightKey]=mode;
+      storeSet("six.v1.weightModes",modePref);
+      barWeight=rememberedBarWeight(equipChoice);
+      if(barWeight==null && equipChoice==="barbell")
+        barWeight=unit==="kg"?20:45;
+      calcKind=calcDefaultKind(); calcBarOn=false;
+      calcBarVal=barWeight!=null?String(barWeight):"";
+      var cleared=false;
+      rows.forEach(function(r){ if(!r.done){
+        r.equipment=equipChoice; r.mode=mode;
+        r.barWeight=barWeight;
+        var lb=equipLoadBasis(equipChoice,planEx);
+        if(equipChoice==="bodyweight"||
+           equipChoice==="suspension"){
+          if(r.weight!=null) cleared=true;
+          r.weight=null; r.weightFormula=null;
+          r.weightBasis=null; r.platesPerSide=[]; r.platesRight=[];
+        } else if(lb){
+          r.weightBasis=lb;
+          if(r.weight!=null) r.weightFormula=lb==="added"
+            ?"bodyweight + "+r.weight
+            :"bodyweight, "+r.weight+" assist";
+        } else if(r.weightBasis==="added"||
+                  r.weightBasis==="assisted"){
+          r.weightBasis=null;
+          if(r.weightFormula&&/^bodyweight/.test(r.weightFormula))
+            r.weightFormula=null;
         }
-        persist(); render();
-      });
-      eqLabel2.appendChild(eqSel2);
-      head.appendChild(eqLabel2);
-    }
+      }});
+      rowText={}; rowErrors={}; calcOpen=false;
+      refreshLast(); persist(); render();
+      if(cleared&&hadWeight)
+        toast("Weights cleared for "+equipLabel(equipChoice)+
+          ". Checked sets kept theirs.",
+          {label:"Undo",cls:"toast-undo",duration:9000,fn:function(){
+            rows=snapshot; equipChoice=prevEquip; mode=prevMode;
+            equipPref[weightKey]=equipChoice;
+            storeSet("six.v1.equipChoice",equipPref);
+            modePref[weightKey]=mode;
+            storeSet("six.v1.weightModes",modePref);
+            refreshLast(); persist(); render(); }});
+    });
+    eqLabel.appendChild(eqSel);
+    head.appendChild(eqLabel);
     equipSlot.appendChild(head);
-    if(mode==="dumbbell") wrap.appendChild(el("div","sl-note","Dumbbell weight is each hand. It is never doubled for you."));
-    var bwLoad=null;
-    if(bw){ var lr=rows.filter(function(r){return r.weightBasis==="added"||r.weightBasis==="assisted";})[0];
-      bwLoad=lr?lr.weightBasis:null; }
+    if(mode==="dumbbell"&&!loadBasisNow)
+      wrap.appendChild(el("div","sl-note",
+        equipLabel(equipChoice)+" weight is each hand. It is never doubled for you."));
+    var bwLoad=loadBasisNow;
     if(bw&&isBackExt){
       wrap.appendChild(el("div","sl-note",equipChoice==="bodyweight"
         ?"Just your body weight. Pick an equipment option above to add load."
@@ -16194,26 +16572,18 @@ window.sixWeightControl=function(displayEx,planEx,opts){
           ?"Enter only the vest or belt weight. Your body weight is not counted."
           :"Hold the "+equipChoice+" at your chest. Enter only its weight, your body weight is not counted.")));
     } else if(bw){
-      var loadRow=el("div","setlog-head");
-      loadRow.appendChild(el("span","sl-title","Load"));
-      [[null,"Bodyweight only"],["added","+ Added weight"],["assisted","Assisted"]].forEach(function(o){
-        var lb=el("button","sl-btn",o[1]); lb.type="button";
-        lb.setAttribute("aria-pressed",bwLoad===o[0]?"true":"false");
-        lb.addEventListener("click",function(){
-          rows.forEach(function(r){ if(!r.done){ r.weightBasis=o[0];
-            if(!o[0]){ r.weight=null; r.weightFormula=null; }
-            else if(r.weight!=null) r.weightFormula=o[0]==="added"
-              ?"bodyweight + "+r.weight:"bodyweight, "+r.weight+" assist"; } });
-          rowText={}; rowErrors={}; persist(); render();
-        });
-        loadRow.appendChild(lb);
-      });
-      wrap.appendChild(loadRow);
-      wrap.appendChild(el("div","sl-note",bwLoad==="added"
-        ?"Enter only the weight you added, like a belt or dumbbell. Your body weight is not counted."
-        :bwLoad==="assisted"
-        ?"Enter only the help the machine or band gives you. More assist means an easier set."
-        :"Just your body weight. Add load or assistance above if you used either."));
+      wrap.appendChild(el("div","sl-note",
+        equipChoice==="suspension"
+        ?"Just your body weight at your angle. Reps or seconds only."
+        :"Just your body weight. Pick added weight or assistance in Equipment if you used either."));
+    } else if(bwLoad==="added"){
+      wrap.appendChild(el("div","sl-note",
+        "Enter only the added weight. Your body weight is not counted."));
+    } else if(bwLoad==="assisted"){
+      wrap.appendChild(el("div","sl-note",
+        equipChoice==="band"
+        ?"Enter only the band help, as best you know it. More assist means an easier set."
+        :"Enter only the help the machine gives you. More assist means an easier set."));
     }
     var showWeight=!bw||!!bwLoad;
     var cols=el("div","set-cols"+(bw&&!showWeight?" is-bodyweight":"")); cols.setAttribute("aria-hidden","true");
@@ -16221,7 +16591,7 @@ window.sixWeightControl=function(displayEx,planEx,opts){
     if(showWeight){
       cols.appendChild(el("span",null,""));
       var wcol=el("span",null,(bwLoad==="added"?"Added":bwLoad==="assisted"?"Assist":"Weight")+" ("+unit+")");
-      wcol.appendChild(el("span","sl-total",bwLoad==="added"?"on top of bodyweight":bwLoad==="assisted"?"help given":mode==="dumbbell"?"each hand":"total"));
+      wcol.appendChild(el("span","sl-total",bwLoad==="added"?"on top of bodyweight":bwLoad==="assisted"?"help given":mode==="dumbbell"&&!bwLoad?"each hand":"total"));
       cols.appendChild(wcol);
       cols.appendChild(el("span",null,""));
     }
@@ -16353,6 +16723,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         ?convertWeight(src.weight,src.weightUnit,unit):0;
       dst.reps=src.reps; dst.done=false;
       delete rowText[plan.target]; delete rowErrors[plan.target];
+      dst.equipment=src.equipment||equipChoice;
+      dst.mode=src.mode||mode; dst.barWeight=src.barWeight;
       setRowWeight(dst,base+(unit==="kg"?2.5:10),null,
         src.weightBasis||undefined);
       selectedSet=plan.target;
@@ -16368,6 +16740,8 @@ window.sixWeightControl=function(displayEx,planEx,opts){
         ?convertWeight(src.weight,src.weightUnit,unit):0;
       dst.reps=src.reps; dst.done=false;
       delete rowText[plan.target]; delete rowErrors[plan.target];
+      dst.equipment=src.equipment||equipChoice;
+      dst.mode=src.mode||mode; dst.barWeight=src.barWeight;
       setRowWeight(dst,Math.max(0,base-(unit==="kg"?5:20)),null,
         src.weightBasis||undefined);
       selectedSet=plan.target;
@@ -17606,7 +17980,9 @@ function drawShareCard(canvas,entry,includeWeights,opts){
       var items=sub.groups[g[0]]; if(!items.length) return;
       if(g[1]) blocks.push({kind:"group",text:g[1]});
       items.forEach(function(item){
-        blocks.push({kind:"item",name:item.name,
+        var shareEquip=equipNonDefaultLabel(item);
+        blocks.push({kind:"item",
+          name:item.name+(shareEquip?" ("+shareEquip+")":""),
           right:includeWeights?shareBestLine(item,unit):"✓"});
       });
     });
@@ -19678,10 +20054,10 @@ function liftSeries(entries){
         if(it.weight!=null&&+it.weight>0)
           rows=[{weight:+it.weight,weightUnit:it.weightUnit||"lb",
             weightBasis:it.weightBasis||null,reps:+it.actualReps||0,
-            done:true}];
+            done:true,equipment:equipOfItem(it)}];
         else if(+it.actualReps>0)
           rows=[{weight:null,weightUnit:"lb",weightBasis:null,
-            reps:+it.actualReps,done:true}];
+            reps:+it.actualReps,done:true,equipment:equipOfItem(it)}];
       }
       rows.forEach(function(r){
         var reps=+r.reps||0;
@@ -19700,12 +20076,14 @@ function liftSeries(entries){
           perf={kind:"reps",basis:"bodyweight",value:reps,
             unit:"reps",reps:reps};
         }
+        var equipKey=equipOfRow(r,it);
         var key=[String(it.name||"").toLowerCase(),
-          String(it.variant||"").toLowerCase(),perf.kind,perf.basis]
-          .join("|");
+          String(it.variant||"").toLowerCase(),perf.kind,perf.basis,
+          equipKey].join("|");
         var sr=byKey[key];
         if(!sr) sr=byKey[key]={key:key,name:displayLift(it.name),
-          rawName:it.name,kind:perf.kind,basis:perf.basis,byDate:{}};
+          rawName:it.name,kind:perf.kind,basis:perf.basis,
+          equipment:equipKey,byDate:{}};
         var pt={date:e.date,day:e.day,value:perf.value,unit:perf.unit,
           reps:perf.reps};
         var prev=sr.byDate[e.date];
@@ -19732,6 +20110,12 @@ function liftSeries(entries){
   series.forEach(function(sr){ nameCount[sr.name]=(nameCount[sr.name]||0)+1; });
   series.forEach(function(sr){
     sr.label=sr.name;
+    var equipNote=equipNonDefaultLabel(
+      {name:sr.rawName},sr.equipment);
+    if(equipNote && nameCount[sr.name]>1)
+      sr.label+=" \u00b7 "+equipNote;
+    else if(equipNote && sr.equipment!=="bodyweight")
+      sr.label+=" \u00b7 "+equipNote;
     if(sr.basis==="each") sr.label+=" \u00b7 each hand";
     else if(sr.basis==="pair") sr.label+=" \u00b7 pair total";
     else if(sr.basis==="added") sr.label+=" \u00b7 added weight";
@@ -19769,10 +20153,23 @@ function displayLift(name){
 function records(all){
   var best={};
   all.forEach(function(e){ if(e.day==="rest")return;
-    items(e).forEach(function(it){ var b=bestSet(it); if(!b)return;
-      if(!best[it.name]||b.lb>best[it.name].lb)
-        best[it.name]={name:it.name,lb:b.lb,unit:b.unit,reps:b.reps,
-          date:e.date};
+    items(e).forEach(function(it){
+      /* one record ladder per equipment */
+      var rows=(Array.isArray(it.setLog)?it.setLog:[])
+        .filter(function(r){ return r&&r.done&&r.weight!=null; });
+      var groups={};
+      if(rows.length) rows.forEach(function(r){
+        var k=equipOfRow(r,it); (groups[k]=groups[k]||[]).push(r); });
+      else if(+it.weight>0) groups[equipOfItem(it)]=[{weight:it.weight,
+        weightUnit:it.weightUnit,reps:it.actualReps,done:true}];
+      Object.keys(groups).forEach(function(equipKey){
+        var b=bestSet({setLog:groups[equipKey]}); if(!b)return;
+        var key=it.name+"|"+equipKey;
+        var note=equipNonDefaultLabel(it,equipKey);
+        if(!best[key]||b.lb>best[key].lb)
+          best[key]={name:it.name+(note?" ("+note+")":""),lb:b.lb,
+            unit:b.unit,reps:b.reps,date:e.date,equipment:equipKey};
+      });
     }); });
   return Object.keys(best).map(function(k){ return best[k]; })
     .sort(function(a,b){ return b.lb-a.lb; });
@@ -19808,9 +20205,16 @@ function loadPhotos(){
 }
 function bestForLift(all,name){
   var best=null,last=null;
+  var targetEx=targetExercise(name);
+  var targetEquip=defaultEquipFor(targetEx||{name:name});
   all.forEach(function(e){ if(e.day==="rest")return;
     items(e).forEach(function(it){ if(it.name!==name)return;
-      var b=bestSet(it); if(!b)return;
+      var rows=(Array.isArray(it.setLog)?it.setLog:[])
+        .filter(function(r){ return r&&r.done&&
+          equipOfRow(r,it)===targetEquip; });
+      var b=rows.length?bestSet({setLog:rows}):
+        (equipOfItem(it)===targetEquip?bestSet(it):null);
+      if(!b)return;
       if(!best||b.lb>best.lb) best={lb:b.lb,unit:b.unit,date:e.date};
       if(!last||e.date>=last.date) last={lb:b.lb,unit:b.unit,date:e.date};
     }); });
@@ -19970,10 +20374,11 @@ function changedPerformances(e){
       if(it.weight!=null&&+it.weight>0)
         rows=[{weight:+it.weight,weightUnit:it.weightUnit||"lb",
           weightBasis:it.weightBasis||null,reps:+it.actualReps||0,
-          done:true,mode:null}];
+          done:true,mode:null,equipment:equipOfItem(it)}];
       else if(+it.actualReps>0)
         rows=[{weight:null,weightUnit:"lb",weightBasis:null,
-          reps:+it.actualReps,done:true,mode:"bodyweight"}];
+          reps:+it.actualReps,done:true,mode:"bodyweight",
+          equipment:equipOfItem(it)}];
     }
     rows.forEach(function(r){
       var reps=+r.reps||0;
@@ -19995,8 +20400,10 @@ function changedPerformances(e){
       perf.day=e.rotDay;
       perf.name=displayLift(it.name);
       perf.rawName=it.name;
+      perf.equipment=equipOfRow(r,it);
       perf.key=[String(it.name||"").toLowerCase(),
-        String(it.variant||"").toLowerCase(),perf.kind,perf.basis].join("|");
+        String(it.variant||"").toLowerCase(),perf.kind,perf.basis,
+        perf.equipment].join("|");
       var prev=best[perf.key];
       var better=!prev||
         (perf.basis==="assisted"
@@ -20376,13 +20783,16 @@ function askDayLabel(d){ return d==="push"?"Push":d==="pull"?"Pull":
 function askTone(day){ return day==="push"||day==="pull"||day==="legs"?
   day:"core"; }
 function askPerfText(p){
+  var equipNote=p.equipment?
+    equipNonDefaultLabel({name:p.rawName||p.name},p.equipment):"";
+  var equipSuffix=equipNote?" ("+equipNote+")":"";
   if(p.kind==="weight"){
     var basis=p.basis==="each"?" each":p.basis==="pair"?" pair total":
       p.basis==="added"?" added":p.basis==="assisted"?" assisted":"";
-    return fmtW(p.value,p.unit)+basis+(p.reps?" \u00d7 "+p.reps:"");
+    return fmtW(p.value,p.unit)+basis+(p.reps?" \u00d7 "+p.reps:"")+equipSuffix;
   }
-  if(p.kind==="seconds") return Math.round(p.value)+" seconds";
-  return Math.round(p.value)+" reps";
+  if(p.kind==="seconds") return Math.round(p.value)+" seconds"+equipSuffix;
+  return Math.round(p.value)+" reps"+equipSuffix;
 }
 function askSeries(all,name){
   var groups={};
@@ -20494,12 +20904,14 @@ function askExerciseName(q,all){
   return found[0]||null;
 }
 
-function askExerciseSessions(all,name){
+function askExerciseSessions(all,name,equipKey){
   var out=[];
   all.forEach(function(e){ if(e.day==="rest")return;
     items(e).forEach(function(it){ if(it.name!==name)return;
       var rows=(Array.isArray(it.setLog)?it.setLog:[])
-        .filter(function(r){return r&&r.done;});
+        .filter(function(r){return r&&r.done&&
+          (!equipKey||equipOfRow(r,it)===equipKey);});
+      if(equipKey&&!rows.length&&equipOfItem(it)!==equipKey)return;
       var sets=rows.length||setCount(it);
       var reps=rows.reduce(function(t,r){return t+(+r.reps||0);},0);
       if(!reps&&+it.actualReps>0) reps=(+it.actualReps)*Math.max(1,sets);
@@ -20528,7 +20940,8 @@ function askHowAnswer(all,q,name){
   var ex=targetExercise(name),tone=askTone(ex&&ex.day);
   var dayLabel=ex?askDayLabel(ex.day):"workout";
   var series=askSeries(all,name);
-  var sessions=askExerciseSessions(all,name);
+  var sessions=askExerciseSessions(all,name,
+    series.length?series[series.length-1].equipment:null);
   var lastPt=series.length?series[series.length-1]:null;
   var last=sessions.length?sessions[sessions.length-1]:null;
   var wantsVolume=/volume|more sets|more reps|work capacity/.test(q);
