@@ -3108,7 +3108,7 @@
     <div class="rot-item" data-rot-item="extras"><button class="week-day rotation-row" type="button" data-focus="extras" data-panel="extras" aria-expanded="false" aria-controls="panel-extras"><span class="rot-main"><span class="rot-title">Extras</span><span class="note">Optional add-ons, outside the split</span></span><span class="rot-count" id="extrasRotCount">16 exercises</span><span class="rot-chevron" aria-hidden="true">⌄</span></button><div class="rot-panel" id="panel-extras" data-rot-panel="extras" hidden></div></div>
   </section>
   <details class="train-details"><summary>How the rotation works</summary>
-    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Rung 6 is Pull.</b> Rest whenever you need it. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Rung 6 is Pull, and standard Pull already completes the cycle.</b> Want a third leg day this cycle? Add legs and it becomes <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 4 core exercises, it never changes the rotation.</p>
+    <p class="week-sub">This is the example sequence, not fixed weekdays: <b>Push, Legs, Pull, Legs, Push, then Rung 6 is Pull.</b> Rest whenever you need it. <b>Suggested rhythm: 3 workouts, rest, then 3.</b> Rest earlier or later instead, your place is kept either way. Change the rhythm in More, Settings, Rest rhythm: 3, rest, then 3, or 2, rest, repeat, or 6, then rest, or I will decide. The suggestion comes from your log only. It is not a fatigue score. Push starts the next cycle. Push, Pull and Legs each train twice per cycle, rest can stretch the calendar timing, and push and pull alternate around the leg days. Some fatigue is shared across days, rear delts, traps, grip and spinal erectors overlap, so alternate choices and partial days are built in, not failures. <b>Rung 6 is Pull, and standard Pull already completes the cycle.</b> Want a third leg day this cycle? Add legs and it becomes <b>Pull + Legs together</b>, sized to your training level and shortened so the combined day stays manageable. Pull stays in either way, so back and biceps still train twice this cycle. Today's Workout picks your next session from what you have actually logged, so a rest day never skips a workout and rest never loses your place. Add the core finisher after any session, two to three times a week, doing the 4 core exercises, it never changes the rotation.</p>
     <p class="week-legend"><b>About Pull + Legs together:</b> Pull and leg exercises take turns so grip and lower-back tiredness spread out. One hinge only, no barbell squat and deadlift stacked on the same day, no Back Extension on the combined day, rest after. Some exercises use 2 sets on purpose to control total work. Standard days keep every exercise at 3 sets or more. It is a third leg day when recovery, sleep and food are in place, never a requirement: standard Pull already trains every major muscle twice in the cycle. Keep 1–3 reps in reserve, and if performance drops, soreness carries into Push, or sleep and food are off, turn Add legs off next cycle. The optional core finisher can be skipped when Add legs is on.</p>
     <p class="week-legend">Tap a rung to browse its exercises, browsing never changes today's suggested workout. Tabs only group the same movement done a different way, like a calf raise standing or seated: pick one way. Different exercises always get their own row. The first exercises each day are the anchors; later ones are build and finish work, and a partial still counts. The <b>Core</b> section is a finisher, not a seventh day, and the <b>Extras</b> at the end are optional add-ons outside the split, they don't count toward the plan, the progress bar, or the copied workout.</p>
   </details>
@@ -3182,7 +3182,7 @@
   </section>
   <section class="trophies" id="trophyCase" aria-labelledby="trophyTitle">
     <h2 id="trophyTitle">Trophy Case</h2>
-    <p class="trophies-sub">Finish a workout to earn awards and grow your streak. Six workouts make a cycle. Rest when you need it, a rest day never loses your place, so the split and the streak work together.</p>
+    <p class="trophies-sub">Finish a workout to earn awards and grow your streak. Six workouts make a cycle. Suggested rhythm: 3 workouts, rest, then 3, or rest when you need it. A rest day never loses your place, so the split and the streak work together.</p>
     <div class="next-award" id="nextAward" hidden>
       <div class="na-text"><b id="nextAwardTitle"></b><span id="nextAwardText"></span></div>
       <div class="na-bar">
@@ -3253,9 +3253,9 @@
   <section class="branch-card about-card" id="moreAboutCard" aria-labelledby="aboutTitle">
     <h3 id="aboutTitle">About the ladder</h3>
     <p class="about-message">Climb at your pace.</p>
-    <p class="lede">Six training days built around legs, with push and pull alternating in between. Rung 6 is Pull, and standard Pull already completes the cycle. Add legs only if you want a third leg day: Pull + Legs together. Add a core finisher after any session. Today's workout follows what you last logged, so there is nothing to remember, rest days never skip a workout, and a partial still counts.</p>
+    <p class="lede">Six training days built around legs, with push and pull alternating in between. Rung 6 is Pull, and standard Pull already completes the cycle. Add legs only if you want a third leg day: Pull + Legs together. Add a core finisher after any session. Today's workout follows what you last logged, so there is nothing to remember, rest days never skip a workout, and a partial still counts. Suggested rhythm: 3 workouts, rest, then 3. Rest anytime instead, and change the rhythm in More, Settings.</p>
     <div class="hero-stats">
-      <span class="stat"><b>6 workouts</b> · rest when you need it</span>
+      <span class="stat"><b>6 workouts</b> · suggested 3, rest, then 3</span>
       <span class="stat"><span class="dot" style="background:var(--legs)"></span><b>Legs</b> twice per cycle</span>
       <span class="stat"><span class="dot" style="background:var(--push)"></span><b>Push</b> · 9 exercises</span>
       <span class="stat"><span class="dot" style="background:var(--pull)"></span><b>Pull</b> · 13 exercises</span>
@@ -3885,7 +3885,7 @@ window.SIX_CONFIG = {
   function track(name, props){
     if(dnt) return;
     var p=cleanProps(props);
-    p.app_version="v212";
+    p.app_version="v213";
     var ts=new Date().toISOString();
     queueEvent(name, p, ts, newId());
     flushQueue();
@@ -12545,7 +12545,7 @@ function copyText(text,msg){
 }
 document.getElementById("copyAll").addEventListener("click",function(){
   copyText(["6/SPLIT: 6-DAY SPLIT","",
-    "THE ROTATION","Push, Legs, Pull, Legs, Push, then Rung 6 is Pull. Standard Pull already completes the cycle. Want a third leg day this cycle? Add legs for Pull + Legs together, "+comboCounts().slots+" exercises and "+comboCounts().sets+" sets at your level. Rest whenever you need it. Push starts the next cycle.",
+    "THE ROTATION","Push, Legs, Pull, Legs, Push, then Rung 6 is Pull. Standard Pull already completes the cycle. Want a third leg day this cycle? Add legs for Pull + Legs together, "+comboCounts().slots+" exercises and "+comboCounts().sets+" sets at your level. Suggested rhythm: 3 workouts, rest, then 3. Rest anytime instead, change the rhythm in More, Settings. Push starts the next cycle.",
     "Not fixed weekdays: the next workout follows what you last logged, and rest days never skip a session. Push, Pull and Legs each train twice per cycle, push and pull alternating around leg days. Core finisher after any session, 2-3x a week.","",
     dayText("push"),"",dayText("pull"),"",dayText("legs"),"",dayText("pulllegs"),"",dayText("core")].join("\n"),
            "Full 6-day split copied, paste it anywhere");
